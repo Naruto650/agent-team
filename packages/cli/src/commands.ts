@@ -2,7 +2,9 @@ import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { FakeAgentRunner, type AgentRunner } from '@agent-team/agent-runner';
 import { AppServerClient, CodexTurnRunner } from '@agent-team/codex-adapter';
-import { JsonProjectStore, WorkflowService } from '@agent-team/core';
+import { EventLog, JsonProjectStore, WorkflowService, startEventServer } from '@agent-team/core';
+import { fileURLToPath } from 'node:url';
+import { randomBytes } from 'node:crypto';
 
 export interface CliIO {
   cwd: string;
@@ -136,4 +138,5 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
     return 1;
   }
 }
+
 

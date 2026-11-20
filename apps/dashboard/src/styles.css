@@ -62,3 +62,17 @@ h1 { margin: 8px 0 4px; font-size: 32px; }
   .topbar { padding: 24px; }
   .layout { grid-template-columns: 1fr; padding: 16px 24px 32px; }
 }
+
+.goal { color: #5a6882; line-height: 1.55; margin: 10px 0 0; }
+.tasks { min-height: 260px; }
+.task-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.task-item { border: 1px solid #e2e9f3; border-radius: 12px; padding: 12px 14px; background: #fafcff; }
+.task-topline { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.task-id { color: #5a6882; font-family: ui-monospace, monospace; font-size: 12px; }
+.task-status { border-radius: 999px; padding: 3px 8px; background: #eef2f8; color: #59667d; font-size: 11px; }
+.task-status[data-status="running"] { background: #e4efff; color: #2563eb; }
+.task-status[data-status="completed"] { background: #e5f8ed; color: #17834c; }
+.task-status[data-status="failed"] { background: #ffeaed; color: #b42335; }
+.task-goal { margin-top: 8px; font-weight: 650; }
+.task-meta { margin-top: 5px; color: #8390a6; font-size: 12px; }
+.events { grid-column: 1 / -1; }
