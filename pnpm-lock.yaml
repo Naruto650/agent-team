@@ -23,6 +23,8 @@ importers:
 
   apps/dashboard: {}
 
+  packages/agent-runner: {}
+
   packages/codex-adapter:
     dependencies:
       '@agent-team/core':
