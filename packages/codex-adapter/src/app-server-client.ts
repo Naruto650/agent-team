@@ -13,6 +13,10 @@ interface PendingRequest {
   timer: NodeJS.Timeout;
 }
 
+export interface JsonRpcNotification {
+  method: string;
+  params?: unknown;
+}
 export interface AppServerClientOptions {
   command: string;
   args: string[];
@@ -26,6 +30,7 @@ export class AppServerClient {
   private readonly transport: AppServerTransport;
   private readonly requestTimeoutMs: number;
   private readonly pending = new Map<number, PendingRequest>();
+  private readonly notificationHandlers = new Set<(notification: JsonRpcNotification) => void>();
   private nextId = 1;
 
   constructor(options: AppServerClientOptions) {
@@ -71,6 +76,32 @@ export class AppServerClient {
     await this.transport.write(`${payload}\n`);
   }
 
+  onNotification(handler: (notification: JsonRpcNotification) => void): () => void {
+    this.notificationHandlers.add(handler);
+    return () => this.notificationHandlers.delete(handler);
+  }
+
+  waitForNotification(
+    method: string,
+    predicate: (params: unknown) => boolean,
+    timeoutMs = this.requestTimeoutMs,
+  ): Promise<unknown> {
+    return new Promise((resolve, reject) => {
+      const unsubscribe = this.onNotification((notification) => {
+        if (notification.method !== method || !predicate(notification.params)) {
+          return;
+        }
+        clearTimeout(timer);
+        unsubscribe();
+        resolve(notification.params);
+      });
+      const timer = setTimeout(() => {
+        unsubscribe();
+        reject(new Error(`app-server notification timed out: ${method}`));
+      }, timeoutMs);
+    });
+  }
+
   handleLine(line: string): void {
     if (!line.trim()) {
       return;
@@ -78,9 +109,18 @@ export class AppServerClient {
 
     const message = JSON.parse(line) as {
       id?: number;
+      method?: string;
+      params?: unknown;
       result?: unknown;
       error?: { message?: string };
     };
+
+    if (typeof message.method === 'string' && typeof message.id !== 'number') {
+      for (const handler of this.notificationHandlers) {
+        handler({ method: message.method, params: message.params });
+      }
+      return;
+    }
 
     if (typeof message.id !== 'number') {
       return;
@@ -165,5 +205,6 @@ function createStdioTransport(command: string, args: string[]): AppServerTranspo
     },
   };
 }
+
 
 

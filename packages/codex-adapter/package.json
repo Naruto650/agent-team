@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@agent-team/core": "workspace:*",
-    "@agent-team/shared": "workspace:*"
+    "@agent-team/shared": "workspace:*",
+    "@agent-team/agent-runner": "workspace:*"
   }
 }
