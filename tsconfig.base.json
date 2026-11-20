@@ -11,6 +11,21 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "declaration": true,
-    "composite": true
+    "composite": true,
+    "baseUrl": ".",
+    "paths": {
+      "@agent-team/core": [
+        "packages/core/src/index.ts"
+      ],
+      "@agent-team/agent-runner": [
+        "packages/agent-runner/src/index.ts"
+      ],
+      "@agent-team/codex-adapter": [
+        "packages/codex-adapter/src/index.ts"
+      ],
+      "@agent-team/shared": [
+        "packages/shared/src/index.ts"
+      ]
+    }
   }
 }
