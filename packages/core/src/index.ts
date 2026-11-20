@@ -2,3 +2,4 @@ export const CORE_VERSION = '0.0.0';
 export * from './events/index.js';
 export * from './project-guard/index.js';
 export * from './server/index.js';
+export * from './simulation/index.js';
