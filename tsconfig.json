@@ -12,6 +12,9 @@
     },
     {
       "path": "packages/codex-plugin"
+    },
+    {
+      "path": "apps/dashboard"
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { describe, expect, it } from 'vitest';
@@ -27,6 +27,21 @@ describe('local event server', () => {
       });
       expect(response.status).toBe(200);
       expect(await response.json()).toMatchObject({ events: [{ eventId: 'EV-1' }] });
+    } finally {
+      await server.close();
+    }
+  });
+
+  it('serves the optional dashboard shell', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'agent-team-dashboard-'));
+    await writeFile(join(dir, 'index.html'), '<h1>Agent Team 团队状态 施工事件</h1>', 'utf8');
+    const log = new EventLog(join(dir, 'events.jsonl'));
+    const server = await startEventServer({ eventLog: log, token: 'secret', dashboardDir: dir });
+
+    try {
+      const response = await fetch(`${server.url}/dashboard`);
+      expect(response.status).toBe(200);
+      expect(await response.text()).toContain('团队状态');
     } finally {
       await server.close();
     }

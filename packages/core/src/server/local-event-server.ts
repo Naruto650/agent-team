@@ -1,10 +1,13 @@
 import { createServer, type ServerResponse } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, relative, resolve } from 'node:path';
 import { URL } from 'node:url';
 import { EventLog } from '../events/event-log.js';
 
 export interface EventServerOptions {
   eventLog: EventLog;
   token: string;
+  dashboardDir?: string;
 }
 
 export interface EventServer {
@@ -13,23 +16,72 @@ export interface EventServer {
   close(): Promise<void>;
 }
 
+const CONTENT_TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.json': 'application/json; charset=utf-8',
+};
+
 function sendJson(response: ServerResponse, status: number, value: unknown): void {
   response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
   response.end(JSON.stringify(value));
 }
 
-function isAuthorized(header: string | undefined, token: string): boolean {
-  return header === `Bearer ${token}`;
+function isAuthorized(header: string | undefined, queryToken: string | null, token: string): boolean {
+  return header === `Bearer ${token}` || queryToken === token;
+}
+
+async function serveDashboardFile(
+  response: ServerResponse,
+  dashboardDir: string,
+  pathname: string,
+): Promise<boolean> {
+  const suffix = pathname === '/dashboard' ? 'index.html' : pathname.slice('/dashboard/'.length);
+  const root = resolve(dashboardDir);
+  const filePath = resolve(root, suffix);
+  const relativePath = relative(root, filePath);
+
+  if (relativePath.startsWith('..')) {
+    sendJson(response, 403, { error: 'forbidden' });
+    return true;
+  }
+
+  try {
+    const content = await readFile(filePath);
+    response.writeHead(200, {
+      'content-type': CONTENT_TYPES[extname(filePath)] ?? 'application/octet-stream',
+    });
+    response.end(content);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      sendJson(response, 404, { error: 'not_found' });
+    } else {
+      sendJson(response, 500, { error: 'dashboard_read_failed' });
+    }
+  }
+
+  return true;
 }
 
 export async function startEventServer(options: EventServerOptions): Promise<EventServer> {
   const server = createServer(async (request, response) => {
-    if (!isAuthorized(request.headers.authorization, options.token)) {
-      sendJson(response, 401, { error: 'unauthorized' });
+    const url = new URL(request.url ?? '/', 'http://127.0.0.1');
+
+    if (
+      request.method === 'GET' &&
+      options.dashboardDir &&
+      (url.pathname === '/dashboard' || url.pathname.startsWith('/dashboard/'))
+    ) {
+      await serveDashboardFile(response, options.dashboardDir, url.pathname);
       return;
     }
 
-    const url = new URL(request.url ?? '/', 'http://127.0.0.1');
+    if (!isAuthorized(request.headers.authorization, url.searchParams.get('token'), options.token)) {
+      sendJson(response, 401, { error: 'unauthorized' });
+      return;
+    }
 
     try {
       if (request.method === 'GET' && url.pathname === '/health') {
