@@ -1,0 +1,20 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "packages/core"
+    },
+    {
+      "path": "packages/shared"
+    },
+    {
+      "path": "packages/codex-adapter"
+    },
+    {
+      "path": "packages/codex-plugin"
+    },
+    {
+      "path": "apps/dashboard"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agent Team · 团队状态</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">Agent Team</div>
+        <h1>团队状态</h1>
+        <p class="subtitle">实时观察部门、队和施工事件。此页面只读。</p>
+      </div>
+      <div id="connection" class="connection">连接中</div>
+    </header>
+
+    <main class="layout">
+      <section class="panel overview">
+        <div class="panel-title">当前工作流</div>
+        <div id="workflow" class="big-value">等待事件...</div>
+        <div class="meta-row">
+          <span>事件总数</span>
+          <strong id="event-count">0</strong>
+        </div>
+      </section>
+
+      <section class="panel events">
+        <div class="panel-title">施工事件</div>
+        <ul id="event-list" class="event-list">
+          <li class="empty">还没有事件。</li>
+        </ul>
+      </section>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

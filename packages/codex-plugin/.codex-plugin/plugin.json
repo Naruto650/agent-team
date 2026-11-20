@@ -1,0 +1,28 @@
+{
+  "author": {
+    "name": "Agent Team"
+  },
+  "description": "A Codex plugin for explicit, project-local agent team workflows with ProjectGuard and optional observability.",
+  "hooks": {},
+  "interface": {
+    "brandColor": "#2563EB",
+    "brandColorDark": "#60A5FA",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "category": "Developer Tools",
+    "composerIcon": "./.codex-plugin/assets/logo.svg",
+    "defaultPrompt": [
+      "Start an Agent Team project workflow.",
+      "Show the current Agent Team workflow status."
+    ],
+    "developerName": "Agent Team",
+    "displayName": "Agent Team",
+    "logo": "./.codex-plugin/assets/logo.svg",
+    "longDescription": "Organize one Codex into a commander, departments, and teams with explicit activation, project guards, logs, reviews, integrations, and an optional dashboard.",
+    "shortDescription": "Run explicit agent team workflows"
+  },
+  "keywords": ["agent-team", "multi-agent", "workflow", "project-guard", "codex"],
+  "license": "MIT",
+  "name": "agent-team",
+  "skills": "./skills/",
+  "version": "0.1.0"
+}
