@@ -23,8 +23,25 @@ importers:
 
   apps/dashboard: {}
 
+  packages/agent-runner: {}
+
+  packages/cli:
+    dependencies:
+      '@agent-team/agent-runner':
+        specifier: workspace:*
+        version: link:../agent-runner
+      '@agent-team/codex-adapter':
+        specifier: workspace:*
+        version: link:../codex-adapter
+      '@agent-team/core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/codex-adapter:
     dependencies:
+      '@agent-team/agent-runner':
+        specifier: workspace:*
+        version: link:../agent-runner
       '@agent-team/core':
         specifier: workspace:*
         version: link:../core

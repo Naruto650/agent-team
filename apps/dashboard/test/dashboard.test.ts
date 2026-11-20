@@ -8,5 +8,8 @@ describe('dashboard shell', () => {
     expect(html).toContain('Agent Team');
     expect(html).toContain('团队状态');
     expect(html).toContain('施工事件');
+    expect(html).toContain('工作流状态');
+    expect(html).toContain('任务列表');
   });
 });
+

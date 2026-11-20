@@ -15,6 +15,12 @@
     },
     {
       "path": "apps/dashboard"
+    },
+    {
+      "path": "packages/agent-runner"
+    },
+    {
+      "path": "packages/cli"
     }
   ]
 }

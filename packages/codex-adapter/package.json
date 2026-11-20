@@ -3,12 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
     }
   },
   "scripts": {
@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@agent-team/core": "workspace:*",
-    "@agent-team/shared": "workspace:*"
+    "@agent-team/shared": "workspace:*",
+    "@agent-team/agent-runner": "workspace:*"
   }
 }

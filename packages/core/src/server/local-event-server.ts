@@ -8,6 +8,7 @@ export interface EventServerOptions {
   eventLog: EventLog;
   token: string;
   dashboardDir?: string;
+  snapshotProvider?: () => Promise<unknown> | unknown;
 }
 
 export interface EventServer {
@@ -89,6 +90,11 @@ export async function startEventServer(options: EventServerOptions): Promise<Eve
         return;
       }
 
+
+      if (request.method === 'GET' && url.pathname === '/snapshot' && options.snapshotProvider) {
+        sendJson(response, 200, { snapshot: await options.snapshotProvider() });
+        return;
+      }
       if (request.method === 'GET' && url.pathname === '/events') {
         const workflowId = url.searchParams.get('workflowId');
         const events = (await options.eventLog.readAll()).filter(
@@ -164,4 +170,5 @@ export async function startEventServer(options: EventServerOptions): Promise<Eve
       }),
   };
 }
+
 

@@ -1,0 +1,17 @@
+{
+  "name": "@agent-team/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "agent-team": "./dist/src/index.js"
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@agent-team/agent-runner": "workspace:*",
+    "@agent-team/codex-adapter": "workspace:*",
+    "@agent-team/core": "workspace:*"
+  }
+}

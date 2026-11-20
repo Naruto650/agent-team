@@ -20,5 +20,8 @@ describe('plugin manifest', () => {
     expect(skill).toContain('allow_implicit_invocation: false');
     expect(skill).toContain('explicit');
     expect(skill).toContain('ProjectGuard');
+    expect(skill).toContain('agent-team init');
+    expect(skill).toContain('agent-team run');
   });
 });
+
