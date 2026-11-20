@@ -30,6 +30,8 @@ importers:
         specifier: workspace:*
         version: link:../shared
 
+  packages/codex-plugin: {}
+
   packages/core:
     dependencies:
       '@agent-team/shared':

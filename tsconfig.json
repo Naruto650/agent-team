@@ -9,6 +9,9 @@
     },
     {
       "path": "packages/codex-adapter"
+    },
+    {
+      "path": "packages/codex-plugin"
     }
   ]
 }
