@@ -109,6 +109,8 @@ export async function startEventServer(options: EventServerOptions): Promise<Eve
           'cache-control': 'no-cache',
           connection: 'keep-alive',
         });
+        response.flushHeaders();
+        response.write(': connected\n\n');
 
         const sendEvents = async () => {
           const events = (await options.eventLog.readAfter(lastSeen)).filter(
@@ -162,3 +164,4 @@ export async function startEventServer(options: EventServerOptions): Promise<Eve
       }),
   };
 }
+

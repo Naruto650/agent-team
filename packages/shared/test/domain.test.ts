@@ -3,7 +3,7 @@ import {
   ProjectContextSchema,
   ThreadRecordSchema,
   TaskPacketSchema,
-} from '../src/domain';
+} from '../src/domain.js';
 
 describe('domain schemas', () => {
   it('accepts a valid project context', () => {
@@ -33,3 +33,4 @@ describe('domain schemas', () => {
     })).toThrow();
   });
 });
+

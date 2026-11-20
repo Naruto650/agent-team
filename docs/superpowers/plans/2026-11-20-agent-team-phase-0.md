@@ -1,6 +1,6 @@
 # Agent Team Phase 0 Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** 建立 Agent Team 的可运行工程骨架，并完成 ProjectGuard、事件流、Codex app-server 适配、插件骨架和“插件单独闭环”的第一轮技术验证。
 
@@ -45,7 +45,7 @@
 - Consumes: none
 - Produces: `@agent-team/core` package and `pnpm test` command.
 
-- [ ] **Step 1: Write the failing smoke test**
+- [x] **Step 1: Write the failing smoke test**
 
 ```ts
 import { describe, expect, it } from 'vitest';
@@ -58,13 +58,13 @@ describe('core package', () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- --run packages/core/test/smoke.test.ts`
 
 Expected: FAIL because `@agent-team/core` or `CORE_VERSION` does not exist.
 
-- [ ] **Step 3: Create workspace configuration and minimal export**
+- [x] **Step 3: Create workspace configuration and minimal export**
 
 `package.json` must define scripts:
 
@@ -85,7 +85,7 @@ Expected: FAIL because `@agent-team/core` or `CORE_VERSION` does not exist.
 export const CORE_VERSION = '0.0.0';
 ```
 
-- [ ] **Step 4: Run the test and verify it passes**
+- [x] **Step 4: Run the test and verify it passes**
 
 Run: `pnpm install`
 
@@ -93,7 +93,7 @@ Run: `pnpm test -- --run packages/core/test/smoke.test.ts`
 
 Expected: PASS, 1 test.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add package.json pnpm-workspace.yaml tsconfig.base.json vitest.config.ts .editorconfig .prettierrc.json packages/core
@@ -116,7 +116,7 @@ git commit -m "chore: scaffold pnpm workspace"
 - Produces: `ProjectContextSchema`, `ThreadRecordSchema`, `TaskPacketSchema`, `HandoffSchema`, `WorkflowEventSchema` and matching TypeScript types.
 - Consumes: `zod`.
 
-- [ ] **Step 1: Write failing validation tests**
+- [x] **Step 1: Write failing validation tests**
 
 ```ts
 import { describe, expect, it } from 'vitest';
@@ -156,13 +156,13 @@ describe('domain schemas', () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- --run packages/shared/test/domain.test.ts`
 
 Expected: FAIL because schemas are not implemented.
 
-- [ ] **Step 3: Implement schemas**
+- [x] **Step 3: Implement schemas**
 
 ```ts
 export const ProjectContextSchema = z.object({
@@ -188,13 +188,13 @@ export const TaskPacketSchema = z.object({
 });
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- --run packages/shared/test/domain.test.ts`
 
 Expected: PASS, 3 tests.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add pnpm-workspace.yaml packages/shared
@@ -219,7 +219,7 @@ git commit -m "feat: add shared domain schemas"
   - `verifyProjectMembership(context, metadata, repairer): Promise<{ status: 'verified' | 'repaired'; metadata: ThreadMetadata }>`
   - Throws `ProjectGuardError` for mismatches that cannot be repaired.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```ts
 import { describe, expect, it, vi } from 'vitest';
@@ -283,13 +283,13 @@ describe('ProjectGuard', () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- --run packages/core/test/project-guard.test.ts`
 
 Expected: FAIL because `verifyProjectMembership` does not exist.
 
-- [ ] **Step 3: Implement minimal ProjectGuard**
+- [x] **Step 3: Implement minimal ProjectGuard**
 
 Use `path.resolve` and `path.relative` to check that `cwd` is inside `projectRoot`. Normalize Windows paths. Do not use string `startsWith` alone.
 
@@ -302,13 +302,13 @@ Algorithm:
 5. If repaired metadata matches, return `repaired`.
 6. Otherwise throw `ProjectGuardError('repair failed')`.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- --run packages/core/test/project-guard.test.ts`
 
 Expected: PASS, 4 tests.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add packages/core/src/project-guard packages/core/test/project-guard.test.ts
@@ -329,7 +329,7 @@ git commit -m "feat: add project guard membership verification"
   - `interface WorkflowEvent { eventId: string; type: string; ts: string; workflowId: string; payload: Record<string, unknown>; }`
   - `class EventLog { constructor(filePath: string); append(event: WorkflowEvent): Promise<void>; readAll(): Promise<WorkflowEvent[]>; readAfter(lastEventId?: string): Promise<WorkflowEvent[]>; }`
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```ts
 import { mkdtemp, readFile } from 'node:fs/promises';
@@ -362,23 +362,23 @@ describe('EventLog', () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- --run packages/core/test/event-log.test.ts`
 
 Expected: FAIL because `EventLog` does not exist.
 
-- [ ] **Step 3: Implement EventLog**
+- [x] **Step 3: Implement EventLog**
 
 Use `fs.appendFile` with one JSON object per line. Ensure the directory exists once. `readAll` parses non-empty lines and throws a clear error for invalid JSON. `readAfter` returns events after the matching event ID; if the ID is absent, return all events.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- --run packages/core/test/event-log.test.ts`
 
 Expected: PASS, 2 tests.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add packages/core/src/events packages/core/test/event-log.test.ts
@@ -403,7 +403,7 @@ git commit -m "feat: add append-only workflow event log"
   - `GET /events/stream?workflowId=...` returns `text/event-stream`.
   - All endpoints require `Authorization: Bearer <token>`.
 
-- [ ] **Step 1: Write failing server test**
+- [x] **Step 1: Write failing server test**
 
 ```ts
 import { mkdtemp } from 'node:fs/promises';
@@ -436,23 +436,23 @@ describe('local event server', () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- --run packages/core/test/local-event-server.test.ts`
 
 Expected: FAIL because `startEventServer` does not exist.
 
-- [ ] **Step 3: Implement server**
+- [x] **Step 3: Implement server**
 
 Use `node:http`. Bind to `127.0.0.1` on port `0`. Implement `/health`, `/events`, and `/events/stream`. Snapshot endpoint filters by `workflowId`. SSE sends `id: <eventId>` and `data: <json>\n\n`. Keep the first implementation polling the event log every 250ms; later replace with an in-process event bus.
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pnpm test -- --run packages/core/test/local-event-server.test.ts`
 
 Expected: PASS, 1 test.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add packages/core/src/server packages/core/test/local-event-server.test.ts packages/core/src/index.ts
@@ -480,7 +480,7 @@ git commit -m "feat: add local event server"
   - `readThreadMetadata(client, threadId): Promise<ThreadMetadata>`
 - Consumes: `ThreadProjectRepairer` from `@agent-team/core`.
 
-- [ ] **Step 1: Write failing client tests with a fake transport**
+- [x] **Step 1: Write failing client tests with a fake transport**
 
 ```ts
 import { describe, expect, it } from 'vitest';
@@ -528,13 +528,13 @@ describe('AppServerClient', () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- --run packages/codex-adapter/test/app-server-client.test.ts`
 
 Expected: FAIL because `AppServerClient` is not implemented.
 
-- [ ] **Step 3: Implement minimal JSON-RPC client**
+- [x] **Step 3: Implement minimal JSON-RPC client**
 
 Handshake request:
 
@@ -569,11 +569,11 @@ The client must:
 - Reject pending requests on close.
 - Use a 30-second request timeout.
 
-- [ ] **Step 4: Implement project repairer**
+- [x] **Step 4: Implement project repairer**
 
 `createCodexProjectRepairer(client)` must call `thread/metadata/update` with `{ threadId, projectId }`, then call `thread/read` and return `{ threadId, projectId, cwd }`.
 
-- [ ] **Step 5: Implement manual spike script**
+- [x] **Step 5: Implement manual spike script**
 
 `scripts/spike-thread-project.ts` must:
 
@@ -585,7 +585,7 @@ The client must:
 6. Print a JSON report.
 7. Exit non-zero if verification fails.
 
-- [ ] **Step 6: Run tests and spike**
+- [x] **Step 6: Run tests and spike**
 
 Run: `pnpm test -- --run packages/codex-adapter/test/app-server-client.test.ts`
 
@@ -599,7 +599,7 @@ CODEX_PROJECT_ID=<project-id> CODEX_PROJECT_ROOT="F:/codex project/team" pnpm ts
 
 Expected: both child threads show `verified` or `repaired`, and their `cwd` stays inside the project root.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add packages/codex-adapter scripts/spike-thread-project.ts package.json
@@ -622,7 +622,7 @@ git commit -m "feat: add codex app-server adapter spike"
 - Produces: a Codex plugin with one Skill and a valid manifest.
 - Consumes: none.
 
-- [ ] **Step 1: Write failing manifest test**
+- [x] **Step 1: Write failing manifest test**
 
 ```ts
 import { readFile } from 'node:fs/promises';
@@ -641,13 +641,13 @@ describe('plugin manifest', () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- --run packages/codex-plugin/test/plugin-manifest.test.ts`
 
 Expected: FAIL because manifest does not exist.
 
-- [ ] **Step 3: Create plugin manifest**
+- [x] **Step 3: Create plugin manifest**
 
 Use the same structural pattern as installed Codex plugins. Required fields:
 
@@ -662,7 +662,7 @@ Use the same structural pattern as installed Codex plugins. Required fields:
 - `interface.category`
 - `interface.capabilities`
 
-- [ ] **Step 4: Create Skill entry**
+- [x] **Step 4: Create Skill entry**
 
 `SKILL.md` must state:
 
@@ -673,13 +673,13 @@ Use the same structural pattern as installed Codex plugins. Required fields:
 - All sub-thread creation must call the core ProjectGuard.
 - All tasks require logs and handoffs.
 
-- [ ] **Step 5: Run test to verify it passes**
+- [x] **Step 5: Run test to verify it passes**
 
 Run: `pnpm test -- --run packages/codex-plugin/test/plugin-manifest.test.ts`
 
 Expected: PASS, 1 test.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add packages/codex-plugin
@@ -703,7 +703,7 @@ git commit -m "feat: add codex plugin skeleton"
 - Consumes: local event server.
 - Produces: read-only page showing workflow events and reconnect state.
 
-- [ ] **Step 1: Write failing UI content test**
+- [x] **Step 1: Write failing UI content test**
 
 ```ts
 import { readFile } from 'node:fs/promises';
@@ -720,13 +720,13 @@ describe('dashboard shell', () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- --run apps/dashboard/test/dashboard.test.ts`
 
 Expected: FAIL because dashboard files do not exist.
 
-- [ ] **Step 3: Implement minimal read-only page**
+- [x] **Step 3: Implement minimal read-only page**
 
 The page must:
 
@@ -739,17 +739,17 @@ The page must:
 - Reconnect automatically.
 - Never send control commands.
 
-- [ ] **Step 4: Serve dashboard from core**
+- [x] **Step 4: Serve dashboard from core**
 
 Add static serving to `local-event-server` for `/dashboard`. Token must still be required for API; static assets can be served without token for local development, but API remains protected.
 
-- [ ] **Step 5: Run test to verify it passes**
+- [x] **Step 5: Run test to verify it passes**
 
 Run: `pnpm test -- --run apps/dashboard/test/dashboard.test.ts`
 
 Expected: PASS, 1 test.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add apps/dashboard packages/core/src/server/local-event-server.ts pnpm-workspace.yaml
@@ -770,7 +770,7 @@ git commit -m "feat: add minimal read-only dashboard"
   - `runFakeWorkflow({ storeDir }): Promise<{ status: 'done'; events: WorkflowEvent[]; handoffs: number; reviews: number; integrations: number; }>`
 - This is a simulation only. It must not call real models.
 
-- [ ] **Step 1: Write failing end-to-end test**
+- [x] **Step 1: Write failing end-to-end test**
 
 ```ts
 import { mkdtemp } from 'node:fs/promises';
@@ -793,13 +793,13 @@ describe('fake plugin-only workflow', () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pnpm test -- --run packages/core/test/fake-workflow.test.ts`
 
 Expected: FAIL because `runFakeWorkflow` does not exist.
 
-- [ ] **Step 3: Implement fake workflow**
+- [x] **Step 3: Implement fake workflow**
 
 Simulate:
 
@@ -818,11 +818,11 @@ intake
 
 Write all events to `EventLog`. Do not call real agents, network, or external commands.
 
-- [ ] **Step 4: Implement CLI spike**
+- [x] **Step 4: Implement CLI spike**
 
 `scripts/run-phase-0-sim.ts` runs the fake workflow in a temporary directory and prints the event summary.
 
-- [ ] **Step 5: Run test and CLI**
+- [x] **Step 5: Run test and CLI**
 
 Run: `pnpm test -- --run packages/core/test/fake-workflow.test.ts`
 
@@ -832,7 +832,7 @@ Run: `pnpm tsx scripts/run-phase-0-sim.ts`
 
 Expected: prints `status: done`, `handoffs: 3`, `reviews: 3`, `integrations: 2`.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add packages/core/src/simulation packages/core/test/fake-workflow.test.ts scripts/run-phase-0-sim.ts
@@ -854,17 +854,17 @@ git commit -m "test: add plugin-only workflow simulation"
 - Consumes: all previous tasks.
 - Produces: Phase 0 exit report and developer onboarding docs.
 
-- [ ] **Step 1: Write documentation checks**
+- [x] **Step 1: Write documentation checks**
 
 Create `tests/phase-0-docs.test.ts` that verifies required docs exist and have content.
 
-- [ ] **Step 2: Run check to verify it fails**
+- [x] **Step 2: Run check to verify it fails**
 
 Run: `pnpm test -- --run tests/phase-0-docs.test.ts`
 
 Expected: FAIL because docs do not exist.
 
-- [ ] **Step 3: Write docs**
+- [x] **Step 3: Write docs**
 
 `phase-0-report.md` must include:
 
@@ -875,7 +875,7 @@ Expected: FAIL because docs do not exist.
 - Remaining risks
 - Go/no-go decision for Phase 1
 
-- [ ] **Step 4: Run full verification**
+- [x] **Step 4: Run full verification**
 
 Run:
 
@@ -887,7 +887,7 @@ pnpm tsx scripts/run-phase-0-sim.ts
 
 Expected: all pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add docs README.md tests
@@ -898,18 +898,19 @@ git commit -m "docs: complete phase 0 verification baseline"
 
 ## Self-Review Checklist
 
-- [ ] 每个任务都有独立测试周期。
-- [ ] 所有生产代码都有先行失败测试。
-- [ ] ProjectGuard 同时校验 projectId 和 cwd。
-- [ ] 插件单独模式不依赖监控台。
-- [ ] 事件服务只监听本地地址并校验 token。
-- [ ] 模拟工作流包含三次审查和两次整合。
-- [ ] Codex app-server 适配有真实手工 spike。
-- [ ] 所有日志不包含密钥。
-- [ ] 文档覆盖工作流、事件、安全。
-- [ ] Phase 0 报告明确 Go/No-Go。
+- [x] 每个任务都有独立测试周期。
+- [x] 所有生产代码都有先行失败测试。
+- [x] ProjectGuard 同时校验 projectId 和 cwd。
+- [x] 插件单独模式不依赖监控台。
+- [x] 事件服务只监听本地地址并校验 token。
+- [x] 模拟工作流包含三次审查和两次整合。
+- [x] Codex app-server 适配有真实手工 spike。
+- [x] 所有日志不包含密钥。
+- [x] 文档覆盖工作流、事件、安全。
+- [x] Phase 0 报告明确 Go/No-Go。
 
 ## Execution Note
 
 本计划只覆盖 Phase 0。Phase 0 通过后，再为 Phase 1 核心引擎编写新的实施计划，不能把完整 MVP 塞进一个计划里。
+
 

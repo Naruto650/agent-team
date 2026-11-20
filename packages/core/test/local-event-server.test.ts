@@ -47,3 +47,49 @@ describe('local event server', () => {
     }
   });
 });
+
+describe('SSE stream', () => {
+  it('streams new events using a query token', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'agent-team-sse-'));
+    const log = new EventLog(join(dir, 'events.jsonl'));
+    const server = await startEventServer({ eventLog: log, token: 'secret' });
+    const controller = new AbortController();
+
+    try {
+      const response = await fetch(
+        `${server.url}/events/stream?workflowId=WF-1&token=secret`,
+        { signal: controller.signal },
+      );
+      expect(response.status).toBe(200);
+      const reader = response.body?.getReader();
+      expect(reader).toBeTruthy();
+
+      await log.append({
+        eventId: 'EV-2',
+        type: 'workflow.started',
+        ts: 't2',
+        workflowId: 'WF-1',
+        payload: {},
+      });
+
+      let received = '';
+      for (let attempt = 0; attempt < 6; attempt += 1) {
+        const chunk = await Promise.race([
+          reader!.read(),
+          new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error('stream timeout')), 3_000),
+          ),
+        ]);
+        received += new TextDecoder().decode(chunk.value);
+        if (received.includes('workflow.started')) {
+          break;
+        }
+      }
+      expect(received).toContain('workflow.started');
+    } finally {
+      controller.abort();
+      await server.close();
+    }
+  });
+});
+
