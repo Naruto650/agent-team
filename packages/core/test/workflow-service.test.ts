@@ -1,0 +1,79 @@
+import { mkdtemp } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { describe, expect, it } from 'vitest';
+import { JsonProjectStore } from '../src/store/json-store.js';
+import { WorkflowService } from '../src/workflow/workflow-service.js';
+import type { WorkflowPlan } from '../src/workflow/types.js';
+
+const plan: WorkflowPlan = {
+  title: 'Personal Site',
+  summary: 'Build a personal site',
+  departments: [{ id: 'engineering', name: '工程部', tasks: ['T-1'] }],
+  tasks: [{
+    id: 'T-1',
+    department: 'engineering',
+    team: '页面队',
+    goal: 'Build the homepage',
+    prompt: 'Build it',
+    writeScope: ['src/**'],
+    acceptance: ['build passes'],
+    status: 'pending',
+  }],
+};
+
+async function makeService() {
+  const root = await mkdtemp(join(tmpdir(), 'agent-team-workflow-'));
+  const store = new JsonProjectStore(root);
+  await store.init();
+  return { store, service: new WorkflowService(store) };
+}
+
+describe('WorkflowService', () => {
+  it('blocks completion before approval and reaches done after required gates', async () => {
+    const { service } = await makeService();
+    await service.createWorkflow('Build a personal site', plan);
+
+    await expect(service.completeWorkflow()).rejects.toThrow('approval');
+
+    await service.approveWorkflow();
+    await service.completeTask('T-1', {
+      taskId: 'T-1',
+      status: 'completed',
+      summary: 'homepage done',
+      changedFiles: ['src/index.ts'],
+      evidence: ['build passed'],
+      decisions: [],
+      risks: [],
+    });
+    await service.recordReview('team', 'T-1', 'passed', 'self-check');
+    await service.recordReview('department', 'engineering', 'passed', 'department review');
+    await service.recordIntegration('department', 'engineering', 'department merged');
+    await service.recordIntegration('project', 'all', 'project merged');
+    await service.recordReview('final', 'project', 'passed', 'final review');
+
+    const done = await service.completeWorkflow();
+    expect(done.status).toBe('done');
+    expect(done.reviews).toHaveLength(3);
+    expect(done.integrations).toHaveLength(2);
+  });
+
+  it('persists task handoffs and updates status', async () => {
+    const { service, store } = await makeService();
+    await service.createWorkflow('Build a personal site', plan);
+    await service.approveWorkflow();
+    await service.completeTask('T-1', {
+      taskId: 'T-1',
+      status: 'completed',
+      summary: 'done',
+      changedFiles: [],
+      evidence: [],
+      decisions: [],
+      risks: [],
+    });
+
+    const saved = await store.readWorkflow();
+    expect(saved?.tasks[0]?.status).toBe('completed');
+    expect(saved?.tasks[0]?.handoff?.summary).toBe('done');
+  });
+});
