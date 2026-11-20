@@ -44,3 +44,18 @@ The event server can serve the optional read-only dashboard when `dashboardDir` 
 - One approval, then autonomous execution.
 - Every task requires logs and evidence.
 - High-risk actions stop for user approval.
+
+## MVP workflow
+
+```bash
+pnpm build
+pnpm agent-team init --root <project-root>
+pnpm agent-team plan --root <project-root> --file examples/personal-site/plan.json
+pnpm agent-team approve --root <project-root>
+pnpm agent-team run --root <project-root> --runner fake
+pnpm agent-team status --root <project-root>
+pnpm agent-team verify --root <project-root>
+pnpm agent-team dashboard --root <project-root>
+```
+
+`--runner codex` is implemented through Codex App Server. It requires `CODEX_PROJECT_ID` and a working Codex runtime. `--runner fake` is deterministic for acceptance tests.

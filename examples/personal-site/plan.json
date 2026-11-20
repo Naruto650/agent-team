@@ -1,0 +1,53 @@
+{
+  "goal": "Build a personal introduction website",
+  "plan": {
+    "title": "Personal Site MVP",
+    "summary": "Build a three-page personal site with a shared design system",
+    "departments": [
+      {
+        "id": "engineering",
+        "name": "工程部",
+        "tasks": ["T-1", "T-2", "T-3"]
+      }
+    ],
+    "tasks": [
+      {
+        "id": "T-1",
+        "department": "engineering",
+        "team": "首页队",
+        "goal": "Build the homepage",
+        "prompt": "Build the homepage using shared design tokens and components.",
+        "writeScope": ["src/pages/home/**"],
+        "acceptance": ["build passes", "uses shared design tokens"],
+        "status": "pending"
+      },
+      {
+        "id": "T-2",
+        "department": "engineering",
+        "team": "作品集队",
+        "goal": "Build the portfolio page",
+        "prompt": "Build the portfolio page using shared design tokens and components.",
+        "writeScope": ["src/pages/portfolio/**"],
+        "acceptance": ["build passes", "uses shared cards"],
+        "status": "pending"
+      },
+      {
+        "id": "T-3",
+        "department": "engineering",
+        "team": "联系页队",
+        "goal": "Build the contact page",
+        "prompt": "Build the contact page using shared form and button components.",
+        "writeScope": ["src/pages/contact/**"],
+        "acceptance": ["build passes", "uses shared form components"],
+        "status": "pending"
+      }
+    ],
+    "assumptions": [
+      "The first MVP uses placeholder content."
+    ],
+    "acceptance": [
+      "All three pages build",
+      "The workflow completes with reviews and integrations"
+    ]
+  }
+}

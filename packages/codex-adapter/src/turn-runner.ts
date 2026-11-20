@@ -39,6 +39,8 @@ export class CodexTurnRunner implements AgentRunner {
     const started = await this.client.request<ThreadStartResult>('thread/start', {
       cwd: task.cwd,
       projectId: task.projectId,
+      approvalPolicy: 'never',
+      sandbox: 'workspace-write',
       baseInstructions: [
         'You are a team worker in Agent Team.',
         'Work only inside the assigned write scope.',
@@ -80,4 +82,5 @@ export class CodexTurnRunner implements AgentRunner {
     };
   }
 }
+
 

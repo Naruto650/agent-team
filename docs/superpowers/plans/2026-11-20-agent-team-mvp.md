@@ -1,6 +1,6 @@
 # Agent Team MVP Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Deliver the first usable Agent Team MVP: persistent workflow engine, task and handoff storage, Codex agent runner, CLI, plugin instruction path, and optional read-only dashboard.
 
@@ -34,10 +34,10 @@
 - `WorkflowRecord { id, goal, status, plan, departments, tasks, createdAt, updatedAt }`
 - `JsonProjectStore` with `init()`, `readWorkflow()`, `writeWorkflow()`, `appendEvent()`.
 
-- [ ] Write tests for init, write/read round-trip, and event persistence.
-- [ ] Run tests and watch them fail.
-- [ ] Implement atomic JSON writes (temp file + rename) and JSONL append.
-- [ ] Run tests and commit.
+- [x] Write tests for init, write/read round-trip, and event persistence.
+- [x] Run tests and watch them fail.
+- [x] Implement atomic JSON writes (temp file + rename) and JSONL append.
+- [x] Run tests and commit.
 
 ### Task 2: Workflow Service
 
@@ -55,10 +55,10 @@
 - `integrateProject()`
 - `finalReview(result)`
 
-- [ ] Write tests for the two-integration, three-review happy path.
-- [ ] Write tests proving execution cannot start before approval.
-- [ ] Implement the state transitions.
-- [ ] Run tests and commit.
+- [x] Write tests for the two-integration, three-review happy path.
+- [x] Write tests proving execution cannot start before approval.
+- [x] Implement the state transitions.
+- [x] Run tests and commit.
 
 ### Task 3: Agent Runner Interface and Fake Runner
 
@@ -73,9 +73,9 @@
 - `AgentResult { taskId, status, summary, changedFiles, evidence }`
 - `AgentRunner.runTask(task): Promise<AgentResult>`
 
-- [ ] Write tests for deterministic fake results.
-- [ ] Implement the fake runner.
-- [ ] Run tests and commit.
+- [x] Write tests for deterministic fake results.
+- [x] Implement the fake runner.
+- [x] Run tests and commit.
 
 ### Task 4: Codex Turn Runner
 
@@ -89,10 +89,10 @@
 - `CodexTurnRunner implements AgentRunner`.
 - `runTask` creates a durable thread with project context, starts a turn, waits for `turn/completed`, and extracts final `agentMessage` text.
 
-- [ ] Write tests with a fake app-server transport for turn completion and agent message extraction.
-- [ ] Implement notification handling.
-- [ ] Implement the runner.
-- [ ] Run tests and commit.
+- [x] Write tests with a fake app-server transport for turn completion and agent message extraction.
+- [x] Implement notification handling.
+- [x] Implement the runner.
+- [x] Run tests and commit.
 
 ### Task 5: CLI
 
@@ -112,9 +112,9 @@
 - `dashboard`
 - `verify`
 
-- [ ] Write command parser and service integration tests.
-- [ ] Implement commands against the workflow service.
-- [ ] Run tests and commit.
+- [x] Write command parser and service integration tests.
+- [x] Implement commands against the workflow service.
+- [x] Run tests and commit.
 
 ### Task 6: Dashboard Snapshot API and Read-only Team UI
 
@@ -130,9 +130,9 @@
 - Dashboard renders workflow status, task cards, and event timeline.
 - SSE remains live; reconnect remains supported.
 
-- [ ] Write snapshot API test.
-- [ ] Implement snapshot endpoint and dashboard rendering.
-- [ ] Run tests and commit.
+- [x] Write snapshot API test.
+- [x] Implement snapshot endpoint and dashboard rendering.
+- [x] Run tests and commit.
 
 ### Task 7: Plugin Skill Integration
 
@@ -147,9 +147,9 @@
 - Skill prevents ordinary execution questions.
 - Skill requires ProjectGuard and logs.
 
-- [ ] Write manifest/skill content tests.
-- [ ] Update skill instructions.
-- [ ] Run tests and commit.
+- [x] Write manifest/skill content tests.
+- [x] Update skill instructions.
+- [x] Run tests and commit.
 
 ### Task 8: First End-to-End MVP Acceptance
 
@@ -158,11 +158,11 @@
 - Create: `scripts/mvp-smoke.ts`
 - Create: `docs/mvp-acceptance.md`
 
-- [ ] Run fake runner end-to-end from plan to done.
-- [ ] Verify `.team/` workflow, tasks, handoffs, reviews, integrations, and events exist.
-- [ ] Verify dashboard snapshot contains the completed project.
-- [ ] Run the full suite and typecheck.
-- [ ] Commit and merge to main.
+- [x] Run fake runner end-to-end from plan to done.
+- [x] Verify `.team/` workflow, tasks, handoffs, reviews, integrations, and events exist.
+- [x] Verify dashboard snapshot contains the completed project.
+- [x] Run the full suite and typecheck.
+- [x] Commit and merge to main.
 
 ### Verification
 
@@ -171,3 +171,4 @@ pnpm test
 pnpm typecheck
 pnpm tsx scripts/mvp-smoke.ts
 ```
+

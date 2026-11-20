@@ -26,3 +26,7 @@ work/
 Thumbs.db
 .vscode/
 .idea/
+
+# TypeScript accidental source-side emit
+packages/**/src/**/*.js
+packages/**/src/**/*.d.ts

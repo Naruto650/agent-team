@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "bin": {
-    "agent-team": "./dist/index.js"
+    "agent-team": "./dist/src/index.js"
   },
   "scripts": {
     "build": "tsc -b"
