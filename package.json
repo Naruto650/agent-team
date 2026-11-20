@@ -9,7 +9,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc --build",
     "lint": "eslint .",
-    "sim": "tsx scripts/run-phase-0-sim.ts"
+    "sim": "tsx scripts/run-phase-0-sim.ts",
+    "spike:project-guard": "tsx scripts/spike-thread-project.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
