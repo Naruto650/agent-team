@@ -93,3 +93,25 @@ describe('SSE stream', () => {
   });
 });
 
+
+describe('snapshot API', () => {
+  it('returns a workflow snapshot when authorized', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'agent-team-snapshot-'));
+    const log = new EventLog(join(dir, 'events.jsonl'));
+    const server = await startEventServer({
+      eventLog: log,
+      token: 'secret',
+      snapshotProvider: () => ({ workflow: { id: 'WF-1', status: 'running' }, tasks: [] }),
+    });
+
+    try {
+      const response = await fetch(`${server.url}/snapshot?workflowId=WF-1`, {
+        headers: { authorization: 'Bearer secret' },
+      });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({ snapshot: { workflow: { id: 'WF-1' } } });
+    } finally {
+      await server.close();
+    }
+  });
+});
