@@ -14,10 +14,15 @@ Agent Team starts only after an explicit user request, such as selecting the Age
 ## Required workflow
 
 1. Collect all blocking requirements before planning.
-2. Present a plan and wait for explicit user approval.
-3. After approval, execute without ordinary progress questions.
-4. Route team questions to the department, then the commander.
-5. Ask the user only for high-risk, irreversible, or scope-changing decisions.
+2. Write the confirmed plan to a JSON file.
+3. Present one plan confirmation card and wait for explicit user approval.
+4. Initialize the project with `agent-team init --root <project-root>`.
+5. Create the workflow with `agent-team plan --root <project-root> --file <plan.json>`.
+6. Approve it with `agent-team approve --root <project-root>`.
+7. Execute with `agent-team run --root <project-root> --runner codex`.
+8. Report only exceptions, completion, and final delivery.
+
+After approval, do not ask ordinary progress questions. Route team questions to the department, then the commander. Ask the user only for high-risk, irreversible, or scope-changing decisions.
 
 ## ProjectGuard
 
@@ -32,13 +37,19 @@ Every child thread must be verified against the active project.
 
 ## Evidence
 
-Every team task must produce:
+Every team task must produce changed files, commands and results, test/build evidence, decisions, risks, and a handoff. Do not mark a task complete without a log and evidence.
 
-- Changed files
-- Commands and results
-- Test/build evidence
-- Decisions
-- Risks
-- A handoff for the department
+## Commands
 
-Do not mark a task complete without a log and evidence.
+```bash
+agent-team init --root <project-root>
+agent-team plan --root <project-root> --file <plan.json>
+agent-team approve --root <project-root>
+agent-team run --root <project-root> --runner fake
+agent-team run --root <project-root> --runner codex
+agent-team status --root <project-root>
+agent-team dashboard --root <project-root>
+agent-team verify --root <project-root>
+```
+
+See `reference.md` for the plan JSON shape and runtime notes.
