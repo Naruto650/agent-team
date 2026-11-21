@@ -4,52 +4,57 @@
 
 ## Platform
 
-web
+web + huawei-cloud-agentarts
 
 ## Stack
 
-delegated: existing static HTML/CSS/JavaScript dashboard served by the local Agent Team core
+Huawei Cloud AgentArts, AgentArts runtime APIs, MCP/Skills, TypeScript governance service, static HTML/CSS/JavaScript Mission Control dashboard
 
 ## Users
 
-- Developers and operators using Codex or ZCode to run project-local agent team workflows.
-- They need to see what the team is doing without reading every conversation or log file.
+- Students and small software teams delivering a real project with multiple specialized agents.
+- Non-technical users who can describe a software outcome but cannot coordinate several agent conversations.
+- Competition judges and reviewers who need to verify that the agents actually run on AgentArts and that the delivery process is reproducible.
 
 ## Purpose
 
-Agent Team turns one agent conversation into an explicit organization of command, departments, and teams. The dashboard's job is to make that organization and its live execution visible.
+Agent Team turns AgentArts agents into an explicit software delivery organization. AgentArts builds, orchestrates and runs the agents; Agent Team governs the project, enforces cross-team contracts, records construction evidence, runs three reviews and two integrations, and makes the entire process visible through Mission Control.
 
 ## Core Workflow
 
-1. The user starts a project workflow and approves the plan.
-2. The commander dispatches departments and teams.
-3. Teams execute with task packets and produce handoffs.
-4. The dashboard shows tasks, current status, events, reviews, and integrations.
-5. The commander delivers the final project.
+1. The user starts a project and answers a one-pass requirement interview.
+2. The commander produces a plan and receives one approval.
+3. The commander adaptively dispatches the required departments and teams through AgentArts.
+4. Teams execute within explicit write scopes and shared consistency contracts.
+5. Every team self-checks; every department reviews and integrates; the commander performs the final integration and review.
+6. AgentArts trace metadata and Agent Team construction records are linked into the final delivery evidence.
 
 ## Mechanisms
 
-- A live organization tree from commander to departments to teams.
-- A task board grouped by execution state.
-- A real-time event stream from the workflow event log.
-- Two integration checkpoints and three review gates.
-- Read-only task inspection with scope, acceptance, handoff, and evidence.
+- A three-level organization: commander, department, team.
+- Adaptive activation instead of dispatching every department on every project.
+- AgentArts-hosted agents, workflows, MCP tools, Skills, knowledge and runtime traces.
+- A governance state machine for task packets, rework, reviews and integrations.
+- Cross-team design tokens, API schemas, data contracts and dependency rules.
+- Evidence-first handoffs and an append-only event log.
+- An optional read-only Mission Control dashboard with live status.
 
 ## Constraints
 
-- Local-first and read-only in the current version.
-- The dashboard is optional; the plugin and CLI must work without it.
-- No external assets or remote services are required for the dashboard shell.
-- No hidden reasoning or secrets are displayed.
-- The interface must remain usable on a small laptop and at narrow widths.
+- Core agents must be built, orchestrated and deployed on AgentArts.
+- The dashboard may be an external web application and must remain optional.
+- No API keys, hidden reasoning or sensitive data in logs, events or UI.
+- Every claimed effect must be reproducible from submitted code and deployment instructions.
+- Competition materials must not present unverified cash prizes or unverified platform capabilities.
+- The product must distinguish itself from AgentArts native orchestration through project-level governance and evidence, not by duplicating platform infrastructure.
 
 ## Success
 
-A user can open the dashboard and answer, within seconds:
+A user can start one project, approve one plan, and then observe AgentArts agents complete a software delivery with:
 
-- What project is running?
-- Which departments and teams are active?
-- What is each team working on?
-- What has completed, failed, or is blocked?
-- Which review and integration gates have passed?
-- What happened most recently?
+- visible department and team assignments;
+- explicit task scopes and acceptance criteria;
+- three passed reviews and two completed integrations;
+- traceable AgentArts runtime evidence;
+- a working final artifact;
+- a reproducible evaluation showing quality and efficiency against a single-agent baseline.

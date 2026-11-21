@@ -1,0 +1,6 @@
+{
+  "baseUrl": "https://<agentarts-endpoint>",
+  "invocationPath": "/v1/agents/<agent-id>/invocations",
+  "apiKeyEnv": "AGENTARTS_API_KEY",
+  "timeoutMs": 120000
+}

@@ -1,54 +1,81 @@
 # Agent Team
 
-Agent Team is a Codex plugin and local orchestration core that turns one Codex session into an explicit, project-local team workflow.
+Agent Team is a competition-oriented, multi-agent software project governance platform built for **Huawei ICT Competition, Innovation Track, Topic 2: Agent design and applications on Huawei Cloud AgentArts**.
 
-## Phase 0 status
+The product does not replace AgentArts. It organizes AgentArts agents into a three-level delivery team and adds the project layer that a real software delivery needs:
 
-The repository currently contains:
+- commander → department → team organization;
+- adaptive department and team dispatch;
+- explicit task packets and write scopes;
+- shared design, API and dependency contracts;
+- three review gates and two integration gates;
+- construction records, decisions, risks and evidence;
+- AgentArts runtime and trace links;
+- an optional Mission Control dashboard.
 
-- Shared domain schemas.
-- ProjectGuard verification.
-- Append-only JSONL event log.
-- Local event server with SSE.
-- Codex app-server adapter spike.
-- Codex plugin skeleton and Skill.
-- Minimal read-only dashboard.
-- Fake two-integration, three-review workflow.
+## Canonical documents
+
+- [Product plan](docs/策划案.md)
+- [Official competition rules snapshot](docs/competition/official-rules.md)
+- [AgentArts architecture](docs/competition/agentarts-architecture.md)
+- [Execution roadmap](docs/competition/roadmap.md)
+- [Submission checklist](docs/competition/submission-checklist.md)
+- [Demo and evaluation plan](docs/competition/demo-and-evaluation.md)
+- [Competition implementation plan](docs/superpowers/plans/2026-11-21-agentarts-competition.md)
+
+## Product boundary
+
+```text
+Mission Control Web
+        ↓
+Agent Team Governance Service
+        ↓ AgentArts API
+AgentArts Agents / Workflows / MCP / Skills / Models
+        ↓
+AgentOps traces + Agent Team evidence log
+```
+
+AgentArts is responsible for:
+
+- agent construction and configuration;
+- single-agent, workflow and multi-agent orchestration;
+- runtime hosting and invocation;
+- models, tools, knowledge, memory and MCP/Skills;
+- AgentOps logs, traces and evaluation.
+
+Agent Team is responsible for:
+
+- project lifecycle and approval;
+- task packets and adaptive dispatch;
+- cross-team consistency contracts;
+- review, rework and integration;
+- construction records and evidence;
+- Mission Control visualization;
+- final acceptance and delivery.
+
+## Repository status
+
+The repository currently contains a working project-governance baseline and a polished Mission Control dashboard. The existing Codex and ZCode runners are retained as **legacy/local development adapters** and historical acceptance evidence.
+
+The AgentArts adapter is the mainline integration target. Do not claim a live AgentArts deployment until:
+
+1. an AgentArts endpoint has been configured;
+2. a real agent invocation succeeds;
+3. the runtime or trace identifier is persisted;
+4. the result is visible in the evidence log and dashboard.
 
 ## Commands
 
-```bash
+```powershell
 pnpm install
 pnpm test
 pnpm typecheck
-pnpm tsx scripts/run-phase-0-sim.ts
-```
-
-## ProjectGuard spike
-
-```bash
-CODEX_PROJECT_ID=<project-id> \
-CODEX_PROJECT_ROOT="F:/codex project/team" \
-pnpm tsx scripts/spike-thread-project.ts
-```
-
-## Dashboard
-
-The event server can serve the optional read-only dashboard when `dashboardDir` points to `apps/dashboard`.
-
-## Principles
-
-- Plugin required, dashboard optional.
-- Explicit activation only.
-- Project-local state.
-- One approval, then autonomous execution.
-- Every task requires logs and evidence.
-- High-risk actions stop for user approval.
-
-## MVP workflow
-
-```bash
 pnpm build
+```
+
+Legacy/local workflow commands:
+
+```powershell
 pnpm agent-team init --root <project-root>
 pnpm agent-team plan --root <project-root> --file examples/personal-site/plan.json
 pnpm agent-team approve --root <project-root>
@@ -58,28 +85,36 @@ pnpm agent-team verify --root <project-root>
 pnpm agent-team dashboard --root <project-root>
 ```
 
-`--runner codex` is implemented through Codex App Server. It requires `CODEX_PROJECT_ID` and a working Codex runtime. `--runner fake` is deterministic for acceptance tests.
+The AgentArts runner and configuration contract are specified in:
 
-## ZCode runner
+- [AgentArts protocol](docs/protocol/agentarts.md)
 
-```powershell
-$env:ZCODE_EXE = 'D:\Users\<user>\AppData\Local\Programs\ZCode\ZCode.exe'
-$env:ZCODE_CJS = 'D:\Users\<user>\AppData\Local\Programs\ZCode\resources\glm\zcode.cjs'
-pnpm agent-team run --root <project-root> --runner zcode
-```
-
-ZCode requires a working ZCode provider configuration. The CLI is launched with `ELECTRON_RUN_AS_NODE=1` and `--json`.
-
-## Install the ZCode plugin
-
-The repository includes a local ZCode marketplace:
+Configure a project-local AgentArts endpoint:
 
 ```powershell
-$env:ZCODE_EXE = 'D:\Users\<user>\AppData\Local\Programs\ZCode\ZCode.exe'
-$env:ZCODE_CJS = 'D:\Users\<user>\AppData\Local\Programs\ZCode\resources\glm\zcode.cjs'
-$env:ELECTRON_RUN_AS_NODE = '1'
-& $env:ZCODE_EXE $env:ZCODE_CJS plugins marketplace add '<repo>\zcode-marketplace' --scope user
-& $env:ZCODE_EXE $env:ZCODE_CJS plugins install agent-team@agent-team-local --scope user
+Copy-Item docs/agentarts/config.example.json agentarts.json
+$env:AGENTARTS_API_KEY = '<your-key>'
+pnpm agent-team agentarts check --root <project-root>
+pnpm agent-team run --root <project-root> --runner agentarts
 ```
 
-The plugin is installed as `agent-team@agent-team-local` and the skill appears as `agent-team:agent-team`.
+The API key is read from the environment variable named by `apiKeyEnv`; it is never stored in `agentarts.json`.
+
+## Principles
+
+- AgentArts carries the agents; Agent Team carries the project.
+- Explicit activation only.
+- One requirement interview and one plan approval.
+- Every task has a write scope, acceptance criteria and evidence.
+- Three reviews and two integrations cannot be skipped.
+- The dashboard is optional and read-only in this version.
+- No API keys, hidden reasoning or sensitive data in logs or UI.
+- No unverified competition claims in materials or demos.
+
+## Historical context
+
+`docs/策划案-v0.1.md` records the earlier Codex/ZCode plugin phase. See also:
+
+- [Phase 0 report](docs/phase-0-report.md)
+- [MVP acceptance](docs/mvp-acceptance.md)
+- [ZCode acceptance](docs/zcode-acceptance.md)

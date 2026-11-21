@@ -35,3 +35,23 @@ A review failure routes to the owning team, department, contract owner, or integ
 ## Autonomy
 
 After plan approval, the workflow continues unless a stop condition is met. Stop conditions include destructive operations, secrets, external publishing, scope changes, unapproved technology changes, and repeated unrecoverable failures.
+## AgentArts execution mapping
+
+Each executable task is dispatched through an AgentArts agent or workflow.
+
+```text
+TaskPacket
+  -> Agent Team governance service
+  -> AgentArts invocation
+  -> normalized AgentResult
+  -> handoff + trace evidence
+  -> review/integration gate
+```
+
+Rules:
+
+- An AgentArts invocation failure does not count as task completion.
+- A task may only advance after its handoff contains evidence.
+- Team, department and final reviews are separate records.
+- Department and project integrations are separate records.
+- Trace identifiers are evidence, not substitutes for acceptance checks.

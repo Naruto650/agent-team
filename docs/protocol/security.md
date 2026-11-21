@@ -33,3 +33,12 @@ Repair is allowed only through the metadata update path. If repair fails, the wo
 - Do not log hidden model reasoning.
 - Redact keys, credentials, and sensitive paths.
 - Keep evidence file references instead of embedding large outputs.
+
+## AgentArts
+
+- API keys are read from environment variables or a secure local secret store.
+- AgentArts endpoints and agent IDs may be logged, but authorization headers may not.
+- Trace IDs, runtime IDs and agent IDs may be retained as evidence.
+- Raw hidden reasoning and full model responses containing sensitive data must not be persisted.
+- Cloud and local execution must use the same project isolation and write-scope rules.
+- A failed AgentArts invocation may not advance a review or integration gate.
