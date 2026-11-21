@@ -69,3 +69,17 @@ pnpm agent-team run --root <project-root> --runner zcode
 ```
 
 ZCode requires a working ZCode provider configuration. The CLI is launched with `ELECTRON_RUN_AS_NODE=1` and `--json`.
+
+## Install the ZCode plugin
+
+The repository includes a local ZCode marketplace:
+
+```powershell
+$env:ZCODE_EXE = 'D:\Users\<user>\AppData\Local\Programs\ZCode\ZCode.exe'
+$env:ZCODE_CJS = 'D:\Users\<user>\AppData\Local\Programs\ZCode\resources\glm\zcode.cjs'
+$env:ELECTRON_RUN_AS_NODE = '1'
+& $env:ZCODE_EXE $env:ZCODE_CJS plugins marketplace add '<repo>\zcode-marketplace' --scope user
+& $env:ZCODE_EXE $env:ZCODE_CJS plugins install agent-team@agent-team-local --scope user
+```
+
+The plugin is installed as `agent-team@agent-team-local` and the skill appears as `agent-team:agent-team`.

@@ -28,3 +28,18 @@ pnpm agent-team run --root <project-root> --runner zcode
 - ZCode requires a working built-in provider configuration and login.
 - The `ZCODE_CJS` and `ZCODE_EXE` values are environment-specific.
 
+
+## Plugin installation
+
+The ZCode plugin was installed from the local marketplace and recognized by ZCode:
+
+```text
+agent-team@agent-team-local [enabled]
+skills: 1
+```
+
+The skill was listed as:
+
+```text
+agent-team:agent-team
+```

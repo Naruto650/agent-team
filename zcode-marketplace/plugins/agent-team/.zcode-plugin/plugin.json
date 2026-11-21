@@ -1,0 +1,10 @@
+{
+  "name": "agent-team",
+  "version": "0.1.0",
+  "description": "Explicit Agent Team workflows with project-local orchestration and ZCode execution.",
+  "author": {
+    "name": "Agent Team"
+  },
+  "license": "MIT",
+  "skills": "skills"
+}
