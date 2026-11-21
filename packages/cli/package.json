@@ -13,6 +13,7 @@
     "@agent-team/agent-runner": "workspace:*",
     "@agent-team/codex-adapter": "workspace:*",
     "@agent-team/core": "workspace:*",
-    "@agent-team/zcode-adapter": "workspace:*"
+    "@agent-team/zcode-adapter": "workspace:*",
+    "@agent-team/agentarts-adapter": "workspace:*"
   }
 }

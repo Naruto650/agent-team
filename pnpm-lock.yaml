@@ -28,11 +28,20 @@ importers:
 
   packages/agent-runner: {}
 
+  packages/agentarts-adapter:
+    dependencies:
+      '@agent-team/agent-runner':
+        specifier: workspace:*
+        version: link:../agent-runner
+
   packages/cli:
     dependencies:
       '@agent-team/agent-runner':
         specifier: workspace:*
         version: link:../agent-runner
+      '@agent-team/agentarts-adapter':
+        specifier: workspace:*
+        version: link:../agentarts-adapter
       '@agent-team/codex-adapter':
         specifier: workspace:*
         version: link:../codex-adapter

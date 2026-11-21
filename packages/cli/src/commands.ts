@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { FakeAgentRunner, type AgentRunner } from '@agent-team/agent-runner';
 import { AppServerClient, CodexTurnRunner } from '@agent-team/codex-adapter';
 import { ZCodeCliRunner } from '@agent-team/zcode-adapter';
+import { AgentArtsRunner, readAgentArtsConfig } from '@agent-team/agentarts-adapter';
 import { EventLog, JsonProjectStore, WorkflowService, startEventServer } from '@agent-team/core';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
@@ -90,6 +91,12 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
           client = new AppServerClient({ command: 'codex', args: ['app-server', '--listen', 'stdio://'] });
           await client.start();
           runner = new CodexTurnRunner(client);
+        } else if (runnerName === 'agentarts') {
+          const config = await readAgentArtsConfig(root);
+          if (!process.env[config.apiKeyEnv]) {
+            throw new Error(`${config.apiKeyEnv} is required for the agentarts runner`);
+          }
+          runner = new AgentArtsRunner(config);
         } else if (runnerName === 'zcode') {
           const exe = process.env.ZCODE_EXE;
           const cjs = process.env.ZCODE_CJS;
@@ -123,6 +130,7 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
               evidence: result.evidence,
               decisions: result.decisions,
               risks: result.risks,
+              ...(result.agentArts ? { agentArts: result.agentArts } : {}),
             });
             await service.recordReview('team', task.id, 'passed', 'team self-check');
           }
@@ -146,6 +154,14 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
             ]);
           }
         }
+      }
+      case 'agentarts': {
+        if (args[0] !== 'check') throw new Error('unknown agentarts command');
+        const config = await readAgentArtsConfig(root);
+        const apiKey = process.env[config.apiKeyEnv];
+        if (!apiKey) throw new Error(`${config.apiKeyEnv} is required`);
+        io.write(`AgentArts config valid for ${config.baseUrl}${config.invocationPath}`);
+        return 0;
       }
       case 'status': {
         const state = await service.read();

@@ -41,4 +41,70 @@ describe('agent-team CLI', () => {
     expect(state.tasks[0].status).toBe('completed');
     expect(output.join('\n')).toContain('workflow done');
   });
+
+  it('validates AgentArts configuration without exposing the API key', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'agent-team-agentarts-'));
+    await writeFile(join(root, 'agentarts.json'), JSON.stringify({
+      baseUrl: 'https://agentarts.example.com',
+      invocationPath: '/v1/agents/agent-1/invocations',
+      apiKeyEnv: 'AGENTARTS_API_KEY',
+      timeoutMs: 120000,
+    }), 'utf8');
+    const output: string[] = [];
+    const io = { cwd: root, write: (value: string) => output.push(value) };
+    const previous = process.env.AGENTARTS_API_KEY;
+
+    try {
+      delete process.env.AGENTARTS_API_KEY;
+      expect(await runCli(['agentarts', 'check', '--root', root], io)).toBe(1);
+      expect(output.join('\n')).toContain('AGENTARTS_API_KEY');
+
+      process.env.AGENTARTS_API_KEY = 'secret-key';
+      output.length = 0;
+      expect(await runCli(['agentarts', 'check', '--root', root], io)).toBe(0);
+      expect(output.join('\n')).toContain('AgentArts config valid');
+      expect(output.join('\n')).not.toContain('secret-key');
+    } finally {
+      if (previous === undefined) delete process.env.AGENTARTS_API_KEY;
+      else process.env.AGENTARTS_API_KEY = previous;
+    }
+  });
+
+  it('preserves AgentArts trace metadata from a runner', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'agent-team-agentarts-run-'));
+    const planPath = join(root, 'plan.json');
+    await writeFile(planPath, JSON.stringify(plan), 'utf8');
+    const output: string[] = [];
+    const io = { cwd: root, write: (value: string) => output.push(value) };
+    const runner = {
+      async runTask(task: { taskId: string }) {
+        return {
+          taskId: task.taskId,
+          status: 'completed' as const,
+          summary: 'implemented',
+          changedFiles: ['src/index.ts'],
+          evidence: ['test:build'],
+          decisions: [],
+          risks: [],
+          agentArts: {
+            agentId: 'agent-1',
+            runtimeId: 'runtime-1',
+            traceId: 'trace-cli',
+            model: 'model-1',
+          },
+        };
+      },
+    };
+
+    expect(await runCli(['init', '--root', root], io)).toBe(0);
+    expect(await runCli(['plan', '--root', root, '--file', planPath], io)).toBe(0);
+    expect(await runCli(['approve', '--root', root], io)).toBe(0);
+    expect(await runCli(['run', '--root', root, '--runner', 'custom'], { ...io, runner })).toBe(0);
+
+    const events = (await readFile(join(root, '.team', 'events.jsonl'), 'utf8'))
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line));
+    expect(events.some((event) => event.type === 'agentarts.run.completed' && event.payload.traceId === 'trace-cli')).toBe(true);
+  });
 });

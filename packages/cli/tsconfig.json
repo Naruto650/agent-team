@@ -21,6 +21,9 @@
     },
     {
       "path": "../zcode-adapter"
+    },
+    {
+      "path": "../agentarts-adapter"
     }
   ]
 }

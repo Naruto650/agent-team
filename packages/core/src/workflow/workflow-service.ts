@@ -84,6 +84,15 @@ export class WorkflowService {
 
     await this.store.writeWorkflow(workflow);
     await this.emit(workflow, 'task.completed', { taskId, status: handoff.status });
+    if (handoff.agentArts) {
+      await this.emit(workflow, 'agentarts.run.completed', {
+        taskId,
+        agentId: handoff.agentArts.agentId,
+        runtimeId: handoff.agentArts.runtimeId,
+        traceId: handoff.agentArts.traceId,
+        model: handoff.agentArts.model,
+      });
+    }
     return workflow;
   }
 

@@ -47,6 +47,13 @@ export const HandoffSchema = z.object({
   decisions: z.array(z.string()),
   risks: z.array(z.string()),
   next: z.string().min(1),
+  agentArts: z.object({
+    agentId: z.string().optional(),
+    runtimeId: z.string().optional(),
+    traceId: z.string().optional(),
+    model: z.string().optional(),
+    usage: z.record(z.string(), z.number()).optional(),
+  }).optional(),
 });
 
 export const WorkflowEventSchema = z.object({

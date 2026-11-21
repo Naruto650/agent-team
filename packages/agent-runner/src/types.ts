@@ -7,6 +7,14 @@ export interface AgentTask {
   acceptance: string[];
 }
 
+export interface AgentExecutionMetadata {
+  agentId?: string;
+  runtimeId?: string;
+  traceId?: string;
+  model?: string;
+  usage?: Record<string, number>;
+}
+
 export interface AgentResult {
   taskId: string;
   status: 'completed' | 'failed' | 'blocked';
@@ -16,6 +24,7 @@ export interface AgentResult {
   decisions: string[];
   risks: string[];
   threadId?: string;
+  agentArts?: AgentExecutionMetadata;
 }
 
 export interface AgentRunner {

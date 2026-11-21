@@ -1,3 +1,11 @@
+export interface AgentExecutionMetadata {
+  agentId?: string;
+  runtimeId?: string;
+  traceId?: string;
+  model?: string;
+  usage?: Record<string, number>;
+}
+
 export type WorkflowStatus =
   | 'draft'
   | 'planning'
@@ -31,6 +39,7 @@ export interface TaskHandoff {
   evidence: string[];
   decisions: string[];
   risks: string[];
+  agentArts?: AgentExecutionMetadata;
 }
 
 export interface WorkflowPlan {

@@ -76,4 +76,31 @@ describe('WorkflowService', () => {
     expect(saved?.tasks[0]?.status).toBe('completed');
     expect(saved?.tasks[0]?.handoff?.summary).toBe('done');
   });
+
+  it('records AgentArts execution metadata and emits a trace event', async () => {
+    const { service, store } = await makeService();
+    await service.createWorkflow('Build a personal site', plan);
+    await service.approveWorkflow();
+    await service.completeTask('T-1', {
+      taskId: 'T-1',
+      status: 'completed',
+      summary: 'done',
+      changedFiles: ['src/index.ts'],
+      evidence: ['test:build'],
+      decisions: [],
+      risks: [],
+      agentArts: {
+        agentId: 'agent-1',
+        runtimeId: 'runtime-1',
+        traceId: 'trace-1',
+        model: 'model-1',
+        usage: { inputTokens: 10, outputTokens: 20 },
+      },
+    });
+
+    const saved = await store.readWorkflow();
+    expect(saved?.tasks[0]?.handoff?.agentArts?.traceId).toBe('trace-1');
+    const events = await store.readEvents();
+    expect(events.some((event) => event.type === 'agentarts.run.completed' && event.payload.traceId === 'trace-1')).toBe(true);
+  });
 });
