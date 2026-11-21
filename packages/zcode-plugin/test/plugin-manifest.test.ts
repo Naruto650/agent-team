@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
@@ -29,5 +29,13 @@ describe('zcode marketplace manifest', () => {
     expect(manifest.plugins).toContainEqual(
       expect.objectContaining({ name: 'agent-team', source: './plugins/agent-team' }),
     );
+  });
+});
+
+describe('bundled zcode cli', () => {
+  it('contains a runnable bundled CLI', async () => {
+    const path = fileURLToPath(new URL('../bin/agent-team.mjs', import.meta.url));
+    expect((await stat(path)).size).toBeGreaterThan(10_000);
+    expect(await readFile(path, 'utf8')).toContain('workflow done');
   });
 });

@@ -1,57 +1,43 @@
-# Agent Team Skill Reference
+# Agent Team ZCode Reference
 
 ## Plan JSON
 
 ```json
 {
-  "goal": "Build a personal introduction website",
+  "goal": "Build a personal website",
   "plan": {
     "title": "Personal Site",
-    "summary": "Build a three-page personal site",
+    "summary": "Build a three-page site",
     "departments": [
-      { "id": "engineering", "name": "工程部", "tasks": ["T-1", "T-2"] },
-      { "id": "design", "name": "美化部", "tasks": ["T-3"] }
+      { "id": "engineering", "name": "工程部", "tasks": ["T-1"] }
     ],
     "tasks": [
       {
         "id": "T-1",
         "department": "engineering",
         "team": "页面队",
-        "goal": "Implement the homepage",
-        "prompt": "Implement the homepage using the agreed design tokens.",
+        "goal": "Build the homepage",
+        "prompt": "Build the homepage using the project design tokens.",
         "writeScope": ["src/pages/home/**"],
         "acceptance": ["build passes", "responsive"],
         "status": "pending"
       }
-    ],
-    "assumptions": [],
-    "acceptance": ["The site builds and runs locally"]
+    ]
   }
 }
 ```
 
-## Runtime notes
-
-- `--runner fake` is deterministic and safe for tests.
-- `--runner codex` requires `CODEX_PROJECT_ID`.
-- The plugin is the required entry point; the dashboard is optional.
-- Use `agent-team status` when the user asks for progress.
-- Use `agent-team dashboard` only when the user wants visual monitoring.
-- Never ask the user to approve individual tasks after the plan is approved.
-
 ## ZCode runner
 
-Set these variables before running:
+Set:
 
 ```powershell
 $env:ZCODE_EXE = 'D:\Users\<user>\AppData\Local\Programs\ZCode\ZCode.exe'
 $env:ZCODE_CJS = 'D:\Users\<user>\AppData\Local\Programs\ZCode\resources\glm\zcode.cjs'
 ```
 
-Then run:
+The bundled CLI uses `ELECTRON_RUN_AS_NODE=1` internally and parses ZCode's `--json` response.
 
-```bash
-agent-team run --root <project-root> --runner zcode
-```
+## Dashboard
 
-ZCode is invoked with `ELECTRON_RUN_AS_NODE=1` and its one-shot JSON CLI. The adapter parses `sessionId`, `turnId`, `response`, and token usage.
+The dashboard is optional. Use the bundled CLI's `dashboard` command when the user asks for monitoring.

@@ -43,3 +43,19 @@ The skill was listed as:
 ```text
 agent-team:agent-team
 ```
+
+## Installed plugin bundle acceptance
+
+The installed plugin at version `0.1.1` includes its own bundled CLI at:
+
+```text
+bin/agent-team.mjs
+```
+
+A workflow was run using the installed plugin bundle directly, without relying on the repository's `pnpm agent-team` script:
+
+```text
+workflow done WF-0001
+workflow verified
+plugin-zcode.txt: Installed ZCode plugin OK
+```
