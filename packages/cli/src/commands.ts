@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { FakeAgentRunner, type AgentRunner } from '@agent-team/agent-runner';
 import { AppServerClient, CodexTurnRunner } from '@agent-team/codex-adapter';
+import { ZCodeCliRunner } from '@agent-team/zcode-adapter';
 import { EventLog, JsonProjectStore, WorkflowService, startEventServer } from '@agent-team/core';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
@@ -68,6 +69,13 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
           client = new AppServerClient({ command: 'codex', args: ['app-server', '--listen', 'stdio://'] });
           await client.start();
           runner = new CodexTurnRunner(client);
+        } else if (runnerName === 'zcode') {
+          const exe = process.env.ZCODE_EXE;
+          const cjs = process.env.ZCODE_CJS;
+          if (!exe || !cjs) {
+            throw new Error('ZCODE_EXE and ZCODE_CJS are required for the zcode runner');
+          }
+          runner = new ZCodeCliRunner({ exe, cjs });
         } else {
           throw new Error(`unknown runner: ${runnerName}`);
         }
@@ -138,5 +146,6 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
     return 1;
   }
 }
+
 
 

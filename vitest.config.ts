@@ -10,6 +10,7 @@ export default defineConfig({
       '@agent-team/agent-runner': `${root}packages/agent-runner/src/index.ts`,
       '@agent-team/codex-adapter': `${root}packages/codex-adapter/src/index.ts`,
       '@agent-team/shared': `${root}packages/shared/src/index.ts`,
+      '@agent-team/zcode-adapter': `${root}packages/zcode-adapter/src/index.ts`,
     },
   },
   test: {
@@ -21,3 +22,5 @@ export default defineConfig({
     passWithNoTests: true
   }
 });
+
+

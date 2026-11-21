@@ -59,3 +59,13 @@ pnpm agent-team dashboard --root <project-root>
 ```
 
 `--runner codex` is implemented through Codex App Server. It requires `CODEX_PROJECT_ID` and a working Codex runtime. `--runner fake` is deterministic for acceptance tests.
+
+## ZCode runner
+
+```powershell
+$env:ZCODE_EXE = 'D:\Users\<user>\AppData\Local\Programs\ZCode\ZCode.exe'
+$env:ZCODE_CJS = 'D:\Users\<user>\AppData\Local\Programs\ZCode\resources\glm\zcode.cjs'
+pnpm agent-team run --root <project-root> --runner zcode
+```
+
+ZCode requires a working ZCode provider configuration. The CLI is launched with `ELECTRON_RUN_AS_NODE=1` and `--json`.

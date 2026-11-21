@@ -22,6 +22,8 @@ describe('plugin manifest', () => {
     expect(skill).toContain('ProjectGuard');
     expect(skill).toContain('agent-team init');
     expect(skill).toContain('agent-team run');
+    expect(skill).toContain('--runner zcode');
   });
 });
+
 
