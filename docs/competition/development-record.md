@@ -6,10 +6,10 @@
 
 - 仓库：https://github.com/Naruto650/agent-team.git
 - 分支：main
-- 当前提交：`9f35b4bc7fb24609010175e2a8e922bc21701fe1`
-- 当前短提交：`9f35b4b`
-- 当前标签：competition-agentarts-baseline-2026-11-21
-- 生成时间：2026-11-21 15:32:23 +08:00
+- 当前提交：`70a43b76ac4922641ebc27b89bdc96861e8dcfb9`
+- 当前短提交：`70a43b7`
+- 当前标签：无（提交后可添加比赛检查点标签）
+- 生成时间：2026-11-21 15:43:49 +08:00
 
 ## 记录规则
 
@@ -59,6 +59,8 @@
 | `ff060ef` | 2026-11-21T15:18:24+08:00 | docs: convert project plan to AgentArts competition edition |
 | `4cfba7e` | 2026-11-21T15:18:34+08:00 | feat: add AgentArts runner adapter and trace evidence |
 | `9f35b4b` | 2026-11-21T15:25:06+08:00 | docs: add auditable development record |
+| `26efcd6` | 2026-11-21T15:32:49+08:00 | docs: consolidate competition rules into canonical policy |
+| `70a43b7` | 2026-11-21T15:43:48+08:00 | docs: add multilingual README entry points |
 
 ## 关联证据
 
