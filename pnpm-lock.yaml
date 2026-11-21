@@ -36,6 +36,9 @@ importers:
       '@agent-team/core':
         specifier: workspace:*
         version: link:../core
+      '@agent-team/zcode-adapter':
+        specifier: workspace:*
+        version: link:../zcode-adapter
 
   packages/codex-adapter:
     dependencies:

@@ -38,3 +38,20 @@
 - Use `agent-team status` when the user asks for progress.
 - Use `agent-team dashboard` only when the user wants visual monitoring.
 - Never ask the user to approve individual tasks after the plan is approved.
+
+## ZCode runner
+
+Set these variables before running:
+
+```powershell
+$env:ZCODE_EXE = 'D:\Users\<user>\AppData\Local\Programs\ZCode\ZCode.exe'
+$env:ZCODE_CJS = 'D:\Users\<user>\AppData\Local\Programs\ZCode\resources\glm\zcode.cjs'
+```
+
+Then run:
+
+```bash
+agent-team run --root <project-root> --runner zcode
+```
+
+ZCode is invoked with `ELECTRON_RUN_AS_NODE=1` and its one-shot JSON CLI. The adapter parses `sessionId`, `turnId`, `response`, and token usage.
