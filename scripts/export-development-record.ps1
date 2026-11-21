@@ -62,7 +62,7 @@ $($rows -join "`n")
 
 ## 关联证据
 
-- [官方比赛规则快照](official-rules.md)
+- [比赛规则与执行总纲](COMPETITION_RULES.md)
 - [执行路线](roadmap.md)
 - [参赛材料清单](submission-checklist.md)
 - [Demo 与效果评估](demo-and-evaluation.md)

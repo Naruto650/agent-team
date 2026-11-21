@@ -6,10 +6,10 @@
 
 - 仓库：https://github.com/Naruto650/agent-team.git
 - 分支：main
-- 当前提交：`4cfba7efe1171fc801f74ecd961211cb9958d50d`
-- 当前短提交：`4cfba7e`
-- 当前标签：无（提交后可添加比赛检查点标签）
-- 生成时间：2026-11-21 15:24:27 +08:00
+- 当前提交：`9f35b4bc7fb24609010175e2a8e922bc21701fe1`
+- 当前短提交：`9f35b4b`
+- 当前标签：competition-agentarts-baseline-2026-11-21
+- 生成时间：2026-11-21 15:32:23 +08:00
 
 ## 记录规则
 
@@ -58,10 +58,11 @@
 | `04a9508` | 2026-11-21T14:20:01+08:00 | feat: add mission control dashboard |
 | `ff060ef` | 2026-11-21T15:18:24+08:00 | docs: convert project plan to AgentArts competition edition |
 | `4cfba7e` | 2026-11-21T15:18:34+08:00 | feat: add AgentArts runner adapter and trace evidence |
+| `9f35b4b` | 2026-11-21T15:25:06+08:00 | docs: add auditable development record |
 
 ## 关联证据
 
-- [官方比赛规则快照](official-rules.md)
+- [比赛规则与执行总纲](COMPETITION_RULES.md)
 - [执行路线](roadmap.md)
 - [参赛材料清单](submission-checklist.md)
 - [Demo 与效果评估](demo-and-evaluation.md)

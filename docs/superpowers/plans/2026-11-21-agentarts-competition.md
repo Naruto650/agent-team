@@ -28,7 +28,7 @@
 ### Task 1: Establish the competition specification
 
 **Files:**
-- Create: `docs/competition/official-rules.md`
+- Create: `docs/competition/COMPETITION_RULES.md`
 - Create: `docs/competition/roadmap.md`
 - Create: `docs/competition/submission-checklist.md`
 
