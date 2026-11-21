@@ -1,5 +1,9 @@
 # Agent Team
 
+**Languages:** [English](README.md) · [简体中文](docs/readme/README.zh-CN.md) · [繁體中文](docs/readme/README.zh-TW.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md) · [Español](docs/readme/README.es.md) · [Français](docs/readme/README.fr.md) · [Deutsch](docs/readme/README.de.md) · [Português (Brasil)](docs/readme/README.pt-BR.md) · [Русский](docs/readme/README.ru.md) · [العربية](docs/readme/README.ar.md)
+
+> Translation index: [docs/readme/README.md](docs/readme/README.md)
+
 Agent Team is a competition-oriented, multi-agent software project governance platform built for **Huawei ICT Competition, Innovation Track, Topic 2: Agent design and applications on Huawei Cloud AgentArts**.
 
 The product does not replace AgentArts. It organizes AgentArts agents into a three-level delivery team and adds the project layer that a real software delivery needs:

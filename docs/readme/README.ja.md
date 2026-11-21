@@ -1,0 +1,83 @@
+# Agent Team
+
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
+
+Agent Team は、**第11回 Huawei ICT Competition イノベーション部門・課題2「Huawei Cloud AgentArts を基盤とした Agent 設計・応用」** に向けたマルチエージェント型ソフトウェアプロジェクトガバナンス基盤です。
+
+AgentArts を置き換えるものではありません。AgentArts 上のエージェントを実際のソフトウェア納品チームとして編成し、プロジェクト管理層を追加します。
+
+- 総指揮 → 部門 → チームの3階層
+- プロジェクトに応じた部門・チームの適応型派遣
+- 明示的なタスクパケットと書き込み範囲
+- 共通の設計・API・依存関係契約
+- 3回のレビューと2回の統合
+- 作業記録、意思決定、リスク、証拠
+- AgentArts runtime と trace の紐付け
+- 任意で利用できる Mission Control ダッシュボード
+
+## 責務境界
+
+| レイヤー | 責務 |
+|---|---|
+| AgentArts | Agent の構築、編成、実行、モデル、ツール、知識、MCP/Skills、AgentOps |
+| Agent Team | プロジェクト状態管理、タスクパケット、派遣、一貫性契約、レビュー、手戻り、統合、証拠、可視化 |
+
+## 現在の状態
+
+リポジトリには実行可能なプロジェクトガバナンス基盤と Mission Control があります。Codex と ZCode runner は**過去／ローカル開発用アダプター**として保持し、AgentArts adapter を現在のメイン統合対象としています。
+
+実際の AgentArts endpoint、runtime、trace の証拠が得られるまで、オンライン展開済みとは表現しません。
+
+## クイックスタート
+
+```powershell
+pnpm install
+pnpm test
+pnpm typecheck
+pnpm build
+```
+
+ローカルワークフロー：
+
+```powershell
+pnpm agent-team init --root <project-root>
+pnpm agent-team plan --root <project-root> --file examples/personal-site/plan.json
+pnpm agent-team approve --root <project-root>
+pnpm agent-team run --root <project-root> --runner fake
+pnpm agent-team status --root <project-root>
+pnpm agent-team verify --root <project-root>
+pnpm agent-team dashboard --root <project-root>
+```
+
+AgentArts 設定：
+
+```powershell
+Copy-Item docs/agentarts/config.example.json agentarts.json
+$env:AGENTARTS_API_KEY = '<your-key>'
+pnpm agent-team agentarts check --root <project-root>
+pnpm agent-team run --root <project-root> --runner agentarts
+```
+
+API Key は `apiKeyEnv` で指定した環境変数から読み取り、`agentarts.json` には保存しません。
+
+## 主要ドキュメント
+
+- [Competition rules and execution policy](../competition/COMPETITION_RULES.md)
+- [Product plan](../策划案.md)
+- [AgentArts architecture](../competition/agentarts-architecture.md)
+- [Execution roadmap](../competition/roadmap.md)
+- [Submission checklist](../competition/submission-checklist.md)
+- [Demo and evaluation](../competition/demo-and-evaluation.md)
+- [AgentArts protocol](../protocol/agentarts.md)
+- [Development record](../competition/development-record.md)
+
+## 基本原則
+
+- AgentArts がエージェントを担い、Agent Team がプロジェクトを担う。
+- ワークフローは明示的に起動する。
+- 要件ヒアリングは一度で完了し、計画承認も一度だけ行う。
+- すべてのタスクに書き込み範囲、受入条件、証拠を必須とする。
+- 3回のレビューと2回の統合は省略できない。
+- ダッシュボードは任意で、現バージョンは読み取り専用。
+- API Key、隠れた推論、機密データをログや UI に出さない。
+- 未検証の主張をコンペ資料に書かない。
