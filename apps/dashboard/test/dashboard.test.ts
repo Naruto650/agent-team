@@ -6,10 +6,9 @@ describe('dashboard shell', () => {
   it('contains team status panels', async () => {
     const html = await readFile(fileURLToPath(new URL('../index.html', import.meta.url)), 'utf8');
     expect(html).toContain('Agent Team');
-    expect(html).toContain('团队状态');
-    expect(html).toContain('施工事件');
-    expect(html).toContain('工作流状态');
-    expect(html).toContain('任务列表');
+    expect(html).toContain('指挥结构');
+    expect(html).toContain('任务板');
+    expect(html).toContain('实时事件');
+    expect(html).toContain('质量关卡');
   });
 });
-

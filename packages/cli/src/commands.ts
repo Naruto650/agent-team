@@ -1,4 +1,6 @@
 import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { spawn } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { FakeAgentRunner, type AgentRunner } from '@agent-team/agent-runner';
 import { AppServerClient, CodexTurnRunner } from '@agent-team/codex-adapter';
@@ -7,6 +9,25 @@ import { EventLog, JsonProjectStore, WorkflowService, startEventServer } from '@
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
 
+
+function openDashboardWindow(url: string): boolean {
+  const candidates = [
+    process.env.EDGE_PATH,
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+    'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  ].filter((value): value is string => Boolean(value));
+  const executable = candidates.find((candidate) => existsSync(candidate));
+  if (!executable) return false;
+
+  const child = spawn(executable, [`--app=${url}`, '--window-size=1440,960'], {
+    detached: true,
+    stdio: 'ignore',
+  });
+  child.unref();
+  return true;
+}
 export interface CliIO {
   cwd: string;
   write(value: string): void;
@@ -138,6 +159,37 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
         io.write('workflow verified');
         return 0;
       }
+      case 'dashboard': {
+        const state = await service.read();
+        if (!state) throw new Error('workflow not found');
+        const token = randomBytes(18).toString('hex');
+        const dashboardDir = fileURLToPath(new URL('../../../apps/dashboard', import.meta.url));
+        const server = await startEventServer({
+          eventLog: new EventLog(store.eventPath),
+          token,
+          dashboardDir,
+          snapshotProvider: async () => {
+            const current = await service.read();
+            return {
+              workflow: current,
+              tasks: current?.tasks ?? [],
+              events: await store.readEvents(),
+            };
+          },
+        });
+        const dashboardUrl = `${server.url}/dashboard?workflowId=${encodeURIComponent(state.id)}&token=${token}`;
+        io.write(`dashboard ${dashboardUrl}`);
+        if (!args.includes('--no-open')) {
+          const opened = openDashboardWindow(dashboardUrl);
+          io.write(opened ? 'dashboard window opened' : 'open the URL above in a browser');
+        }
+        io.write('press Ctrl+C to stop the dashboard');
+        await new Promise<void>((resolveClose) => {
+          process.once('SIGINT', () => resolveClose());
+        });
+        await server.close();
+        return 0;
+      }
       default:
         throw new Error(`unknown command: ${command ?? '(none)'}`);
     }
@@ -146,6 +198,3 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
     return 1;
   }
 }
-
-
-

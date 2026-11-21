@@ -3,45 +3,130 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Agent Team · 团队状态</title>
-    <link rel="stylesheet" href="./src/styles.css" />
+    <title>Agent Team · Mission Control</title>
+    <link rel="stylesheet" href="/dashboard/src/styles.css" />
   </head>
-  <body>
-    <header class="topbar">
-      <div>
-        <div class="eyebrow">Agent Team</div>
-        <h1>团队状态</h1>
-        <p class="subtitle">实时观察工作流、部门和施工事件。此页面只读。</p>
-      </div>
-      <div id="connection" class="connection">连接中</div>
-    </header>
+  <body data-view="mission-control">
+    <div class="app-shell">
+      <header class="command-bar">
+        <div class="brand-lockup">
+          <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+            <rect x="2" y="2" width="32" height="32" rx="10" fill="currentColor" opacity=".14" />
+            <circle cx="18" cy="11" r="4" fill="currentColor" />
+            <circle cx="9" cy="26" r="4" fill="currentColor" opacity=".72" />
+            <circle cx="27" cy="26" r="4" fill="currentColor" opacity=".72" />
+            <path d="M18 15v5M18 20l-6 3M18 20l6 3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
+          <div>
+            <div class="brand-name">Agent Team</div>
+            <div class="brand-meta">Local mission control</div>
+          </div>
+        </div>
 
-    <main class="layout">
-      <section class="panel overview">
-        <div class="panel-title">工作流状态</div>
-        <div id="workflow-status" class="big-value">等待快照...</div>
-        <p id="workflow-goal" class="goal">尚未加载项目目标。</p>
-        <div class="meta-row">
-          <span>事件总数</span>
+        <div class="workflow-heading">
+          <span id="workflow-status" class="status-badge" data-status="awaiting_approval">等待快照</span>
+          <h1 id="workflow-goal">正在连接本地团队工作流…</h1>
+        </div>
+
+        <div class="connection-block">
+          <span id="connection" class="connection-pill" data-state="connecting" aria-live="polite">连接中</span>
+          <span id="workflow-id" class="workflow-id">WF —</span>
+        </div>
+      </header>
+
+      <section class="status-rail" aria-label="工作流摘要">
+        <div class="rail-item">
+          <span>任务</span>
+          <strong id="task-count">0 / 0</strong>
+        </div>
+        <div class="rail-item">
+          <span>审查</span>
+          <strong id="review-count">0</strong>
+        </div>
+        <div class="rail-item">
+          <span>整合</span>
+          <strong id="integration-count">0</strong>
+        </div>
+        <div class="rail-item">
+          <span>事件</span>
           <strong id="event-count">0</strong>
+        </div>
+        <div class="rail-item rail-item-wide">
+          <span>当前目标</span>
+          <strong id="goal-short">等待工作流</strong>
         </div>
       </section>
 
-      <section class="panel tasks">
-        <div class="panel-title">任务列表</div>
-        <ul id="task-list" class="task-list">
-          <li class="empty">还没有任务。</li>
-        </ul>
-      </section>
+      <main class="mission-grid">
+        <section class="surface org-surface" aria-labelledby="org-title">
+          <header class="surface-header">
+            <div>
+              <h2 id="org-title">指挥结构</h2>
+              <p>总指挥 → 部 → 队</p>
+            </div>
+            <span id="org-summary" class="surface-note">等待数据</span>
+          </header>
+          <div id="org-chart" class="org-chart" aria-live="polite">
+            <div class="empty-state">正在加载团队结构…</div>
+          </div>
+        </section>
 
-      <section class="panel events">
-        <div class="panel-title">施工事件</div>
-        <ul id="event-list" class="event-list">
-          <li class="empty">还没有事件。</li>
-        </ul>
-      </section>
-    </main>
+        <section class="surface task-surface" aria-labelledby="task-title">
+          <header class="surface-header">
+            <div>
+              <h2 id="task-title">任务板</h2>
+              <p>按执行状态分组</p>
+            </div>
+            <span id="task-summary" class="surface-note">0 个任务</span>
+          </header>
+          <div id="task-board" class="task-board" aria-live="polite">
+            <div class="empty-state">正在加载任务…</div>
+          </div>
+        </section>
 
-    <script type="module" src="./src/main.js"></script>
+        <aside class="surface detail-surface" aria-labelledby="detail-title">
+          <header class="surface-header">
+            <div>
+              <h2 id="detail-title">任务详情</h2>
+              <p>选中任务后查看范围与交接</p>
+            </div>
+          </header>
+          <div id="task-detail" class="task-detail">
+            <div class="empty-state">点击左侧任务查看详情。</div>
+          </div>
+        </aside>
+
+        <section class="surface gate-surface" aria-labelledby="gate-title">
+          <header class="surface-header">
+            <div>
+              <h2 id="gate-title">质量关卡</h2>
+              <p>三次审查，两次整合</p>
+            </div>
+            <span id="gate-summary" class="surface-note">等待工作流</span>
+          </header>
+          <div id="gate-strip" class="gate-strip" aria-live="polite"></div>
+        </section>
+
+        <section class="surface event-surface" aria-labelledby="event-title">
+          <header class="surface-header">
+            <div>
+              <h2 id="event-title">实时事件</h2>
+              <p>施工、审查、整合与决策</p>
+            </div>
+            <span class="live-indicator"><span class="live-dot"></span> LIVE</span>
+          </header>
+          <div id="event-timeline" class="event-timeline" aria-live="polite">
+            <div class="empty-state">还没有事件。</div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>只读视图 · 数据来自本地团队控制器</span>
+        <span>Agent Team · ZCode / Codex</span>
+      </footer>
+    </div>
+
+    <script type="module" src="/dashboard/src/main.js"></script>
   </body>
 </html>
