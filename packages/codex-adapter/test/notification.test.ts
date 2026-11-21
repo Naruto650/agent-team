@@ -40,3 +40,15 @@ describe('AppServerClient notifications', () => {
     await expect(waiting).resolves.toMatchObject({ threadId: 't1' });
   });
 });
+
+describe('AppServerClient non-JSON output', () => {
+  it('ignores log lines before JSON', () => {
+    const client = new AppServerClient({
+      command: 'fake',
+      args: [],
+      transport: fakeTransport(),
+    });
+
+    expect(() => client.handleLine('ZCode startup log line')).not.toThrow();
+  });
+});

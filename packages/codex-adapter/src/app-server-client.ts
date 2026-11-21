@@ -107,13 +107,20 @@ export class AppServerClient {
       return;
     }
 
-    const message = JSON.parse(line) as {
+    let message: {
       id?: number;
       method?: string;
       params?: unknown;
       result?: unknown;
       error?: { message?: string };
     };
+
+    try {
+      message = JSON.parse(line) as typeof message;
+    } catch {
+      process.stderr.write(`[app-server] ${line}\n`);
+      return;
+    }
 
     if (typeof message.method === 'string' && typeof message.id !== 'number') {
       for (const handler of this.notificationHandlers) {
@@ -205,6 +212,7 @@ function createStdioTransport(command: string, args: string[]): AppServerTranspo
     },
   };
 }
+
 
 
 
