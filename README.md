@@ -17,6 +17,7 @@ The product does not replace AgentArts. It organizes AgentArts agents into a thr
 
 - [Product plan](docs/策划案.md)
 - [Official competition rules snapshot](docs/competition/official-rules.md)
+- [Development and commit record](docs/competition/development-record.md)
 - [AgentArts architecture](docs/competition/agentarts-architecture.md)
 - [Execution roadmap](docs/competition/roadmap.md)
 - [Submission checklist](docs/competition/submission-checklist.md)
