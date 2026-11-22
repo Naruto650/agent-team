@@ -8,6 +8,7 @@ This folder contains the competition-specific source of truth for the 11th Huawe
 - [Execution roadmap](roadmap.md)
 - [Submission checklist](submission-checklist.md)
 - [Demo and evaluation](demo-and-evaluation.md)
+- [Competition evidence](evidence/README.md)
 - [Canonical product plan](../策划案.md)
 - [Implementation plan](../superpowers/plans/2026-11-21-agentarts-competition.md)
 

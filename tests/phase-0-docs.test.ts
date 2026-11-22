@@ -8,7 +8,7 @@ describe('phase 0 docs', () => {
       'docs/protocol/workflow.md',
       'docs/protocol/events.md',
       'docs/protocol/security.md',
-      'docs/phase-0-report.md',
+      'docs/legacy/phase-0-report.md',
     ];
 
     for (const file of files) {

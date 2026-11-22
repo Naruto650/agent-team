@@ -67,7 +67,7 @@ git commit -m "docs: add competition rules and roadmap"
 - Modify: `docs/策划案.md`
 - Modify: `PRODUCT.md`
 - Modify: `README.md`
-- Keep: `docs/策划案-v0.1.md` as historical context.
+- Keep: `docs/legacy/策划案-v0.1.md` as historical context.
 
 **Interfaces:**
 - Consumes: Task 1 rules snapshot and the agreed hybrid architecture.

@@ -19,14 +19,32 @@ The product does not replace AgentArts. It organizes AgentArts agents into a thr
 
 ## Canonical documents
 
+- [Documentation index](docs/README.md)
 - [Product plan](docs/策划案.md)
 - [Competition rules and execution policy](docs/competition/COMPETITION_RULES.md)
 - [Development and commit record](docs/competition/development-record.md)
+- [Competition evidence](docs/competition/evidence/README.md)
 - [AgentArts architecture](docs/competition/agentarts-architecture.md)
 - [Execution roadmap](docs/competition/roadmap.md)
 - [Submission checklist](docs/competition/submission-checklist.md)
 - [Demo and evaluation plan](docs/competition/demo-and-evaluation.md)
 - [Competition implementation plan](docs/superpowers/plans/2026-11-21-agentarts-competition.md)
+
+## Repository layout
+
+- `apps/dashboard` — Mission Control read-only dashboard.
+- `packages/core` — workflow state, events, project guard and local server.
+- `packages/agentarts-adapter` — AgentArts configuration and runtime adapter.
+- `packages/agent-runner` — shared runner contracts and deterministic fake runner.
+- `packages/cli` — `agent-team` command-line entry point.
+- `packages/codex-adapter`, `packages/zcode-adapter` — legacy/local runner adapters.
+- `packages/codex-plugin`, `packages/zcode-plugin` — historical plugin packaging.
+- `docs` — [documentation index](docs/README.md), rules, protocols and localized README files.
+- `docs/legacy` — preserved historical plans and acceptance records.
+- `examples` — reproducible workflow fixtures.
+- `scripts` — development, export and spike scripts.
+- `tests` — repository-level documentation and integration checks.
+- `zcode-marketplace` — local legacy marketplace bundle.
 
 ## Product boundary
 
@@ -118,8 +136,8 @@ The API key is read from the environment variable named by `apiKeyEnv`; it is ne
 
 ## Historical context
 
-`docs/策划案-v0.1.md` records the earlier Codex/ZCode plugin phase. See also:
+`docs/legacy/策划案-v0.1.md` records the earlier Codex/ZCode plugin phase. See also:
 
-- [Phase 0 report](docs/phase-0-report.md)
-- [MVP acceptance](docs/mvp-acceptance.md)
-- [ZCode acceptance](docs/zcode-acceptance.md)
+- [Phase 0 report](docs/legacy/phase-0-report.md)
+- [MVP acceptance](docs/legacy/mvp-acceptance.md)
+- [ZCode acceptance](docs/legacy/zcode-acceptance.md)
