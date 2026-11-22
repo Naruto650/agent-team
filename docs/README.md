@@ -4,6 +4,7 @@ This directory contains the canonical product, competition, protocol and histori
 
 ## Product and competition
 
+- [Project progress](PROGRESS.md)
 - [Competition rules and execution policy](competition/COMPETITION_RULES.md)
 - [Current product plan](策划案.md)
 - [Competition workspace index](competition/README.md)

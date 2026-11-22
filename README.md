@@ -19,6 +19,7 @@ The product does not replace AgentArts. It organizes AgentArts agents into a thr
 
 ## Canonical documents
 
+- [Project progress](docs/PROGRESS.md)
 - [Documentation index](docs/README.md)
 - [Product plan](docs/策划案.md)
 - [Competition rules and execution policy](docs/competition/COMPETITION_RULES.md)

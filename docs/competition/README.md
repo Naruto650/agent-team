@@ -3,6 +3,7 @@
 This folder contains the competition-specific source of truth for the 11th Huawei ICT Competition, Innovation Track, Topic 2.
 
 - [Competition rules and execution policy](COMPETITION_RULES.md)
+- [Project progress](../PROGRESS.md)
 - [Development and commit record](development-record.md)
 - [AgentArts architecture](agentarts-architecture.md)
 - [Execution roadmap](roadmap.md)
