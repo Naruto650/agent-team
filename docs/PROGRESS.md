@@ -10,11 +10,11 @@
 | 比赛 | 第十一届华为 ICT 大赛 · 创新赛 · 赛题 2 |
 | 产品定位 | 基于华为云 AgentArts 的多智能体软件项目治理与可视化指挥平台 |
 | 仓库 | https://github.com/Naruto650/agent-team |
-| 分支 | `main` |
+| 分支 | `codex/agent-team-operating-model` |
 | 记录日期 | 2026-11-24 |
-| 记录时基线提交 | `e961b1f` |
-| 当前阶段 | 比赛报名已由用户确认完成；AgentArts 工作流雏形已提交，待真实联调 |
-| 总体状态 | 🟡 报名已确认；本地闭环与 AgentArts 工作流雏形已具备，待发布 endpoint 并完成真实联调 |
+| 记录时实施基线提交 | `7d8197e`（Task 10 提交前） |
+| 当前阶段 | 治理模型本地实现完成；AgentArts 工作流修正草稿待补齐分支条件、完整试跑并持久化 trace |
+| 总体状态 | 🟡 本地治理闭环和竞赛 Demo 已完成验证；真实 AgentArts 全链路与 trace 尚未验证 |
 
 ## 状态标记
 
@@ -30,15 +30,15 @@
 | 比赛规则与执行总纲 | ✅ | 已整合为 `docs/competition/COMPETITION_RULES.md` |
 | AgentArts 参赛版策划案 | ✅ | 已将产品主线切换到 AgentArts |
 | AgentArts 技术架构 | ✅ | 已定义智能体层、治理层、体验层和证据层 |
-| 项目治理核心 | ✅ | 状态机、任务、交接、三次审查、两次整合 |
-| Mission Control 监控台 | 🟡 | 已具备组织树、任务板、质量关卡和事件流；AgentArts 证据面板待补 |
-| AgentArts adapter | 🟡 | 配置、调用、超时、错误处理和 trace 元数据已实现并有 mock 测试 |
-| CLI AgentArts 接入 | 🟡 | 已有 `agentarts check` 和 `--runner agentarts`，未连接真实端点 |
-| AgentArts 实际 Agent | 🟡 | 工作流雏形已连线并试运行通过；角色分派/质量审查条件与最终输出引用待完善 |
-| AgentArts MCP/Skill | ⏳ | 接口和职责已规划，尚未在 AgentArts 创建 |
-| AgentArts 真实运行 trace | 🟡 | 控制台试运行 trace 已获得；API endpoint 尚未发布 |
+| 项目治理核心 | ✅ | TaskPacket、依赖与写入范围、独立审查、返工、三次审查、两次整合与用户验收均已实现并有测试 |
+| Mission Control 监控台 | ✅ | 组织树、任务板、质量关卡、AgentArts 证据面板和事件流已用本地工作流数据验证 |
+| AgentArts adapter | ✅ | 配置、调用、重试、超时、错误处理和 trace 元数据已实现并有 mock 测试；真实端点调用未验证 |
+| CLI AgentArts 接入 | 🟡 | `agentarts check`、`--runner agentarts`、显式质量门和 metrics 已实现；未完成真实端点全链路调用 |
+| AgentArts 实际 Agent | 🟡 | 工作流 ID 已存在且草稿已修正输入、角色映射、结果整合和结束节点；分支操作数仍未配置，修正后未试跑或提交版本 |
+| AgentArts MCP/Skill | 🟡 | 状态与证据 MCP 服务已本地实现并通过测试；ARM64 镜像未做 smoke，AgentArts 端绑定未完成 |
+| AgentArts 真实运行 trace | 🚫 | 未获得可验证 trace ID；修正前试跑只经过开始、需求分析和结束节点 |
 | 比赛报名 | ✅ | 已提交脱敏报名证据；报名页已确认，个人联系方式与证件信息不在仓库中保留 |
-| 初赛材料 | 🟡 | 规则、架构、路线和 Demo 方案已完成；PPT、视频和作品材料未完成 |
+| 初赛材料 | 🟡 | 规则、架构、路线、运行手册、提交清单和 Demo 方案已完成；PPT、视频和作品材料未完成 |
 | 在线可视化 Demo | ⏳ | 中国总决赛阶段必需，当前仅有本地监控台 |
 | 多语言 README | ✅ | 英文、简体中文、繁体中文、日语、韩语、西班牙语、法语、德语、葡萄牙语、俄语、阿拉伯语 |
 | 仓库整理 | ✅ | 文档分区、历史归档、临时文件外移、证据目录 |
@@ -85,12 +85,12 @@
 ### 2026-11-23
 
 - ✅ AgentArts 公测资格开通（账号 hw061537996，区域 西南-贵阳一）。
-- ✅ 在 AgentArts 控制台创建任务型工作流 \AgentTeam-Governance-Pipeline\（id: \cfff86d4-0ba2-43f4-83d0-18fa953ea857\）。
+- ✅ 在 AgentArts 控制台创建任务型工作流 `AgentTeam-Governance-Pipeline`（id: `cfff86d4-0ba2-43f4-83d0-18fa953ea857`）。
 - ✅ 需求分析大模型节点系统提示词配置完成：输出结构化任务清单 JSON（含 project_name 与 tasks，type 字段支持 design/frontend/backend/test）。
-- ✅ 输出参数重命名：\aw_output\ → \equirements_json\。
+- ✅ 输出参数重命名：`raw_output` → `requirements_json`。
 - ✅ 完整治理工作流节点骨架搭建完成，节点清单：
   - 开始（query 输入）
-  - 大模型：需求分析（\equirements_json\ 输出）
+  - 大模型：需求分析（`requirements_json` 输出）
   - 判断：角色分派（IF/ELSE 骨架）
   - 大模型_1：开发执行
   - 判断_1：第一轮质量审查（IF/ELSE 骨架）
@@ -98,7 +98,7 @@
   - 判断_3：第三轮质量审查（IF/ELSE 骨架）
   - 大模型_2：结果整合
   - 结束（result 输出）
-- ✅ 完成工作流节点连线与主拓扑：开始 → 需求分析 → 角色分派 → 开发执行 → 三轮质量审查 → 结果整合 → 结束。
+- ✅ 完成工作流节点骨架和连线配置，目标主拓扑为：开始 → 需求分析 → 角色分派 → 开发执行 → 三轮质量审查 → 结果整合 → 结束；后续试跑证实当时实际执行仍经过直接旁路。
 - ✅ 补齐开发执行节点提示词：按 `requirements_json` 的 project_name/tasks 输出结构化开发结果 JSON。
 - ✅ 补齐结果整合节点提示词：汇总需求分析、开发执行与三轮审查上下文，输出最终交付说明 JSON。
 - ✅ 补齐结束节点 result/raw_output 引用，消除试运行前校验错误。
@@ -111,97 +111,88 @@
 
 - ✅ 用户确认已完成华为 ICT 大赛报名。
 - ✅ 归档脱敏报名证据：`docs/competition/evidence/2026-11-24-registration-confirmation-redacted.png`。
+- ✅ 完成 operating model 设计，设计提交：`e535c2c`（`docs: define agent team operating model`）。
+- ✅ 完成实施计划：`docs/superpowers/plans/2026-11-24-agent-team-operating-model.md`。
+- ✅ 完成实施计划 Tasks 1、2、3、4、5、6、7、7A、8、9；Task 10 完成运行手册、记录与最终本地验证。
+- ✅ AgentArts 工作流存在，工作流 ID 为 `cfff86d4-0ba2-43f4-83d0-18fa953ea857`。
+- ✅ 草稿开始节点已新增 `task_packet_json` 和 `session_id` 输入，`query` 继续作为用户需求文本。
+- ✅ 需求分析提示词已加入 `primary_task_type`、任务验收标准和角色映射要求。
+- ✅ 结果整合输出已从 `raw_output` 重命名为 `result_integration`。
+- ✅ 结束节点 `final_output` 类型已改为 input，表达式为 `{{result_integration}}`。
+- 🟡 修正前控制台试跑耗时 1.34 分钟并返回结构化需求，但执行路径仅为开始 -> 大模型 -> 结束；`final_output` 追加了字面量 `{{result_integration}}`，不能作为完整治理链路证据。
+- ✅ 已移除直接的大模型 -> 结束旁路；控制台当前可视拓扑为开始 -> 大模型 -> 判断_3 -> 大模型_1 -> 判断_1 -> 判断_2 -> 判断_3 -> 大模型_2 -> 结束，IF 与 ELSE 路径连接到相同的后继节点。
+- 🚫 所有分支节点的条件操作数选择器仍为禁用/空状态，控制台校验出现“输入引用不存在”和分支未连接警告。
+- 🚫 修正后的完整工作流尚未重新试跑，也未提交为新版本；本次未捕获 trace ID。
+- 🚫 当前机器没有 Docker，ARM64 MCP 镜像 smoke 仍未验证。
+- ✅ 新增 `docs/competition/agentarts-demo-runbook.md`，并补充提交清单、文档索引和竞赛指标/证据检查项。
 
 ## 当前验证结果
 
 | 检查项 | 结果 |
 |---|---|
-| `pnpm test` | ✅ 22 个测试文件，52 个测试通过 |
+| `pnpm test` | ✅ 31 个测试文件，134 个测试通过（2026-11-24） |
 | `pnpm typecheck` | ✅ 通过 |
 | `pnpm build` | ✅ 通过 |
-| Git 工作区 | ✅ 记录生成前为干净状态 |
-| Markdown 本地链接 | ✅ 最近一次检查无失效链接 |
-| 远程 `main` | ✅ 与本地同步 |
-| 比赛规则标签 | ✅ `competition-rules-v1.0-2026-11-21` |
-| 比赛基线标签 | ✅ `competition-agentarts-baseline-2026-11-21` |
+| `pnpm demo:competition` | ✅ 退出码 `0`，最后输出 `done`；仅证明确定性回归 Demo，不证明 AgentArts 实跑 |
+| Mission Control `/health` | ✅ 返回 `{"status":"ok"}` |
+| Mission Control 页面 | ✅ 使用本地 Demo 工作流验证组织树、任务板、质量关卡、AgentArts 证据面板和事件时间线；该次数据为 3 个任务、4 次审查、3 次整合、0 条 Trace |
+| AgentArts 完整工作流 | 🚫 修正后的完整拓扑未重新试跑；分支条件操作数仍为空 |
+| AgentArts trace | 🚫 未获得 trace ID，也未通过 `session_id` 查询验证 |
+| ARM64 MCP 镜像 smoke | 🚫 当前机器无 Docker，未验证 |
+| 远程分支 | 未推送；当前实施位于本地 `codex/agent-team-operating-model` 分支 |
 
-## 当前阻塞
+## 当前未完成项与阻塞
 
-### 1. AgentArts 公测资格
+### 1. AgentArts 分支条件和版本
 
-状态：✅ 已开通（2026-11-23，账号 hw061537996，区域 西南-贵阳一）
-
-影响：
-
-- 已解除公测资格阻塞。
-- 可继续创建真实 AgentArts Agent / Workflow。
-- 可继续申请或配置模型、工具、MCP 和 Skill。
-- 可继续获取 runtime ID、trace ID 和 endpoint。
-
-### 2. 比赛报名信息
-
-状态：✅ 已归档脱敏报名证据
-
-已归档内容：
-
-- 报名省份、院校、学院、赛题方向
-- 报名确认截图（已脱敏）
-- 无个人联系方式、证件号或账号明文
-
-### 3. 真实 AgentArts Agent 和 MCP/Skill
-
-状态：⏳ 未开始
+状态：🚫 未完成
 
 待完成：
 
-- 总指挥 Agent
-- 设计 Agent
-- 前端 Agent
-- 后端 Agent
-- 审查 Agent
-- 整合 Agent
-- 项目状态 MCP
-- 证据记录 MCP
-- 契约检查 Skill
-- AgentOps trace 验证
+- 为角色分派、三次质量审查的所有 IF/ELSE 分支配置有效操作数。
+- 消除“输入引用不存在”和分支未连接校验警告。
+- 重新检查开始、需求分析、开发执行、三轮审查、结果整合和结束节点的引用。
+- 完整试跑成功后提交新的工作流版本，并保存版本说明和配置截图。
+
+### 2. 真实 AgentArts 调用与 trace
+
+状态：🚫 未完成
+
+待完成：
+
+- 将 `agentarts.json` 指向已部署的修正版工作流 endpoint。
+- 在 PowerShell 会话设置 `AGENTARTS_API_KEY`，不得写入仓库、日志或截图。
+- 使用 `--runner agentarts` 运行完整治理链路。
+- 从交接记录获取 trace ID，并通过 `session_id` 查询 trace。
+- 确认 Mission Control 显示 trace 和 changed files，再归档版本、trace 和截图。
+
+修正前的 1.34 分钟试跑只经过开始、需求分析和结束节点，不能替代以上验收。
+
+### 3. MCP 镜像和 AgentArts 绑定
+
+状态：🚫 未完成
+
+本地状态与证据 MCP 服务已实现并通过测试；当前机器没有 Docker，ARM64 镜像 smoke 尚未执行，AgentArts 端 MCP 绑定也尚未完成。
 
 ## 下一步计划
 
-### 2026-11-22 至 2026-11-24
-
-- [ ] 确认团队、指导教师和学校内部截止时间。
-- [x] 完成官网报名。→ 已由用户确认（2026-11-24）；报名截图和队伍编号待归档。
-- [x] 提交 AgentArts 公测申请。→ 已开通（2026-11-23）
-- [ ] 联系指导教师或华为 ICT 学院渠道确认比赛资源。
-- [ ] 准备 AgentArts Agent 角色提示词和 MCP 接口草案。
-
 ### 2026-11-25 至 2026-11-27
 
-- [ ] 将本地 mock 工作流扩展为完整个人网站交付链路。
-- [ ] 完成 AgentArts trace 证据面板。
-- [ ] 建立单 Agent 与 Agent Team 的评测基线。
-- [ ] 准备 3—5 分钟 Demo 脚本。
-- [ ] 如果公测开通，完成最小 AgentArts API 调用和 trace 记录。
+- [ ] 修复 AgentArts 分支条件操作数并保存全链路工作流版本。
+- [ ] 完成真实 `--runner agentarts` 全链路调用和 `session_id` trace 查询。
+- [ ] 归档工作流版本、trace ID、配置截图和 Dashboard 证据。
+- [ ] 在具备 Docker 的环境执行 ARM64 MCP 镜像 smoke 并记录结果。
 
 ### 2026-11-28 至 2026-11-30
 
-- [ ] 核对报名信息。
-- [ ] 保存报名成功截图。
-- [ ] 确认报名截止和初赛材料提交要求。
-- [ ] 锁定初赛 Demo 场景和范围。
+- [ ] 用真实运行结果更新提交清单和竞赛指标证据。
+- [ ] 准备 3—5 分钟 Demo 脚本和备用录屏。
+- [ ] 完成作品信息收集表和 Agent 设计方案。
+- [ ] 锁定初赛提交范围和截止时间。
 
 ### 2026-12
 
 - [ ] 完成初赛 MVP。
-- [ ] 完成作品信息收集表。
-- [ ] 完成 Agent 设计方案文档。
 - [ ] 完成演示视频。
-- [ ] 完成量化效果数据。
+- [ ] 完成量化效果数据和单 Agent 对比。
 - [ ] 提交初赛材料。
-
-
-
-
-
-
-

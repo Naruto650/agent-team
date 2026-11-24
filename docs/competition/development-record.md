@@ -5,11 +5,11 @@
 ## 仓库状态
 
 - 仓库：https://github.com/Naruto650/agent-team.git
-- 分支：main
-- 当前提交：`9ca400b0a50436a6ebc7100dc03138dca1f0a13c`
-- 当前短提交：`9ca400b`
+- 分支：codex/agent-team-operating-model
+- 记录生成时提交：`7d8197e69f3ea5d888e604504b507f8cf627ace2`
+- 记录生成时短提交：`7d8197e`
 - 当前标签：无（提交后可添加比赛检查点标签）
-- 生成时间：2026-11-22 09:50:19 +08:00
+- 生成时间：2026-11-24 21:15:33 +08:00
 
 ## 记录规则
 
@@ -18,6 +18,21 @@
 3. 每个比赛阶段建立检查点标签，例如初赛提交、中国总决赛演示和全球总决赛演示。
 4. 测试、构建、部署和答辩材料的验证结果保存在独立验收文档中。
 5. Git 提交记录只证明开发过程，不能替代代码、部署地址、运行 trace 和现场演示。
+
+## 2026-11-24 实施与验证记录
+
+- 设计提交：`e535c2c`（`docs: define agent team operating model`）。
+- 实施计划：`docs/superpowers/plans/2026-11-24-agent-team-operating-model.md`。
+- 已实施 Task 1、2、3、4、5、6、7、7A、8、9；Task 10 完成运行手册、提交清单、进度记录和本地最终验证。
+- 本地验证：`pnpm test` 通过 31 个测试文件和 134 个测试；`pnpm typecheck` 和 `pnpm build` 通过；`pnpm demo:competition` 退出码为 `0` 并以 `done` 结束。
+- Mission Control：`/health` 返回 `{"status":"ok"}`；本地 Demo 页面已验证组织树、任务板、质量关卡、AgentArts 证据面板和事件时间线。
+- AgentArts workflow ID：`cfff86d4-0ba2-43f4-83d0-18fa953ea857`。草稿已加入 `task_packet_json`、`session_id` 输入，需求分析提示词已加入 `primary_task_type`、任务验收和角色映射，结果整合输出为 `result_integration`，结束节点 `final_output` 使用 input 表达式 `{{result_integration}}`。
+- 修正前试跑耗时 1.34 分钟，仅执行开始 -> 大模型 -> 结束，输出为结构化需求，并在 `final_output` 追加字面量 `{{result_integration}}`。该次运行不是完整治理链路证据。
+- 控制台可视拓扑已改为开始 -> 大模型 -> 判断_3 -> 大模型_1 -> 判断_1 -> 判断_2 -> 判断_3 -> 大模型_2 -> 结束，IF 与 ELSE 路径连接到相同后继节点。
+- AgentArts 分支条件操作数仍为禁用/空状态，出现“输入引用不存在”和分支未连接警告；修正后的完整工作流未重新试跑，也未提交新版本。
+- 真实 AgentArts endpoint 全链路调用未完成，未持久化 trace ID，也未通过 `session_id` 查询 trace。
+- 当前机器没有 Docker，ARM64 MCP 镜像 smoke 未验证。
+- 结论：本地治理与确定性 Demo 已验证；真实 AgentArts 集成保持未完成，不得在提交材料中声明已完成。
 
 ## 提交历史
 
@@ -65,6 +80,30 @@
 | `4685bfd` | 2026-11-22T09:05:01+08:00 | chore: reorganize documentation and archive local artifacts |
 | `e961b1f` | 2026-11-22T09:05:02+08:00 | docs: refresh development record after repository cleanup |
 | `9ca400b` | 2026-11-22T09:50:19+08:00 | docs: add dated project progress report |
+| `cebca5a` | 2026-11-22T09:50:19+08:00 | docs: refresh development record for progress report |
+| `fd87b05` | 2026-11-24T12:42:35+08:00 | docs: record competition registration confirmation |
+| `f03b986` | 2026-11-24T12:55:09+08:00 | docs: archive redacted competition registration evidence |
+| `e535c2c` | 2026-11-24T13:12:01+08:00 | docs: define agent team operating model |
+| `2caaad8` | 2026-11-24T13:28:45+08:00 | docs: plan agent team operating model implementation |
+| `8eb71e9` | 2026-11-24T13:50:52+08:00 | feat: define governed task packet and scope contracts |
+| `7de90a5` | 2026-11-24T14:09:56+08:00 | feat: validate workflow task dependencies and contracts |
+| `c47eada` | 2026-11-24T14:25:33+08:00 | feat: enforce task dependencies evidence and write scopes |
+| `5e19b9c` | 2026-11-24T14:44:02+08:00 | fix: serialize handoffs and narrow evidence checks |
+| `19be6b2` | 2026-11-24T15:24:05+08:00 | feat: route failed reviews and require user acceptance |
+| `5ff74d5` | 2026-11-24T15:48:05+08:00 | fix: harden review rework and acceptance gates |
+| `52cf2ff` | 2026-11-24T16:00:20+08:00 | fix: enforce terminal workflow state and rework attempts |
+| `0fa830b` | 2026-11-24T16:12:14+08:00 | feat: support AgentArts workflow transport and retries |
+| `abac62a` | 2026-11-24T16:27:02+08:00 | fix: complete AgentArts workflow session transport |
+| `13bb543` | 2026-11-24T16:42:49+08:00 | feat: expose explicit review integration and acceptance gates |
+| `10b2be7` | 2026-11-24T16:56:53+08:00 | fix: validate review gates and demo rework target |
+| `230bb7e` | 2026-11-24T17:04:35+08:00 | feat: show AgentArts evidence in mission control |
+| `a696079` | 2026-11-24T17:17:33+08:00 | fix: cover mission control evidence rendering |
+| `4dcbc0c` | 2026-11-24T17:35:34+08:00 | feat: add state and evidence MCP service |
+| `6196638` | 2026-11-24T17:58:54+08:00 | fix: harden state MCP transport and deployment |
+| `36db752` | 2026-11-24T18:13:17+08:00 | docs: codify AgentArts workflow inputs and branch contract |
+| `e1be43b` | 2026-11-24T18:23:34+08:00 | fix: tighten AgentArts contract and demo fixtures |
+| `9bb6b99` | 2026-11-24T20:45:49+08:00 | feat: calculate competition delivery metrics |
+| `7d8197e` | 2026-11-24T21:05:05+08:00 | fix: correct competition metrics evaluation |
 
 ## 关联证据
 

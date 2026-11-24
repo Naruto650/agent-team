@@ -40,6 +40,18 @@
 - [ ] 不夸大未完成能力。
 - [ ] 文件命名和模板格式符合官方要求。
 
+### 治理与 AgentArts 联调自检
+
+- [x] 已生成受治理的 TaskPacket（仓库模型与确定性竞赛 Demo）。
+- [x] 依赖检查与写入范围检查通过。
+- [x] 审查者与生产者不是同一执行者（由领域校验与测试覆盖）。
+- [x] 三次审查和两次整合均有记录（确定性 Demo；不代表 AgentArts 实跑）。
+- [x] 用户验收已记录（确定性 Demo）。
+- [ ] AgentArts trace ID 已从真实运行持久化。
+- [ ] Mission Control 证据面板显示真实 AgentArts trace。
+- [x] `pnpm demo:competition` 可复现，退出码为 `0` 且以 `done` 结束。
+- [ ] metrics 命令输出已从提交所用真实运行保存。
+
 ## 中国总决赛
 
 ### 材料

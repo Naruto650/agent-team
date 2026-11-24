@@ -9,6 +9,8 @@ This directory contains the canonical product, competition, protocol and histori
 - [Current product plan](策划案.md)
 - [Competition workspace index](competition/README.md)
 - [AgentArts architecture](competition/agentarts-architecture.md)
+- [AgentArts workflow contract](competition/agentarts-workflow-contract.md)
+- [AgentArts demo runbook](competition/agentarts-demo-runbook.md)
 - [Execution roadmap](competition/roadmap.md)
 - [Submission checklist](competition/submission-checklist.md)
 - [Demo and evaluation](competition/demo-and-evaluation.md)

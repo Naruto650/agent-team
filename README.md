@@ -26,6 +26,8 @@ The product does not replace AgentArts. It organizes AgentArts agents into a thr
 - [Development and commit record](docs/competition/development-record.md)
 - [Competition evidence](docs/competition/evidence/README.md)
 - [AgentArts architecture](docs/competition/agentarts-architecture.md)
+- [Agent team operating model](docs/superpowers/specs/2026-11-24-agent-team-operating-model-design.md)
+- [AgentArts demo runbook](docs/competition/agentarts-demo-runbook.md)
 - [Execution roadmap](docs/competition/roadmap.md)
 - [Submission checklist](docs/competition/submission-checklist.md)
 - [Demo and evaluation plan](docs/competition/demo-and-evaluation.md)
