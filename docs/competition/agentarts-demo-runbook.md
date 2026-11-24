@@ -1,3 +1,5 @@
+> Current target: the V7 organization and rules in [the product plan v2.0](../策划案.md). The readiness tables below are preserved historical evidence for the stable baseline and the flat V6 prototype, not the final V7 definition.
+
 # AgentArts Demo Runbook
 
 This runbook defines the operator path for a competition demo. A local deterministic run proves repository behavior only. A claim of live AgentArts integration requires a real governed workflow invocation and a persisted trace.
@@ -6,8 +8,8 @@ This runbook defines the operator path for a competition demo. A local determini
 
 - `AGENTARTS_API_KEY` is set in the current PowerShell session.
 - `agentarts.json` points to the deployed workflow endpoint.
-- The workflow version contains independent design, frontend and backend Agent nodes plus three review branches.
-- The ending node `final_output` references `result_integration`.
+- The V7 workflow contains the commander, four business departments, two cross-cutting departments, active teams, per-agent review gates and department/project integration gates.
+- The ending node references the final stamped project artifact.
 - Every branch node has valid operand selectors and the workflow version has no validation warnings.
 - The project has an approved plan and the intended task packet is available to the runner.
 
@@ -93,7 +95,7 @@ The competition demo must exit with code `0` and end with `done`. Its output exp
 
 ### Local gate rehearsal with explicit commands
 
-The following rehearsal uses the deterministic demo plan and fake runner. It proves that the local workflow cannot skip the three review gates, both integration scopes, user acceptance and final verification. It is not AgentArts runtime evidence.
+The following rehearsal uses the deterministic demo plan and fake runner. It proves local gate behavior only. V7 review stamps, department integrations and AgentArts runtime evidence must be verified in AgentArts directly.
 
 The sample review files under `examples/competition/` target workflow `WF-0001`, task `T-2` and department `engineering`. A fresh project created from `examples/competition/demo-plan.json` uses `WF-0001`; update the JSON files if the generated workflow ID differs.
 

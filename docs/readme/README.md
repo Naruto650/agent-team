@@ -1,6 +1,8 @@
 # Agent Team README translations
 
-The root [README](../../README.md) is the English entry point. The following localized overviews are maintained for the open-source and competition presentation.
+The root [README](../../README.md) is the main English entry point. The Simplified Chinese README is synchronized with the canonical product plan.
+
+The canonical product definition is [docs/策划案.md](../策划案.md). Localized summaries are retained for presentation; where wording differs, the canonical plan and competition rules prevail.
 
 | Language | File |
 |---|---|
@@ -15,5 +17,3 @@ The root [README](../../README.md) is the English entry point. The following loc
 | Português (Brasil) | [README.pt-BR.md](README.pt-BR.md) |
 | Русский | [README.ru.md](README.ru.md) |
 | العربية | [README.ar.md](README.ar.md) |
-
-The localized files summarize the project overview, architecture boundary, current status and quick-start commands. The canonical product plan and competition rules remain in the repository root and `docs/competition`.

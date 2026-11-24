@@ -28,13 +28,13 @@
 | 模块 | 状态 | 说明 |
 |---|---|---|
 | 比赛规则与执行总纲 | ✅ | 已整合为 `docs/competition/COMPETITION_RULES.md` |
-| AgentArts 参赛版策划案 | ✅ | 已将产品主线切换到 AgentArts |
-| AgentArts 技术架构 | ✅ | 已定义智能体层、治理层、体验层和证据层 |
-| 项目治理核心 | ✅ | TaskPacket、依赖与写入范围、独立审查、返工、三次审查、两次整合与用户验收均已实现并有测试 |
+| AgentArts 参赛版策划案 | ✅ | v2.0 已重写为四业务部 + 两横切部、三级组织和逐 Agent 审查/逐级整合模型 |
+| AgentArts 技术架构 | ✅ | v2 已改为 AgentArts 主工作流 + 可复用子工作流 + Code/Branch/Loop/MCP 的门禁架构 |
+| 历史本地治理核心 | ✅ | 旧三次审查/两次整合基线仍通过测试，仅作为历史实现和回归基线，不代表 V7 最终组织模型 |
 | Mission Control 监控台 | ✅ | 组织树、任务板、质量关卡、AgentArts 证据面板和事件流已用本地工作流数据验证 |
 | AgentArts adapter | ✅ | 配置、调用、重试、超时、错误处理和 trace 元数据已实现并有 mock 测试；真实端点调用未验证 |
 | CLI AgentArts 接入 | 🟡 | `agentarts check`、`--runner agentarts`、显式质量门和 metrics 已实现；未完成真实端点全链路调用 |
-| AgentArts 实际 Agent | ✅ | 稳定基线 `v20261124234841` 保留；多 Agent V6 18 节点真实试运行成功并提交 `v20261125030544`；调用链、结果和 DSL 已归档 |
+| AgentArts 实际 Agent | 🟡 | 稳定基线 `v20261124234841` 与 V6 并行原型 `v20261125030544` 已归档；按 v2.0 组织的 V7 尚未实现 |
 | AgentArts MCP/Skill | 🟡 | 状态与证据 MCP 服务已本地实现并通过测试；ARM64 镜像未做 smoke，AgentArts 端绑定未完成 |
 | AgentArts 真实运行证据 | ✅ | 已归档稳定基线与 V6 的控制台调用链、结果、版本和 DSL；生产观测仅上报生产调用，因此仍无生产 trace ID |
 | 比赛报名 | ✅ | 已提交脱敏报名证据；报名页已确认，个人联系方式与证件信息不在仓库中保留 |
@@ -112,7 +112,7 @@
 - ✅ 用户确认已完成华为 ICT 大赛报名。
 - ✅ 归档脱敏报名证据：`docs/competition/evidence/2026-11-24-registration-confirmation-redacted.png`。
 - ✅ 完成 operating model 设计，设计提交：`e535c2c`（`docs: define agent team operating model`）。
-- ✅ 完成实施计划：`docs/superpowers/plans/2026-11-24-agent-team-operating-model.md`。
+- ✅ 完成旧版历史实施计划；该文档已从活动树移除，Git 历史保留。
 - ✅ 完成实施计划 Tasks 1、2、3、4、5、6、7、7A、8、9；Task 10 完成运行手册、记录与最终本地验证。
 - ✅ AgentArts 工作流存在，工作流 ID 为 `cfff86d4-0ba2-43f4-83d0-18fa953ea857`。
 - ✅ 草稿开始节点已新增 `task_packet_json` 和 `session_id` 输入，`query` 继续作为用户需求文本。
@@ -138,6 +138,8 @@
 - ✅ 测试 Agent 产出 4 个测试文件、18 条用例和验收矩阵，但明确标注 `execution_status=not_run`，未虚报测试已执行。
 - ✅ 已提交新版本 `v20261125030544`；稳定回退基线 `v20261124234841` 保留。
 - ✅ 已归档成功截图、调用链截图、版本截图、运行摘要和最终 DSL：`docs/competition/evidence/2026-11-25-agentarts-multi-agent-v6.md`。
+- ✅ 完成新版 v2.0 主策划案，统一四业务部、两横切部、同级协作、唯一用户通道、哈希印章、施工方案与记录和 AgentArts 子工作流架构。
+- ✅ 清理已完成的旧 PRODUCT、旧 implementation plans 和旧 operating-model 文档，避免与新主策划案竞争定义。
 
 ## 当前验证结果
 

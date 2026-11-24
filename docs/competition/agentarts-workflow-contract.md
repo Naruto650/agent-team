@@ -1,3 +1,5 @@
+> Legacy baseline contract for `v20261124234841`. It documents the preserved 12-node baseline only. The current V7 organization and review/integration model is defined in [the product plan v2.0](../策划案.md).
+
 # AgentArts Workflow Contract
 
 ## Start Inputs

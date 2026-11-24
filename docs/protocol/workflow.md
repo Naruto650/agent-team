@@ -1,57 +1,144 @@
 # Workflow Protocol
 
+This document defines the target AgentArts workflow contract. The canonical organization and rules are in [the product plan v2.0](../策划案.md).
+
 ## States
 
 ```text
-idle -> intake -> planning -> waiting_approval -> ready -> executing
-executing -> department_review -> department_integration -> department_smoke
-department_smoke -> department_done -> project_integration -> final_review
-final_review -> user_acceptance -> done
+draft
+→ planning
+→ awaiting_user_approval
+→ running
+→ plan_reviewing
+→ plan_approved
+→ executing
+→ artifact_reviewing
+→ artifact_approved
+→ department_integrating
+→ department_integration_reviewing
+→ project_integrating
+→ final_reviewing
+→ awaiting_user_acceptance
+→ done
 ```
 
-## Gates
+Failure and exception states:
 
-- Plan approval before any execution.
-- Department review before department integration.
-- Department smoke check before reporting to commander.
-- Final review after project integration.
-- User acceptance before delivery.
+```text
+rework_required → running
+blocked → commander_review → running | done | cancelled
+waiting_for_user → running | cancelled
+```
 
-## Review count
+## Entry rule
 
-1. Team self-check.
-2. Department review.
-3. Commander final review.
+Only the Commander can consume user input and produce user-facing questions.
 
-## Integration count
+```text
+user → commander
+commander → department
+department → team
+team ↔ same-level peer through Peer Hub
+```
 
-1. Department integration.
-2. Project integration.
+- Teams may not contact the user.
+- Departments may not contact the user directly.
+- Review and Integration report through the governance chain.
+- Same-level peers may coordinate contracts and interfaces but cannot approve or change scope.
+
+## Plan gate
+
+Every active agent must submit a construction plan before execution.
+
+Required plan content:
+
+- objective;
+- inputs;
+- read and write scopes;
+- dependencies;
+- contracts;
+- steps;
+- expected files;
+- acceptance map;
+- evidence plan;
+- risks;
+- attempt and retry budget.
+
+No valid plan stamp means no execution.
+
+## Artifact gate
+
+Every active agent must submit a construction record and artifact after execution.
+
+The Review Department checks:
+
+- plan and record exist;
+- write scope is respected;
+- acceptance evidence exists;
+- reviewer is not the producer;
+- artifact hash matches the review stamp;
+- no criterion is failed.
+
+No valid artifact stamp means no integration.
+
+## Review coverage
+
+- Commander plan review.
+- Each active department plan review.
+- Each active team plan review.
+- Each active team artifact review.
+- Each department integration review.
+- Project integration review / Commander final review.
+
+The Review Department and Integration Department do not review or integrate themselves.
+
+## Integration
+
+Business department integration:
+
+- all active teams in that department are stamped and not blocked;
+- valid input stamps;
+- conflicts recorded;
+- output is a stamped department artifact.
+
+Project integration:
+
+- all active business departments are complete and stamped;
+- valid department stamps;
+- conflicts recorded;
+- output is a stamped project artifact;
+- final review follows.
 
 ## Failure behavior
 
-A review failure routes to the owning team, department, contract owner, or integration owner. The workflow cannot skip a failed gate.
+A review failure returns to the responsible agent with:
 
-## Autonomy
+- failed criteria;
+- evidence gaps;
+- rework instruction;
+- rework owner;
+- incremented attempt.
 
-After plan approval, the workflow continues unless a stop condition is met. Stop conditions include destructive operations, secrets, external publishing, scope changes, unapproved technology changes, and repeated unrecoverable failures.
+When the retry budget is exhausted, the task becomes `blocked` and the Commander adjudicates.
+
 ## AgentArts execution mapping
-
-Each executable task is dispatched through an AgentArts agent or workflow.
 
 ```text
 TaskPacket
-  -> Agent Team governance service
-  -> AgentArts invocation
-  -> normalized AgentResult
-  -> handoff + trace evidence
-  -> review/integration gate
+  → AgentArts master/subworkflow
+  → LLM/Agent execution
+  → Code-node validation
+  → Review subworkflow
+  → PASS stamp or rework
+  → Department integration
+  → Project integration
+  → AgentOps trace and evidence log
 ```
 
 Rules:
 
-- An AgentArts invocation failure does not count as task completion.
-- A task may only advance after its handoff contains evidence.
-- Team, department and final reviews are separate records.
-- Department and project integrations are separate records.
-- Trace identifiers are evidence, not substitutes for acceptance checks.
+- An invocation failure is not completion.
+- A textual model statement `PASS` is not a valid stamp.
+- Only Code-node-validated stamps advance the workflow.
+- A modified artifact invalidates its prior stamp.
+- AgentArts traces are evidence, not substitutes for acceptance checks.

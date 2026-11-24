@@ -144,7 +144,7 @@ Rounded corners stay between 9px and 16px. Pills are reserved for statuses and c
 - Status badges pair a dot with a text label.
 - Team nodes are clickable and expose task details.
 - Task rows are buttons with hover and pressed states.
-- Quality gates are a five-step horizontal strip on desktop.
+- Quality gates group plan review, artifact review, department integration and project integration on desktop.
 - Events are a vertical timeline with tone markers.
 
 ## Do's and Don'ts

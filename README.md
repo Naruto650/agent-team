@@ -4,93 +4,76 @@
 
 > Translation index: [docs/readme/README.md](docs/readme/README.md)
 
-Agent Team is a competition-oriented, multi-agent software project governance platform built for **Huawei ICT Competition, Innovation Track, Topic 2: Agent design and applications on Huawei Cloud AgentArts**.
+Agent Team is a competition-oriented multi-agent software delivery governance platform built for **Huawei ICT Competition, Innovation Track, Topic 2: Agent design and applications on Huawei Cloud AgentArts**.
 
-The product does not replace AgentArts. It organizes AgentArts agents into a three-level delivery team and adds the project layer that a real software delivery needs:
+AgentArts builds, orchestrates, runs and observes the agents. Agent Team defines how those agents form a real software delivery organization.
 
-- commander → department → team organization;
-- adaptive department and team dispatch;
-- explicit task packets and write scopes;
-- shared design, API and dependency contracts;
-- three review gates and two integration gates;
-- construction records, decisions, risks and evidence;
-- AgentArts runtime and trace links;
-- an optional Mission Control dashboard.
-
-## Canonical documents
-
-- [Project progress](docs/PROGRESS.md)
-- [Documentation index](docs/README.md)
-- [Product plan](docs/策划案.md)
-- [Competition rules and execution policy](docs/competition/COMPETITION_RULES.md)
-- [Development and commit record](docs/competition/development-record.md)
-- [Competition evidence](docs/competition/evidence/README.md)
-- [AgentArts architecture](docs/competition/agentarts-architecture.md)
-- [Agent team operating model](docs/superpowers/specs/2026-11-24-agent-team-operating-model-design.md)
-- [AgentArts demo runbook](docs/competition/agentarts-demo-runbook.md)
-- [Execution roadmap](docs/competition/roadmap.md)
-- [Submission checklist](docs/competition/submission-checklist.md)
-- [Demo and evaluation plan](docs/competition/demo-and-evaluation.md)
-- [Competition implementation plan](docs/superpowers/plans/2026-11-21-agentarts-competition.md)
-
-## Repository layout
-
-- `apps/dashboard` — Mission Control read-only dashboard.
-- `packages/core` — workflow state, events, project guard and local server.
-- `packages/agentarts-adapter` — AgentArts configuration and runtime adapter.
-- `packages/agent-runner` — shared runner contracts and deterministic fake runner.
-- `packages/cli` — `agent-team` command-line entry point.
-- `packages/codex-adapter`, `packages/zcode-adapter` — legacy/local runner adapters.
-- `packages/codex-plugin`, `packages/zcode-plugin` — historical plugin packaging.
-- `docs` — [documentation index](docs/README.md), rules, protocols and localized README files.
-- `docs/legacy` — preserved historical plans and acceptance records.
-- `examples` — reproducible workflow fixtures.
-- `scripts` — development, export and spike scripts.
-- `tests` — repository-level documentation and integration checks.
-- `zcode-marketplace` — local legacy marketplace bundle.
-
-## Product boundary
+## Organization
 
 ```text
-Mission Control Web
-        ↓
-Agent Team Governance Service
-        ↓ AgentArts API
-AgentArts Agents / Workflows / MCP / Skills / Models
-        ↓
-AgentOps traces + Agent Team evidence log
+Commander
+├─ Beautification Department
+│  ├─ UI Team
+│  ├─ UX Team
+│  └─ Visual Team
+├─ Development Department
+│  ├─ Frontend Team
+│  ├─ Backend Team
+│  └─ Database Team
+├─ Quality Department
+│  ├─ Test Team
+│  ├─ Optimization Team
+│  └─ Security Team
+├─ Maintenance Department
+│  ├─ Deployment Team
+│  ├─ Operations Team
+│  └─ Iteration Team
+├─ Review Department (cross-cutting)
+└─ Integration Department (cross-cutting)
 ```
 
-AgentArts is responsible for:
+There are exactly three hierarchy levels: **commander → department → team**. The Review and Integration Departments are department-level shared capabilities, not a fourth hierarchy level.
 
-- agent construction and configuration;
-- single-agent, workflow and multi-agent orchestration;
-- runtime hosting and invocation;
-- models, tools, knowledge, memory and MCP/Skills;
-- AgentOps logs, traces and evaluation.
+## Non-negotiable rules
 
-Agent Team is responsible for:
+- Only the commander can communicate with the user.
+- Teams report upward to their department; departments report to the commander.
+- Same-level agents may communicate directly for contract, interface and consistency alignment.
+- Peer communication cannot change scope, approval status, acceptance criteria or issue review stamps.
+- Every agent first submits a construction plan, then executes, then submits a construction record and artifact.
+- Every agent artifact is independently reviewed by the Review Department.
+- Department and project integrations are performed by the Integration Department.
+- Integration inputs must carry valid PASS stamps bound to the artifact content hash.
+- A modified artifact invalidates its previous stamp.
+- Review failures return to the responsible agent.
+- Retry budgets are controlled by the commander; exhausted tasks become `blocked`.
+- Plans and records are persisted and visible in Mission Control.
+- The main workflow must run natively on AgentArts; local runners are regression tooling only.
 
-- project lifecycle and approval;
-- task packets and adaptive dispatch;
-- cross-team consistency contracts;
-- review, rework and integration;
-- construction records and evidence;
-- Mission Control visualization;
-- final acceptance and delivery.
+## AgentArts implementation
+
+The target V7 design uses:
+
+- AgentArts task workflows and reusable subworkflows;
+- LLM/Agent nodes for commander, department and team agents;
+- Review subworkflows with LLM semantic checks plus Code-node gate validation;
+- Integration subworkflows that accept only stamped artifacts;
+- Branch nodes for PASS/FAIL;
+- Loop nodes and variables for bounded rework;
+- SHA-256 artifact stamps in Code nodes;
+- MCP/HTTP for peer communication, plans, records, evidence and state;
+- AgentOps traces for runtime evidence.
+
+AgentArts is the runtime and orchestration platform. Agent Team is the project governance model. The dashboard is optional and read-only.
 
 ## Repository status
 
-The repository currently contains a working project-governance baseline and a polished Mission Control dashboard. The existing Codex and ZCode runners are retained as **legacy/local development adapters** and historical acceptance evidence.
+- Stable AgentArts baseline: `v20261124234841`, preserved for rollback.
+- Flat 18-node parallel prototype: `v20261125030544`, verifies parallel fan-out but does not match the final organization model.
+- V7 target: the full commander → four business departments + two cross-cutting departments → teams design in the canonical plan.
+- Control-console runs are not production traces. Production trace claims require deployment and a real runtime invocation.
 
-The AgentArts adapter is the mainline integration target. Do not claim a live AgentArts deployment until:
-
-1. an AgentArts endpoint has been configured;
-2. a real agent invocation succeeds;
-3. the runtime or trace identifier is persisted;
-4. the result is visible in the evidence log and dashboard.
-
-## Commands
+## Quick start
 
 ```powershell
 pnpm install
@@ -99,7 +82,7 @@ pnpm typecheck
 pnpm build
 ```
 
-Legacy/local workflow commands:
+Local deterministic workflow:
 
 ```powershell
 pnpm agent-team init --root <project-root>
@@ -111,11 +94,7 @@ pnpm agent-team verify --root <project-root>
 pnpm agent-team dashboard --root <project-root>
 ```
 
-The AgentArts runner and configuration contract are specified in:
-
-- [AgentArts protocol](docs/protocol/agentarts.md)
-
-Configure a project-local AgentArts endpoint:
+AgentArts configuration:
 
 ```powershell
 Copy-Item docs/agentarts/config.example.json agentarts.json
@@ -124,23 +103,32 @@ pnpm agent-team agentarts check --root <project-root>
 pnpm agent-team run --root <project-root> --runner agentarts
 ```
 
-The API key is read from the environment variable named by `apiKeyEnv`; it is never stored in `agentarts.json`.
+Never commit API keys, credentials, hidden reasoning or sensitive user data.
 
-## Principles
+## Canonical documents
 
-- AgentArts carries the agents; Agent Team carries the project.
-- Explicit activation only.
-- One requirement interview and one plan approval.
-- Every task has a write scope, acceptance criteria and evidence.
-- Three reviews and two integrations cannot be skipped.
-- The dashboard is optional and read-only in this version.
-- No API keys, hidden reasoning or sensitive data in logs or UI.
-- No unverified competition claims in materials or demos.
+- [Product plan v2.0 — single source of truth](docs/策划案.md)
+- [Competition rules](docs/competition/COMPETITION_RULES.md)
+- [Project progress](docs/PROGRESS.md)
+- [Documentation index](docs/README.md)
+- [AgentArts architecture](docs/competition/agentarts-architecture.md)
+- [Workflow protocol](docs/protocol/workflow.md)
+- [Development and commit record](docs/competition/development-record.md)
+- [Competition evidence](docs/competition/evidence/README.md)
+- [Submission checklist](docs/competition/submission-checklist.md)
 
-## Historical context
+## Repository layout
 
-`docs/legacy/策划案-v0.1.md` records the earlier Codex/ZCode plugin phase. See also:
+- `apps/dashboard` — read-only Mission Control dashboard.
+- `packages/core` — workflow state, events, project guard and local server.
+- `packages/agentarts-adapter` — AgentArts configuration and invocation adapter.
+- `packages/agent-runner` — runner contracts and deterministic fake runner.
+- `packages/cli` — `agent-team` CLI.
+- `packages/codex-adapter`, `packages/zcode-adapter` — legacy local development adapters.
+- `docs` — canonical plan, competition, protocol and evidence documents.
+- `docs/legacy` — historical acceptance records; not the current design baseline.
+- `examples`, `scripts`, `tests` — fixtures, tooling and verification.
 
-- [Phase 0 report](docs/legacy/phase-0-report.md)
-- [MVP acceptance](docs/legacy/mvp-acceptance.md)
-- [ZCode acceptance](docs/legacy/zcode-acceptance.md)
+## Historical material
+
+Older Codex/ZCode acceptance records remain under [`docs/legacy`](docs/legacy/README.md) for provenance. Completed implementation plans and the superseded operating-model documents have been removed from the active tree to prevent competing product definitions.

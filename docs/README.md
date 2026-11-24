@@ -1,21 +1,28 @@
 # Documentation Index
 
-This directory contains the canonical product, competition, protocol and historical development documents for Agent Team.
+This directory contains the active product baseline, competition documents, protocols and historical evidence for Agent Team.
 
-## Product and competition
+## Canonical baseline
 
+- [Product plan v2.0 — single source of truth](策划案.md)
 - [Project progress](PROGRESS.md)
 - [Competition rules and execution policy](competition/COMPETITION_RULES.md)
-- [Current product plan](策划案.md)
-- [Competition workspace index](competition/README.md)
 - [AgentArts architecture](competition/agentarts-architecture.md)
-- [AgentArts workflow contract](competition/agentarts-workflow-contract.md)
-- [AgentArts demo runbook](competition/agentarts-demo-runbook.md)
-- [Execution roadmap](competition/roadmap.md)
-- [Submission checklist](competition/submission-checklist.md)
-- [Demo and evaluation](competition/demo-and-evaluation.md)
+- [Workflow protocol](protocol/workflow.md)
 - [Development and commit record](competition/development-record.md)
 - [Competition evidence](competition/evidence/README.md)
+
+## Competition workspace
+
+- [Competition workspace index](competition/README.md)
+- [Submission checklist](competition/submission-checklist.md)
+- [Demo and evaluation](competition/demo-and-evaluation.md)
+- [Execution roadmap](competition/roadmap.md)
+- [AgentArts demo runbook](competition/agentarts-demo-runbook.md)
+- [Legacy 12-node workflow contract](competition/agentarts-workflow-contract.md)
+- [MCP notes](competition/agentarts-mcp.md)
+
+The legacy workflow contract documents the preserved `v20261124234841` baseline. It is not the V7 organization model and must not be used as the current product definition.
 
 ## Protocols and configuration
 
@@ -28,6 +35,7 @@ This directory contains the canonical product, competition, protocol and histori
 ## Localized README files
 
 - [Translation index](readme/README.md)
+- English: [Root README](../README.md)
 - [简体中文](readme/README.zh-CN.md)
 - [繁體中文](readme/README.zh-TW.md)
 - [日本語](readme/README.ja.md)
@@ -39,18 +47,8 @@ This directory contains the canonical product, competition, protocol and histori
 - [Русский](readme/README.ru.md)
 - [العربية](readme/README.ar.md)
 
-## Designs
-
-- [Agent Team operating model design](superpowers/specs/2026-11-24-agent-team-operating-model-design.md)
-
-## Plans
-
-- [Agent Team operating model implementation plan](superpowers/plans/2026-11-24-agent-team-operating-model.md)
-- [AgentArts competition implementation plan](superpowers/plans/2026-11-21-agentarts-competition.md)
-- [Historical phase 0 plan](superpowers/plans/2026-11-20-agent-team-phase-0.md)
-- [Historical MVP plan](superpowers/plans/2026-11-20-agent-team-mvp.md)
-- [Historical ZCode plan](superpowers/plans/2026-11-21-zcode-runner.md)
-
 ## Historical records
 
 - [Legacy development records](legacy/README.md)
+
+Completed implementation plans and the superseded operating-model documents have been removed from the active tree. Git history still preserves them for provenance.

@@ -25,7 +25,7 @@
 ## 2026-11-24 实施与验证记录
 
 - 设计提交：`e535c2c`（`docs: define agent team operating model`）。
-- 实施计划：`docs/superpowers/plans/2026-11-24-agent-team-operating-model.md`。
+- 实施计划：旧版文档已完成并从活动树移除，Git 历史保留。
 - 已实施 Task 1、2、3、4、5、6、7、7A、8、9；Task 10 完成运行手册、提交清单、进度记录和本地最终验证。
 - 本地验证：`pnpm test` 通过 31 个测试文件和 138 个测试；`pnpm typecheck` 和 `pnpm build` 通过；`pnpm demo:competition` 退出码为 `0` 并以 `done` 结束。
 - Mission Control：`/health` 返回 `{"status":"ok"}`；本地 Demo 页面已验证组织树、任务板、质量关卡、AgentArts 证据面板和事件时间线。
