@@ -8,6 +8,10 @@ function stringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 }
 
+function isNonEmptyStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string' && item.trim().length > 0);
+}
+
 function normalizeResponse(taskId: string, payload: AgentArtsTaskResponse): AgentResult {
   const trace = payload.agentArts;
   return {
@@ -41,6 +45,7 @@ function buildBody(task: AgentTask, config: AgentArtsConfig): unknown {
       inputs: {
         [config.queryInputKey]: task.prompt,
         [config.contextInputKey]: JSON.stringify(taskPacket),
+        [config.sessionInputKey]: task.workflowId,
       },
     };
   }
@@ -84,6 +89,10 @@ export class AgentArtsRunner implements AgentRunner {
   }
 
   async runTask(task: AgentTask): Promise<AgentResult> {
+    if (this.config.requestMode === 'workflow' && (!task.workflowId || task.workflowId.trim().length === 0)) {
+      throw new Error('AgentArts workflow mode requires a non-empty task.workflowId');
+    }
+
     const apiKey = this.env[this.config.apiKeyEnv];
     if (!apiKey) {
       throw new Error(`AgentArts API key is missing from ${this.config.apiKeyEnv}`);
@@ -101,7 +110,11 @@ export class AgentArtsRunner implements AgentRunner {
             authorization: `Bearer ${apiKey}`,
             'content-type': 'application/json',
           };
-          if (task.workflowId) headers[this.config.sessionHeader] = task.workflowId;
+          if (this.config.requestMode === 'workflow') {
+            headers[this.config.sessionHeader] = task.workflowId as string;
+          } else if (task.workflowId) {
+            headers[this.config.sessionHeader] = task.workflowId;
+          }
           response = await this.fetchImpl(new URL(this.config.invocationPath, this.config.baseUrl), {
             method: 'POST',
             headers,
@@ -141,6 +154,9 @@ export class AgentArtsRunner implements AgentRunner {
         }
         if (typeof record.summary !== 'string') {
           throw new Error('AgentArts returned an invalid task summary');
+        }
+        if (record.changedFiles !== undefined && !isNonEmptyStringArray(record.changedFiles)) {
+          throw new Error('AgentArts returned invalid changed files');
         }
 
         const result = normalizeResponse(task.taskId, record as unknown as AgentArtsTaskResponse);

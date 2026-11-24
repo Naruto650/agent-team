@@ -30,6 +30,7 @@ describe('readAgentArtsConfig', () => {
       sessionHeader: 'x-hw-agentarts-session-id',
       queryInputKey: 'query',
       contextInputKey: 'task_packet_json',
+      sessionInputKey: 'session_id',
       maxRetries: 1,
       retryBaseMs: 250,
     });
@@ -38,6 +39,11 @@ describe('readAgentArtsConfig', () => {
   it('accepts explicit workflow mode', async () => {
     const root = await writeConfig({ ...valid, requestMode: 'workflow', maxRetries: 0 });
     expect((await readAgentArtsConfig(root)).requestMode).toBe('workflow');
+  });
+
+  it('accepts a custom workflow session input key', async () => {
+    const root = await writeConfig({ ...valid, requestMode: 'workflow', sessionInputKey: 'sessionId' });
+    expect((await readAgentArtsConfig(root)).sessionInputKey).toBe('sessionId');
   });
 
   it('rejects a configuration without a base URL', async () => {

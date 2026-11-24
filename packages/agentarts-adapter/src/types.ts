@@ -7,6 +7,7 @@ export interface AgentArtsConfig {
   sessionHeader: string;
   queryInputKey: string;
   contextInputKey: string;
+  sessionInputKey: string;
   maxRetries: number;
   retryBaseMs: number;
 }

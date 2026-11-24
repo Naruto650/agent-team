@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { describe, expect, it } from 'vitest';
 import { AgentArtsRunner } from '../src/agentarts-runner.js';
+import type { AgentArtsConfig } from '../src/types.js';
 
 const task = {
   taskId: 'T-1',
@@ -10,6 +11,13 @@ const task = {
   projectId: 'p1',
   writeScope: ['src/pages'],
   acceptance: ['build passes'],
+};
+
+const completedBody = {
+  taskId: 'T-1',
+  status: 'completed',
+  summary: 'done',
+  changedFiles: ['src/pages/index.ts'],
 };
 
 interface CapturedRequest {
@@ -52,19 +60,34 @@ async function withServer(
   }
 }
 
-function runner(baseUrl: string, timeoutMs = 2_000, env: NodeJS.ProcessEnv = { AGENTARTS_API_KEY: 'secret-key' }): AgentArtsRunner {
-  return new AgentArtsRunner({
+function config(baseUrl: string): AgentArtsConfig {
+  return {
     baseUrl,
     invocationPath: '/v1/agents/agent-1/invocations',
     apiKeyEnv: 'AGENTARTS_API_KEY',
-    timeoutMs,
+    timeoutMs: 2_000,
     requestMode: 'generic',
     sessionHeader: 'x-hw-agentarts-session-id',
     queryInputKey: 'query',
     contextInputKey: 'task_packet_json',
+    sessionInputKey: 'session_id',
     maxRetries: 1,
     retryBaseMs: 1,
-  }, { env });
+  };
+}
+
+function runner(baseUrl: string, timeoutMs = 2_000, env: NodeJS.ProcessEnv = { AGENTARTS_API_KEY: 'secret-key' }): AgentArtsRunner {
+  return new AgentArtsRunner({ ...config(baseUrl), timeoutMs }, { env });
+}
+
+function workflowRunner(baseUrl: string, overrides: Partial<AgentArtsConfig> = {}): AgentArtsRunner {
+  return new AgentArtsRunner({
+    ...config(baseUrl),
+    invocationPath: '/workflow',
+    requestMode: 'workflow',
+    maxRetries: 0,
+    ...overrides,
+  }, { env: { AGENTARTS_API_KEY: 'secret-key' } });
 }
 
 describe('AgentArtsRunner', () => {
@@ -77,10 +100,8 @@ describe('AgentArtsRunner', () => {
       return {
         status: 200,
         body: {
-          taskId: 'T-1',
-          status: 'completed',
+          ...completedBody,
           summary: 'Homepage implemented',
-          changedFiles: ['src/pages/index.ts'],
           evidence: ['test:build'],
           decisions: ['Used shared design tokens'],
           risks: [],
@@ -112,69 +133,63 @@ describe('AgentArtsRunner', () => {
     });
   });
 
-  it('maps a task to the AgentArts workflow inputs envelope', async () => {
+  it('maps a task to the AgentArts workflow inputs envelope with session identity', async () => {
     await withServer(async (request) => {
       expect(request.headers['x-hw-agentarts-session-id']).toBe('WF-1');
       expect(request.body).toMatchObject({
         inputs: {
           query: 'Build the homepage',
           task_packet_json: expect.stringContaining('"taskId":"T-1"'),
+          session_id: 'WF-1',
         },
       });
       return {
         status: 200,
         body: {
-          taskId: 'T-1',
-          status: 'completed',
-          summary: 'done',
-          changedFiles: ['src/pages/index.ts'],
+          ...completedBody,
           evidence: ['test-result:vitest'],
           agentArts: { traceId: 'trace-1' },
         },
       };
     }, async (baseUrl) => {
-      const workflowRunner = new AgentArtsRunner({
-        baseUrl,
-        invocationPath: '/workflow',
-        apiKeyEnv: 'AGENTARTS_API_KEY',
-        timeoutMs: 2_000,
-        requestMode: 'workflow',
-        sessionHeader: 'x-hw-agentarts-session-id',
-        queryInputKey: 'query',
-        contextInputKey: 'task_packet_json',
-        maxRetries: 0,
-        retryBaseMs: 1,
-      }, { env: { AGENTARTS_API_KEY: 'secret-key' } });
-      await workflowRunner.runTask({ ...task, workflowId: 'WF-1' });
+      await workflowRunner(baseUrl).runTask({ ...task, workflowId: 'WF-1' });
+    });
+  });
+
+  it('rejects workflow mode without a workflowId before invoking the endpoint', async () => {
+    let calls = 0;
+    await withServer(async () => {
+      calls += 1;
+      return { status: 200, body: completedBody };
+    }, async (baseUrl) => {
+      await expect(workflowRunner(baseUrl).runTask(task)).rejects.toThrow('workflowId');
+      expect(calls).toBe(0);
     });
   });
 
   it('unwraps a workflow response from an outputs envelope', async () => {
-    await withServer(async () => ({
-      status: 200,
-      body: {
-        outputs: {
-          taskId: 'T-1',
-          status: 'completed',
-          summary: 'done',
-          changedFiles: ['src/pages/index.ts'],
-        },
-      },
-    }), async (baseUrl) => {
-      const workflowRunner = new AgentArtsRunner({
-        baseUrl,
-        invocationPath: '/workflow',
-        apiKeyEnv: 'AGENTARTS_API_KEY',
-        timeoutMs: 2_000,
-        requestMode: 'workflow',
-        sessionHeader: 'x-hw-agentarts-session-id',
-        queryInputKey: 'query',
-        contextInputKey: 'task_packet_json',
-        maxRetries: 0,
-        retryBaseMs: 1,
-      }, { env: { AGENTARTS_API_KEY: 'secret-key' } });
+    await withServer(async () => ({ status: 200, body: { outputs: completedBody } }), async (baseUrl) => {
+      await expect(workflowRunner(baseUrl).runTask({ ...task, workflowId: 'WF-1' })).resolves.toMatchObject({
+        taskId: 'T-1',
+        status: 'completed',
+        summary: 'done',
+      });
+    });
+  });
 
-      await expect(workflowRunner.runTask({ ...task, workflowId: 'WF-1' })).resolves.toMatchObject({
+  it('unwraps a workflow response from an object result', async () => {
+    await withServer(async () => ({ status: 200, body: { result: completedBody } }), async (baseUrl) => {
+      await expect(workflowRunner(baseUrl).runTask({ ...task, workflowId: 'WF-1' })).resolves.toMatchObject({
+        taskId: 'T-1',
+        status: 'completed',
+        summary: 'done',
+      });
+    });
+  });
+
+  it('unwraps a workflow response from a JSON string result', async () => {
+    await withServer(async () => ({ status: 200, body: { result: JSON.stringify(completedBody) } }), async (baseUrl) => {
+      await expect(workflowRunner(baseUrl).runTask({ ...task, workflowId: 'WF-1' })).resolves.toMatchObject({
         taskId: 'T-1',
         status: 'completed',
         summary: 'done',
@@ -188,12 +203,37 @@ describe('AgentArtsRunner', () => {
       calls += 1;
       return calls === 1
         ? { status: 503, body: { error: 'unavailable' } }
-        : { status: 200, body: { taskId: 'T-1', status: 'completed', summary: 'done', changedFiles: ['src/pages/index.ts'] } };
+        : { status: 200, body: completedBody };
     }, async (baseUrl) => {
       const retryRunner = runner(baseUrl);
       await expect(retryRunner.runTask(task)).resolves.toMatchObject({ taskId: 'T-1' });
       expect(calls).toBe(2);
     });
+  });
+
+  it('retries transport failures with linear backoff', async () => {
+    const callTimes: number[] = [];
+    const fetchImpl: typeof fetch = async () => {
+      callTimes.push(Date.now());
+      if (callTimes.length < 3) throw new TypeError('network unavailable');
+      return new Response(JSON.stringify(completedBody), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    };
+    const transportRunner = new AgentArtsRunner({
+      ...config('http://127.0.0.1:1'),
+      maxRetries: 2,
+      retryBaseMs: 20,
+    }, { env: { AGENTARTS_API_KEY: 'secret-key' }, fetch: fetchImpl });
+
+    await expect(transportRunner.runTask(task)).resolves.toMatchObject({ taskId: 'T-1' });
+    expect(callTimes).toHaveLength(3);
+    const first = callTimes[0] ?? 0;
+    const second = callTimes[1] ?? 0;
+    const third = callTimes[2] ?? 0;
+    expect(second - first).toBeGreaterThanOrEqual(15);
+    expect(third - second).toBeGreaterThanOrEqual(30);
   });
 
   it('does not retry a non-retryable HTTP failure', async () => {
@@ -212,9 +252,18 @@ describe('AgentArtsRunner', () => {
   it('rejects a response that changes files outside the task scope', async () => {
     await withServer(async () => ({
       status: 200,
-      body: { taskId: 'T-1', status: 'completed', summary: 'done', changedFiles: ['src/admin/index.ts'] },
+      body: { ...completedBody, changedFiles: ['src/admin/index.ts'] },
     }), async (baseUrl) => {
       await expect(runner(baseUrl).runTask(task)).rejects.toThrow('outside write scope');
+    });
+  });
+
+  it('rejects malformed changedFiles instead of discarding them', async () => {
+    await withServer(async () => ({
+      status: 200,
+      body: { ...completedBody, changedFiles: [''] },
+    }), async (baseUrl) => {
+      await expect(runner(baseUrl).runTask(task)).rejects.toThrow('invalid changed files');
     });
   });
 

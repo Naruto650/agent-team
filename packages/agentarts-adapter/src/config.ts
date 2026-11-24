@@ -19,6 +19,7 @@ function isValidConfig(value: unknown): value is AgentArtsConfig {
   if (typeof config.sessionHeader !== 'string' || config.sessionHeader.length === 0) return false;
   if (typeof config.queryInputKey !== 'string' || config.queryInputKey.length === 0) return false;
   if (typeof config.contextInputKey !== 'string' || config.contextInputKey.length === 0) return false;
+  if (typeof config.sessionInputKey !== 'string' || config.sessionInputKey.length === 0) return false;
   if (typeof config.maxRetries !== 'number' || !Number.isInteger(config.maxRetries) || config.maxRetries < 0 || config.maxRetries > 3) return false;
   if (typeof config.retryBaseMs !== 'number' || !Number.isFinite(config.retryBaseMs) || config.retryBaseMs < 0 || config.retryBaseMs > 5000) return false;
 
@@ -43,6 +44,7 @@ export async function readAgentArtsConfig(root: string): Promise<AgentArtsConfig
     sessionHeader: 'x-hw-agentarts-session-id',
     queryInputKey: 'query',
     contextInputKey: 'task_packet_json',
+    sessionInputKey: 'session_id',
     maxRetries: 1,
     retryBaseMs: 250,
     ...fileValue,
