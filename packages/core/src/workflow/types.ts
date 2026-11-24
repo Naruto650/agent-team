@@ -1,3 +1,5 @@
+import type { ConsistencyContract, ReviewDecision } from '@agent-team/shared';
+
 export interface AgentExecutionMetadata {
   agentId?: string;
   runtimeId?: string;
@@ -13,18 +15,33 @@ export type WorkflowStatus =
   | 'running'
   | 'reviewing'
   | 'integrating'
+  | 'awaiting_user_acceptance'
   | 'done'
   | 'blocked';
 
+export type TaskType = 'design' | 'frontend' | 'backend' | 'test' | 'integration';
+
 export interface WorkflowTask {
   id: string;
+  workflowId?: string;
   department: string;
   team: string;
+  type: TaskType;
+  ownerAgentId: string;
   goal: string;
   prompt: string;
+  inputs: string[];
+  readScope: string[];
   writeScope: string[];
+  dependencies: string[];
+  contracts: string[];
+  deliverable: string;
   acceptance: string[];
-  status: 'pending' | 'running' | 'completed' | 'failed';
+  evidenceRequired: string[];
+  retryBudget: number;
+  attempt?: number;
+  reworkOf?: string;
+  status: 'pending' | 'running' | 'reviewing' | 'completed' | 'failed' | 'blocked';
   threadId?: string;
   handoff?: TaskHandoff;
   startedAt?: string;
@@ -45,6 +62,7 @@ export interface TaskHandoff {
 export interface WorkflowPlan {
   title: string;
   summary: string;
+  contracts: ConsistencyContract[];
   departments: Array<{
     id: string;
     name: string;
@@ -79,8 +97,11 @@ export interface WorkflowRecord {
   status: WorkflowStatus;
   plan: WorkflowPlan;
   tasks: WorkflowTask[];
+  contracts: ConsistencyContract[];
   reviews: ReviewRecord[];
+  reworkRequests: ReviewDecision[];
   integrations: IntegrationRecord[];
+  acceptedAt?: string;
   createdAt: string;
   updatedAt: string;
 }
