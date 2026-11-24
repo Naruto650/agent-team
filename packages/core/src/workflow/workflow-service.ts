@@ -1,12 +1,16 @@
 import { assertWriteScopePaths, normalizePath } from '@agent-team/shared';
+import type { ReviewDecision } from '@agent-team/shared';
 import type { JsonProjectStore } from '../store/json-store.js';
+import { assertCanComplete, leafTasks } from './gates.js';
 import { validateWorkflowPlan } from './plan-validator.js';
 import type {
+  IntegrationInput,
   IntegrationRecord,
   ReviewRecord,
   TaskHandoff,
   WorkflowPlan,
   WorkflowRecord,
+  WorkflowTask,
 } from './types.js';
 
 let sequence = 0;
@@ -109,7 +113,7 @@ export class WorkflowService {
     }
 
     const ownedFiles = new Set(handoff.changedFiles.map((file) => normalizePath(file)));
-    for (const other of workflow.tasks) {
+    for (const other of leafTasks(workflow)) {
       if (other.id === taskId) continue;
       const overlap = (other.handoff?.changedFiles ?? []).find((file) => ownedFiles.has(normalizePath(file)));
       if (overlap) throw new Error(`file already owned by ${other.id}: ${normalizePath(overlap)}`);
@@ -138,71 +142,164 @@ export class WorkflowService {
     return workflow;
   }
 
-  async recordReview(
-    scope: ReviewRecord['scope'],
-    targetId: string,
-    result: ReviewRecord['result'],
-    notes: string,
-  ): Promise<WorkflowRecord> {
+  async recordReview(decision: ReviewDecision): Promise<WorkflowRecord> {
+    return this.enqueueMutation(() => this.recordReviewLocked(decision));
+  }
+
+  private async recordReviewLocked(decision: ReviewDecision): Promise<WorkflowRecord> {
     const workflow = await this.requireWorkflow();
+    if (decision.workflowId !== workflow.id) {
+      throw new Error('review workflowId does not match workflow');
+    }
+
+    const task = workflow.tasks.find((item) => item.id === decision.taskId);
+    if (!task) throw new Error(`task not found: ${decision.taskId}`);
+    const producers = new Set([
+      task.ownerAgentId,
+      ...(task.handoff?.agentArts?.agentId ? [task.handoff.agentArts.agentId] : []),
+      ...decision.producerAgentIds,
+    ]);
+    if (producers.has(decision.reviewerAgentId)) {
+      throw new Error('reviewer cannot be a producer');
+    }
+
     const review: ReviewRecord = {
-      id: nextId('RV'),
-      scope,
-      targetId,
-      result,
-      notes,
-      createdAt: now(),
+      id: decision.reviewId,
+      scope: decision.scope,
+      targetId: decision.targetId,
+      result: decision.result,
+      notes: decision.reason,
+      criteria: decision.criteria,
+      reviewerAgentId: decision.reviewerAgentId,
+      createdAt: decision.createdAt,
     };
     workflow.reviews.push(review);
+    workflow.reworkRequests.push(decision);
+
+    if (decision.result === 'failed') {
+      const nextAttempt = (task.attempt ?? 0) + 1;
+      if (nextAttempt > task.retryBudget) {
+        workflow.status = 'blocked';
+      } else {
+        const rework: WorkflowTask = {
+          ...task,
+          id: `${task.id}-R${nextAttempt}`,
+          attempt: nextAttempt,
+          reworkOf: task.id,
+          status: 'pending',
+        };
+        delete rework.handoff;
+        delete rework.completedAt;
+        workflow.tasks.push(rework);
+        workflow.status = 'running';
+      }
+    }
+
     workflow.updatedAt = now();
     await this.store.writeWorkflow(workflow);
-    await this.emit(workflow, result === 'passed' ? 'review.passed' : 'review.failed', {
-      scope,
-      targetId,
-      notes,
+
+    if (decision.result === 'failed') {
+      const nextAttempt = (task.attempt ?? 0) + 1;
+      if (nextAttempt > task.retryBudget) {
+        await this.emit(workflow, 'workflow.blocked', {
+          reason: 'retry budget exhausted',
+          taskId: task.id,
+        });
+      } else {
+        await this.emit(workflow, 'task.rework_created', {
+          taskId: task.id,
+          reworkTaskId: `${task.id}-R${nextAttempt}`,
+        });
+      }
+    }
+    await this.emit(
+      workflow,
+      decision.result === 'passed' ? 'review.passed' : 'review.failed',
+      {
+        scope: decision.scope,
+        targetId: decision.targetId,
+        reviewId: decision.reviewId,
+      },
+    );
+    return workflow;
+  }
+
+  async recordIntegration(input: IntegrationInput): Promise<WorkflowRecord> {
+    return this.enqueueMutation(() => this.recordIntegrationLocked(input));
+  }
+
+  private async recordIntegrationLocked(input: IntegrationInput): Promise<WorkflowRecord> {
+    const workflow = await this.requireWorkflow();
+    const integration: IntegrationRecord = {
+      ...input,
+      id: nextId('IG'),
+      result: 'completed',
+      createdAt: now(),
+    };
+    workflow.integrations.push(integration);
+    workflow.status = input.scope === 'project' ? 'integrating' : workflow.status;
+    workflow.updatedAt = now();
+    await this.store.writeWorkflow(workflow);
+    await this.emit(workflow, 'integration.completed', {
+      scope: input.scope,
+      targetId: input.targetId,
+      notes: input.notes,
     });
     return workflow;
   }
 
-  async recordIntegration(
-    scope: IntegrationRecord['scope'],
-    targetId: string,
+  async requestAcceptance(): Promise<WorkflowRecord> {
+    return this.enqueueMutation(() => this.requestAcceptanceLocked());
+  }
+
+  private async requestAcceptanceLocked(): Promise<WorkflowRecord> {
+    const workflow = await this.requireWorkflow();
+    assertCanComplete({ ...workflow, acceptedAt: 'pending' });
+    workflow.status = 'awaiting_user_acceptance';
+    workflow.updatedAt = now();
+    await this.store.writeWorkflow(workflow);
+    await this.emit(workflow, 'workflow.acceptance_requested');
+    return workflow;
+  }
+
+  async acceptWorkflow(result: 'accepted' | 'rejected', notes: string): Promise<WorkflowRecord> {
+    return this.enqueueMutation(() => this.acceptWorkflowLocked(result, notes));
+  }
+
+  private async acceptWorkflowLocked(
+    result: 'accepted' | 'rejected',
     notes: string,
   ): Promise<WorkflowRecord> {
     const workflow = await this.requireWorkflow();
-    const integration: IntegrationRecord = {
-      id: nextId('IG'),
-      scope,
-      targetId,
-      result: 'completed',
-      notes,
-      createdAt: now(),
-    };
-    workflow.integrations.push(integration);
-    workflow.status = scope === 'project' ? 'integrating' : workflow.status;
+    if (workflow.status !== 'awaiting_user_acceptance') {
+      throw new Error('workflow is not awaiting acceptance');
+    }
+    if (result === 'rejected') {
+      workflow.status = 'blocked';
+      workflow.updatedAt = now();
+      await this.store.writeWorkflow(workflow);
+      await this.emit(workflow, 'workflow.acceptance_rejected', { notes });
+      return workflow;
+    }
+
+    workflow.acceptedAt = now();
+    workflow.status = 'done';
     workflow.updatedAt = now();
     await this.store.writeWorkflow(workflow);
-    await this.emit(workflow, 'integration.completed', { scope, targetId, notes });
+    await this.emit(workflow, 'workflow.completed', { notes });
     return workflow;
   }
 
   async completeWorkflow(): Promise<WorkflowRecord> {
+    return this.enqueueMutation(() => this.completeWorkflowLocked());
+  }
+
+  private async completeWorkflowLocked(): Promise<WorkflowRecord> {
     const workflow = await this.requireWorkflow();
     if (workflow.status === 'draft' || workflow.status === 'awaiting_approval') {
       throw new Error('workflow requires approval before completion');
     }
-    if (!workflow.tasks.every((task) => task.status === 'completed')) {
-      throw new Error('all tasks must be completed');
-    }
-
-    const reviewScopes = new Set(workflow.reviews.filter((review) => review.result === 'passed').map((review) => review.scope));
-    const integrationScopes = new Set(workflow.integrations.filter((item) => item.result === 'completed').map((item) => item.scope));
-    if (!reviewScopes.has('team') || !reviewScopes.has('department') || !reviewScopes.has('final')) {
-      throw new Error('workflow requires team, department and final review');
-    }
-    if (!integrationScopes.has('department') || !integrationScopes.has('project')) {
-      throw new Error('workflow requires department and project integration');
-    }
+    assertCanComplete(workflow);
 
     workflow.status = 'done';
     workflow.updatedAt = now();
@@ -210,7 +307,6 @@ export class WorkflowService {
     await this.emit(workflow, 'workflow.completed');
     return workflow;
   }
-
   async read(): Promise<WorkflowRecord | null> {
     return this.store.readWorkflow();
   }

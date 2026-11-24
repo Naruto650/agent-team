@@ -13,7 +13,6 @@ const plan: WorkflowPlan = {
   departments: [{ id: 'engineering', name: '工程部', tasks: ['T-1'] }],
   tasks: [{
     id: 'T-1',
-    workflowId: 'WF-DEMO',
     department: 'engineering',
     team: '页面队',
     type: 'frontend',
@@ -52,6 +51,22 @@ function pendingHandoff(taskId: string): TaskHandoff {
   };
 }
 
+function passReview(scope: 'team' | 'department' | 'final', targetId: string, workflowId: string) {
+  return {
+    reviewId: `RV-${scope}`,
+    workflowId,
+    taskId: 'T-1',
+    scope,
+    targetId,
+    reviewerAgentId: 'review-agent',
+    producerAgentIds: ['frontend-agent'],
+    result: 'passed' as const,
+    criteria: [{ id: 'acceptance', passed: true, evidence: 'test-result:vitest' }],
+    reason: 'all criteria passed',
+    attempt: 0,
+    createdAt: '2026-11-24T13:00:00+08:00',
+  };
+}
 function twoTaskPlan(): WorkflowPlan {
   const sharedPlan = structuredClone(plan);
   sharedPlan.tasks!.push({
@@ -66,19 +81,37 @@ function twoTaskPlan(): WorkflowPlan {
 describe('WorkflowService', () => {
   it('blocks completion before approval and reaches done after required gates', async () => {
     const { service } = await makeService();
-    await service.createWorkflow('Build a personal site', plan);
+    const workflow = await service.createWorkflow('Build a personal site', plan);
 
     await expect(service.completeWorkflow()).rejects.toThrow('approval');
 
     await service.approveWorkflow();
-    await service.completeTask('T-1', pendingHandoff('T-1'));
-    await service.recordReview('team', 'T-1', 'passed', 'self-check');
-    await service.recordReview('department', 'engineering', 'passed', 'department review');
-    await service.recordIntegration('department', 'engineering', 'department merged');
-    await service.recordIntegration('project', 'all', 'project merged');
-    await service.recordReview('final', 'project', 'passed', 'final review');
+    await service.completeTask('T-1', {
+      ...pendingHandoff('T-1'),
+      agentArts: { agentId: 'frontend-agent', traceId: 'trace-1' },
+    });
+    await service.recordReview(passReview('team', 'T-1', workflow.id));
+    await service.recordReview(passReview('department', 'engineering', workflow.id));
+    await service.recordIntegration({
+      scope: 'department',
+      targetId: 'engineering',
+      inputs: ['T-1'],
+      conflicts: [],
+      evidence: ['test-result:department'],
+      notes: 'department merged',
+    });
+    await service.recordIntegration({
+      scope: 'project',
+      targetId: 'all',
+      inputs: ['engineering'],
+      conflicts: [],
+      evidence: ['test-result:project'],
+      notes: 'project merged',
+    });
+    await service.recordReview(passReview('final', 'project', workflow.id));
 
-    const done = await service.completeWorkflow();
+    await service.requestAcceptance();
+    const done = await service.acceptWorkflow('accepted', 'user accepted');
     expect(done.status).toBe('done');
     expect(done.reviews).toHaveLength(3);
     expect(done.integrations).toHaveLength(2);
@@ -228,4 +261,225 @@ describe('WorkflowService', () => {
       changedFiles: ['src\\pages\\index.ts'],
     })).rejects.toThrow('file already owned by T-1');
   });
-});
+  it('rejects a review written by the task producer', async () => {
+    const { service } = await makeService();
+    const workflow = await service.createWorkflow('Review independence', plan);
+    await service.approveWorkflow();
+    await service.completeTask('T-1', {
+      ...pendingHandoff('T-1'),
+      agentArts: { agentId: 'frontend-agent', traceId: 'trace-1' },
+    });
+
+    await expect(service.recordReview({
+      reviewId: 'RV-1',
+      workflowId: workflow.id,
+      taskId: 'T-1',
+      scope: 'team',
+      targetId: 'T-1',
+      reviewerAgentId: 'frontend-agent',
+      producerAgentIds: ['frontend-agent'],
+      result: 'passed',
+      criteria: [{ id: 'build', passed: true, evidence: 'test-result:vitest' }],
+      reason: 'looks good',
+      attempt: 0,
+      createdAt: '2026-11-24T13:00:00+08:00',
+    })).rejects.toThrow('reviewer cannot be a producer');
+  });
+
+  it('creates a rework task after a failed review', async () => {
+    const { service } = await makeService();
+    const workflow = await service.createWorkflow('Rework path', plan);
+    await service.approveWorkflow();
+    await service.completeTask('T-1', pendingHandoff('T-1'));
+
+    const state = await service.recordReview({
+      reviewId: 'RV-1',
+      workflowId: workflow.id,
+      taskId: 'T-1',
+      scope: 'team',
+      targetId: 'T-1',
+      reviewerAgentId: 'review-agent',
+      producerAgentIds: ['frontend-agent'],
+      result: 'failed',
+      criteria: [{ id: 'build', passed: false, evidence: 'build failed' }],
+      reason: 'build failed',
+      reworkOwner: 'frontend',
+      reworkInstruction: 'Fix the build',
+      attempt: 1,
+      createdAt: '2026-11-24T13:00:00+08:00',
+    });
+
+    expect(state.tasks.map((task) => task.id)).toContain('T-1-R1');
+    expect(state.tasks.find((task) => task.id === 'T-1-R1')?.reworkOf).toBe('T-1');
+    expect(state.status).toBe('running');
+  });
+
+  it('requires user acceptance before done', async () => {
+    const { service } = await makeService();
+    const workflow = await service.createWorkflow('Acceptance', plan);
+    await service.approveWorkflow();
+    await service.completeTask('T-1', {
+      ...pendingHandoff('T-1'),
+      agentArts: { agentId: 'frontend-agent', traceId: 'trace-1' },
+    });
+    await service.recordReview(passReview('team', 'T-1', workflow.id));
+    await service.recordReview(passReview('department', 'engineering', workflow.id));
+    await service.recordIntegration({
+      scope: 'department',
+      targetId: 'engineering',
+      inputs: ['T-1'],
+      conflicts: [],
+      evidence: ['test-result:department'],
+      notes: 'department merged',
+    });
+    await service.recordIntegration({
+      scope: 'project',
+      targetId: 'all',
+      inputs: ['engineering'],
+      conflicts: [],
+      evidence: ['test-result:project'],
+      notes: 'project merged',
+    });
+    await service.recordReview(passReview('final', 'project', workflow.id));
+
+    await expect(service.completeWorkflow()).rejects.toThrow('user acceptance required');
+    await expect(service.requestAcceptance()).resolves.toMatchObject({ status: 'awaiting_user_acceptance' });
+    const accepted = await service.acceptWorkflow('accepted', 'competition demo accepted');
+    expect(accepted.status).toBe('done');
+    expect(accepted.acceptedAt).toBeTruthy();
+  });  it('blocks a workflow when a failed review exceeds the retry budget', async () => {
+    const { service, store } = await makeService();
+    const noRetryPlan = structuredClone(plan);
+    noRetryPlan.tasks![0]!.retryBudget = 0;
+    const workflow = await service.createWorkflow('Retry budget', noRetryPlan);
+    await service.approveWorkflow();
+    await service.completeTask('T-1', pendingHandoff('T-1'));
+
+    const state = await service.recordReview({
+      reviewId: 'RV-1',
+      workflowId: workflow.id,
+      taskId: 'T-1',
+      scope: 'team',
+      targetId: 'T-1',
+      reviewerAgentId: 'review-agent',
+      producerAgentIds: ['frontend-agent'],
+      result: 'failed',
+      criteria: [{ id: 'build', passed: false, evidence: 'build failed' }],
+      reason: 'build failed',
+      reworkOwner: 'frontend',
+      reworkInstruction: 'Fix the build',
+      attempt: 1,
+      createdAt: '2026-11-24T13:00:00+08:00',
+    });
+
+    expect(state.status).toBe('blocked');
+    expect(state.tasks).toHaveLength(1);
+    const events = await store.readEvents();
+    expect(events.some((event) => event.type === 'workflow.blocked' && event.payload.reason === 'retry budget exhausted')).toBe(true);
+  });
+
+  it('allows a rework task to own the original changed files', async () => {
+    const { service } = await makeService();
+    const workflow = await service.createWorkflow('Rework completion', plan);
+    await service.approveWorkflow();
+    await service.completeTask('T-1', pendingHandoff('T-1'));
+    await service.recordReview({
+      reviewId: 'RV-1',
+      workflowId: workflow.id,
+      taskId: 'T-1',
+      scope: 'team',
+      targetId: 'T-1',
+      reviewerAgentId: 'review-agent',
+      producerAgentIds: ['frontend-agent'],
+      result: 'failed',
+      criteria: [{ id: 'build', passed: false, evidence: 'build failed' }],
+      reason: 'build failed',
+      reworkOwner: 'frontend',
+      reworkInstruction: 'Fix the build',
+      attempt: 1,
+      createdAt: '2026-11-24T13:00:00+08:00',
+    });
+
+    const state = await service.completeTask('T-1-R1', pendingHandoff('T-1-R1'));
+    expect(state.tasks.find((task) => task.id === 'T-1-R1')?.status).toBe('completed');
+    expect(state.status).toBe('reviewing');
+  });
+
+  it('rejects a requested acceptance when gates are incomplete', async () => {
+    const { service } = await makeService();
+    await service.createWorkflow('Acceptance gates', plan);
+    await service.approveWorkflow();
+
+    await expect(service.requestAcceptance()).rejects.toThrow('all active tasks must be completed');
+    const saved = await service.read();
+    expect(saved?.status).toBe('running');
+  });
+
+  it('blocks user-rejected workflows', async () => {
+    const { service } = await makeService();
+    const workflow = await service.createWorkflow('Acceptance rejection', plan);
+    await service.approveWorkflow();
+    await service.completeTask('T-1', {
+      ...pendingHandoff('T-1'),
+      agentArts: { agentId: 'frontend-agent', traceId: 'trace-1' },
+    });
+    await service.recordReview(passReview('team', 'T-1', workflow.id));
+    await service.recordReview(passReview('department', 'engineering', workflow.id));
+    await service.recordIntegration({
+      scope: 'department',
+      targetId: 'engineering',
+      inputs: ['T-1'],
+      conflicts: [],
+      evidence: ['test-result:department'],
+      notes: 'department merged',
+    });
+    await service.recordIntegration({
+      scope: 'project',
+      targetId: 'all',
+      inputs: ['engineering'],
+      conflicts: [],
+      evidence: ['test-result:project'],
+      notes: 'project merged',
+    });
+    await service.recordReview(passReview('final', 'project', workflow.id));
+    await service.requestAcceptance();
+
+    const rejected = await service.acceptWorkflow('rejected', 'not accepted');
+    expect(rejected.status).toBe('blocked');
+    expect(rejected.acceptedAt).toBeUndefined();
+  });
+
+  it('persists structured review and integration records', async () => {
+    const { service } = await makeService();
+    const workflow = await service.createWorkflow('Structured records', plan);
+    await service.approveWorkflow();
+    await service.completeTask('T-1', {
+      ...pendingHandoff('T-1'),
+      agentArts: { agentId: 'frontend-agent', traceId: 'trace-1' },
+    });
+    const review = await service.recordReview(passReview('team', 'T-1', workflow.id));
+    const integration = await service.recordIntegration({
+      scope: 'department',
+      targetId: 'engineering',
+      inputs: ['T-1'],
+      conflicts: [],
+      evidence: ['test-result:department'],
+      notes: 'department merged',
+    });
+
+    expect(review.reviews[0]).toMatchObject({
+      id: 'RV-team',
+      criteria: [{ id: 'acceptance', passed: true, evidence: 'test-result:vitest' }],
+      reviewerAgentId: 'review-agent',
+    });
+    expect(review.reworkRequests[0]?.workflowId).toBe(workflow.id);
+    expect(integration.integrations[0]).toMatchObject({
+      scope: 'department',
+      targetId: 'engineering',
+      inputs: ['T-1'],
+      conflicts: [],
+      evidence: ['test-result:department'],
+      notes: 'department merged',
+      result: 'completed',
+    });
+  });});

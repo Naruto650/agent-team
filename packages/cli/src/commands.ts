@@ -47,6 +47,29 @@ function projectRoot(io: RunCliOptions, args: string[]): string {
   return resolve(io.cwd, argValue(args, '--root') ?? '.');
 }
 
+function passedReview(
+  workflowId: string,
+  taskId: string,
+  targetId: string,
+  reason: string,
+  producerAgentIds: string[],
+) {
+  return {
+    reviewId: `RV-${taskId}-${targetId}`,
+    workflowId,
+    taskId,
+    scope: 'team' as const,
+    targetId,
+    reviewerAgentId: 'review-agent',
+    producerAgentIds,
+    result: 'passed' as const,
+    criteria: [{ id: 'automated-review', passed: true, evidence: `review:${reason}` }],
+    reason,
+    attempt: 0,
+    createdAt: new Date().toISOString(),
+  };
+}
+
 export async function runCli(argv: string[], io: RunCliOptions): Promise<number> {
   const [command, ...args] = argv;
   const root = projectRoot(io, args);
@@ -132,19 +155,39 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
               risks: result.risks,
               ...(result.agentArts ? { agentArts: result.agentArts } : {}),
             });
-            await service.recordReview('team', task.id, 'passed', 'team self-check');
+            const review = passedReview(state.id, task.id, task.id, 'team review', [task.ownerAgentId]);
+            await service.recordReview(review);
           }
 
           const latest = await service.read();
-          const departmentIds = [...new Set(latest?.tasks.map((task) => task.department) ?? [])];
+          if (!latest) throw new Error('workflow not found');
+          const departmentIds = [...new Set(latest.tasks.map((task) => task.department))];
+          const firstTask = latest.tasks[0];
+          if (!firstTask) throw new Error('workflow has no tasks');
           for (const department of departmentIds) {
-            await service.recordReview('department', department, 'passed', 'department review');
-            await service.recordIntegration('department', department, 'department integration');
+            const review = passedReview(latest.id, firstTask.id, department, 'department review', []);
+            await service.recordReview({ ...review, scope: 'department' });
+            await service.recordIntegration({
+              scope: 'department',
+              targetId: department,
+              inputs: latest.tasks.filter((task) => task.department === department).map((task) => task.id),
+              conflicts: [],
+              evidence: [`review:${department}`],
+              notes: 'department integration',
+            });
           }
-          await service.recordIntegration('project', 'all', 'project integration');
-          await service.recordReview('final', 'project', 'passed', 'final review');
-          const done = await service.completeWorkflow();
-          io.write(`workflow done ${done.id}`);
+          await service.recordIntegration({
+            scope: 'project',
+            targetId: 'all',
+            inputs: departmentIds,
+            conflicts: [],
+            evidence: ['review:project'],
+            notes: 'project integration',
+          });
+          const finalReview = passedReview(latest.id, firstTask.id, 'project', 'final review', []);
+          await service.recordReview({ ...finalReview, scope: 'final' });
+          const awaiting = await service.requestAcceptance();
+          io.write(`workflow ${awaiting.id} awaiting user acceptance`);
           return 0;
         } finally {
           if (client) {

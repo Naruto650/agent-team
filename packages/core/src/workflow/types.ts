@@ -73,21 +73,35 @@ export interface WorkflowPlan {
   acceptance?: string[];
 }
 
+export interface ReviewCriterion {
+  id: string;
+  passed: boolean;
+  evidence: string;
+}
+
 export interface ReviewRecord {
   id: string;
   scope: 'team' | 'department' | 'final';
   targetId: string;
   result: 'passed' | 'failed';
   notes: string;
+  criteria: ReviewCriterion[];
+  reviewerAgentId: string;
   createdAt: string;
 }
 
-export interface IntegrationRecord {
-  id: string;
+export interface IntegrationInput {
   scope: 'department' | 'project';
   targetId: string;
-  result: 'completed' | 'failed';
+  inputs: string[];
+  conflicts: string[];
+  evidence: string[];
   notes: string;
+}
+
+export interface IntegrationRecord extends IntegrationInput {
+  id: string;
+  result: 'completed' | 'failed';
   createdAt: string;
 }
 

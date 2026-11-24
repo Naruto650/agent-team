@@ -2,6 +2,7 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { describe, expect, it } from 'vitest';
+import { JsonProjectStore, WorkflowService } from '@agent-team/core';
 import { runCli } from '../src/commands.js';
 
 const plan = {
@@ -13,8 +14,7 @@ const plan = {
     departments: [{ id: 'engineering', name: '工程部', tasks: ['T-1'] }],
     tasks: [{
       id: 'T-1',
-      workflowId: 'WF-DEMO',
-      department: 'engineering',
+        department: 'engineering',
       team: '页面队',
       type: 'frontend',
       ownerAgentId: 'frontend-agent',
@@ -47,10 +47,16 @@ describe('agent-team CLI', () => {
     expect(await runCli(['approve', '--root', root], io)).toBe(0);
     expect(await runCli(['run', '--root', root, '--runner', 'fake'], io)).toBe(0);
 
-    const state = JSON.parse(await readFile(join(root, '.team', 'workflow.json'), 'utf8'));
-    expect(state.status).toBe('done');
-    expect(state.tasks[0].status).toBe('completed');
-    expect(output.join('\n')).toContain('workflow done');
+    const awaiting = JSON.parse(await readFile(join(root, '.team', 'workflow.json'), 'utf8'));
+    expect(awaiting.status).toBe('awaiting_user_acceptance');
+    expect(awaiting.tasks[0].status).toBe('completed');
+    expect(output.join('\n')).toContain('awaiting user acceptance');
+
+    const store = new JsonProjectStore(root);
+    const service = new WorkflowService(store);
+    const done = await service.acceptWorkflow('accepted', 'CLI test user accepted');
+    expect(done.status).toBe('done');
+    expect(done.acceptedAt).toBeTruthy();
   });
 
   it('validates AgentArts configuration without exposing the API key', async () => {
