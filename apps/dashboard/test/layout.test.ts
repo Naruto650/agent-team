@@ -11,6 +11,9 @@ describe('dashboard mission control layout', () => {
     expect(html).toContain('id="event-timeline"');
     expect(html).toContain('id="gate-strip"');
     expect(html).toContain('id="task-detail"');
+    expect(html).toContain('id="evidence-list"');
+    expect(html).toContain('id="trace-summary"');
+    expect(html).toContain('AgentArts 证据');
     expect(html).toContain('Agent Team');
   });
 });

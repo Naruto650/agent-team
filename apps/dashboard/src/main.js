@@ -20,6 +20,8 @@ const elements = {
   gateStrip: document.querySelector('#gate-strip'),
   gateSummary: document.querySelector('#gate-summary'),
   eventTimeline: document.querySelector('#event-timeline'),
+  evidenceList: document.querySelector('#evidence-list'),
+  traceSummary: document.querySelector('#trace-summary'),
 };
 
 let snapshot = null;
@@ -333,6 +335,35 @@ function renderEvents() {
   `).join('');
 }
 
+function renderEvidence() {
+  const tasks = currentTasks();
+  const evidenceRows = tasks.flatMap((task) => {
+    const handoff = task.handoff ?? {};
+    const trace = handoff.agentArts?.traceId;
+    return [
+      ...(handoff.changedFiles ?? []).map((file) => ({ task: task.id, kind: 'changed-files', value: file })),
+      ...(handoff.evidence ?? []).map((value) => ({ task: task.id, kind: 'evidence', value })),
+      ...(trace ? [{ task: task.id, kind: 'trace', value: trace }] : []),
+    ];
+  });
+
+  const traces = evidenceRows.filter((row) => row.kind === 'trace');
+  elements.traceSummary.textContent = `${traces.length} 条 Trace · ${evidenceRows.length} 条证据`;
+
+  if (evidenceRows.length === 0) {
+    elements.evidenceList.innerHTML = '<div class="empty-state">尚未提交证据。</div>';
+    return;
+  }
+
+  elements.evidenceList.innerHTML = evidenceRows.map((row) => `
+    <div class="evidence-row" data-kind="${esc(row.kind)}">
+      <span class="evidence-task">${esc(row.task)}</span>
+      <span class="evidence-kind">${esc(row.kind)}</span>
+      <span class="evidence-value">${esc(row.value)}</span>
+    </div>
+  `).join('');
+}
+
 function renderAll() {
   renderHeader();
   renderStats();
@@ -341,6 +372,7 @@ function renderAll() {
   renderTaskDetail();
   renderGates();
   renderEvents();
+  renderEvidence();
 }
 
 function selectTask(taskId) {
