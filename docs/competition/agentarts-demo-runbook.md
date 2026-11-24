@@ -34,6 +34,8 @@ The live console run executed the full chain:
 
 `开始 -> 大模型 -> 判断 -> 大模型_1 -> 审查_1 -> 判断_1 -> 审查_2 -> 判断_2 -> 审查_3 -> 判断_3 -> 大模型_2 -> 结束`
 
+The final result was a structured delivery JSON. The current graph executes the branch conditions, but each IF/ELSE pair still targets the same successor. Independent role agents and a graph-level failure rework loop therefore remain an enhancement; the local governance core currently owns real rework routing.
+
 The final result was a structured delivery JSON. The run did not emit a production trace ID because the AgentArts observability page states that runtime metrics and traces are reported only for production calls, while this run used the console test-run path. Do not treat the workflow resource ID as an invocation trace ID.
 
 Archived evidence:
