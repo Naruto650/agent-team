@@ -6,10 +6,10 @@
 
 - 仓库：https://github.com/Naruto650/agent-team.git
 - 分支：codex/agent-team-operating-model
-- 记录生成时提交：`7d8197e69f3ea5d888e604504b507f8cf627ace2`
-- 记录生成时短提交：`7d8197e`
+- 记录生成时提交：`0ec75b20fbbe20e80d76c0283be21cd89ba25168`
+- 记录生成时短提交：`0ec75b2`
 - 当前标签：无（提交后可添加比赛检查点标签）
-- 生成时间：2026-11-24 21:15:33 +08:00
+- 生成时间：2026-11-24 21:43:36 +08:00
 
 ## 记录规则
 
@@ -18,6 +18,9 @@
 3. 每个比赛阶段建立检查点标签，例如初赛提交、中国总决赛演示和全球总决赛演示。
 4. 测试、构建、部署和答辩材料的验证结果保存在独立验收文档中。
 5. Git 提交记录只证明开发过程，不能替代代码、部署地址、运行 trace 和现场演示。
+6. 手工历史只能写入 MANUAL HISTORY 标记区块（BEGIN/END）；生成器会原样保留该区块。
+
+<!-- BEGIN MANUAL HISTORY -->
 
 ## 2026-11-24 实施与验证记录
 
@@ -33,6 +36,8 @@
 - 真实 AgentArts endpoint 全链路调用未完成，未持久化 trace ID，也未通过 `session_id` 查询 trace。
 - 当前机器没有 Docker，ARM64 MCP 镜像 smoke 未验证。
 - 结论：本地治理与确定性 Demo 已验证；真实 AgentArts 集成保持未完成，不得在提交材料中声明已完成。
+
+<!-- END MANUAL HISTORY -->
 
 ## 提交历史
 
@@ -104,6 +109,7 @@
 | `e1be43b` | 2026-11-24T18:23:34+08:00 | fix: tighten AgentArts contract and demo fixtures |
 | `9bb6b99` | 2026-11-24T20:45:49+08:00 | feat: calculate competition delivery metrics |
 | `7d8197e` | 2026-11-24T21:05:05+08:00 | fix: correct competition metrics evaluation |
+| `0ec75b2` | 2026-11-24T21:19:49+08:00 | docs: record implementation and AgentArts demo runbook |
 
 ## 关联证据
 

@@ -1,0 +1,20 @@
+{
+  "reviewId": "RV-REHEARSE-FINAL",
+  "workflowId": "WF-0001",
+  "taskId": "T-2",
+  "scope": "final",
+  "targetId": "project",
+  "reviewerAgentId": "quality-review-agent",
+  "producerAgentIds": ["frontend-agent"],
+  "result": "passed",
+  "criteria": [
+    {
+      "id": "project-acceptance",
+      "passed": true,
+      "evidence": "deterministic-regression:project integration and acceptance criteria passed"
+    }
+  ],
+  "reason": "Final review passed for the local gate rehearsal.",
+  "attempt": 0,
+  "createdAt": "2026-11-24T13:02:00+08:00"
+}

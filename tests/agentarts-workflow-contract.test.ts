@@ -65,10 +65,10 @@ describe('AgentArts workflow contract', () => {
     const references = section(doc, '## Official References').split('\n').filter((line) => line.startsWith('- '));
 
     expect(references).toEqual([
-      '- Workflow API: `https://support.huaweicloud.com/usermanual-agentarts/agentarts_03_0082.html`',
-      '- Workflow orchestration: `https://support.huaweicloud.com/usermanual-agentarts/agentarts_03_0095.html`',
-      '- Trace query: `https://support.huaweicloud.com/usermanual-agentarts/agentarts_03_0142.html`',
-      '- MCP deployment: `https://support.huaweicloud.com/usermanual-agentarts/agentarts_03_0169.html`',
+      '- Workflow API invocation: `https://support.huaweicloud.com/usermanual-agentarts0/agentarts_05_0055.html`',
+      '- Workflow orchestration logic: `https://support.huaweicloud.com/usermanual-agentarts0/agentarts_05_0046.html`',
+      '- Observability API and trace query: `https://support.huaweicloud.com/api-agentarts/agentarts_07_0037.html`',
+      '- MCP Server image deployment: `https://support.huaweicloud.com/highcode-agentarts/agentarts_10_080.html`',
     ]);
   });
 

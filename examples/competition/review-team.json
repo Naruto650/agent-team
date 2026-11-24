@@ -1,0 +1,20 @@
+{
+  "reviewId": "RV-REHEARSE-TEAM",
+  "workflowId": "WF-0001",
+  "taskId": "T-2",
+  "scope": "team",
+  "targetId": "T-2",
+  "reviewerAgentId": "quality-review-agent",
+  "producerAgentIds": ["frontend-agent"],
+  "result": "passed",
+  "criteria": [
+    {
+      "id": "frontend-delivery",
+      "passed": true,
+      "evidence": "deterministic-regression:frontend delivery passed team review"
+    }
+  ],
+  "reason": "Team review passed for the local gate rehearsal.",
+  "attempt": 0,
+  "createdAt": "2026-11-24T13:00:00+08:00"
+}

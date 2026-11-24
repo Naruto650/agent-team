@@ -1,0 +1,20 @@
+{
+  "reviewId": "RV-REHEARSE-DEPARTMENT",
+  "workflowId": "WF-0001",
+  "taskId": "T-2",
+  "scope": "department",
+  "targetId": "engineering",
+  "reviewerAgentId": "quality-review-agent",
+  "producerAgentIds": ["frontend-agent"],
+  "result": "passed",
+  "criteria": [
+    {
+      "id": "department-consistency",
+      "passed": true,
+      "evidence": "deterministic-regression:engineering output follows the shared design contract"
+    }
+  ],
+  "reason": "Department review passed for the local gate rehearsal.",
+  "attempt": 0,
+  "createdAt": "2026-11-24T13:01:00+08:00"
+}

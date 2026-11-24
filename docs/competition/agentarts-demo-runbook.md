@@ -48,6 +48,52 @@ pnpm demo:competition
 
 The competition demo must exit with code `0` and end with `done`. Its output explicitly identifies deterministic regression data; do not present it as a real AgentArts run.
 
+### Local gate rehearsal with explicit commands
+
+The following rehearsal uses the deterministic demo plan and fake runner. It proves that the local workflow cannot skip the three review gates, both integration scopes, user acceptance and final verification. It is not AgentArts runtime evidence.
+
+The sample review files under `examples/competition/` target workflow `WF-0001`, task `T-2` and department `engineering`. A fresh project created from `examples/competition/demo-plan.json` uses `WF-0001`; update the JSON files if the generated workflow ID differs.
+
+```powershell
+pnpm agent-team init --root <project-root>
+pnpm agent-team plan --root <project-root> --file examples/competition/demo-plan.json
+pnpm agent-team approve --root <project-root>
+pnpm agent-team run --root <project-root> --runner fake
+pnpm agent-team status --root <project-root>
+```
+
+`run` stops with status `reviewing`. Record the team and department review decisions first:
+
+```powershell
+pnpm agent-team review --root <project-root> --file examples/competition/review-team.json
+pnpm agent-team review --root <project-root> --file examples/competition/review-department.json
+```
+
+Record both integration scopes. The demo plan has two departments, so the department scope produces two concrete records, followed by one project-scope record:
+
+```powershell
+pnpm agent-team integrate --root <project-root> --scope department --target design --inputs T-1 --evidence deterministic-regression:design
+pnpm agent-team integrate --root <project-root> --scope department --target engineering --inputs T-2 --evidence deterministic-regression:engineering
+pnpm agent-team integrate --root <project-root> --scope project --target all --inputs design,engineering --evidence deterministic-regression:project
+```
+
+After integrations are recorded, record the final review:
+
+```powershell
+pnpm agent-team review --root <project-root> --file examples/competition/review-final.json
+```
+
+Only after all three review decisions and both integration scopes exist can acceptance be requested and recorded:
+
+```powershell
+pnpm agent-team request-acceptance --root <project-root>
+pnpm agent-team accept --root <project-root> --result accepted --notes "local gate rehearsal accepted"
+pnpm agent-team verify --root <project-root>
+pnpm agent-team metrics --root <project-root>
+```
+
+Archive the metrics output only as deterministic local evidence. It reports three reviews, three integration records across two integration scopes, and zero AgentArts trace evidence.
+
 ## 3. AgentArts Configuration Check
 
 ```powershell
@@ -64,6 +110,10 @@ pnpm agent-team status --root <project-root>
 ```
 
 The run must exercise requirement analysis, role dispatch, all three review gates and both integration gates. A successful response alone is insufficient if the topology bypasses those nodes.
+
+The real AgentArts path currently stops at `reviewing`: the runner records task handoffs, but it does not synthesize review decisions, department/project integrations, user acceptance or trace evidence. Do not run `request-acceptance` or `accept` for a real run until verified AgentArts review and integration results have been synchronized into the workflow state and the trace is persisted. Without those records, `done` and `accepted` are unreachable and must not be claimed.
+
+The deterministic review JSON files are local fixtures only. Never use them as evidence for the real AgentArts run.
 
 ## 5. Evidence Check
 
@@ -84,11 +134,13 @@ Record the workflow version and session ID without including the Bearer token or
 6. Show final output and accepted status.
 7. Show AgentArts trace.
 
+Step 6 applies only when the explicit review, integration, acceptance and verification records required by the selected runner exist. A real AgentArts task run that remains `reviewing` must be shown as incomplete.
+
 ## 7. Official API References
 
-- Workflow API: <https://support.huaweicloud.com/usermanual-agentarts/agentarts_03_0082.html>
-- Workflow orchestration: <https://support.huaweicloud.com/usermanual-agentarts/agentarts_03_0095.html>
-- Trace query: <https://support.huaweicloud.com/usermanual-agentarts/agentarts_03_0142.html>
-- MCP deployment: <https://support.huaweicloud.com/usermanual-agentarts/agentarts_03_0169.html>
+- Workflow API invocation: <https://support.huaweicloud.com/usermanual-agentarts0/agentarts_05_0055.html>
+- Workflow orchestration logic: <https://support.huaweicloud.com/usermanual-agentarts0/agentarts_05_0046.html>
+- Observability API and trace query: <https://support.huaweicloud.com/api-agentarts/agentarts_07_0037.html>
+- MCP Server image deployment: <https://support.huaweicloud.com/highcode-agentarts/agentarts_10_080.html>
 
 These are the references used by [the workflow contract](agentarts-workflow-contract.md).

@@ -31,6 +31,24 @@ $rows = foreach ($commit in $commits) {
 }
 
 $tagLine = if ($tags.Count -gt 0) { $tags -join ', ' } else { '无（提交后可添加比赛检查点标签）' }
+$manualBeginMarker = '<!-- BEGIN MANUAL HISTORY -->'
+$manualEndMarker = '<!-- END MANUAL HISTORY -->'
+$manualHistoryBlock = ''
+if (Test-Path -LiteralPath $outputPath) {
+  $existingRecord = [IO.File]::ReadAllText($outputPath)
+  $manualBeginIndex = $existingRecord.IndexOf($manualBeginMarker, [StringComparison]::Ordinal)
+  $manualEndIndex = $existingRecord.IndexOf($manualEndMarker, [StringComparison]::Ordinal)
+  if (($manualBeginIndex -ge 0) -ne ($manualEndIndex -ge 0)) {
+    throw "development record contains only one manual-history marker: $outputPath"
+  }
+  if ($manualBeginIndex -ge 0) {
+    if ($manualEndIndex -le $manualBeginIndex) {
+      throw "development record manual-history markers are out of order: $outputPath"
+    }
+    $manualLength = $manualEndIndex + $manualEndMarker.Length - $manualBeginIndex
+    $manualHistoryBlock = $existingRecord.Substring($manualBeginIndex, $manualLength)
+  }
+}
 
 $document = @"
 # Agent Team 开发与提交记录
@@ -41,8 +59,8 @@ $document = @"
 
 - 仓库：$remote
 - 分支：$branch
-- 当前提交：``$head``
-- 当前短提交：``$headShort``
+- 记录生成时提交：``$head``
+- 记录生成时短提交：``$headShort``
 - 当前标签：$tagLine
 - 生成时间：$generatedAt
 
@@ -53,6 +71,9 @@ $document = @"
 3. 每个比赛阶段建立检查点标签，例如初赛提交、中国总决赛演示和全球总决赛演示。
 4. 测试、构建、部署和答辩材料的验证结果保存在独立验收文档中。
 5. Git 提交记录只证明开发过程，不能替代代码、部署地址、运行 trace 和现场演示。
+6. 手工历史只能写入 MANUAL HISTORY 标记区块（BEGIN/END）；生成器会原样保留该区块。
+
+$manualHistoryBlock
 
 ## 提交历史
 
