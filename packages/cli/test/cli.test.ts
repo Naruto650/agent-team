@@ -122,6 +122,22 @@ describe('agent-team CLI', () => {
       .toEqual(expect.arrayContaining(['team', 'department', 'final']));
   });
 
+  it('reports competition metrics for the current workflow', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'agent-team-cli-metrics-'));
+    const planPath = join(root, 'plan.json');
+    await writeFile(planPath, JSON.stringify(plan), 'utf8');
+    const output: string[] = [];
+    const io = { cwd: root, write: (value: string) => output.push(value) };
+
+    expect(await runCli(['init', '--root', root], io)).toBe(0);
+    expect(await runCli(['plan', '--root', root, '--file', planPath], io)).toBe(0);
+    output.length = 0;
+
+    expect(await runCli(['metrics', '--root', root], io)).toBe(0);
+    expect(output.join('\n')).toContain('"gateCompletion"');
+    expect(output.join('\n')).toContain('"traceEvidence"');
+  });
+
   it('executes rework tasks and leaves the next review gate explicit', async () => {
     const root = await mkdtemp(join(tmpdir(), 'agent-team-cli-rework-'));
     const planPath = join(root, 'plan.json');

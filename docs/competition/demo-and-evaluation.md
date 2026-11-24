@@ -143,6 +143,18 @@ Dashboard 展示：
 | Token/成本 | 10% | AgentArts 和模型统计 |
 | 可复现性 | 5% | 独立复现测试 |
 
+### 指标导出
+
+在已生成工作流的项目根目录运行：
+
+```powershell
+pnpm agent-team metrics --root <project-root>
+```
+
+该命令从 `.team/workflow.json` 计算任务、审查、返工、整合、AgentArts trace 和关卡覆盖指标。导出结果必须与本次提交的运行记录、Dashboard 和 trace 一起归档，作为提交运行的证据，不得用其他运行或手工推算的数据替代。
+
+使用 fake runner 产生的指标只用于确定性回归测试和流程演示，不能作为真实 AgentArts 性能或执行证据对外展示。
+
 ## 6. 答辩必须回答的问题
 
 1. 为什么一个 Agent 做不好这个任务？

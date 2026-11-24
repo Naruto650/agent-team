@@ -10,6 +10,7 @@ import {
   EventLog,
   JsonProjectStore,
   WorkflowService,
+  calculateCompetitionMetrics,
   leafTasks,
   startEventServer,
   type WorkflowRecord,
@@ -487,6 +488,12 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
         const state = await service.read();
         if (!state) throw new Error('workflow not found');
         io.write(JSON.stringify(state, null, 2));
+        return 0;
+      }
+      case 'metrics': {
+        const workflow = await service.read();
+        if (!workflow) throw new Error('workflow not found');
+        io.write(JSON.stringify(calculateCompetitionMetrics(workflow), null, 2));
         return 0;
       }
       case 'verify': {
