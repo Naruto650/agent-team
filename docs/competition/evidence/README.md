@@ -2,6 +2,10 @@
 
 This folder stores lightweight, reviewable evidence that belongs with the submission.
 
+## Competition registration
+
+- [Redacted registration confirmation](2026-11-24-registration-confirmation.md)
+
 ## Mission Control screenshots
 
 - [Desktop Mission Control](mission-control-desktop-2026-11-21.png)
@@ -15,3 +19,4 @@ These screenshots were captured from the local Mission Control baseline on 2026-
 - AgentArts claims require a real endpoint, runtime ID or trace ID.
 - Mock tests and screenshots do not replace live AgentArts verification.
 - Do not store API keys, personal data or hidden reasoning in this folder.
+
