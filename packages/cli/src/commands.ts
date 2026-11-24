@@ -155,8 +155,9 @@ function parseDemoReviewFixture(value: unknown, filename: string): DemoReviewFix
 async function loadDemoReviewFixture(
   filename: string,
   fallback: DemoReviewFixture,
+  directory: 'agentarts' | 'competition' = 'agentarts',
 ): Promise<{ fixture: DemoReviewFixture; fromFile: boolean }> {
-  const path = join(process.cwd(), 'examples', 'agentarts', filename);
+  const path = join(process.cwd(), 'examples', directory, filename);
   try {
     return {
       fixture: parseDemoReviewFixture(JSON.parse(await readFile(path, 'utf8')), path),
@@ -356,7 +357,7 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
 
         let activeTask = leafTasks(workflow)[0];
         if (!activeTask) throw new Error('workflow has no active tasks');
-        const failed = await loadDemoReviewFixture('review-fail.json', {
+        const failed = await loadDemoReviewFixture('review-fail-design.json', {
           reviewId: 'RV-DEMO-TEAM-FAIL',
           result: 'failed',
           criteria: [{
@@ -366,9 +367,9 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
           }],
           reworkOwner: activeTask.ownerAgentId,
           reworkInstruction: 'Fix the deterministic regression fixture failure.',
-        });
+        }, 'competition');
         if (!failed.fromFile) {
-          io.write('review-fail.json not found; using deterministic inline fixture');
+          io.write('review-fail-design.json not found; using deterministic inline fixture');
         }
 
         const failedTaskId = activeTask.id;
@@ -376,8 +377,7 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
         const failedDecision = demoReview(
           workflow,
           activeTask,
-          // Shared fixtures may target another role; this task's rework stays with its owner.
-          { ...failed.fixture, reworkOwner: activeTask.ownerAgentId },
+          failed.fixture,
           failed.fixture.reviewId ?? 'RV-DEMO-TEAM-FAIL',
           'team',
           activeTask.id,

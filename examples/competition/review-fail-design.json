@@ -1,0 +1,13 @@
+{
+  "review_id": "RV-DEMO-TEAM-FAIL",
+  "passed": false,
+  "criteria": [
+    {
+      "id": "design-contract",
+      "passed": false,
+      "evidence": "book-card interaction and responsive states are missing"
+    }
+  ],
+  "rework_owner": "design-agent",
+  "rework_instruction": "Complete the missing book-card interaction and responsive states in the design contract."
+}

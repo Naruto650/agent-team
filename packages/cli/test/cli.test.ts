@@ -237,6 +237,10 @@ describe('agent-team CLI', () => {
   it('reviews the generated rework task in the two-task competition demo', async () => {
     const root = await mkdtemp(join(tmpdir(), 'agent-team-two-task-demo-'));
     const planPath = join(process.cwd(), 'examples', 'competition', 'demo-plan.json');
+    const failedFixture = JSON.parse(await readFile(
+      join(process.cwd(), 'examples', 'competition', 'review-fail-design.json'),
+      'utf8',
+    ));
     const output: string[] = [];
     const io = { cwd: root, write: (value: string) => output.push(value) };
 
@@ -248,8 +252,14 @@ describe('agent-team CLI', () => {
 
     const state = JSON.parse(await readFile(join(root, '.team', 'workflow.json'), 'utf8'));
     const rework = state.tasks.find((task: { id: string }) => task.id === 'T-1-R1');
+    const failedRework = state.reworkRequests.find((decision: { taskId: string; scope: string; result: string }) =>
+      decision.taskId === 'T-1' && decision.scope === 'team' && decision.result === 'failed');
     expect(rework.status).toBe('completed');
     expect(rework.ownerAgentId).toBe('design-agent');
+    expect(failedRework?.reworkOwner).toBe(rework.ownerAgentId);
+    expect(failedRework?.reworkOwner).toBe(failedFixture.rework_owner);
+    expect(failedRework?.reworkInstruction).toBe(failedFixture.rework_instruction);
+    expect(failedRework?.reworkInstruction).toContain('book-card');
     expect(state.reworkRequests.some((decision: { taskId: string; scope: string; result: string }) =>
       decision.taskId === 'T-1-R1' && decision.scope === 'team' && decision.result === 'passed'))
       .toBe(true);
