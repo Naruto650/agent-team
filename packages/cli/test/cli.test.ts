@@ -27,7 +27,7 @@ const plan = {
       contracts: [],
       deliverable: 'Working page',
       acceptance: ['build passes'],
-      evidenceRequired: ['test-result'],
+      evidenceRequired: ['fake'],
       retryBudget: 2,
       status: 'pending',
     }],
@@ -94,7 +94,7 @@ describe('agent-team CLI', () => {
           status: 'completed' as const,
           summary: 'implemented',
           changedFiles: ['src/index.ts'],
-          evidence: ['test:build'],
+          evidence: ['fake:trace'],
           decisions: [],
           risks: [],
           agentArts: {

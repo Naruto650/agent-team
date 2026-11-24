@@ -1,7 +1,6 @@
 import {
   ConsistencyContractSchema,
   TaskPacketSchema,
-  assertWriteScopePaths,
 } from '@agent-team/shared';
 import type { WorkflowPlan } from './types.js';
 
@@ -31,7 +30,6 @@ export function validateWorkflowPlan(plan: WorkflowPlan): void {
       evidenceRequired: task.evidenceRequired,
       retryBudget: task.retryBudget,
     });
-    assertWriteScopePaths([], task.writeScope);
   }
 
   const contractIds = new Set((plan.contracts ?? []).map((contract) => contract.id));

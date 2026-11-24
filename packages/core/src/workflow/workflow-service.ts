@@ -1,4 +1,6 @@
+import { assertWriteScopePaths } from '@agent-team/shared';
 import type { JsonProjectStore } from '../store/json-store.js';
+import { validateWorkflowPlan } from './plan-validator.js';
 import type {
   IntegrationRecord,
   ReviewRecord,
@@ -22,6 +24,7 @@ export class WorkflowService {
   constructor(private readonly store: JsonProjectStore) {}
 
   async createWorkflow(goal: string, plan: WorkflowPlan): Promise<WorkflowRecord> {
+    validateWorkflowPlan(plan);
     await this.store.init();
     const existing = await this.store.readWorkflow();
     if (existing) {
@@ -29,15 +32,20 @@ export class WorkflowService {
     }
 
     const createdAt = now();
+    const workflowId = nextId('WF');
     const workflow: WorkflowRecord = {
-      id: nextId('WF'),
+      id: workflowId,
       goal,
       status: 'awaiting_approval',
       plan: {
         ...plan,
         tasks: plan.tasks ?? [],
       },
-      tasks: (plan.tasks ?? []).map((task) => ({ ...task, status: 'pending' })),
+      tasks: (plan.tasks ?? []).map((task) => ({
+        ...task,
+        workflowId,
+        status: 'pending',
+      })),
       contracts: plan.contracts,
       reviews: [],
       reworkRequests: [],
@@ -73,6 +81,29 @@ export class WorkflowService {
     const task = workflow.tasks.find((item) => item.id === taskId);
     if (!task) {
       throw new Error(`task not found: ${taskId}`);
+    }
+
+    for (const dependency of task.dependencies) {
+      const upstream = workflow.tasks.find((item) => item.id === dependency);
+      if (!upstream || upstream.status !== 'completed') {
+        throw new Error(`dependency ${dependency} is not completed`);
+      }
+    }
+
+    if (handoff.taskId !== taskId) throw new Error('handoff taskId does not match task');
+    assertWriteScopePaths(handoff.changedFiles, task.writeScope);
+
+    for (const required of task.evidenceRequired) {
+      const present = required === 'agentArtsTraceId'
+        ? Boolean(handoff.agentArts?.traceId)
+        : handoff.evidence.some((item) => item.startsWith(`${required}:`));
+      if (!present) throw new Error(`missing evidence ${required}`);
+    }
+
+    for (const other of workflow.tasks) {
+      if (other.id === taskId) continue;
+      const overlap = (other.handoff?.changedFiles ?? []).find((file) => handoff.changedFiles.includes(file));
+      if (overlap) throw new Error(`file already owned by ${other.id}: ${overlap}`);
     }
 
     task.status = handoff.status === 'completed' ? 'completed' : 'failed';

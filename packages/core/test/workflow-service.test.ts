@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { describe, expect, it } from 'vitest';
 import { JsonProjectStore } from '../src/store/json-store.js';
 import { WorkflowService } from '../src/workflow/workflow-service.js';
-import type { WorkflowPlan } from '../src/workflow/types.js';
+import type { TaskHandoff, WorkflowPlan } from '../src/workflow/types.js';
 
 const plan: WorkflowPlan = {
   title: 'Personal Site',
@@ -22,7 +22,7 @@ const plan: WorkflowPlan = {
     prompt: 'Build it',
     inputs: ['DESIGN.md'],
     readScope: ['src/**'],
-    writeScope: ['src/**'],
+    writeScope: ['src/pages/**'],
     dependencies: [],
     contracts: [],
     deliverable: 'Working page',
@@ -40,6 +40,18 @@ async function makeService() {
   return { store, service: new WorkflowService(store) };
 }
 
+function pendingHandoff(taskId: string): TaskHandoff {
+  return {
+    taskId,
+    status: 'completed',
+    summary: 'done',
+    changedFiles: ['src/pages/index.ts'],
+    evidence: ['test-result:vitest'],
+    decisions: [],
+    risks: [],
+  };
+}
+
 describe('WorkflowService', () => {
   it('blocks completion before approval and reaches done after required gates', async () => {
     const { service } = await makeService();
@@ -48,15 +60,7 @@ describe('WorkflowService', () => {
     await expect(service.completeWorkflow()).rejects.toThrow('approval');
 
     await service.approveWorkflow();
-    await service.completeTask('T-1', {
-      taskId: 'T-1',
-      status: 'completed',
-      summary: 'homepage done',
-      changedFiles: ['src/index.ts'],
-      evidence: ['build passed'],
-      decisions: [],
-      risks: [],
-    });
+    await service.completeTask('T-1', pendingHandoff('T-1'));
     await service.recordReview('team', 'T-1', 'passed', 'self-check');
     await service.recordReview('department', 'engineering', 'passed', 'department review');
     await service.recordIntegration('department', 'engineering', 'department merged');
@@ -73,15 +77,7 @@ describe('WorkflowService', () => {
     const { service, store } = await makeService();
     await service.createWorkflow('Build a personal site', plan);
     await service.approveWorkflow();
-    await service.completeTask('T-1', {
-      taskId: 'T-1',
-      status: 'completed',
-      summary: 'done',
-      changedFiles: [],
-      evidence: [],
-      decisions: [],
-      risks: [],
-    });
+    await service.completeTask('T-1', pendingHandoff('T-1'));
 
     const saved = await store.readWorkflow();
     expect(saved?.tasks[0]?.status).toBe('completed');
@@ -93,13 +89,7 @@ describe('WorkflowService', () => {
     await service.createWorkflow('Build a personal site', plan);
     await service.approveWorkflow();
     await service.completeTask('T-1', {
-      taskId: 'T-1',
-      status: 'completed',
-      summary: 'done',
-      changedFiles: ['src/index.ts'],
-      evidence: ['test:build'],
-      decisions: [],
-      risks: [],
+      ...pendingHandoff('T-1'),
       agentArts: {
         agentId: 'agent-1',
         runtimeId: 'runtime-1',
@@ -113,5 +103,72 @@ describe('WorkflowService', () => {
     expect(saved?.tasks[0]?.handoff?.agentArts?.traceId).toBe('trace-1');
     const events = await store.readEvents();
     expect(events.some((event) => event.type === 'agentarts.run.completed' && event.payload.traceId === 'trace-1')).toBe(true);
+  });
+
+  it('validates the plan before creating a workflow', async () => {
+    const { service } = await makeService();
+    const invalidPlan = structuredClone(plan);
+    invalidPlan.tasks![0]!.ownerAgentId = '';
+
+    await expect(service.createWorkflow('Invalid build', invalidPlan)).rejects.toThrow('ownerAgentId');
+    expect(await service.read()).toBeNull();
+  });
+
+  it('persists every task with the generated workflow id', async () => {
+    const { service } = await makeService();
+    const workflow = await service.createWorkflow('Generated id build', plan);
+
+    expect(workflow.tasks[0]?.workflowId).toBe(workflow.id);
+  });
+
+  it('rejects a task whose dependency is incomplete', async () => {
+    const { service } = await makeService();
+    const gatedPlan = structuredClone(plan);
+    gatedPlan.tasks!.push({
+      ...structuredClone(plan.tasks![0]!),
+      id: 'T-2',
+      ownerAgentId: 'backend-agent',
+      dependencies: ['T-1'],
+    });
+    gatedPlan.departments[0]!.tasks.push('T-2');
+    await service.createWorkflow('Gated build', gatedPlan);
+    await service.approveWorkflow();
+    await expect(service.completeTask('T-2', pendingHandoff('T-2'))).rejects.toThrow('dependency T-1 is not completed');
+  });
+
+  it('rejects files outside the task write scope', async () => {
+    const { service } = await makeService();
+    await service.createWorkflow('Scoped build', plan);
+    await service.approveWorkflow();
+    await expect(service.completeTask('T-1', {
+      ...pendingHandoff('T-1'),
+      changedFiles: ['src/admin/index.ts'],
+    })).rejects.toThrow('outside write scope');
+  });
+
+  it('rejects a completed handoff without required evidence', async () => {
+    const { service } = await makeService();
+    await service.createWorkflow('Evidence build', plan);
+    await service.approveWorkflow();
+    await expect(service.completeTask('T-1', {
+      ...pendingHandoff('T-1'),
+      evidence: [],
+    })).rejects.toThrow('missing evidence test-result');
+  });
+
+  it('rejects changed files already owned by another task', async () => {
+    const { service } = await makeService();
+    const sharedPlan = structuredClone(plan);
+    sharedPlan.tasks!.push({
+      ...structuredClone(plan.tasks![0]!),
+      id: 'T-2',
+      ownerAgentId: 'backend-agent',
+    });
+    sharedPlan.departments[0]!.tasks.push('T-2');
+    await service.createWorkflow('Shared file build', sharedPlan);
+    await service.approveWorkflow();
+    await service.completeTask('T-1', pendingHandoff('T-1'));
+
+    await expect(service.completeTask('T-2', pendingHandoff('T-2'))).rejects.toThrow('file already owned by T-1');
   });
 });
