@@ -6,10 +6,10 @@
 
 - 仓库：https://github.com/Naruto650/agent-team.git
 - 分支：codex/agent-team-operating-model
-- 记录生成时提交：`0ec75b20fbbe20e80d76c0283be21cd89ba25168`
-- 记录生成时短提交：`0ec75b2`
+- 记录生成时提交：`774490f23ca3017d01756c2aa3248f59d976bacc`
+- 记录生成时短提交：`774490f`
 - 当前标签：无（提交后可添加比赛检查点标签）
-- 生成时间：2026-11-24 21:43:36 +08:00
+- 生成时间：2026-11-24 23:57:31 +08:00
 
 ## 记录规则
 
@@ -110,6 +110,9 @@
 | `9bb6b99` | 2026-11-24T20:45:49+08:00 | feat: calculate competition delivery metrics |
 | `7d8197e` | 2026-11-24T21:05:05+08:00 | fix: correct competition metrics evaluation |
 | `0ec75b2` | 2026-11-24T21:19:49+08:00 | docs: record implementation and AgentArts demo runbook |
+| `b6a6f88` | 2026-11-24T21:44:04+08:00 | fix: correct AgentArts links and gate runbook |
+| `887d4b3` | 2026-11-24T22:20:58+08:00 | fix: close final review findings |
+| `774490f` | 2026-11-24T23:57:09+08:00 | docs: capture full AgentArts live run evidence |
 
 ## 关联证据
 
