@@ -134,8 +134,36 @@ describe('agent-team CLI', () => {
     output.length = 0;
 
     expect(await runCli(['metrics', '--root', root], io)).toBe(0);
-    expect(output.join('\n')).toContain('"gateCompletion"');
-    expect(output.join('\n')).toContain('"traceEvidence"');
+    expect(output).toHaveLength(1);
+    const metrics = JSON.parse(output[0] ?? '{}') as {
+      tasks: number;
+      completedTasks: number;
+      reviews: number;
+      reworks: number;
+      integrations: number;
+      traceEvidence: number;
+      gateCompletion: number;
+      durationMs: number;
+    };
+    expect(metrics).toMatchObject({
+      tasks: 1,
+      completedTasks: 0,
+      reviews: 0,
+      reworks: 0,
+      integrations: 0,
+      traceEvidence: 0,
+      gateCompletion: 0,
+    });
+    expect(metrics.durationMs).toBeGreaterThanOrEqual(0);
+  });
+
+  it('returns an error when metrics has no workflow', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'agent-team-cli-metrics-missing-'));
+    const output: string[] = [];
+    const io = { cwd: root, write: (value: string) => output.push(value) };
+
+    expect(await runCli(['metrics', '--root', root], io)).toBe(1);
+    expect(output.join('\n')).toContain('workflow not found');
   });
 
   it('executes rework tasks and leaves the next review gate explicit', async () => {
