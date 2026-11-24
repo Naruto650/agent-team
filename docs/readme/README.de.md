@@ -1,5 +1,7 @@
 # Agent Team
 
+> **Historical translation notice:** This localized README is retained for reference and may not reflect the current V7 model. The current authoritative definition is [the product plan v2.0](../策划案.md); the Simplified Chinese README is the synchronized translation.
+
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
 Agent Team ist eine Multi-Agenten-Plattform für die Governance von Softwareprojekten für den **11. Huawei ICT Competition, Innovation Track, Thema 2: Agent-Design und -Anwendungen auf Huawei Cloud AgentArts**.

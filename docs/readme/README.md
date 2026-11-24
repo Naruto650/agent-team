@@ -1,8 +1,8 @@
 # Agent Team README translations
 
-The root [README](../../README.md) is the main English entry point. The Simplified Chinese README is synchronized with the canonical product plan.
+The root [README](../../README.md) is the main English entry point. The Simplified Chinese README is the synchronized Chinese version.
 
-The canonical product definition is [docs/策划案.md](../策划案.md). Localized summaries are retained for presentation; where wording differs, the canonical plan and competition rules prevail.
+The canonical product definition is [docs/策划案.md](../策划案.md). The non-Simplified-Chinese localized READMEs are retained as historical translations; their top notices point back to the current plan. Where wording differs, the canonical plan and competition rules prevail.
 
 | Language | File |
 |---|---|

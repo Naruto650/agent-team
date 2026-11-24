@@ -28,6 +28,36 @@ The service reuses the shared `.team/workflow.json` workflow state and appends e
 
 `submit_handoff` accepts the shared `Handoff` shape. The adapter passes only the fields owned by the workflow task handoff to `WorkflowService`.
 
+## V7 governance data to MCP/HTTP mapping
+
+The following table is the target V7 interface contract. The currently implemented server exposes only `get_task_packet`, `submit_handoff`, `record_evidence`, `check_write_scope` and `get_gate_status`; those tools do **not** implement V7 governance.
+
+| Governance data | Required V7 MCP tool | HTTP fallback | Current implementation status |
+|---|---|---|---|
+| Project plan and department activation set | `get_project_governance_state` | `GET /v2/project/governance` | Missing |
+| Active/skipped department set | `get_active_departments` | `GET /v2/project/activation` | Missing; current gate status is legacy only |
+| TaskPacket with initial `attempt`, task budget and integration budget | `get_task_packet` | `GET /v2/tasks/{taskId}` | Name exists, but V7 fields and semantics are not implemented |
+| Construction plan | `submit_construction_plan` | `POST /v2/plans` | Missing |
+| Construction record | `submit_construction_record` | `POST /v2/records` | Missing |
+| Artifact | `submit_artifact` | `POST /v2/artifacts` | Missing |
+| Plan/artifact/integration review | `record_review` | `POST /v2/reviews` | Missing |
+| Stamp validation and revocation | `validate_stamp` | `POST /v2/stamps/validate` | Missing |
+| Department/project integration | `record_integration` | `POST /v2/integrations` | Missing |
+| Peer Hub publish/read/resolve | `publish_peer_message`, `read_peer_thread`, `resolve_peer_thread` | `POST/GET /v2/peer-hub/...` | Missing |
+| Escalation | `submit_escalation` | `POST /v2/escalations` | Missing |
+| Commander-only user decision | `request_user_decision`, `record_user_decision` | `POST /v2/user-decisions` | Missing |
+| Blocked adjudication | `adjudicate_blocked` | `POST /v2/tasks/{taskId}/adjudication` | Missing |
+| Evidence append | `record_evidence` | `POST /v2/evidence` | Existing evidence append only; no V7 gate enforcement |
+| Write-scope check | `check_write_scope` | `POST /v2/write-scope/check` | Existing helper only; no AgentArts identity binding |
+| V7 gate status | `get_gate_status` | `GET /v2/gates` | Existing response is legacy team/department/final gating, not V7 |
+
+Rules:
+
+- A V7 claim requires the listed governance operations to be backed by the deployed MCP/HTTP service and a real AgentArts invocation.
+- Do not treat `submit_handoff` as a construction record, artifact, review, stamp or integration.
+- Do not use a textual review result in a handoff as a substitute for `record_review` and `validate_stamp`.
+- The mapping documents the required contract; it is not evidence that these tools have already been implemented.
+
 ## Local run
 
 Node.js 22 or newer and pnpm 11 are required.

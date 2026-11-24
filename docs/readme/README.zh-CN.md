@@ -38,13 +38,15 @@ AgentArts 负责智能体的构建、编排、运行和观测；Agent Team 负�
 - 队向所属部汇报，部向总指挥汇报。
 - 同级 Agent 可以直接沟通，用于契约、接口和一致性对齐。
 - 同级沟通不能改变范围、审批状态、验收标准或签发审查印章。
-- 每个 Agent 先提交施工方案，再执行，最后提交施工记录和产物。
-- 每个 Agent 产物都由审查部独立审查。
-- 部门整合和项目整合由整合部执行。
-- 整合输入必须带有效 PASS 印章，印章绑定产物哈希。
-- 产物修改后旧印章自动失效。
+- 每个生产责任 Agent 必须遵守 **方案提交 → 审查部独立审查 PASS → 执行 → 施工记录/产物提交 → 独立产物审查**。
+- 总指挥、激活业务部、激活队和整合操作者都有方案审查与产物审查。
+- 每个激活业务部的部门整合由审查部复审并盖章；项目整合也由审查部复审并盖章。
+- 整合输入必须带有效印章，印章绑定方案、记录、验收标准和产物哈希。
+- 总指挥终审只验证全部印章、证据和最终交付，不替代审查部复审。
+- 方案、记录、验收标准或产物修改后，旧印章及下游整合印章自动失效。
 - 审查失败直接回原责任 Agent。
-- 返工预算由总指挥控制，超限任务进入 `blocked`。
+- 返工预算由总指挥控制；只有返工超限才进入 `blocked`，随后进入 `commander_review`。
+- `waiting_for_user`、`escalated` 和 `failed_transport` 与 `blocked` 分开表示。
 - 施工方案、施工记录和证据必须持久化并可在 Mission Control 查看。
 - 主工作流必须原生运行在 AgentArts；本地 runner 只用于回归测试。
 
@@ -110,6 +112,8 @@ pnpm agent-team run --root <project-root> --runner agentarts
 - [项目进度](../PROGRESS.md)
 - [文档索引](../README.md)
 - [AgentArts 技术架构](../competition/agentarts-architecture.md)
+- [AgentArts V7 操作手册](../competition/agentarts-v7-runbook.md)
+- [历史稳定基线 / V6 操作手册](../competition/agentarts-demo-runbook.md)（仅历史）
 - [工作流协议](../protocol/workflow.md)
 - [开发与提交记录](../competition/development-record.md)
 - [比赛证据](../competition/evidence/README.md)

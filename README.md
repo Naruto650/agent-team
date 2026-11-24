@@ -40,13 +40,15 @@ There are exactly three hierarchy levels: **commander → department → team**.
 - Teams report upward to their department; departments report to the commander.
 - Same-level agents may communicate directly for contract, interface and consistency alignment.
 - Peer communication cannot change scope, approval status, acceptance criteria or issue review stamps.
-- Every agent first submits a construction plan, then executes, then submits a construction record and artifact.
-- Every agent artifact is independently reviewed by the Review Department.
-- Department and project integrations are performed by the Integration Department.
-- Integration inputs must carry valid PASS stamps bound to the artifact content hash.
-- A modified artifact invalidates its previous stamp.
+- Every production-responsibility agent follows **plan submission → independent Review Department PASS → execution → record/artifact submission → independent artifact review**.
+- The Commander, active business departments, active teams and integration operators each have plan and artifact review.
+- Each active business department has a department integration reviewed and stamped by the Review Department; the project integration is also reviewed and stamped by the Review Department.
+- Integration inputs must carry valid stamps bound to plan, record, criteria and artifact hashes.
+- The Commander only final-validates all stamps, evidence and the final delivery; the Commander does not replace Review Department re-review.
+- A modified plan, record, criteria set or artifact invalidates its previous stamp and downstream integration stamps.
 - Review failures return to the responsible agent.
-- Retry budgets are controlled by the commander; exhausted tasks become `blocked`.
+- Retry budgets are controlled by the commander; only exhausted rework becomes `blocked`, which then enters `commander_review`.
+- `waiting_for_user`, `escalated` and `failed_transport` are separate from `blocked`.
 - Plans and records are persisted and visible in Mission Control.
 - The main workflow must run natively on AgentArts; local runners are regression tooling only.
 
@@ -112,6 +114,8 @@ Never commit API keys, credentials, hidden reasoning or sensitive user data.
 - [Project progress](docs/PROGRESS.md)
 - [Documentation index](docs/README.md)
 - [AgentArts architecture](docs/competition/agentarts-architecture.md)
+- [AgentArts V7 runbook](docs/competition/agentarts-v7-runbook.md)
+- [Historical stable baseline / V6 runbook](docs/competition/agentarts-demo-runbook.md) (legacy only)
 - [Workflow protocol](docs/protocol/workflow.md)
 - [Development and commit record](docs/competition/development-record.md)
 - [Competition evidence](docs/competition/evidence/README.md)

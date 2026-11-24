@@ -1,5 +1,7 @@
 # Agent Team
 
+> **Historical translation notice:** This localized README is retained for reference and may not reflect the current V7 model. The current authoritative definition is [the product plan v2.0](../策划案.md); the Simplified Chinese README is the synchronized translation.
+
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
 Agent Team은 **제11회 Huawei ICT Competition 혁신 트랙 · 주제 2: Huawei Cloud AgentArts 기반 Agent 설계 및 응용**을 위한 멀티 에이전트 소프트웨어 프로젝트 거버넌스 플랫폼입니다.

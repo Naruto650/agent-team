@@ -44,6 +44,8 @@ Commander
 
 There are only three hierarchy levels. Review and Integration are shared department-level capabilities, not a fourth level.
 
+Production-responsibility agents are the Commander, active business departments, active teams and integration operators. Each requires plan review and artifact review by the Review Department. Review Department outputs are verified by Code gates and the Commander's final evidence check. Integration Department never reviews its own merge output.
+
 ## 3. AgentArts building blocks
 
 | Concern | AgentArts implementation |
@@ -65,25 +67,34 @@ There are only three hierarchy levels. Review and Integration are shared departm
 ```text
 AgentTeam-Master
 → Commander planning subworkflow
-→ Commander plan review
+→ Review Department plan review and PlanStamp
 → User approval
 → Dispatch active business departments in parallel
+→ collect_all_active_departments join
+   ├─ active department: department integration review PASS + IntegrationStamp
+   └─ inactive department: skipped
 → Project integration
-→ Final review
+→ Review Department project-integration review and IntegrationStamp
+→ Commander final validation of all stamps, evidence and final delivery
 → User acceptance
 → End
 ```
+
+`collect_all_active_departments` must return all four fixed business departments, either as a stamped active result or as an explicit `skipped` result. Project integration cannot start until the join is complete.
 
 ### 4.2 Department subworkflow
 
 ```text
 Department planning agent
 → Department plan review
+→ Department execution, construction record and delivery manifest
+→ Department artifact review and ArtifactStamp
 → Dispatch active teams in parallel
 → Collect stamped team artifacts
-→ Integration Department performs department integration
-→ Department integration review
-→ Return stamped department artifact
+→ Integration operator creates integration plan and receives PlanStamp
+→ Integration operator performs department integration
+→ Review Department reviews department integration and issues IntegrationStamp
+→ Return stamped department result
 ```
 
 ### 4.3 Team task subworkflow
@@ -93,13 +104,13 @@ Team agent creates construction plan
 → Plan Code validation
 → Review Department reviews plan
 → FAIL: return to the same team agent
-→ PASS: issue plan stamp
+→ PASS: issue PlanStamp
 → Team agent executes
 → Team agent creates construction record and artifact
 → Artifact Code validation
 → Review Department reviews artifact
 → FAIL: return to the same team agent
-→ PASS: issue artifact stamp
+→ PASS: issue ArtifactStamp
 → Return stamped artifact
 ```
 
@@ -115,7 +126,7 @@ Process:
 
 Output:
   DECISION
-  ReviewStamp or FAIL record
+  PlanStamp, ArtifactStamp or IntegrationStamp, or FAIL record
   rework_owner
   rework_instruction
 ```
@@ -132,10 +143,19 @@ Code gate:
   no input is blocked
 
 Then:
+  integration operator creates integration plan
+  Review Department reviews plan and issues PlanStamp
   LLM performs semantic merge
-  Integration Department returns an integration artifact
-  the integration artifact is reviewed at the corresponding level
+  Integration operator returns an integration artifact
+  Review Department reviews the integration artifact and issues IntegrationStamp
+  Integration Department never reviews its own output
 ```
+
+If integration review fails:
+
+- merge operation error -> same integration operator, increment `integrationAttempt`;
+- source content or contract error -> specific source production agent, increment its task `attempt`;
+- every re-integration validates all input stamps and hashes again.
 
 ## 5. User channel
 
@@ -143,7 +163,7 @@ Only the Commander node can expose or consume a user channel.
 
 - Departments and teams emit structured `escalation_json`.
 - Peer communication uses the Peer Hub, never the user channel.
-- If the platform lacks a native mid-run human interaction node, the Commander emits `WAITING_FOR_USER` and the outer control plane pauses/resumes the run.
+- If the platform lacks a native mid-run human interaction node, the Commander emits `waiting_for_user` and the outer control plane pauses/resumes the run.
 - Non-commander Code gate must reject `target=user`.
 
 ## 6. Same-level collaboration
@@ -170,7 +190,7 @@ Rules:
 - Contract changes must be versioned and visible to both parent departments.
 - Unresolved threads escalate upward after a bounded number of rounds.
 
-## 7. PASS stamp
+## 7. Review stamps
 
 Every artifact is wrapped with metadata:
 
@@ -180,42 +200,58 @@ Every artifact is wrapped with metadata:
   "content_hash": "sha256:...",
   "producer_agent_id": "development.frontend",
   "attempt": 1,
+  "plan_hash": "sha256:...",
+  "record_hash": "sha256:...",
+  "criteria_hash": "sha256:...",
+  "plan_stamp_id": "PS-T-FE-001-A1",
   "plan_ref": "...",
   "record_ref": "..."
 }
 ```
 
-A valid PASS stamp binds:
+`PlanStamp` binds plan stage, plan hash, criteria hash, attempt, reviewer and producer, plus `revoked_at` and `invalidated_reason`. Its `record_hash` is `null` because no continuation record exists yet.
+
+`ArtifactStamp` binds:
 
 - artifact id;
 - artifact hash;
+- plan hash;
+- record hash;
+- criteria hash;
+- valid plan stamp id;
 - review id;
 - reviewer agent;
 - attempt;
-- plan and record references;
-- all criteria passed.
+- all criteria passed;
+- `revoked_at` and `invalidated_reason`.
 
-Code nodes reject stale, modified, missing or mismatched stamps.
+Artifact review recomputes the plan hash and revalidates the plan stamp. Any plan, record, criteria or artifact change invalidates the affected stamp and all downstream integration stamps.
+
+`IntegrationStamp` binds the integration artifact hash, all input stamp ids, source hashes, plan hash and criteria hash. Code nodes reject stale, modified, missing or mismatched stamps.
 
 ## 8. Rework
 
 ```text
 Review FAIL
 → same responsible Agent
-→ attempt + 1
+→ task attempt + 1
 → reproduce plan/artifact as required
 → review again
 ```
 
-When `nextAttempt > retryBudget`:
+Plan and artifact review share the task revision and `retryBudget`. Integration scopes use independent `integrationAttempt` and `integrationRetryBudget`.
+
+When `nextAttempt > retryBudget` or `nextIntegrationAttempt > integrationRetryBudget`:
 
 ```text
 status = blocked
 → Commander adjudication
-→ resume | reduce scope | re-plan | terminate
+→ resume | reduce scope | re-plan | replace owner | terminate
 ```
 
 The Commander cannot convert blocked to PASS without a recorded decision.
+
+`waiting_for_user`, `escalated` and `failed_transport` are never mapped to `blocked`.
 
 ## 9. Durable evidence
 

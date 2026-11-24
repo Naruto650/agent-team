@@ -1,5 +1,7 @@
 # Agent Team
 
+> **Historical translation notice:** This localized README is retained for reference and may not reflect the current V7 model. The current authoritative definition is [the product plan v2.0](../策划案.md); the Simplified Chinese README is the synchronized translation.
+
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
 Agent Team 是面向 **第十一屆華為 ICT 大賽創新賽 · 賽題 2：基於華為雲 AgentArts 智慧體開發平台的 Agent 設計與應用** 的多智慧體軟體專案治理平台。

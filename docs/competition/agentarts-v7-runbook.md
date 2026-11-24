@@ -1,0 +1,238 @@
+# AgentArts V7 Demo Runbook
+
+> **Current runbook:** this is the only current operator path for the V7 organization. The canonical definition is [the product plan v2.0](../策划案.md). The preserved [stable baseline / V6 runbook](agentarts-demo-runbook.md) is historical and must not be used for V7 operation or evidence claims.
+
+This runbook describes the target V7 demonstration on Huawei Cloud AgentArts. It is an operating procedure, not runtime evidence. A V7 claim is valid only after a real invocation of the claimed workflow version produces a persisted call chain/trace and the required governance records.
+
+## 1. Scope and truth boundary
+
+- AgentArts is the primary build, orchestration, runtime and observability platform.
+- Local tests prove repository behavior only.
+- Screenshots are supporting evidence; they do not replace invocation, call-chain or trace evidence.
+- If the V7 workflow is not imported, deployed or invocable, stop and record the exact platform capability gap. Do not substitute the V6 or stable-baseline run.
+- Never present a workflow resource ID as a production trace ID.
+
+## 2. Non-negotiable V7 invariants
+
+- Exactly three hierarchy levels: Commander → Department → Team.
+- Four business departments: Beautification, Development, Quality and Maintenance.
+- Two cross-cutting departments: Review and Integration.
+- Only the Commander may communicate with the user.
+- Same-level Agents may coordinate through Peer Hub but cannot approve work, change scope or issue stamps.
+- Every production-responsibility Agent submits a plan, receives independent Review Department PASS, executes, and then receives independent artifact review.
+- Review and Integration are shared controls and never review themselves.
+- Each active business department has one department integration, reviewed and stamped by the Review Department.
+- Inactive departments are explicit `skipped` results at the all-active-department join.
+- Project integration is performed by the Integration Department and reviewed/stamped by the Review Department.
+- The Commander final-validates all stamps, evidence and the final delivery only after project integration review.
+- `blocked` means rework budget exhausted only. `waiting_for_user`, `escalated`, `failed_transport` and `failed_validation` are separate.
+
+### Production review matrix
+
+| Production responsibility | Plan review | Artifact review |
+|---|---|---|
+| Commander | Review Department reviews the project plan | Review Department reviews the final delivery manifest/evidence package |
+| Active business department | Review Department | Review Department |
+| Active team | Review Department | Review Department |
+| Integration operator | Review Department | Review Department reviews the integration artifact |
+
+Review Department outputs are control outputs validated by Code nodes and included in the Commander's final evidence check. The Integration Department never approves its own merge.
+
+## 3. Preconditions
+
+- `AGENTARTS_API_KEY` is set in the current PowerShell session.
+- `agentarts.json` points to the intended AgentArts endpoint and invocation path.
+- The AgentArts workspace contains the V7 workflow version under test.
+- The V7 graph includes the Commander, four business-department subworkflows, Review and Integration controls, active-team flows, department integrations and project integration.
+- `collect_all_active_departments` is a real join gate with an explicit `skipped` output for inactive departments.
+- Every loop has a retry cap and routes exhausted attempts to `commander_review`.
+- Branch operand selectors and output references are valid for the submitted version.
+- The governance state service exposes plan, record, artifact, review, stamp, integration, Peer Hub and decision data through MCP or HTTP.
+- The project has an approved plan and a TaskPacket with initial `attempt=1`, `retryBudget` and `integrationRetryBudget`.
+- The demo workspace is non-production and contains no secrets or personal data.
+
+If a precondition is missing, mark the run not ready. Do not run a reduced legacy workflow and label it V7.
+## 4. V7 topology
+
+```text
+AgentTeam-V7-Master
+→ Commander planning subworkflow
+→ Review Department plan review + PlanStamp
+→ Commander-only user approval
+→ Dispatch active business departments in parallel
+   ├─ Department plan review + PlanStamp
+   ├─ Department execution record and delivery manifest review + ArtifactStamp
+   ├─ Active teams: plan review + PlanStamp → execute → artifact review + ArtifactStamp
+   ├─ Department integration by Integration operator
+   └─ Review Department department-integration review + IntegrationStamp
+→ collect_all_active_departments
+   ├─ active department: IntegrationStamp present
+   └─ inactive department: skipped
+→ Integration operator project-integration plan review + PlanStamp
+→ Project integration
+→ Review Department project-integration review + IntegrationStamp
+→ Commander final validation of all stamps, evidence and final delivery
+→ Commander-only user acceptance
+→ End
+```
+
+## 5. Current V7 execution procedure
+
+### Step 1: Check configuration
+
+```powershell
+pnpm agent-team agentarts check --root <project-root>
+```
+
+Confirm the endpoint, invocation path, API-key environment variable and timeout. Never print or commit the API key.
+
+### Step 2: Open the V7 version under test
+
+In AgentArts, select the submitted V7 workflow version and record:
+
+- workflow name and ID;
+- workflow version ID or version label;
+- session ID for this run;
+- imported/exported DSL or workflow definition reference;
+- test-run versus production-runtime mode.
+
+Do not begin from the historical stable-baseline or V6 graph.
+
+### Step 3: Submit the governed task
+
+Invoke the V7 workflow through AgentArts with the approved project/task input. The run must begin at the Commander planning path, not at a team or integration shortcut.
+
+Verify:
+
+- the Commander is the only node that emits a user-facing request;
+- the project plan enters Review Department review;
+- execution is not reachable until the plan receives a valid `PlanStamp`;
+- the user approval is attached to the Commander decision record.
+
+### Step 4: Verify plan and artifact gates for every production Agent
+
+For the Commander, each active business department, each active team and the integration operator, confirm both gates:
+
+```text
+plan submitted
+→ Review Department independent review
+→ valid PlanStamp
+→ execution
+→ record + artifact submitted
+→ Review Department independent review
+→ valid ArtifactStamp
+```
+
+For the artifact gate, confirm Code-node validation recomputes:
+
+- `plan_hash`;
+- `record_hash`;
+- `criteria_hash`;
+- `artifact_hash`;
+- reviewer/producer separation;
+- `revoked_at=null` and `invalidated_reason=null`.
+
+Do not accept a textual `DECISION:PASS` without the matching stamp.
+### Step 5: Demonstrate bounded Loop rework
+
+Use a non-critical task or an intentionally incomplete evidence item to show one review FAIL. Confirm:
+
+- the task returns to the original responsible Agent;
+- the applicable `attempt` is incremented;
+- the previous artifact/integration stamps are invalidated;
+- the task is not marked blocked until the next attempt exceeds its budget;
+- an exhausted task enters `commander_review` with a recorded adjudication.
+
+### Step 6: Demonstrate Peer Hub collaboration
+
+Show same-level teams aligning a contract through Peer Hub. Confirm:
+
+- the communication record and contract version are persisted;
+- neither peer issues a stamp or changes scope;
+- any unresolved issue becomes `escalated`, not `blocked`;
+- no peer contacts the user.
+
+### Step 7: Verify four department integrations
+
+Activate all four business departments for the full V7 demo. For each active department, confirm:
+
+- all active teams have valid stamps;
+- the Integration operator's plan is reviewed;
+- the department integration artifact is produced;
+- Review Department reviews and stamps the result with an `IntegrationStamp`.
+
+If the demo intentionally deactivates a department, confirm the join reports that department as `skipped` rather than silently omitting it.
+
+### Step 8: Verify the all-active-department join
+
+`collect_all_active_departments` must complete only when:
+
+- every active department has a valid department `IntegrationStamp`;
+- every inactive department has an explicit `skipped` record;
+- no active task is blocked or in transport/exception limbo;
+- the join output lists all four fixed business departments.
+
+Project integration must remain unreachable until this join succeeds.
+
+### Step 9: Verify project integration and re-review
+
+Confirm the Integration operator:
+
+- revalidates every department input stamp and hash;
+- revalidates all affected contracts;
+- records conflicts and source evidence;
+- produces the project integration artifact.
+
+Then confirm the Review Department, not the Commander, reviews the integration artifact and issues the project `IntegrationStamp`.
+
+### Step 10: Commander final validation and user acceptance
+
+The Commander now verifies only:
+
+- all required plan, artifact and integration stamps;
+- reviewer/producer separation and stamp validity;
+- construction plans and records;
+- final artifact hashes and evidence;
+- final delivery content and unresolved risks.
+
+The Commander does not convert the project integration review into a second PASS. After final validation passes, the Commander submits the delivery to the user for acceptance.
+
+### Step 11: Archive evidence
+
+Persist under `docs/competition/evidence/`:
+
+- workflow version and exported definition reference;
+- real invocation/session ID;
+- observable node call chain;
+- trace ID and trace query result, if available;
+- final structured output;
+- plan/artifact/integration stamp references;
+- review decisions and rework evidence;
+- user-channel events proving only the Commander spoke to the user;
+- screenshots as supporting material only.
+
+Use an evidence note that states exactly what was invoked, which version ran, which nodes executed and what remains unverified.
+
+## 6. Demo coverage checklist
+
+- [ ] Commander plan review and final-delivery artifact review.
+- [ ] Business-department plan and artifact review.
+- [ ] Team plan and artifact review.
+- [ ] Four department integrations when all departments are active.
+- [ ] Inactive department `skipped` semantics when applicable.
+- [ ] Project integration review and `IntegrationStamp`.
+- [ ] Commander final validation.
+- [ ] One Loop FAIL returning to the original responsible Agent.
+- [ ] Budget exhaustion to `blocked` and then `commander_review`.
+- [ ] `waiting_for_user`, `escalated` and `failed_transport` shown separately from `blocked`.
+- [ ] Stamp invalidation after a plan, record or artifact change.
+- [ ] Peer Hub contract alignment with no approval power.
+- [ ] Commander-only user channel.
+- [ ] Real AgentArts invocation, call chain and trace evidence, or an explicit unverified status.
+
+## 7. Official references
+
+- Workflow API invocation: <https://support.huaweicloud.com/usermanual-agentarts0/agentarts_05_0055.html>
+- Workflow orchestration logic: <https://support.huaweicloud.com/usermanual-agentarts0/agentarts_05_0046.html>
+- Observability API and trace query: <https://support.huaweicloud.com/api-agentarts/agentarts_07_0037.html>
+- MCP Server image deployment: <https://support.huaweicloud.com/highcode-agentarts/agentarts_10_080.html>

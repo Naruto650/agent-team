@@ -18,11 +18,12 @@ This directory contains the active product baseline, competition documents, prot
 - [Submission checklist](competition/submission-checklist.md)
 - [Demo and evaluation](competition/demo-and-evaluation.md)
 - [Execution roadmap](competition/roadmap.md)
-- [AgentArts demo runbook](competition/agentarts-demo-runbook.md)
+- [AgentArts V7 runbook](competition/agentarts-v7-runbook.md)
+- [Historical stable baseline / V6 runbook](competition/agentarts-demo-runbook.md) (legacy only)
 - [Legacy 12-node workflow contract](competition/agentarts-workflow-contract.md)
 - [MCP notes](competition/agentarts-mcp.md)
 
-The legacy workflow contract documents the preserved `v20261124234841` baseline. It is not the V7 organization model and must not be used as the current product definition.
+The V7 runbook is the current operating path. The stable-baseline/V6 runbook and legacy workflow contract document preserved `v20261124234841` and `v20261125030544` history; neither is the V7 organization model or a current product definition.
 
 ## Protocols and configuration
 

@@ -1,19 +1,17 @@
-> Current target: the V7 organization and rules in [the product plan v2.0](../策划案.md). The readiness tables below are preserved historical evidence for the stable baseline and the flat V6 prototype, not the final V7 definition.
+> **LEGACY / HISTORICAL ONLY:** this file is preserved as the operator record for stable baseline `v20261124234841` and flat V6 prototype `v20261125030544`. It is not the current V7 organization, does not implement per-production-Agent dual review or four-department/project integration review, and must not be used for V7 operation or evidence claims. Current operations are in [the AgentArts V7 runbook](agentarts-v7-runbook.md); the canonical rules are [the product plan v2.0](../策划案.md).
 
-# AgentArts Demo Runbook
+# AgentArts Demo Runbook (Legacy Stable Baseline / V6)
 
-This runbook defines the operator path for a competition demo. A local deterministic run proves repository behavior only. A claim of live AgentArts integration requires a real governed workflow invocation and a persisted trace.
+This historical runbook records the stable baseline and flat V6 operator path. A local deterministic run proves repository behavior only. A claim of live AgentArts integration requires a real governed workflow invocation and a persisted trace.
 
-## 1. Preconditions
+## 1. Historical preconditions
 
 - `AGENTARTS_API_KEY` is set in the current PowerShell session.
 - `agentarts.json` points to the deployed workflow endpoint.
-- The V7 workflow contains the commander, four business departments, two cross-cutting departments, active teams, per-agent review gates and department/project integration gates.
-- The ending node references the final stamped project artifact.
-- Every branch node has valid operand selectors and the workflow version has no validation warnings.
-- The project has an approved plan and the intended task packet is available to the runner.
+- The selected workflow is the preserved stable baseline or the V6 prototype described below.
+- Reproduce historical behavior only; do not use these graphs as the V7 implementation.
 
-### Current readiness on 2026-11-24
+### Historical readiness on 2026-11-24
 
 | Item | Status | Evidence |
 |---|---|---|
@@ -33,7 +31,7 @@ This runbook defines the operator path for a competition demo. A local determini
 | ARM64 MCP image smoke test | 🚫 Not verified | Docker is unavailable on the current machine |
 
 
-### Current readiness on 2026-11-25
+### Historical readiness on 2026-11-25
 
 | Item | Status | Evidence |
 |---|---|---|
@@ -54,7 +52,7 @@ V6 topology:
 → 审查_1 → 判断_1 → 审查_2 → 判断_2 → 审查_3 → 判断_3 → 项目整合Agent → 结束
 ```
 
-The review branches route failures to `返工_1`, `返工_2`, and `返工_3`. Current limitation: rework does not automatically loop back to the original responsible Agent and has no automatic retry cap.
+The review branches route failures to `返工_1`, `返工_2`, and `返工_3`. Historical V6 limitation: rework does not automatically loop back to the original responsible Agent and has no automatic retry cap.
 
 V6 evidence:
 
@@ -95,7 +93,7 @@ The competition demo must exit with code `0` and end with `done`. Its output exp
 
 ### Local gate rehearsal with explicit commands
 
-The following rehearsal uses the deterministic demo plan and fake runner. It proves local gate behavior only. V7 review stamps, department integrations and AgentArts runtime evidence must be verified in AgentArts directly.
+The following rehearsal uses the deterministic demo plan and fake runner. It proves historical local gate behavior only. V7 verification must follow the current V7 runbook and a real AgentArts invocation.
 
 The sample review files under `examples/competition/` target workflow `WF-0001`, task `T-2` and department `engineering`. A fresh project created from `examples/competition/demo-plan.json` uses `WF-0001`; update the JSON files if the generated workflow ID differs.
 
