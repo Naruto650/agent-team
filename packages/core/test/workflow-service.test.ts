@@ -67,6 +67,30 @@ function passReview(scope: 'team' | 'department' | 'final', targetId: string, wo
     createdAt: '2026-11-24T13:00:00+08:00',
   };
 }
+function failedReview(
+  workflowId: string,
+  taskId: string,
+  reviewId: string,
+  attempt: number,
+  targetId = taskId,
+) {
+  return {
+    reviewId,
+    workflowId,
+    taskId,
+    scope: 'team' as const,
+    targetId,
+    reviewerAgentId: 'review-agent',
+    producerAgentIds: ['frontend-agent'],
+    result: 'failed' as const,
+    criteria: [{ id: 'build', passed: false, evidence: 'build failed' }],
+    reason: 'build failed',
+    reworkOwner: 'rework-agent',
+    reworkInstruction: 'Fix routing and build',
+    attempt,
+    createdAt: '2026-11-24T13:00:00+08:00',
+  };
+}
 function twoTaskPlan(): WorkflowPlan {
   const sharedPlan = structuredClone(plan);
   sharedPlan.tasks!.push({
@@ -305,7 +329,7 @@ describe('WorkflowService', () => {
       reason: 'build failed',
       reworkOwner: 'frontend',
       reworkInstruction: 'Fix the build',
-      attempt: 1,
+      attempt: 0,
       createdAt: '2026-11-24T13:00:00+08:00',
     });
 
@@ -368,7 +392,7 @@ describe('WorkflowService', () => {
       reason: 'build failed',
       reworkOwner: 'frontend',
       reworkInstruction: 'Fix the build',
-      attempt: 1,
+      attempt: 0,
       createdAt: '2026-11-24T13:00:00+08:00',
     });
 
@@ -396,7 +420,7 @@ describe('WorkflowService', () => {
       reason: 'build failed',
       reworkOwner: 'frontend',
       reworkInstruction: 'Fix the build',
-      attempt: 1,
+      attempt: 0,
       createdAt: '2026-11-24T13:00:00+08:00',
     });
 
@@ -482,4 +506,115 @@ describe('WorkflowService', () => {
       notes: 'department merged',
       result: 'completed',
     });
-  });});
+  });  it('does not reopen a blocked workflow for acceptance', async () => {
+    const { service } = await makeService();
+    const noRetryPlan = structuredClone(plan);
+    noRetryPlan.tasks![0]!.retryBudget = 0;
+    const workflow = await service.createWorkflow('Blocked acceptance', noRetryPlan);
+    await service.approveWorkflow();
+    await service.completeTask('T-1', {
+      ...pendingHandoff('T-1'),
+      agentArts: { agentId: 'frontend-agent', traceId: 'trace-1' },
+    });
+    await service.recordReview(passReview('team', 'T-1', workflow.id));
+    await service.recordReview(passReview('department', 'engineering', workflow.id));
+    await service.recordIntegration({
+      scope: 'department',
+      targetId: 'engineering',
+      inputs: ['T-1'],
+      conflicts: [],
+      evidence: ['test-result:department'],
+      notes: 'department merged',
+    });
+    await service.recordIntegration({
+      scope: 'project',
+      targetId: 'all',
+      inputs: ['engineering'],
+      conflicts: [],
+      evidence: ['test-result:project'],
+      notes: 'project merged',
+    });
+    await service.recordReview(passReview('final', 'project', workflow.id));
+    await service.recordReview(failedReview(workflow.id, 'T-1', 'RV-block', 0, 'project'));
+
+    await expect(service.requestAcceptance()).rejects.toThrow('workflow is blocked');
+    await expect(service.acceptWorkflow('accepted', 'reopen blocked workflow')).rejects.toThrow('workflow is not awaiting acceptance');
+    const saved = await service.read();
+    expect(saved?.status).toBe('blocked');
+    expect(saved?.acceptedAt).toBeUndefined();
+  });
+
+  it('does not reopen a completed workflow for acceptance', async () => {
+    const { service } = await makeService();
+    const workflow = await service.createWorkflow('Done acceptance', plan);
+    await service.approveWorkflow();
+    await service.completeTask('T-1', {
+      ...pendingHandoff('T-1'),
+      agentArts: { agentId: 'frontend-agent', traceId: 'trace-1' },
+    });
+    await service.recordReview(passReview('team', 'T-1', workflow.id));
+    await service.recordReview(passReview('department', 'engineering', workflow.id));
+    await service.recordIntegration({
+      scope: 'department',
+      targetId: 'engineering',
+      inputs: ['T-1'],
+      conflicts: [],
+      evidence: ['test-result:department'],
+      notes: 'department merged',
+    });
+    await service.recordIntegration({
+      scope: 'project',
+      targetId: 'all',
+      inputs: ['engineering'],
+      conflicts: [],
+      evidence: ['test-result:project'],
+      notes: 'project merged',
+    });
+    await service.recordReview(passReview('final', 'project', workflow.id));
+    await service.requestAcceptance();
+    await service.acceptWorkflow('accepted', 'user accepted');
+
+    await expect(service.requestAcceptance()).rejects.toThrow('workflow is done');
+    await expect(service.acceptWorkflow('accepted', 'reopen done workflow')).rejects.toThrow('workflow is not awaiting acceptance');
+    const saved = await service.read();
+    expect(saved?.status).toBe('done');
+  });
+
+  it('routes rework to the declared owner and instruction', async () => {
+    const { service } = await makeService();
+    const workflow = await service.createWorkflow('Rework routing', plan);
+    await service.approveWorkflow();
+    await service.completeTask('T-1', pendingHandoff('T-1'));
+
+    const state = await service.recordReview(failedReview(workflow.id, 'T-1', 'RV-rework', 0));
+    const rework = state.tasks.find((task) => task.id === 'T-1-R1');
+
+    expect(rework?.ownerAgentId).toBe('rework-agent');
+    expect(rework?.prompt).toContain('Fix routing and build');
+    expect(rework?.deliverable).toContain('Fix routing and build');
+    expect(rework?.acceptance).toContain('Fix routing and build');
+  });
+
+  it('rejects duplicate, historical, and stale failed reviews', async () => {
+    const { service } = await makeService();
+    const workflow = await service.createWorkflow('Review routing', plan);
+    await service.approveWorkflow();
+    await service.completeTask('T-1', pendingHandoff('T-1'));
+
+    const first = await service.recordReview(failedReview(workflow.id, 'T-1', 'RV-1', 0));
+    expect(first.tasks.map((task) => task.id)).toEqual(['T-1', 'T-1-R1']);
+
+    await expect(service.recordReview(failedReview(workflow.id, 'T-1', 'RV-1', 0)))
+      .rejects.toThrow('duplicate review id: RV-1');
+    await expect(service.recordReview(failedReview(workflow.id, 'T-1', 'RV-2', 0)))
+      .rejects.toThrow('failed review must target an active leaf task: T-1');
+    await expect(service.recordReview(failedReview(workflow.id, 'T-1-R1', 'RV-3', 0)))
+      .rejects.toThrow('review attempt does not match task attempt');
+
+    const second = await service.recordReview(failedReview(workflow.id, 'T-1-R1', 'RV-4', 1));
+    expect(second.tasks.map((task) => task.id)).toEqual(['T-1', 'T-1-R1', 'T-1-R1-R2']);
+    expect(second.tasks.find((task) => task.id === 'T-1-R1-R2')?.attempt).toBe(2);
+    expect(second.tasks.find((task) => task.id === 'T-1-R1-R2')?.reworkOf).toBe('T-1-R1');
+    expect(second.tasks.filter((task) => task.id === 'T-1-R1')).toHaveLength(1);
+  });
+});

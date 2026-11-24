@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import * as core from '../src/index.js';
 import { assertCanComplete, leafTasks } from '../src/workflow/gates.js';
 import type {
   IntegrationRecord,
@@ -97,5 +98,9 @@ describe('workflow gates', () => {
     delete workflow.acceptedAt;
 
     expect(() => assertCanComplete(workflow)).toThrow('user acceptance required');
+  });
+  it('exports the gate helpers from the public core API', () => {
+    expect(core.leafTasks).toBe(leafTasks);
+    expect(core.assertCanComplete).toBe(assertCanComplete);
   });
 });

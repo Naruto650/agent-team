@@ -152,8 +152,19 @@ export class WorkflowService {
       throw new Error('review workflowId does not match workflow');
     }
 
+    if (workflow.reviews.some((review) => review.id === decision.reviewId)) {
+      throw new Error(`duplicate review id: ${decision.reviewId}`);
+    }
+
     const task = workflow.tasks.find((item) => item.id === decision.taskId);
     if (!task) throw new Error(`task not found: ${decision.taskId}`);
+    const currentAttempt = task.attempt ?? 0;
+    if (decision.attempt !== currentAttempt) {
+      throw new Error(`review attempt does not match task attempt: ${decision.attempt}`);
+    }
+    if (decision.result === 'failed' && !leafTasks(workflow).some((item) => item.id === task.id)) {
+      throw new Error(`failed review must target an active leaf task: ${task.id}`);
+    }
     const producers = new Set([
       task.ownerAgentId,
       ...(task.handoff?.agentArts?.agentId ? [task.handoff.agentArts.agentId] : []),
@@ -177,13 +188,20 @@ export class WorkflowService {
     workflow.reworkRequests.push(decision);
 
     if (decision.result === 'failed') {
-      const nextAttempt = (task.attempt ?? 0) + 1;
+      if (!decision.reworkOwner || !decision.reworkInstruction) {
+        throw new Error('failed review requires rework owner and instruction');
+      }
+      const nextAttempt = currentAttempt + 1;
       if (nextAttempt > task.retryBudget) {
         workflow.status = 'blocked';
       } else {
         const rework: WorkflowTask = {
           ...task,
           id: `${task.id}-R${nextAttempt}`,
+          ownerAgentId: decision.reworkOwner,
+          prompt: `${task.prompt}\n\nRework instruction: ${decision.reworkInstruction}`,
+          deliverable: `${task.deliverable}\n\nRework instruction: ${decision.reworkInstruction}`,
+          acceptance: [...task.acceptance, decision.reworkInstruction],
           attempt: nextAttempt,
           reworkOf: task.id,
           status: 'pending',
@@ -199,7 +217,7 @@ export class WorkflowService {
     await this.store.writeWorkflow(workflow);
 
     if (decision.result === 'failed') {
-      const nextAttempt = (task.attempt ?? 0) + 1;
+      const nextAttempt = currentAttempt + 1;
       if (nextAttempt > task.retryBudget) {
         await this.emit(workflow, 'workflow.blocked', {
           reason: 'retry budget exhausted',
@@ -254,6 +272,8 @@ export class WorkflowService {
 
   private async requestAcceptanceLocked(): Promise<WorkflowRecord> {
     const workflow = await this.requireWorkflow();
+    if (workflow.status === 'blocked') throw new Error('workflow is blocked');
+    if (workflow.status === 'done') throw new Error('workflow is done');
     assertCanComplete({ ...workflow, acceptedAt: 'pending' });
     workflow.status = 'awaiting_user_acceptance';
     workflow.updatedAt = now();
