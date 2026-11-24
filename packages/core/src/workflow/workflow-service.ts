@@ -1,5 +1,5 @@
 import { assertWriteScopePaths, normalizePath } from '@agent-team/shared';
-import type { ReviewDecision } from '@agent-team/shared';
+import { ReviewDecisionSchema, type ReviewDecision } from '@agent-team/shared';
 import type { JsonProjectStore } from '../store/json-store.js';
 import { assertCanComplete, leafTasks } from './gates.js';
 import { validateWorkflowPlan } from './plan-validator.js';
@@ -14,6 +14,15 @@ import type {
 } from './types.js';
 
 let sequence = 0;
+
+function assertValidReviewDecision(decision: ReviewDecision): void {
+  const parsed = ReviewDecisionSchema.safeParse(decision);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const location = issue?.path.length ? `${issue.path.join('.')}: ` : '';
+    throw new Error(`invalid review decision: ${location}${issue?.message ?? 'invalid input'}`);
+  }
+}
 
 function now(): string {
   return new Date().toISOString();
@@ -149,6 +158,7 @@ export class WorkflowService {
   private async recordReviewLocked(decision: ReviewDecision): Promise<WorkflowRecord> {
     const workflow = await this.requireWorkflow();
     this.assertMutable(workflow);
+    assertValidReviewDecision(decision);
     if (decision.workflowId !== workflow.id) {
       throw new Error('review workflowId does not match workflow');
     }

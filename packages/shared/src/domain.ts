@@ -65,7 +65,7 @@ export const ReviewDecisionSchema = z.object({
   scope: z.enum(['team', 'department', 'final']),
   targetId: z.string().min(1),
   reviewerAgentId: z.string().min(1),
-  producerAgentIds: z.array(z.string().min(1)),
+  producerAgentIds: z.array(z.string().min(1)).min(1),
   result: z.enum(['passed', 'failed']),
   criteria: z.array(ReviewCriterionSchema).min(1),
   reason: z.string().min(1),

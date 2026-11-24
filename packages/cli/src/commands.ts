@@ -200,7 +200,7 @@ function demoReview(
     reason,
     ...(fixture.result === 'failed'
       ? {
-          reworkOwner: fixture.reworkOwner ?? 'frontend-agent',
+          reworkOwner: fixture.reworkOwner ?? task.ownerAgentId,
           reworkInstruction: fixture.reworkInstruction ?? 'Fix the deterministic regression fixture failure.',
         }
       : {}),
@@ -354,6 +354,8 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
           throw new Error(`demo requires a reviewing workflow, received ${workflow.status}`);
         }
 
+        let activeTask = leafTasks(workflow)[0];
+        if (!activeTask) throw new Error('workflow has no active tasks');
         const failed = await loadDemoReviewFixture('review-fail.json', {
           reviewId: 'RV-DEMO-TEAM-FAIL',
           result: 'failed',
@@ -362,15 +364,15 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
             passed: false,
             evidence: 'fixture review intentionally fails before rework',
           }],
-          reworkOwner: 'frontend-agent',
+          reworkOwner: activeTask.ownerAgentId,
           reworkInstruction: 'Fix the deterministic regression fixture failure.',
         });
         if (!failed.fromFile) {
           io.write('review-fail.json not found; using deterministic inline fixture');
         }
 
-        let activeTask = leafTasks(workflow)[0];
-        if (!activeTask) throw new Error('workflow has no active tasks');
+        const failedTaskId = activeTask.id;
+        const failedAttempt = activeTask.attempt ?? 0;
         const failedDecision = demoReview(
           workflow,
           activeTask,
@@ -384,11 +386,16 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
         io.write(`review ${failedDecision.reviewId} failed; status ${workflow.status}`);
         if (workflow.status === 'blocked') throw new Error('demo retry budget exhausted');
 
+        const reworkTaskId = workflow.tasks.find((task) =>
+          task.reworkOf === failedTaskId && task.attempt === failedAttempt + 1)?.id;
+        if (!reworkTaskId) throw new Error('failed review did not create a rework task');
+
         workflow = await executePendingTasks(service, new FakeAgentRunner(), root);
         io.write(`rework executed; status ${workflow.status}`);
 
-        activeTask = leafTasks(workflow)[0];
-        if (!activeTask) throw new Error('workflow has no active tasks after rework');
+        const reviewedTask = workflow.tasks.find((task) => task.id === reworkTaskId && task.status === 'completed');
+        if (!reviewedTask) throw new Error(`rework task ${reworkTaskId} was not completed`);
+        activeTask = reviewedTask;
         const passed = await loadDemoReviewFixture('review-pass.json', {
           reviewId: 'RV-DEMO-TEAM-PASS',
           result: 'passed',

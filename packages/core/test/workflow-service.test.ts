@@ -310,6 +310,34 @@ describe('WorkflowService', () => {
     })).rejects.toThrow('reviewer cannot be a producer');
   });
 
+  it('rejects a malformed passed review before mutating workflow state', async () => {
+    const { service, store } = await makeService();
+    const workflow = await service.createWorkflow('Review validation', plan);
+    await service.approveWorkflow();
+    await service.completeTask('T-1', pendingHandoff('T-1'));
+    const before = await store.readWorkflow();
+
+    await expect(service.recordReview({
+      ...passReview('team', 'T-1', workflow.id),
+      criteria: [{ id: 'build', passed: false, evidence: 'test-result:failed' }],
+    })).rejects.toThrow('passed review requires all criteria to pass');
+
+    expect(await store.readWorkflow()).toEqual(before);
+  });
+  it('rejects a failed review without rework fields before mutating workflow state', async () => {
+    const { service, store } = await makeService();
+    const workflow = await service.createWorkflow('Review validation', plan);
+    await service.approveWorkflow();
+    await service.completeTask('T-1', pendingHandoff('T-1'));
+    const before = await store.readWorkflow();
+    const invalidReview = { ...failedReview(workflow.id, 'T-1', 'RV-invalid-rework', 0) };
+    delete (invalidReview as { reworkOwner?: string }).reworkOwner;
+    delete (invalidReview as { reworkInstruction?: string }).reworkInstruction;
+
+    await expect(service.recordReview(invalidReview)).rejects.toThrow('invalid review decision');
+
+    expect(await store.readWorkflow()).toEqual(before);
+  });
   it('creates a rework task after a failed review', async () => {
     const { service } = await makeService();
     const workflow = await service.createWorkflow('Rework path', plan);

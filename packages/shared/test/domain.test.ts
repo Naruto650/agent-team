@@ -56,6 +56,22 @@ describe('domain schemas', () => {
     expect(packet.ownerAgentId).toBe('frontend-agent');
   });
 
+  it('requires at least one producer identity on a review', () => {
+    expect(() => ReviewDecisionSchema.parse({
+      reviewId: 'RV-1',
+      workflowId: 'WF-1',
+      taskId: 'T-1',
+      scope: 'team',
+      targetId: 'T-1',
+      reviewerAgentId: 'review-agent',
+      producerAgentIds: [],
+      result: 'passed',
+      criteria: [{ id: 'build', passed: true, evidence: 'test-result:vitest' }],
+      reason: 'passed',
+      attempt: 0,
+      createdAt: '2026-11-24T13:00:00+08:00',
+    })).toThrow();
+  });
   it('rejects a failed review authored by the producer', () => {
     expect(() => ReviewDecisionSchema.parse({
       reviewId: 'RV-1',
