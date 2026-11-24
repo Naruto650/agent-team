@@ -37,6 +37,10 @@ This directory contains the canonical product, competition, protocol and histori
 - [Русский](readme/README.ru.md)
 - [العربية](readme/README.ar.md)
 
+## Designs
+
+- [Agent Team operating model design](superpowers/specs/2026-11-24-agent-team-operating-model-design.md)
+
 ## Plans
 
 - [AgentArts competition implementation plan](superpowers/plans/2026-11-21-agentarts-competition.md)
