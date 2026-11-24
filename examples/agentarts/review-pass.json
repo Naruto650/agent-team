@@ -1,0 +1,9 @@
+{
+  "review_id": "RV-1",
+  "passed": true,
+  "criteria": [
+    { "id": "responsive", "passed": true, "evidence": "screenshot:390px" }
+  ],
+  "rework_owner": null,
+  "rework_instruction": null
+}

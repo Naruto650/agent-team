@@ -376,7 +376,8 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
         const failedDecision = demoReview(
           workflow,
           activeTask,
-          failed.fixture,
+          // Shared fixtures may target another role; this task's rework stays with its owner.
+          { ...failed.fixture, reworkOwner: activeTask.ownerAgentId },
           failed.fixture.reviewId ?? 'RV-DEMO-TEAM-FAIL',
           'team',
           activeTask.id,

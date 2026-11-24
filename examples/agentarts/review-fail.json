@@ -1,0 +1,9 @@
+{
+  "review_id": "RV-2",
+  "passed": false,
+  "criteria": [
+    { "id": "responsive", "passed": false, "evidence": "390px navigation overflow" }
+  ],
+  "rework_owner": "frontend",
+  "rework_instruction": "Fix navigation overflow at 390px and attach a new screenshot."
+}

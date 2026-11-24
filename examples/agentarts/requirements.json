@@ -1,0 +1,12 @@
+{
+  "project_name": "Campus Book Exchange",
+  "primary_task_type": "frontend",
+  "tasks": [
+    {
+      "id": "T-1",
+      "type": "frontend",
+      "goal": "Build the book list page",
+      "acceptance": ["build passes", "empty state works"]
+    }
+  ]
+}
