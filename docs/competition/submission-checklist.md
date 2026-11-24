@@ -45,12 +45,15 @@
 - [x] 已生成受治理的 TaskPacket（仓库模型与确定性竞赛 Demo）。
 - [x] 依赖检查与写入范围检查通过。
 - [x] 审查者与生产者不是同一执行者（由领域校验与测试覆盖）。
-- [x] 三次审查和两次整合均有记录（确定性 Demo；不代表 AgentArts 实跑）。
+- [x] 三次审查和两次整合均有记录（确定性 Demo；控制台真实全链路另见 `evidence/2026-11-24-agentarts-full-run.md`）。
+- [x] AgentArts 控制台 12 节点全链路真实试运行成功，调用链、最终输出和版本截图已归档。
 - [x] 用户验收已记录（确定性 Demo）。
 - [ ] AgentArts trace ID 已从真实运行持久化。
 - [ ] Mission Control 证据面板显示真实 AgentArts trace。
 - [x] `pnpm demo:competition` 可复现，退出码为 `0` 且以 `done` 结束。
 - [ ] metrics 命令输出已从提交所用真实运行保存。
+
+> 当前状态：控制台真实试运行调用链已归档；生产观测仅接收部署后的生产调用，因此生产 trace ID 仍待部署与 API 调用后生成。
 
 ## 中国总决赛
 

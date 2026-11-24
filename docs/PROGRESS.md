@@ -12,9 +12,9 @@
 | 仓库 | https://github.com/Naruto650/agent-team |
 | 分支 | `codex/agent-team-operating-model` |
 | 记录日期 | 2026-11-24 |
-| 记录时实施基线提交 | `7d8197e`（Task 10 提交前） |
-| 当前阶段 | 治理模型本地实现完成；AgentArts 工作流修正草稿待补齐分支条件、完整试跑并持久化 trace |
-| 总体状态 | 🟡 本地治理闭环和竞赛 Demo 已完成验证；真实 AgentArts 全链路与 trace 尚未验证 |
+| 记录时实施基线提交 | `887d4b3`（最终审查修复后） |
+| 当前阶段 | 治理模型本地实现完成；AgentArts 控制台 12 节点全链路真实试运行成功并已发布版本；生产部署与生产 trace 待完成 |
+| 总体状态 | 🟢 本地治理闭环、确定性 Demo 与 AgentArts 控制台全链路均已验证；生产 trace 和 ARM64 MCP smoke 仍待完成 |
 
 ## 状态标记
 
@@ -34,9 +34,9 @@
 | Mission Control 监控台 | ✅ | 组织树、任务板、质量关卡、AgentArts 证据面板和事件流已用本地工作流数据验证 |
 | AgentArts adapter | ✅ | 配置、调用、重试、超时、错误处理和 trace 元数据已实现并有 mock 测试；真实端点调用未验证 |
 | CLI AgentArts 接入 | 🟡 | `agentarts check`、`--runner agentarts`、显式质量门和 metrics 已实现；未完成真实端点全链路调用 |
-| AgentArts 实际 Agent | 🟡 | 工作流 ID 已存在且草稿已修正输入、角色映射、结果整合和结束节点；分支操作数仍未配置，修正后未试跑或提交版本 |
+| AgentArts 实际 Agent | ✅ | 工作流已完成 12 节点真实试运行并发布版本 `v20261124234841`；调用链、最终结果和 DSL 已归档 |
 | AgentArts MCP/Skill | 🟡 | 状态与证据 MCP 服务已本地实现并通过测试；ARM64 镜像未做 smoke，AgentArts 端绑定未完成 |
-| AgentArts 真实运行 trace | 🚫 | 未获得可验证 trace ID；修正前试跑只经过开始、需求分析和结束节点 |
+| AgentArts 真实运行证据 | 🟡 | 已归档控制台完整调用链；生产观测仅上报生产调用，当前未部署运行时，因此尚无生产 trace ID |
 | 比赛报名 | ✅ | 已提交脱敏报名证据；报名页已确认，个人联系方式与证件信息不在仓库中保留 |
 | 初赛材料 | 🟡 | 规则、架构、路线、运行手册、提交清单和 Demo 方案已完成；PPT、视频和作品材料未完成 |
 | 在线可视化 Demo | ⏳ | 中国总决赛阶段必需，当前仅有本地监控台 |
@@ -119,10 +119,11 @@
 - ✅ 需求分析提示词已加入 `primary_task_type`、任务验收标准和角色映射要求。
 - ✅ 结果整合输出已从 `raw_output` 重命名为 `result_integration`。
 - ✅ 结束节点 `final_output` 类型已改为 input，表达式为 `{{result_integration}}`。
-- 🟡 修正前控制台试跑耗时 1.34 分钟并返回结构化需求，但执行路径仅为开始 -> 大模型 -> 结束；`final_output` 追加了字面量 `{{result_integration}}`，不能作为完整治理链路证据。
-- ✅ 已移除直接的大模型 -> 结束旁路；控制台当前可视拓扑为开始 -> 大模型 -> 判断_3 -> 大模型_1 -> 判断_1 -> 判断_2 -> 判断_3 -> 大模型_2 -> 结束，IF 与 ELSE 路径连接到相同的后继节点。
-- 🚫 所有分支节点的条件操作数选择器仍为禁用/空状态，控制台校验出现“输入引用不存在”和分支未连接警告。
-- 🚫 修正后的完整工作流尚未重新试跑，也未提交为新版本；本次未捕获 trace ID。
+- 🟡 早期修正前控制台试跑仅执行开始 -> 大模型 -> 结束，不能作为完整治理链路证据；该问题现已通过全链路试运行解决。
+- ✅ 工作流拓扑为开始 → 需求分析 → 角色分派 → 开发执行 → 审查_1 → 审查_2 → 审查_3 → 结果整合 → 结束。
+- ✅ 已修复分支运算符和历史校验问题：规范 DSL 运算符为 `contain`，四个判断节点均可正常执行。
+- ✅ 已提交最终版本 `v20261124234841`；控制台 12 节点全链路真实试运行成功，耗时 12.15 分钟，并归档调用链截图。
+- 🟡 AgentArts 观测仅上报生产环境调用；当前未部署运行时，暂无生产 trace ID。
 - 🚫 当前机器没有 Docker，ARM64 MCP 镜像 smoke 仍未验证。
 - ✅ 新增 `docs/competition/agentarts-demo-runbook.md`，并补充提交清单、文档索引和竞赛指标/证据检查项。
 
@@ -130,57 +131,52 @@
 
 | 检查项 | 结果 |
 |---|---|
-| `pnpm test` | ✅ 31 个测试文件，134 个测试通过（2026-11-24） |
+| `pnpm test` | ✅ 31 个测试文件，138 个测试通过（2026-11-24） |
 | `pnpm typecheck` | ✅ 通过 |
 | `pnpm build` | ✅ 通过 |
-| `pnpm demo:competition` | ✅ 退出码 `0`，最后输出 `done`；仅证明确定性回归 Demo，不证明 AgentArts 实跑 |
+| `pnpm demo:competition` | ✅ 退出码 `0`，最后输出 `done`；仅证明确定性回归 Demo |
 | Mission Control `/health` | ✅ 返回 `{"status":"ok"}` |
-| Mission Control 页面 | ✅ 使用本地 Demo 工作流验证组织树、任务板、质量关卡、AgentArts 证据面板和事件时间线；该次数据为 3 个任务、4 次审查、3 次整合、0 条 Trace |
-| AgentArts 完整工作流 | 🚫 修正后的完整拓扑未重新试跑；分支条件操作数仍为空 |
-| AgentArts trace | 🚫 未获得 trace ID，也未通过 `session_id` 查询验证 |
+| Mission Control 页面 | ✅ 本地 Demo 已验证组织树、任务板、质量关卡、AgentArts 证据面板和事件时间线 |
+| AgentArts 12 节点全链路 | ✅ 控制台真实试运行成功，耗时 12.15 分钟 |
+| AgentArts 最终输出 | ✅ 完整交付 JSON，结束节点正确引用 `result_integration` |
+| AgentArts 版本 | ✅ `v20261124234841`，状态已提交 |
+| AgentArts 调用链证据 | ✅ 已归档成功截图、调用链截图、版本截图和最终 DSL |
+| 生产 trace ID | 🟡 尚未生成；观测页仅在部署后的生产调用上报 |
 | ARM64 MCP 镜像 smoke | 🚫 当前机器无 Docker，未验证 |
 | 远程分支 | 未推送；当前实施位于本地 `codex/agent-team-operating-model` 分支 |
 
 ## 当前未完成项与阻塞
 
-### 1. AgentArts 分支条件和版本
+### 1. 生产部署与生产 trace
 
-状态：🚫 未完成
+状态：🟡 待完成
 
-待完成：
+- 配置可用的 Model API Key，部署已提交版本。
+- 通过生产 API 使用 `session_id` 调用工作流。
+- 在观测“调用链分析”中查询生产 trace ID。
+- 将生产 trace 同步到 Mission Control 证据面板。
 
-- 为角色分派、三次质量审查的所有 IF/ELSE 分支配置有效操作数。
-- 消除“输入引用不存在”和分支未连接校验警告。
-- 重新检查开始、需求分析、开发执行、三轮审查、结果整合和结束节点的引用。
-- 完整试跑成功后提交新的工作流版本，并保存版本说明和配置截图。
+当前控制台试运行已证明单次治理链路可执行，但不能替代生产 API trace。
 
-### 2. 真实 AgentArts 调用与 trace
-
-状态：🚫 未完成
-
-待完成：
-
-- 将 `agentarts.json` 指向已部署的修正版工作流 endpoint。
-- 在 PowerShell 会话设置 `AGENTARTS_API_KEY`，不得写入仓库、日志或截图。
-- 使用 `--runner agentarts` 运行完整治理链路。
-- 从交接记录获取 trace ID，并通过 `session_id` 查询 trace。
-- 确认 Mission Control 显示 trace 和 changed files，再归档版本、trace 和截图。
-
-修正前的 1.34 分钟试跑只经过开始、需求分析和结束节点，不能替代以上验收。
-
-### 3. MCP 镜像和 AgentArts 绑定
+### 2. MCP 镜像和 AgentArts 绑定
 
 状态：🚫 未完成
 
 本地状态与证据 MCP 服务已实现并通过测试；当前机器没有 Docker，ARM64 镜像 smoke 尚未执行，AgentArts 端 MCP 绑定也尚未完成。
 
+### 3. 比赛材料
+
+状态：🟡 进行中
+
+需要基于本次真实运行补齐作品信息表、Agent 设计方案、演示脚本、视频和量化对比材料。
+
 ## 下一步计划
 
 ### 2026-11-25 至 2026-11-27
 
-- [ ] 修复 AgentArts 分支条件操作数并保存全链路工作流版本。
-- [ ] 完成真实 `--runner agentarts` 全链路调用和 `session_id` trace 查询。
-- [ ] 归档工作流版本、trace ID、配置截图和 Dashboard 证据。
+- [x] 修复 AgentArts 分支条件并保存全链路工作流版本。
+- [x] 完成 AgentArts 控制台 12 节点全链路真实试运行并归档调用链。
+- [ ] 配置生产 Model API Key、部署运行时并获取生产 trace ID。
 - [ ] 在具备 Docker 的环境执行 ARM64 MCP 镜像 smoke 并记录结果。
 
 ### 2026-11-28 至 2026-11-30

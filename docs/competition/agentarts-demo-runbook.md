@@ -16,25 +16,33 @@ This runbook defines the operator path for a competition demo. A local determini
 | Item | Status | Evidence |
 |---|---|---|
 | AgentArts workflow | ✅ Exists | Workflow `cfff86d4-0ba2-43f4-83d0-18fa953ea857` |
-| Start inputs | ✅ Configured in the draft | `query`, `task_packet_json`, `session_id` |
-| Requirement analysis | ✅ Updated in the draft | Emits `primary_task_type`; prompt includes task acceptance and role mapping |
-| Result integration | ✅ Renamed in the draft | Output is `result_integration` |
-| Ending node | ✅ Updated in the draft | `final_output` is an input using `{{result_integration}}` |
-| Branch conditions | 🚫 Blocked | Operand selectors remain disabled or empty for all branch nodes; console validation reports “输入引用不存在” / unconnected branch warnings |
-| Corrected workflow version | 🚫 Not submitted | No new version was saved after the topology correction |
-| Full live run | 🚫 Not verified | The corrected workflow has not been re-run |
-| Trace evidence | 🚫 Missing | No trace ID was captured |
+| Start inputs | ✅ Configured | `query`, `task_packet_json`, `session_id` |
+| Requirement analysis | ✅ Verified live | Emits structured `requirements_json` with `primary_task_type` |
+| Role dispatch | ✅ Verified live | Branch condition uses canonical operator `contain` |
+| Development execution | ✅ Verified live | Receives upstream `requirements_json` by explicit reference |
+| Three review nodes | ✅ Verified live | `审查_1`, `审查_2`, `审查_3` all completed successfully |
+| Result integration | ✅ Verified live | Outputs `result_integration` |
+| Ending node | ✅ Verified live | `final_output` references `result_integration` |
+| Corrected workflow version | ✅ Submitted | `v20261124234841` |
+| Full live run | ✅ Verified | 12 nodes; 2026-11-24 23:17:41–23:29:50; 12.15 minutes |
+| Final output | ✅ Verified | Complete delivery JSON; no literal `{{result_integration}}` |
+| Console call-chain evidence | ✅ Archived | [Full run](evidence/2026-11-24-agentarts-full-run.md) |
+| Production trace ID | 🟡 Not emitted | Observability reports only production calls; runtime is not yet deployed |
 | ARM64 MCP image smoke test | 🚫 Not verified | Docker is unavailable on the current machine |
 
-The visual topology of the live draft was changed from the earlier direct `大模型 -> 结束` shortcut to:
+The live console run executed the full chain:
 
-`开始 -> 大模型 -> 判断_3 -> 大模型_1 -> 判断_1 -> 判断_2 -> 判断_3 -> 大模型_2 -> 结束`
+`开始 -> 大模型 -> 判断 -> 大模型_1 -> 审查_1 -> 判断_1 -> 审查_2 -> 判断_2 -> 审查_3 -> 判断_3 -> 大模型_2 -> 结束`
 
-The IF and ELSE paths are connected to the same next nodes. This is a console topology observation, not evidence of a successful full-pipeline execution.
+The final result was a structured delivery JSON. The run did not emit a production trace ID because the AgentArts observability page states that runtime metrics and traces are reported only for production calls, while this run used the console test-run path. Do not treat the workflow resource ID as an invocation trace ID.
 
-An earlier console trial completed in 1.34 minutes and returned structured requirements. That run executed only `开始 -> 大模型 -> 结束`; its `final_output` appended the literal `{{result_integration}}`. Because of both the skipped governance nodes and the unresolved expression, it is **not** evidence of the full governed pipeline.
+Archived evidence:
 
-Do not submit the corrected workflow as a new version or claim live integration until the branch selectors are populated, the validation warnings are resolved, a full invocation succeeds, and its trace is persisted.
+- `evidence/2026-11-24-agentarts-full-pipeline-success.png`
+- `evidence/2026-11-24-agentarts-call-chain-success.png`
+- `evidence/2026-11-24-agentarts-version-submitted.png`
+- `evidence/2026-11-24-agentarts-workflow-v20261124234841.jsonl`
+- `evidence/2026-11-24-agentarts-full-run.md`
 
 ## 2. Local Regression
 
@@ -111,7 +119,7 @@ pnpm agent-team status --root <project-root>
 
 The run must exercise requirement analysis, role dispatch, all three review gates and both integration gates. A successful response alone is insufficient if the topology bypasses those nodes.
 
-The real AgentArts path currently stops at `reviewing`: the runner records task handoffs, but it does not synthesize review decisions, department/project integrations, user acceptance or trace evidence. Do not run `request-acceptance` or `accept` for a real run until verified AgentArts review and integration results have been synchronized into the workflow state and the trace is persisted. Without those records, `done` and `accepted` are unreachable and must not be claimed.
+The CLI-driven AgentArts path currently stops at `reviewing` because the local runner does not synthesize review decisions: the runner records task handoffs, but it does not synthesize review decisions, department/project integrations, user acceptance or trace evidence. Do not run `request-acceptance` or `accept` for a real run until verified AgentArts review and integration results have been synchronized into the workflow state and the trace is persisted. Without those records, `done` and `accepted` are unreachable and must not be claimed.
 
 The deterministic review JSON files are local fixtures only. Never use them as evidence for the real AgentArts run.
 

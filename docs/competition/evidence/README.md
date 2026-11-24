@@ -20,3 +20,13 @@ These screenshots were captured from the local Mission Control baseline on 2026-
 - Mock tests and screenshots do not replace live AgentArts verification.
 - Do not store API keys, personal data or hidden reasoning in this folder.
 
+
+## AgentArts live console run
+
+- [Full run evidence](2026-11-24-agentarts-full-run.md)
+- [Successful result screenshot](2026-11-24-agentarts-full-pipeline-success.png)
+- [Full 12-node call chain](2026-11-24-agentarts-call-chain-success.png)
+- [Submitted workflow version](2026-11-24-agentarts-version-submitted.png)
+- [Final workflow DSL](2026-11-24-agentarts-workflow-v20261124234841.jsonl)
+
+The run is real AgentArts console execution evidence. It is not a production deployment trace; the production observability view only receives data after a runtime deployment and production invocation.

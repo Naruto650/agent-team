@@ -27,15 +27,15 @@
 - 设计提交：`e535c2c`（`docs: define agent team operating model`）。
 - 实施计划：`docs/superpowers/plans/2026-11-24-agent-team-operating-model.md`。
 - 已实施 Task 1、2、3、4、5、6、7、7A、8、9；Task 10 完成运行手册、提交清单、进度记录和本地最终验证。
-- 本地验证：`pnpm test` 通过 31 个测试文件和 134 个测试；`pnpm typecheck` 和 `pnpm build` 通过；`pnpm demo:competition` 退出码为 `0` 并以 `done` 结束。
+- 本地验证：`pnpm test` 通过 31 个测试文件和 138 个测试；`pnpm typecheck` 和 `pnpm build` 通过；`pnpm demo:competition` 退出码为 `0` 并以 `done` 结束。
 - Mission Control：`/health` 返回 `{"status":"ok"}`；本地 Demo 页面已验证组织树、任务板、质量关卡、AgentArts 证据面板和事件时间线。
 - AgentArts workflow ID：`cfff86d4-0ba2-43f4-83d0-18fa953ea857`。草稿已加入 `task_packet_json`、`session_id` 输入，需求分析提示词已加入 `primary_task_type`、任务验收和角色映射，结果整合输出为 `result_integration`，结束节点 `final_output` 使用 input 表达式 `{{result_integration}}`。
 - 修正前试跑耗时 1.34 分钟，仅执行开始 -> 大模型 -> 结束，输出为结构化需求，并在 `final_output` 追加字面量 `{{result_integration}}`。该次运行不是完整治理链路证据。
-- 控制台可视拓扑已改为开始 -> 大模型 -> 判断_3 -> 大模型_1 -> 判断_1 -> 判断_2 -> 判断_3 -> 大模型_2 -> 结束，IF 与 ELSE 路径连接到相同后继节点。
-- AgentArts 分支条件操作数仍为禁用/空状态，出现“输入引用不存在”和分支未连接警告；修正后的完整工作流未重新试跑，也未提交新版本。
-- 真实 AgentArts endpoint 全链路调用未完成，未持久化 trace ID，也未通过 `session_id` 查询 trace。
+- AgentArts 控制台已完成 12 节点全链路真实试运行：开始 → 需求分析 → 角色分派 → 开发执行 → 三轮审查 → 结果整合 → 结束；2026-11-24 23:17:41 至 23:29:50，耗时 12.15 分钟，状态成功。
+- 已修复 AgentArts 分支运算符，将非法值 `contains` 更正为规范值 `contain`，并将开发、三轮审查和结果整合节点改为显式引用上游变量。
+- 最终输出为完整交付 JSON，结束节点正确引用 `result_integration`，未出现字面量 `{{result_integration}}`。已提交版本 `v20261124234841`，并归档运行结果、完整调用链、版本截图和最终 DSL。
 - 当前机器没有 Docker，ARM64 MCP 镜像 smoke 未验证。
-- 结论：本地治理与确定性 Demo 已验证；真实 AgentArts 集成保持未完成，不得在提交材料中声明已完成。
+- AgentArts 观测仅上报生产环境调用；当前未部署运行时且没有生产 Model API Key，因此本次控制台试运行没有生产 trace ID。结论：本地治理、确定性 Demo 和 AgentArts 控制台全链路已验证，生产 trace 仍待完成。
 
 <!-- END MANUAL HISTORY -->
 
