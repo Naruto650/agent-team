@@ -126,9 +126,11 @@
               <h2 id="evidence-title">AgentArts 证据</h2>
               <p>验收、Trace 与交付引用</p>
             </div>
-            <span id="trace-summary" class="surface-note">等待运行</span>
+            <span id="trace-summary" class="surface-note" role="status" aria-live="polite" aria-atomic="true">等待运行</span>
           </header>
-          <div id="evidence-list" class="evidence-list" aria-live="polite"></div>
+          <div id="evidence-list" class="evidence-list">
+            <div class="empty-state">正在加载证据…</div>
+          </div>
         </section>
       </main>
 

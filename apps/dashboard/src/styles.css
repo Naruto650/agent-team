@@ -193,7 +193,9 @@ button { font: inherit; }
 .gate[data-state="active"]::before { background: var(--blue); box-shadow: 0 0 0 4px rgba(122,166,255,.12); animation: livePulse 2.2s ease-out infinite; }
 .gate[data-state="failed"]::before { background: var(--red); box-shadow: 0 0 0 4px rgba(255,122,136,.12); }
 
-.evidence-list { display: grid; gap: 6px; max-height: 190px; margin-top: 12px; overflow: auto; }
+.evidence-list { max-height: 190px; margin-top: 12px; overflow: auto; }
+.evidence-list .empty-state { min-height: 90px; }
+.evidence-rows { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .evidence-row { display: grid; grid-template-columns: minmax(70px, .18fr) minmax(110px, .24fr) minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); }
 .evidence-task, .evidence-kind { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .evidence-task { color: var(--text); font-family: ui-monospace, "Cascadia Code", monospace; font-size: 10px; }

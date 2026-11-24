@@ -14,6 +14,9 @@ describe('dashboard mission control layout', () => {
     expect(html).toContain('id="evidence-list"');
     expect(html).toContain('id="trace-summary"');
     expect(html).toContain('AgentArts 证据');
+    expect(html).toContain('正在加载证据…');
+    expect(html).toContain('id="trace-summary" class="surface-note" role="status" aria-live="polite" aria-atomic="true"');
+    expect(html).not.toContain('id="evidence-list" class="evidence-list" aria-live');
     expect(html).toContain('Agent Team');
   });
 });

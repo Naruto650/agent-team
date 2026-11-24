@@ -1,3 +1,5 @@
+import { createRenderAll, escapeHtml as esc, renderEvidenceView } from './evidence.js';
+
 const params = new URLSearchParams(location.search);
 const workflowId = params.get('workflowId') ?? '';
 const token = params.get('token') ?? '';
@@ -27,15 +29,6 @@ const elements = {
 let snapshot = null;
 let events = [];
 let selectedTaskId = null;
-
-function esc(value) {
-  return String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#039;');
-}
 
 function authQuery() {
   const query = new URLSearchParams();
@@ -336,44 +329,19 @@ function renderEvents() {
 }
 
 function renderEvidence() {
-  const tasks = currentTasks();
-  const evidenceRows = tasks.flatMap((task) => {
-    const handoff = task.handoff ?? {};
-    const trace = handoff.agentArts?.traceId;
-    return [
-      ...(handoff.changedFiles ?? []).map((file) => ({ task: task.id, kind: 'changed-files', value: file })),
-      ...(handoff.evidence ?? []).map((value) => ({ task: task.id, kind: 'evidence', value })),
-      ...(trace ? [{ task: task.id, kind: 'trace', value: trace }] : []),
-    ];
-  });
-
-  const traces = evidenceRows.filter((row) => row.kind === 'trace');
-  elements.traceSummary.textContent = `${traces.length} 条 Trace · ${evidenceRows.length} 条证据`;
-
-  if (evidenceRows.length === 0) {
-    elements.evidenceList.innerHTML = '<div class="empty-state">尚未提交证据。</div>';
-    return;
-  }
-
-  elements.evidenceList.innerHTML = evidenceRows.map((row) => `
-    <div class="evidence-row" data-kind="${esc(row.kind)}">
-      <span class="evidence-task">${esc(row.task)}</span>
-      <span class="evidence-kind">${esc(row.kind)}</span>
-      <span class="evidence-value">${esc(row.value)}</span>
-    </div>
-  `).join('');
+  renderEvidenceView(elements, currentTasks());
 }
 
-function renderAll() {
-  renderHeader();
-  renderStats();
-  renderOrg();
-  renderTaskBoard();
-  renderTaskDetail();
-  renderGates();
-  renderEvents();
-  renderEvidence();
-}
+const renderAll = createRenderAll({
+  renderHeader,
+  renderStats,
+  renderOrg,
+  renderTaskBoard,
+  renderTaskDetail,
+  renderGates,
+  renderEvents,
+  renderEvidence,
+});
 
 function selectTask(taskId) {
   selectedTaskId = taskId;
@@ -394,17 +362,23 @@ elements.orgChart.addEventListener('click', (event) => {
 });
 
 async function loadSnapshot() {
-  const response = await fetch(`/snapshot?${authQuery()}`, {
-    headers: token ? { authorization: `Bearer ${token}` } : {},
-  });
-  if (!response.ok) throw new Error(`snapshot ${response.status}`);
-  const body = await response.json();
-  snapshot = body.snapshot ?? body;
-  if (Array.isArray(snapshot.events)) {
-    events = snapshot.events;
+  try {
+    const response = await fetch(`/snapshot?${authQuery()}`, {
+      headers: token ? { authorization: `Bearer ${token}` } : {},
+    });
+    if (!response.ok) throw new Error(`snapshot ${response.status}`);
+    const body = await response.json();
+    snapshot = body.snapshot ?? body;
+    if (Array.isArray(snapshot.events)) {
+      events = snapshot.events;
+    }
+    if (!selectedTaskId && currentTasks().length > 0) selectedTaskId = currentTasks()[0].id;
+    renderAll();
+  } catch (error) {
+    elements.traceSummary.textContent = '证据加载失败';
+    elements.evidenceList.innerHTML = '<div class="empty-state">无法加载证据。</div>';
+    throw error;
   }
-  if (!selectedTaskId && currentTasks().length > 0) selectedTaskId = currentTasks()[0].id;
-  renderAll();
 }
 
 async function loadEvents() {
