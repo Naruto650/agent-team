@@ -1,3 +1,4 @@
+import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { TaskHandoff } from '@agent-team/core';
@@ -5,7 +6,7 @@ import { HandoffSchema, type Handoff } from '@agent-team/shared';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { createMcpExpressApp } from '@modelcontextprotocol/sdk/server/express.js';
-import type { Express, Request, Response } from 'express';
+import type { Express, NextFunction, Request, Response } from 'express';
 import { z } from 'zod';
 import { StateMcpService, type EvidenceInput } from './service.js';
 
@@ -169,6 +170,19 @@ export function createStateMcpApp(
     });
   });
 
+  app.use((_error: unknown, _request: Request, response: Response, _next: NextFunction) => {
+    if (response.headersSent) {
+      response.end();
+      return;
+    }
+
+    response.status(400).json({
+      jsonrpc: '2.0',
+      error: { code: -32700, message: 'Parse error' },
+      id: null,
+    });
+  });
+
   return app;
 }
 
@@ -196,11 +210,25 @@ export async function startStateMcpServer(
   const service = new StateMcpService(projectRoot);
   const app = createStateMcpApp(service, { host, path: mcpPath });
 
-  const httpServer = app.listen(port, host);
+  const httpServer = createServer(app);
+  await new Promise<void>((resolveListen, rejectListen) => {
+    const onError = (error: Error) => {
+      rejectListen(error);
+    };
+
+    httpServer.once('error', onError);
+    httpServer.listen(port, host, () => {
+      httpServer.off('error', onError);
+      resolveListen();
+    });
+  });
+
+  const address = httpServer.address();
+  const actualPort = typeof address === 'object' && address !== null ? address.port : port;
 
   return {
     host,
-    port,
+    port: actualPort,
     path: mcpPath,
     close: () =>
       new Promise<void>((resolveClose, rejectClose) => {

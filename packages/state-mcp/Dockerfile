@@ -30,7 +30,7 @@ ENV AGENT_TEAM_PROJECT_ROOT=/project
 
 WORKDIR /app
 COPY --from=build /app ./
-RUN mkdir -p /project
+RUN mkdir -p /project/.team
 
 EXPOSE 8000
 

@@ -14,7 +14,7 @@ The service defaults match that contract:
 - Transport: stateless Streamable HTTP
 - Project root: `AGENT_TEAM_PROJECT_ROOT`
 
-The service reuses the shared `.team/workflow.json` workflow state and appends evidence to `.team/evidence.jsonl`. It does not maintain a second workflow store.
+The service reuses the shared `.team/workflow.json` workflow state and appends evidence to `.team/evidence.jsonl`. It does not maintain a second workflow store. Malformed request bodies are rejected by a sanitizing Express error handler that returns a generic JSON-RPC parse error and does not log the request body.
 
 ## MCP tools
 
@@ -54,7 +54,7 @@ pnpm --filter @agent-team/state-mcp start
 
 ## ARM64 container
 
-The Dockerfile targets Linux ARM64 with Node.js 22. Build from the repository root:
+The Dockerfile targets Linux ARM64 with Node.js 22. Build from the repository root so the root `.dockerignore` applies:
 
 ```powershell
 docker buildx build `
@@ -63,17 +63,23 @@ docker buildx build `
   -t agent-team-state-mcp:arm64 .
 ```
 
-Run the container with a writable project mount. The service needs write access because workflow state and evidence live under the project root.
+The `.dockerignore` excludes `.git`, `.team`, `.env*`, `node_modules`, build outputs, and local agent state from the Docker build context.
+
+Mount only the writable `.team` state directory. Do not mount the entire checkout as `/project`.
 
 ```powershell
 docker run --rm `
   -p 8000:8000 `
   -e AGENT_TEAM_PROJECT_ROOT=/project `
-  -v "${PWD}:/project" `
+  -v "${PWD}/.team:/project/.team" `
   agent-team-state-mcp:arm64
 ```
 
-In a Linux environment, use `-v "$(pwd):/project"` instead.
+In a Linux environment, use `-v "$(pwd)/.team:/project/.team"` instead. Create the host `.team` directory first if it does not already exist.
+
+### Unverified deployment limitation
+
+Docker is unavailable on the current development host. The ARM64 image build and container runtime smoke test have **not** been executed or verified. The Dockerfile and package-context install/build/deploy flow have been reviewed, but release verification must run `docker buildx build --platform linux/arm64` and exercise `/mcp` from the resulting container before claiming container support is validated.
 
 ## AgentArts configuration
 
@@ -110,7 +116,7 @@ Invoke-RestMethod `
   -Body $body
 ```
 
-A healthy response includes the server name `agent-team-state-evidence` and the MCP capabilities.
+A healthy response includes the server name `agent-team-state-evidence` and the MCP capabilities. Malformed JSON receives a generic `400` JSON-RPC parse error and must not appear in process logs.
 
 ## Security and operations
 
