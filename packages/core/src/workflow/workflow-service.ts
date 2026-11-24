@@ -1,4 +1,4 @@
-import { assertWriteScopePaths } from '@agent-team/shared';
+import { assertWriteScopePaths, normalizePath } from '@agent-team/shared';
 import type { JsonProjectStore } from '../store/json-store.js';
 import { validateWorkflowPlan } from './plan-validator.js';
 import type {
@@ -21,6 +21,8 @@ function nextId(prefix: string): string {
 }
 
 export class WorkflowService {
+  private mutationQueue: Promise<void> = Promise.resolve();
+
   constructor(private readonly store: JsonProjectStore) {}
 
   async createWorkflow(goal: string, plan: WorkflowPlan): Promise<WorkflowRecord> {
@@ -73,6 +75,10 @@ export class WorkflowService {
   }
 
   async completeTask(taskId: string, handoff: TaskHandoff): Promise<WorkflowRecord> {
+    return this.enqueueMutation(() => this.completeTaskLocked(taskId, handoff));
+  }
+
+  private async completeTaskLocked(taskId: string, handoff: TaskHandoff): Promise<WorkflowRecord> {
     const workflow = await this.requireWorkflow();
     if (workflow.status !== 'running' && workflow.status !== 'reviewing') {
       throw new Error('workflow is not running');
@@ -93,17 +99,20 @@ export class WorkflowService {
     if (handoff.taskId !== taskId) throw new Error('handoff taskId does not match task');
     assertWriteScopePaths(handoff.changedFiles, task.writeScope);
 
-    for (const required of task.evidenceRequired) {
-      const present = required === 'agentArtsTraceId'
-        ? Boolean(handoff.agentArts?.traceId)
-        : handoff.evidence.some((item) => item.startsWith(`${required}:`));
-      if (!present) throw new Error(`missing evidence ${required}`);
+    if (handoff.status === 'completed') {
+      for (const required of task.evidenceRequired) {
+        const present = required === 'agentArtsTraceId'
+          ? Boolean(handoff.agentArts?.traceId)
+          : handoff.evidence.some((item) => item.startsWith(`${required}:`));
+        if (!present) throw new Error(`missing evidence ${required}`);
+      }
     }
 
+    const ownedFiles = new Set(handoff.changedFiles.map((file) => normalizePath(file)));
     for (const other of workflow.tasks) {
       if (other.id === taskId) continue;
-      const overlap = (other.handoff?.changedFiles ?? []).find((file) => handoff.changedFiles.includes(file));
-      if (overlap) throw new Error(`file already owned by ${other.id}: ${overlap}`);
+      const overlap = (other.handoff?.changedFiles ?? []).find((file) => ownedFiles.has(normalizePath(file)));
+      if (overlap) throw new Error(`file already owned by ${other.id}: ${normalizePath(overlap)}`);
     }
 
     task.status = handoff.status === 'completed' ? 'completed' : 'failed';
@@ -204,6 +213,15 @@ export class WorkflowService {
 
   async read(): Promise<WorkflowRecord | null> {
     return this.store.readWorkflow();
+  }
+
+  private enqueueMutation<T>(mutation: () => Promise<T>): Promise<T> {
+    const result = this.mutationQueue.then(() => mutation());
+    this.mutationQueue = result.then(
+      () => undefined,
+      () => undefined,
+    );
+    return result;
   }
 
   private async requireWorkflow(): Promise<WorkflowRecord> {

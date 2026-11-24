@@ -52,6 +52,17 @@ function pendingHandoff(taskId: string): TaskHandoff {
   };
 }
 
+function twoTaskPlan(): WorkflowPlan {
+  const sharedPlan = structuredClone(plan);
+  sharedPlan.tasks!.push({
+    ...structuredClone(plan.tasks![0]!),
+    id: 'T-2',
+    ownerAgentId: 'backend-agent',
+  });
+  sharedPlan.departments[0]!.tasks.push('T-2');
+  return sharedPlan;
+}
+
 describe('WorkflowService', () => {
   it('blocks completion before approval and reaches done after required gates', async () => {
     const { service } = await makeService();
@@ -158,17 +169,63 @@ describe('WorkflowService', () => {
 
   it('rejects changed files already owned by another task', async () => {
     const { service } = await makeService();
-    const sharedPlan = structuredClone(plan);
-    sharedPlan.tasks!.push({
-      ...structuredClone(plan.tasks![0]!),
-      id: 'T-2',
-      ownerAgentId: 'backend-agent',
-    });
-    sharedPlan.departments[0]!.tasks.push('T-2');
-    await service.createWorkflow('Shared file build', sharedPlan);
+    await service.createWorkflow('Shared file build', twoTaskPlan());
     await service.approveWorkflow();
     await service.completeTask('T-1', pendingHandoff('T-1'));
 
     await expect(service.completeTask('T-2', pendingHandoff('T-2'))).rejects.toThrow('file already owned by T-1');
+  });
+
+  it.each(['failed', 'blocked'] as const)(
+    'records a %s handoff with empty completed-deliverable evidence',
+    async (status) => {
+      const { service, store } = await makeService();
+      await service.createWorkflow('Failure evidence build', plan);
+      await service.approveWorkflow();
+
+      await service.completeTask('T-1', {
+        ...pendingHandoff('T-1'),
+        status,
+        evidence: [],
+      });
+
+      const saved = await store.readWorkflow();
+      expect(saved?.tasks[0]?.status).toBe('failed');
+      expect(saved?.tasks[0]?.handoff?.status).toBe(status);
+      expect(saved?.tasks[0]?.handoff?.evidence).toEqual([]);
+    },
+  );
+
+  it('serializes concurrent handoffs and rejects duplicate ownership', async () => {
+    const { service, store } = await makeService();
+    await service.createWorkflow('Concurrent file build', twoTaskPlan());
+    await service.approveWorkflow();
+
+    const results = await Promise.allSettled([
+      service.completeTask('T-1', pendingHandoff('T-1')),
+      service.completeTask('T-2', pendingHandoff('T-2')),
+    ]);
+
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    const rejected = results.find((result) => result.status === 'rejected');
+    expect(rejected).toBeDefined();
+    expect(String(rejected?.reason)).toContain('file already owned by');
+
+    const saved = await store.readWorkflow();
+    expect(saved?.tasks).toHaveLength(2);
+    expect(saved?.tasks.filter((task) => task.status === 'completed')).toHaveLength(1);
+    expect(saved?.tasks.filter((task) => task.status === 'pending')).toHaveLength(1);
+  });
+
+  it('rejects canonical-equivalent changed files owned by another task', async () => {
+    const { service } = await makeService();
+    await service.createWorkflow('Canonical file build', twoTaskPlan());
+    await service.approveWorkflow();
+    await service.completeTask('T-1', pendingHandoff('T-1'));
+
+    await expect(service.completeTask('T-2', {
+      ...pendingHandoff('T-2'),
+      changedFiles: ['src\\pages\\index.ts'],
+    })).rejects.toThrow('file already owned by T-1');
   });
 });

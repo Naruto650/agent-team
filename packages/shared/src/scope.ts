@@ -1,15 +1,15 @@
-function normalize(value: string): string {
+export function normalizePath(value: string): string {
   return value.replaceAll('\\', '/').replace(/^\.\//, '').replace(/\/+$/, '');
 }
 
 export function isPathInWriteScope(file: string, writeScope: string[]): boolean {
-  const candidate = normalize(file);
+  const candidate = normalizePath(file);
   if (candidate.startsWith('/') || /^[A-Za-z]:\//.test(candidate) || candidate.split('/').includes('..')) {
     return false;
   }
 
   return writeScope.some((rawPattern) => {
-    const pattern = normalize(rawPattern);
+    const pattern = normalizePath(rawPattern);
     if (pattern.endsWith('/**')) {
       const base = pattern.slice(0, -3);
       return candidate === base || candidate.startsWith(`${base}/`);
