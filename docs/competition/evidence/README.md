@@ -30,3 +30,14 @@ These screenshots were captured from the local Mission Control baseline on 2026-
 - [Final workflow DSL](2026-11-24-agentarts-workflow-v20261124234841.jsonl)
 
 The run is real AgentArts console execution evidence. It is not a production deployment trace; the production observability view only receives data after a runtime deployment and production invocation.
+
+## AgentArts multi-agent V6 run
+
+- [V6 run evidence](2026-11-25-agentarts-multi-agent-v6.md)
+- [Successful result and final output](2026-11-25-agentarts-multi-agent-v6-success.png)
+- [18-node call chain with parallel timings](2026-11-25-agentarts-multi-agent-v6-call-chain.png)
+- [Submitted workflow version](2026-11-25-agentarts-multi-agent-v6-version-submitted.png)
+- [Final workflow DSL](2026-11-25-agentarts-multi-agent-v6-workflow.jsonl)
+- [Run summary JSON](2026-11-25-agentarts-multi-agent-v6-run.json)
+
+This is a real AgentArts console execution. Design, frontend, and backend agents were dispatched in parallel and recorded identical 7.88-minute durations. The stable 12-node baseline remains available at version `v20261124234841`. This is still not a production invocation trace.

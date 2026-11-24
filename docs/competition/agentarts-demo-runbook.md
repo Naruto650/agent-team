@@ -6,7 +6,7 @@ This runbook defines the operator path for a competition demo. A local determini
 
 - `AGENTARTS_API_KEY` is set in the current PowerShell session.
 - `agentarts.json` points to the deployed workflow endpoint.
-- The workflow version contains role dispatch and three review branches.
+- The workflow version contains independent design, frontend and backend Agent nodes plus three review branches.
 - The ending node `final_output` references `result_integration`.
 - Every branch node has valid operand selectors and the workflow version has no validation warnings.
 - The project has an approved plan and the intended task packet is available to the runner.
@@ -30,7 +30,40 @@ This runbook defines the operator path for a competition demo. A local determini
 | Production trace ID | 🟡 Not emitted | Observability reports only production calls; runtime is not yet deployed |
 | ARM64 MCP image smoke test | 🚫 Not verified | Docker is unavailable on the current machine |
 
-The live console run executed the full chain:
+
+### Current readiness on 2026-11-25
+
+| Item | Status | Evidence |
+|---|---|---|
+| Multi-agent workflow | ✅ Submitted | `AgentTeam-Multi-Agent-Orchestration`, version `v20261125030544` |
+| Role fan-out | ✅ Verified live | Design, frontend and backend agents all completed in 7.88 minutes |
+| Department integration | ✅ Verified live | Unified development result produced before testing |
+| Test Agent | ✅ Verified live | Test package completed in 41.40 s with `execution_status=not_run` |
+| Three review rounds | ✅ Verified live | All three emitted `DECISION:PASS` |
+| Final integration | ✅ Verified live | Structured delivery JSON produced |
+| Full V6 run | ✅ Verified | 18 nodes; 2026-11-25 02:43:57–03:01:49; 17.87 minutes |
+| Stable baseline | ✅ Preserved | `v20261124234841` remains the rollback baseline |
+| Production trace ID | 🟡 Not emitted | Console test-run only; runtime is not deployed |
+
+V6 topology:
+
+```text
+开始 → 大模型 → [设计Agent | 前端Agent | 后端Agent] → 部门整合Agent → 测试Agent
+→ 审查_1 → 判断_1 → 审查_2 → 判断_2 → 审查_3 → 判断_3 → 项目整合Agent → 结束
+```
+
+The review branches route failures to `返工_1`, `返工_2`, and `返工_3`. Current limitation: rework does not automatically loop back to the original responsible Agent and has no automatic retry cap.
+
+V6 evidence:
+
+- `evidence/2026-11-25-agentarts-multi-agent-v6.md`
+- `evidence/2026-11-25-agentarts-multi-agent-v6-success.png`
+- `evidence/2026-11-25-agentarts-multi-agent-v6-call-chain.png`
+- `evidence/2026-11-25-agentarts-multi-agent-v6-version-submitted.png`
+- `evidence/2026-11-25-agentarts-multi-agent-v6-workflow.jsonl`
+- `evidence/2026-11-25-agentarts-multi-agent-v6-run.json`
+
+The stable baseline console run executed the full chain:
 
 `开始 -> 大模型 -> 判断 -> 大模型_1 -> 审查_1 -> 判断_1 -> 审查_2 -> 判断_2 -> 审查_3 -> 判断_3 -> 大模型_2 -> 结束`
 
