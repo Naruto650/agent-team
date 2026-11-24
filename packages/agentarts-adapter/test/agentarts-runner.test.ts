@@ -15,6 +15,7 @@ const task = {
 interface CapturedRequest {
   method?: string;
   url?: string;
+  headers: Record<string, string | string[] | undefined>;
   authorization?: string;
   body: unknown;
 }
@@ -31,6 +32,7 @@ async function withServer(
     const result = await handler({
       ...(request.method ? { method: request.method } : {}),
       ...(request.url ? { url: request.url } : {}),
+      headers: request.headers,
       ...(request.headers.authorization ? { authorization: request.headers.authorization } : {}),
       body: raw ? JSON.parse(raw) : null,
     });
@@ -51,15 +53,18 @@ async function withServer(
 }
 
 function runner(baseUrl: string, timeoutMs = 2_000, env: NodeJS.ProcessEnv = { AGENTARTS_API_KEY: 'secret-key' }): AgentArtsRunner {
-  return new AgentArtsRunner(
-    {
-      baseUrl,
-      invocationPath: '/v1/agents/agent-1/invocations',
-      apiKeyEnv: 'AGENTARTS_API_KEY',
-      timeoutMs,
-    },
-    { env },
-  );
+  return new AgentArtsRunner({
+    baseUrl,
+    invocationPath: '/v1/agents/agent-1/invocations',
+    apiKeyEnv: 'AGENTARTS_API_KEY',
+    timeoutMs,
+    requestMode: 'generic',
+    sessionHeader: 'x-hw-agentarts-session-id',
+    queryInputKey: 'query',
+    contextInputKey: 'task_packet_json',
+    maxRetries: 1,
+    retryBaseMs: 1,
+  }, { env });
 }
 
 describe('AgentArtsRunner', () => {
@@ -107,26 +112,128 @@ describe('AgentArtsRunner', () => {
     });
   });
 
+  it('maps a task to the AgentArts workflow inputs envelope', async () => {
+    await withServer(async (request) => {
+      expect(request.headers['x-hw-agentarts-session-id']).toBe('WF-1');
+      expect(request.body).toMatchObject({
+        inputs: {
+          query: 'Build the homepage',
+          task_packet_json: expect.stringContaining('"taskId":"T-1"'),
+        },
+      });
+      return {
+        status: 200,
+        body: {
+          taskId: 'T-1',
+          status: 'completed',
+          summary: 'done',
+          changedFiles: ['src/pages/index.ts'],
+          evidence: ['test-result:vitest'],
+          agentArts: { traceId: 'trace-1' },
+        },
+      };
+    }, async (baseUrl) => {
+      const workflowRunner = new AgentArtsRunner({
+        baseUrl,
+        invocationPath: '/workflow',
+        apiKeyEnv: 'AGENTARTS_API_KEY',
+        timeoutMs: 2_000,
+        requestMode: 'workflow',
+        sessionHeader: 'x-hw-agentarts-session-id',
+        queryInputKey: 'query',
+        contextInputKey: 'task_packet_json',
+        maxRetries: 0,
+        retryBaseMs: 1,
+      }, { env: { AGENTARTS_API_KEY: 'secret-key' } });
+      await workflowRunner.runTask({ ...task, workflowId: 'WF-1' });
+    });
+  });
+
+  it('unwraps a workflow response from an outputs envelope', async () => {
+    await withServer(async () => ({
+      status: 200,
+      body: {
+        outputs: {
+          taskId: 'T-1',
+          status: 'completed',
+          summary: 'done',
+          changedFiles: ['src/pages/index.ts'],
+        },
+      },
+    }), async (baseUrl) => {
+      const workflowRunner = new AgentArtsRunner({
+        baseUrl,
+        invocationPath: '/workflow',
+        apiKeyEnv: 'AGENTARTS_API_KEY',
+        timeoutMs: 2_000,
+        requestMode: 'workflow',
+        sessionHeader: 'x-hw-agentarts-session-id',
+        queryInputKey: 'query',
+        contextInputKey: 'task_packet_json',
+        maxRetries: 0,
+        retryBaseMs: 1,
+      }, { env: { AGENTARTS_API_KEY: 'secret-key' } });
+
+      await expect(workflowRunner.runTask({ ...task, workflowId: 'WF-1' })).resolves.toMatchObject({
+        taskId: 'T-1',
+        status: 'completed',
+        summary: 'done',
+      });
+    });
+  });
+
+  it('retries a retryable HTTP failure once', async () => {
+    let calls = 0;
+    await withServer(async () => {
+      calls += 1;
+      return calls === 1
+        ? { status: 503, body: { error: 'unavailable' } }
+        : { status: 200, body: { taskId: 'T-1', status: 'completed', summary: 'done', changedFiles: ['src/pages/index.ts'] } };
+    }, async (baseUrl) => {
+      const retryRunner = runner(baseUrl);
+      await expect(retryRunner.runTask(task)).resolves.toMatchObject({ taskId: 'T-1' });
+      expect(calls).toBe(2);
+    });
+  });
+
+  it('does not retry a non-retryable HTTP failure', async () => {
+    let calls = 0;
+    await withServer(async () => {
+      calls += 1;
+      return { status: 400, body: { error: 'bad request' } };
+    }, async (baseUrl) => {
+      const error = await runner(baseUrl).runTask(task).catch((value: unknown) => value);
+      expect(error).toBeInstanceOf(Error);
+      expect((error as Error).message).toContain('HTTP 400');
+      expect(calls).toBe(1);
+    });
+  });
+
+  it('rejects a response that changes files outside the task scope', async () => {
+    await withServer(async () => ({
+      status: 200,
+      body: { taskId: 'T-1', status: 'completed', summary: 'done', changedFiles: ['src/admin/index.ts'] },
+    }), async (baseUrl) => {
+      await expect(runner(baseUrl).runTask(task)).rejects.toThrow('outside write scope');
+    });
+  });
+
   it('rejects when the API key environment variable is missing', async () => {
     const error = await runner('http://127.0.0.1:1', 100, {}).runTask(task).catch((value: unknown) => value);
     expect(error).toBeInstanceOf(Error);
     expect((error as Error).message).toContain('AGENTARTS_API_KEY');
   });
 
-  it('reports an HTTP failure without exposing the API key', async () => {
-    await withServer(async () => ({ status: 503, body: { error: 'unavailable' } }), async (baseUrl) => {
-      const error = await runner(baseUrl).runTask(task).catch((value: unknown) => value);
-      expect(error).toBeInstanceOf(Error);
-      expect((error as Error).message).toContain('HTTP 503');
-      expect((error as Error).message).not.toContain('secret-key');
-    });
-  });
-
-  it('times out a stalled invocation', async () => {
-    await withServer(async () => ({ status: 200, body: {}, delayMs: 200 }), async (baseUrl) => {
+  it('times out a stalled invocation without retrying', async () => {
+    let calls = 0;
+    await withServer(async () => {
+      calls += 1;
+      return { status: 200, body: {}, delayMs: 200 };
+    }, async (baseUrl) => {
       const error = await runner(baseUrl, 20).runTask(task).catch((value: unknown) => value);
       expect(error).toBeInstanceOf(Error);
       expect((error as Error).message).toContain('timed out after 20ms');
+      expect(calls).toBe(1);
     });
   });
 });

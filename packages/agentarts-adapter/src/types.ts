@@ -3,6 +3,12 @@ export interface AgentArtsConfig {
   invocationPath: string;
   apiKeyEnv: string;
   timeoutMs: number;
+  requestMode: 'generic' | 'workflow';
+  sessionHeader: string;
+  queryInputKey: string;
+  contextInputKey: string;
+  maxRetries: number;
+  retryBaseMs: number;
 }
 
 export interface AgentArtsTrace {

@@ -1,6 +1,12 @@
 {
   "baseUrl": "https://<agentarts-endpoint>",
-  "invocationPath": "/v1/agents/<agent-id>/invocations",
+  "invocationPath": "/v1/agents/<workflow-id>/invocations",
   "apiKeyEnv": "AGENTARTS_API_KEY",
-  "timeoutMs": 120000
+  "timeoutMs": 120000,
+  "requestMode": "workflow",
+  "sessionHeader": "x-hw-agentarts-session-id",
+  "queryInputKey": "query",
+  "contextInputKey": "task_packet_json",
+  "maxRetries": 1,
+  "retryBaseMs": 250
 }

@@ -15,6 +15,7 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@agent-team/agent-runner": "workspace:*"
+    "@agent-team/agent-runner": "workspace:*",
+    "@agent-team/shared": "workspace:*"
   }
 }

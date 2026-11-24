@@ -20,7 +20,24 @@ const valid = {
 describe('readAgentArtsConfig', () => {
   it('loads an AgentArts configuration file', async () => {
     const root = await writeConfig(valid);
-    await expect(readAgentArtsConfig(root)).resolves.toEqual(valid);
+    await expect(readAgentArtsConfig(root)).resolves.toMatchObject(valid);
+  });
+
+  it('applies workflow-mode defaults', async () => {
+    const root = await writeConfig(valid);
+    expect(await readAgentArtsConfig(root)).toMatchObject({
+      requestMode: 'generic',
+      sessionHeader: 'x-hw-agentarts-session-id',
+      queryInputKey: 'query',
+      contextInputKey: 'task_packet_json',
+      maxRetries: 1,
+      retryBaseMs: 250,
+    });
+  });
+
+  it('accepts explicit workflow mode', async () => {
+    const root = await writeConfig({ ...valid, requestMode: 'workflow', maxRetries: 0 });
+    expect((await readAgentArtsConfig(root)).requestMode).toBe('workflow');
   });
 
   it('rejects a configuration without a base URL', async () => {
@@ -45,6 +62,6 @@ describe('readAgentArtsConfig', () => {
 
   it('allows HTTP for a local mock server', async () => {
     const root = await writeConfig({ ...valid, baseUrl: 'http://127.0.0.1:8080' });
-    await expect(readAgentArtsConfig(root)).resolves.toEqual({ ...valid, baseUrl: 'http://127.0.0.1:8080' });
+    await expect(readAgentArtsConfig(root)).resolves.toMatchObject({ ...valid, baseUrl: 'http://127.0.0.1:8080' });
   });
 });

@@ -1,5 +1,8 @@
+import { assertWriteScopePaths } from '@agent-team/shared';
 import type { AgentResult, AgentRunner, AgentTask } from '@agent-team/agent-runner';
 import type { AgentArtsConfig, AgentArtsRunnerOptions, AgentArtsTaskResponse } from './types.js';
+
+const retryableStatuses = new Set([429, 500, 502, 503, 504]);
 
 function stringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
@@ -23,6 +26,51 @@ function normalizeResponse(taskId: string, payload: AgentArtsTaskResponse): Agen
   };
 }
 
+function buildBody(task: AgentTask, config: AgentArtsConfig): unknown {
+  const taskPacket = {
+    taskId: task.taskId,
+    workflowId: task.workflowId,
+    ownerAgentId: task.ownerAgentId,
+    writeScope: task.writeScope,
+    acceptance: task.acceptance,
+    contracts: task.contracts ?? [],
+    evidenceRequirements: task.evidenceRequirements ?? [],
+  };
+  if (config.requestMode === 'workflow') {
+    return {
+      inputs: {
+        [config.queryInputKey]: task.prompt,
+        [config.contextInputKey]: JSON.stringify(taskPacket),
+      },
+    };
+  }
+  return { ...task, taskPacket };
+}
+
+function unwrapResponse(payload: unknown): unknown {
+  if (!payload || typeof payload !== 'object') return payload;
+  const record = payload as Record<string, unknown>;
+  if (typeof record.status === 'string') return record;
+  if (record.outputs && typeof record.outputs === 'object') return record.outputs;
+  if (record.result && typeof record.result === 'object') return record.result;
+  if (typeof record.result === 'string') {
+    try { return JSON.parse(record.result) as unknown; } catch { return record; }
+  }
+  return record;
+}
+
+function isRetryableStatus(status: number): boolean {
+  return retryableStatuses.has(status);
+}
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof Error && error.name === 'AbortError';
+}
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export class AgentArtsRunner implements AgentRunner {
   private readonly env: NodeJS.ProcessEnv;
   private readonly fetchImpl: typeof fetch;
@@ -41,52 +89,68 @@ export class AgentArtsRunner implements AgentRunner {
       throw new Error(`AgentArts API key is missing from ${this.config.apiKeyEnv}`);
     }
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.config.timeoutMs);
-    try {
-      const response = await this.fetchImpl(new URL(this.config.invocationPath, this.config.baseUrl), {
-        method: 'POST',
-        headers: {
-          authorization: `Bearer ${apiKey}`,
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify({
-          taskId: task.taskId,
-          prompt: task.prompt,
-          cwd: task.cwd,
-          projectId: task.projectId,
-          writeScope: task.writeScope,
-          acceptance: task.acceptance,
-        }),
-        signal: controller.signal,
-      });
+    for (let attempt = 0; attempt <= this.config.maxRetries; attempt += 1) {
+      if (attempt > 0) await wait(this.config.retryBaseMs * attempt);
 
-      if (!response.ok) {
-        throw new Error(`AgentArts invocation failed with HTTP ${response.status}`);
-      }
-
-      let payload: AgentArtsTaskResponse;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), this.config.timeoutMs);
       try {
-        payload = (await response.json()) as AgentArtsTaskResponse;
-      } catch {
-        throw new Error('AgentArts returned invalid JSON');
-      }
+        let response: Response;
+        try {
+          const headers: Record<string, string> = {
+            authorization: `Bearer ${apiKey}`,
+            'content-type': 'application/json',
+          };
+          if (task.workflowId) headers[this.config.sessionHeader] = task.workflowId;
+          response = await this.fetchImpl(new URL(this.config.invocationPath, this.config.baseUrl), {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(buildBody(task, this.config)),
+            signal: controller.signal,
+          });
+        } catch (error) {
+          if (isAbortError(error)) {
+            throw new Error(`AgentArts invocation timed out after ${this.config.timeoutMs}ms`);
+          }
+          if (attempt < this.config.maxRetries) continue;
+          throw error;
+        }
 
-      if (!payload || !['completed', 'failed', 'blocked'].includes(payload.status)) {
-        throw new Error('AgentArts returned an invalid task status');
-      }
-      if (typeof payload.summary !== 'string') {
-        throw new Error('AgentArts returned an invalid task summary');
-      }
+        if (!response.ok) {
+          if (isRetryableStatus(response.status) && attempt < this.config.maxRetries) continue;
+          throw new Error(`AgentArts invocation failed with HTTP ${response.status}`);
+        }
 
-      return normalizeResponse(task.taskId, payload);
-    } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') {
-        throw new Error(`AgentArts invocation timed out after ${this.config.timeoutMs}ms`);
+        let payload: unknown;
+        try {
+          payload = await response.json() as unknown;
+        } catch (error) {
+          if (isAbortError(error)) {
+            throw new Error(`AgentArts invocation timed out after ${this.config.timeoutMs}ms`);
+          }
+          throw new Error('AgentArts returned invalid JSON');
+        }
+
+        const normalized = unwrapResponse(payload);
+        if (!normalized || typeof normalized !== 'object' || Array.isArray(normalized)) {
+          throw new Error('AgentArts returned an invalid task status');
+        }
+        const record = normalized as Record<string, unknown>;
+        if (!['completed', 'failed', 'blocked'].includes(record.status as string)) {
+          throw new Error('AgentArts returned an invalid task status');
+        }
+        if (typeof record.summary !== 'string') {
+          throw new Error('AgentArts returned an invalid task summary');
+        }
+
+        const result = normalizeResponse(task.taskId, record as unknown as AgentArtsTaskResponse);
+        assertWriteScopePaths(result.changedFiles, task.writeScope);
+        return result;
+      } finally {
+        clearTimeout(timer);
       }
-      throw error;
-    } finally {
-      clearTimeout(timer);
     }
+
+    throw new Error('AgentArts invocation failed after retries');
   }
 }

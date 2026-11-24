@@ -33,6 +33,9 @@ importers:
       '@agent-team/agent-runner':
         specifier: workspace:*
         version: link:../agent-runner
+      '@agent-team/shared':
+        specifier: workspace:*
+        version: link:../shared
 
   packages/cli:
     dependencies:

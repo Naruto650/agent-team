@@ -1,10 +1,14 @@
 export interface AgentTask {
   taskId: string;
+  workflowId?: string;
+  ownerAgentId?: string;
   prompt: string;
   cwd: string;
   projectId: string;
   writeScope: string[];
   acceptance: string[];
+  contracts?: string[];
+  evidenceRequirements?: string[];
 }
 
 export interface AgentExecutionMetadata {
