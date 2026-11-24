@@ -1,6 +1,6 @@
 # Agent Team Operating Model Design
 
-> Status: Draft for user review
+> Status: Approved 2026-11-24
 > Date: 2026-11-24
 > Scope: Agent Team 参赛版的任务组织、协作协议、质量门禁与 AgentArts 落地方式
 > Supersedes: 无

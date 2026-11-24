@@ -43,6 +43,7 @@ This directory contains the canonical product, competition, protocol and histori
 
 ## Plans
 
+- [Agent Team operating model implementation plan](superpowers/plans/2026-11-24-agent-team-operating-model.md)
 - [AgentArts competition implementation plan](superpowers/plans/2026-11-21-agentarts-competition.md)
 - [Historical phase 0 plan](superpowers/plans/2026-11-20-agent-team-phase-0.md)
 - [Historical MVP plan](superpowers/plans/2026-11-20-agent-team-mvp.md)
