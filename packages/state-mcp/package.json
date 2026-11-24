@@ -1,0 +1,36 @@
+{
+  "name": "@agent-team/state-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "bin": {
+    "agent-team-state-mcp": "./dist/src/server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -b",
+    "build": "tsc -b",
+    "start": "node dist/src/server.js"
+  },
+  "dependencies": {
+    "@agent-team/core": "workspace:*",
+    "@agent-team/shared": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "express": "5.2.1",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.0"
+  }
+}
