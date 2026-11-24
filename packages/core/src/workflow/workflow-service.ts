@@ -39,6 +39,10 @@ export class WorkflowService {
   constructor(private readonly store: JsonProjectStore) {}
 
   async createWorkflow(goal: string, plan: WorkflowPlan): Promise<WorkflowRecord> {
+    return this.enqueueMutation(() => this.createWorkflowLocked(goal, plan));
+  }
+
+  private async createWorkflowLocked(goal: string, plan: WorkflowPlan): Promise<WorkflowRecord> {
     validateWorkflowPlan(plan);
     await this.store.init();
     const existing = await this.store.readWorkflow();
@@ -75,6 +79,10 @@ export class WorkflowService {
   }
 
   async approveWorkflow(): Promise<WorkflowRecord> {
+    return this.enqueueMutation(() => this.approveWorkflowLocked());
+  }
+
+  private async approveWorkflowLocked(): Promise<WorkflowRecord> {
     const workflow = await this.requireWorkflow();
     if (workflow.status !== 'awaiting_approval') {
       throw new Error('workflow is not awaiting approval');
@@ -128,17 +136,27 @@ export class WorkflowService {
       if (overlap) throw new Error(`file already owned by ${other.id}: ${normalizePath(overlap)}`);
     }
 
-    task.status = handoff.status === 'completed' ? 'completed' : 'failed';
+    if (handoff.status === 'completed') task.status = 'completed';
+    else if (handoff.status === 'blocked') task.status = 'blocked';
+    else task.status = 'failed';
     task.handoff = handoff;
     task.completedAt = now();
     workflow.updatedAt = now();
 
-    if (workflow.tasks.every((item) => item.status === 'completed')) {
+    if (handoff.status === 'blocked') {
+      workflow.status = 'blocked';
+    } else if (workflow.tasks.every((item) => item.status === 'completed')) {
       workflow.status = 'reviewing';
     }
 
     await this.store.writeWorkflow(workflow);
-    await this.emit(workflow, 'task.completed', { taskId, status: handoff.status });
+    await this.emit(workflow, handoff.status === 'blocked' ? 'task.blocked' : 'task.completed', {
+      taskId,
+      status: handoff.status,
+    });
+    if (handoff.status === 'blocked') {
+      await this.emit(workflow, 'workflow.blocked', { reason: 'handoff blocked', taskId });
+    }
     if (handoff.agentArts) {
       await this.emit(workflow, 'agentarts.run.completed', {
         taskId,

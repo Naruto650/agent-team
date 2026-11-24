@@ -233,25 +233,83 @@ describe('WorkflowService', () => {
     await expect(service.completeTask('T-2', pendingHandoff('T-2'))).rejects.toThrow('file already owned by T-1');
   });
 
-  it.each(['failed', 'blocked'] as const)(
+  it.each([
+    ['failed', 'failed', 'running'],
+    ['blocked', 'blocked', 'blocked'],
+  ] as const)(
     'records a %s handoff with empty completed-deliverable evidence',
-    async (status) => {
+    async (handoffStatus, taskStatus, workflowStatus) => {
       const { service, store } = await makeService();
       await service.createWorkflow('Failure evidence build', plan);
       await service.approveWorkflow();
 
       await service.completeTask('T-1', {
         ...pendingHandoff('T-1'),
-        status,
+        status: handoffStatus,
         evidence: [],
       });
 
       const saved = await store.readWorkflow();
-      expect(saved?.tasks[0]?.status).toBe('failed');
-      expect(saved?.tasks[0]?.handoff?.status).toBe(status);
+      expect(saved?.tasks[0]?.status).toBe(taskStatus);
+      expect(saved?.tasks[0]?.handoff?.status).toBe(handoffStatus);
       expect(saved?.tasks[0]?.handoff?.evidence).toEqual([]);
+      expect(saved?.status).toBe(workflowStatus);
     },
   );
+
+  it('blocks a workflow for a blocked handoff without creating rework', async () => {
+    const { service, store } = await makeService();
+    await service.createWorkflow('Blocked handoff build', plan);
+    await service.approveWorkflow();
+
+    const state = await service.completeTask('T-1', {
+      ...pendingHandoff('T-1'),
+      status: 'blocked',
+      evidence: [],
+      risks: ['upstream dependency unavailable'],
+    });
+
+    expect(state.status).toBe('blocked');
+    expect(state.tasks).toHaveLength(1);
+    expect(state.tasks[0]?.status).toBe('blocked');
+    expect(state.reworkRequests).toHaveLength(0);
+    const events = await store.readEvents();
+    expect(events.some((event) => event.type === 'task.blocked' && event.payload.status === 'blocked')).toBe(true);
+    expect(events.some((event) => event.type === 'workflow.blocked' && event.payload.reason === 'handoff blocked')).toBe(true);
+  });
+
+  it('serializes concurrent workflow creation', async () => {
+    const { service, store } = await makeService();
+
+    const results = await Promise.allSettled([
+      service.createWorkflow('First workflow', plan),
+      service.createWorkflow('Second workflow', plan),
+    ]);
+
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    expect(results.find((result) => result.status === 'rejected')?.reason).toMatchObject({
+      message: 'workflow already exists',
+    });
+    const events = await store.readEvents();
+    expect(events.filter((event) => event.type === 'workflow.created')).toHaveLength(1);
+  });
+
+  it('serializes concurrent workflow approval', async () => {
+    const { service, store } = await makeService();
+    await service.createWorkflow('Approval serialization', plan);
+
+    const results = await Promise.allSettled([
+      service.approveWorkflow(),
+      service.approveWorkflow(),
+    ]);
+
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    expect(results.find((result) => result.status === 'rejected')?.reason).toMatchObject({
+      message: 'workflow is not awaiting approval',
+    });
+    const events = await store.readEvents();
+    expect(events.filter((event) => event.type === 'workflow.approved')).toHaveLength(1);
+  });
 
   it('serializes concurrent handoffs and rejects duplicate ownership', async () => {
     const { service, store } = await makeService();

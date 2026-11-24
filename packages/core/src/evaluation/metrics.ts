@@ -13,7 +13,9 @@ export interface CompetitionMetrics {
 }
 
 export function calculateCompetitionMetrics(workflow: WorkflowRecord): CompetitionMetrics {
-  const reviewScopes = new Set(workflow.reviews.map((review) => review.scope));
+  const passedReviewScopes = new Set(
+    workflow.reviews.filter((review) => review.result === 'passed').map((review) => review.scope),
+  );
   const completedIntegrationScopes = new Set(
     workflow.integrations.filter((item) => item.result === 'completed').map((item) => item.scope),
   );
@@ -26,7 +28,7 @@ export function calculateCompetitionMetrics(workflow: WorkflowRecord): Competiti
     reworks: workflow.tasks.filter((task) => Boolean(task.reworkOf)).length,
     integrations: workflow.integrations.length,
     traceEvidence: workflow.tasks.filter((task) => Boolean(task.handoff?.agentArts?.traceId)).length,
-    gateCompletion: Math.min(1, (reviewScopes.size + completedIntegrationScopes.size) / 5),
+    gateCompletion: Math.min(1, (passedReviewScopes.size + completedIntegrationScopes.size) / 5),
     durationMs: Math.max(0, Date.parse(workflow.updatedAt) - Date.parse(workflow.createdAt)),
   };
 }

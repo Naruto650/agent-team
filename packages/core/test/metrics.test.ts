@@ -148,8 +148,16 @@ describe('calculateCompetitionMetrics', () => {
     expect(metrics.reworks).toBe(1);
     expect(metrics.integrations).toBe(2);
     expect(metrics.traceEvidence).toBe(1);
-    expect(metrics.gateCompletion).toBe(1);
+    expect(metrics.gateCompletion).toBe(0.8);
     expect(metrics.durationMs).toBe(10000);
+  });
+
+  it('does not count a failed review scope as a passed gate', () => {
+    const metrics = calculateCompetitionMetrics(workflowFixture('completed'));
+
+    expect(metrics.failedReviews).toBe(1);
+    expect(metrics.gateCompletion).toBe(0.8);
+    expect(metrics.gateCompletion).not.toBe(1);
   });
 
   it('does not count failed integrations toward gate completion', () => {
@@ -157,7 +165,7 @@ describe('calculateCompetitionMetrics', () => {
 
     expect(metrics.reviews).toBe(3);
     expect(metrics.integrations).toBe(2);
-    expect(metrics.gateCompletion).toBe(0.6);
+    expect(metrics.gateCompletion).toBe(0.4);
     expect(metrics.gateCompletion).not.toBe(1);
   });
 });
