@@ -617,4 +617,90 @@ describe('WorkflowService', () => {
     expect(second.tasks.find((task) => task.id === 'T-1-R1-R2')?.reworkOf).toBe('T-1-R1');
     expect(second.tasks.filter((task) => task.id === 'T-1-R1')).toHaveLength(1);
   });
+  it('prevents the blocked-to-done integration bypass', async () => {
+    const { service } = await makeService();
+    const noRetryPlan = structuredClone(plan);
+    noRetryPlan.tasks![0]!.retryBudget = 0;
+    const workflow = await service.createWorkflow('Blocked integration bypass', noRetryPlan);
+    await service.approveWorkflow();
+    await service.completeTask('T-1', {
+      ...pendingHandoff('T-1'),
+      agentArts: { agentId: 'frontend-agent', traceId: 'trace-1' },
+    });
+    await service.recordReview(passReview('team', 'T-1', workflow.id));
+    await service.recordReview(passReview('department', 'engineering', workflow.id));
+    await service.recordReview(passReview('final', 'project', workflow.id));
+    await service.recordIntegration({
+      scope: 'department',
+      targetId: 'engineering',
+      inputs: ['T-1'],
+      conflicts: [],
+      evidence: ['test-result:department'],
+      notes: 'department merged',
+    });
+    await service.recordReview(failedReview(workflow.id, 'T-1', 'RV-block', 0, 'project'));
+
+    await expect(service.recordIntegration({
+      scope: 'project',
+      targetId: 'all',
+      inputs: ['engineering'],
+      conflicts: [],
+      evidence: ['test-result:project'],
+      notes: 'project merged',
+    })).rejects.toThrow('workflow is blocked');
+    await expect(service.requestAcceptance()).rejects.toThrow('workflow is blocked');
+    await expect(service.acceptWorkflow('accepted', 'reopen blocked workflow')).rejects.toThrow('workflow is not awaiting acceptance');
+    await expect(service.recordReview(passReview('team', 'T-1', workflow.id))).rejects.toThrow('workflow is blocked');
+
+    const saved = await service.read();
+    expect(saved?.status).toBe('blocked');
+    expect(saved?.integrations).toHaveLength(1);
+    expect(saved?.acceptedAt).toBeUndefined();
+  });
+
+  it('rejects review and integration mutations after completion', async () => {
+    const { service } = await makeService();
+    const workflow = await service.createWorkflow('Done mutation guard', plan);
+    await service.approveWorkflow();
+    await service.completeTask('T-1', {
+      ...pendingHandoff('T-1'),
+      agentArts: { agentId: 'frontend-agent', traceId: 'trace-1' },
+    });
+    await service.recordReview(passReview('team', 'T-1', workflow.id));
+    await service.recordReview(passReview('department', 'engineering', workflow.id));
+    await service.recordIntegration({
+      scope: 'department',
+      targetId: 'engineering',
+      inputs: ['T-1'],
+      conflicts: [],
+      evidence: ['test-result:department'],
+      notes: 'department merged',
+    });
+    await service.recordIntegration({
+      scope: 'project',
+      targetId: 'all',
+      inputs: ['engineering'],
+      conflicts: [],
+      evidence: ['test-result:project'],
+      notes: 'project merged',
+    });
+    await service.recordReview(passReview('final', 'project', workflow.id));
+    await service.requestAcceptance();
+    await service.acceptWorkflow('accepted', 'user accepted');
+
+    await expect(service.recordIntegration({
+      scope: 'project',
+      targetId: 'all',
+      inputs: ['engineering'],
+      conflicts: [],
+      evidence: ['test-result:project'],
+      notes: 'post-completion integration',
+    })).rejects.toThrow('workflow is done');
+    await expect(service.recordReview(passReview('team', 'T-1', workflow.id))).rejects.toThrow('workflow is done');
+
+    const saved = await service.read();
+    expect(saved?.status).toBe('done');
+    expect(saved?.reviews).toHaveLength(3);
+    expect(saved?.integrations).toHaveLength(2);
+  });
 });

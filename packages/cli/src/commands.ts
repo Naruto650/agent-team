@@ -6,7 +6,7 @@ import { FakeAgentRunner, type AgentRunner } from '@agent-team/agent-runner';
 import { AppServerClient, CodexTurnRunner } from '@agent-team/codex-adapter';
 import { ZCodeCliRunner } from '@agent-team/zcode-adapter';
 import { AgentArtsRunner, readAgentArtsConfig } from '@agent-team/agentarts-adapter';
-import { EventLog, JsonProjectStore, WorkflowService, startEventServer } from '@agent-team/core';
+import { EventLog, JsonProjectStore, WorkflowService, leafTasks, startEventServer } from '@agent-team/core';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
 
@@ -53,9 +53,10 @@ function passedReview(
   targetId: string,
   reason: string,
   producerAgentIds: string[],
+  attempt: number,
 ) {
   return {
-    reviewId: `RV-${taskId}-${targetId}`,
+    reviewId: `RV-${taskId}-A${attempt}-${targetId}`,
     workflowId,
     taskId,
     scope: 'team' as const,
@@ -65,7 +66,7 @@ function passedReview(
     result: 'passed' as const,
     criteria: [{ id: 'automated-review', passed: true, evidence: `review:${reason}` }],
     reason,
-    attempt: 0,
+    attempt,
     createdAt: new Date().toISOString(),
   };
 }
@@ -155,17 +156,18 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
               risks: result.risks,
               ...(result.agentArts ? { agentArts: result.agentArts } : {}),
             });
-            const review = passedReview(state.id, task.id, task.id, 'team review', [task.ownerAgentId]);
+            const review = passedReview(state.id, task.id, task.id, 'team review', [task.ownerAgentId], task.attempt ?? 0);
             await service.recordReview(review);
           }
 
           const latest = await service.read();
           if (!latest) throw new Error('workflow not found');
           const departmentIds = [...new Set(latest.tasks.map((task) => task.department))];
-          const firstTask = latest.tasks[0];
-          if (!firstTask) throw new Error('workflow has no tasks');
+          const firstTask = leafTasks(latest)[0];
+          if (!firstTask) throw new Error('workflow has no active tasks');
+          const firstAttempt = firstTask.attempt ?? 0;
           for (const department of departmentIds) {
-            const review = passedReview(latest.id, firstTask.id, department, 'department review', []);
+            const review = passedReview(latest.id, firstTask.id, department, 'department review', [], firstAttempt);
             await service.recordReview({ ...review, scope: 'department' });
             await service.recordIntegration({
               scope: 'department',
@@ -184,7 +186,7 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
             evidence: ['review:project'],
             notes: 'project integration',
           });
-          const finalReview = passedReview(latest.id, firstTask.id, 'project', 'final review', []);
+          const finalReview = passedReview(latest.id, firstTask.id, 'project', 'final review', [], firstAttempt);
           await service.recordReview({ ...finalReview, scope: 'final' });
           const awaiting = await service.requestAcceptance();
           io.write(`workflow ${awaiting.id} awaiting user acceptance`);

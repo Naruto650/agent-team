@@ -148,6 +148,7 @@ export class WorkflowService {
 
   private async recordReviewLocked(decision: ReviewDecision): Promise<WorkflowRecord> {
     const workflow = await this.requireWorkflow();
+    this.assertMutable(workflow);
     if (decision.workflowId !== workflow.id) {
       throw new Error('review workflowId does not match workflow');
     }
@@ -248,6 +249,7 @@ export class WorkflowService {
 
   private async recordIntegrationLocked(input: IntegrationInput): Promise<WorkflowRecord> {
     const workflow = await this.requireWorkflow();
+    this.assertMutable(workflow);
     const integration: IntegrationRecord = {
       ...input,
       id: nextId('IG'),
@@ -272,8 +274,7 @@ export class WorkflowService {
 
   private async requestAcceptanceLocked(): Promise<WorkflowRecord> {
     const workflow = await this.requireWorkflow();
-    if (workflow.status === 'blocked') throw new Error('workflow is blocked');
-    if (workflow.status === 'done') throw new Error('workflow is done');
+    this.assertMutable(workflow);
     assertCanComplete({ ...workflow, acceptedAt: 'pending' });
     workflow.status = 'awaiting_user_acceptance';
     workflow.updatedAt = now();
@@ -316,6 +317,7 @@ export class WorkflowService {
 
   private async completeWorkflowLocked(): Promise<WorkflowRecord> {
     const workflow = await this.requireWorkflow();
+    this.assertMutable(workflow);
     if (workflow.status === 'draft' || workflow.status === 'awaiting_approval') {
       throw new Error('workflow requires approval before completion');
     }
@@ -331,6 +333,10 @@ export class WorkflowService {
     return this.store.readWorkflow();
   }
 
+  private assertMutable(workflow: WorkflowRecord): void {
+    if (workflow.status === 'blocked') throw new Error('workflow is blocked');
+    if (workflow.status === 'done') throw new Error('workflow is done');
+  }
   private enqueueMutation<T>(mutation: () => Promise<T>): Promise<T> {
     const result = this.mutationQueue.then(() => mutation());
     this.mutationQueue = result.then(
