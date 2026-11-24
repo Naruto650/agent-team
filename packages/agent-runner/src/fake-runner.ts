@@ -5,11 +5,11 @@ export class FakeAgentRunner implements AgentRunner {
     return {
       taskId: task.taskId,
       status: 'completed',
-      summary: `Fake runner completed ${task.taskId}: ${task.prompt}`,
+      summary: `Deterministic regression runner completed ${task.taskId}: ${task.prompt}`,
       changedFiles: task.writeScope,
-      evidence: task.acceptance.map((item) => `fake:${item}`),
-      decisions: ['Fake runner produced deterministic output.'],
-      risks: [],
+      evidence: task.acceptance.map((item) => `deterministic-regression:${item}`),
+      decisions: ['Deterministic regression fixture only; not real AgentArts execution evidence.'],
+      risks: ['No AgentArts runtime, trace, or model usage evidence was produced.'],
     };
   }
 }

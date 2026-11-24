@@ -6,10 +6,17 @@ import { FakeAgentRunner, type AgentRunner } from '@agent-team/agent-runner';
 import { AppServerClient, CodexTurnRunner } from '@agent-team/codex-adapter';
 import { ZCodeCliRunner } from '@agent-team/zcode-adapter';
 import { AgentArtsRunner, readAgentArtsConfig } from '@agent-team/agentarts-adapter';
-import { EventLog, JsonProjectStore, WorkflowService, leafTasks, startEventServer } from '@agent-team/core';
+import {
+  EventLog,
+  JsonProjectStore,
+  WorkflowService,
+  leafTasks,
+  startEventServer,
+  type WorkflowRecord,
+  type WorkflowTask,
+} from '@agent-team/core';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
-
 
 function openDashboardWindow(url: string): boolean {
   const candidates = [
@@ -29,6 +36,7 @@ function openDashboardWindow(url: string): boolean {
   child.unref();
   return true;
 }
+
 export interface CliIO {
   cwd: string;
   write(value: string): void;
@@ -37,6 +45,20 @@ export interface CliIO {
 export interface RunCliOptions extends CliIO {
   runner?: AgentRunner;
 }
+
+type ReviewDecisionInput = Parameters<WorkflowService['recordReview']>[0];
+type ReviewScope = ReviewDecisionInput['scope'];
+
+interface DemoReviewFixture {
+  reviewId?: string;
+  result: 'passed' | 'failed';
+  criteria: Array<{ id: string; passed: boolean; evidence: string }>;
+  reworkOwner?: string;
+  reworkInstruction?: string;
+}
+
+const DEMO_REVIEW_TIMESTAMP = '2026-11-24T13:00:00+08:00';
+const DETERMINISTIC_PREFIX = 'deterministic-regression:';
 
 function argValue(args: string[], name: string): string | undefined {
   const index = args.indexOf(name);
@@ -47,27 +69,143 @@ function projectRoot(io: RunCliOptions, args: string[]): string {
   return resolve(io.cwd, argValue(args, '--root') ?? '.');
 }
 
-function passedReview(
-  workflowId: string,
-  taskId: string,
+function splitCsv(value: string): string[] {
+  return value.split(',').map((item) => item.trim()).filter(Boolean);
+}
+
+async function executePendingTasks(
+  service: WorkflowService,
+  runner: AgentRunner,
+  root: string,
+): Promise<WorkflowRecord> {
+  const state = await service.read();
+  if (!state) throw new Error('workflow not found');
+  if (state.status !== 'running' && state.status !== 'reviewing') {
+    throw new Error(`workflow status ${state.status} cannot execute tasks`);
+  }
+
+  for (const task of state.tasks.filter((item) => item.status === 'pending')) {
+    const result = await runner.runTask({
+      taskId: task.id,
+      workflowId: state.id,
+      ownerAgentId: task.ownerAgentId,
+      prompt: task.prompt,
+      cwd: root,
+      projectId: process.env.CODEX_PROJECT_ID ?? 'local-project',
+      writeScope: task.writeScope,
+      acceptance: task.acceptance,
+      contracts: task.contracts,
+      evidenceRequirements: task.evidenceRequired,
+    });
+    await service.completeTask(task.id, {
+      taskId: result.taskId,
+      status: result.status,
+      summary: result.summary,
+      changedFiles: result.changedFiles,
+      evidence: result.evidence,
+      decisions: result.decisions,
+      risks: result.risks,
+      ...(result.agentArts ? { agentArts: result.agentArts } : {}),
+    });
+  }
+
+  const latest = await service.read();
+  if (!latest) throw new Error('workflow not found');
+  if (latest.tasks.some((task) => task.status === 'pending')) {
+    throw new Error('pending tasks remain after execution');
+  }
+  if (latest.tasks.some((task) => !task.handoff)) {
+    throw new Error('every executed task must have a handoff');
+  }
+  return latest;
+}
+
+function parseDemoReviewFixture(value: unknown, filename: string): DemoReviewFixture {
+  if (!value || typeof value !== 'object') {
+    throw new Error(`${filename} must contain an object`);
+  }
+  const record = value as Record<string, unknown>;
+  if (typeof record.passed !== 'boolean') {
+    throw new Error(`${filename} requires a boolean passed field`);
+  }
+  if (!Array.isArray(record.criteria) || record.criteria.length === 0) {
+    throw new Error(`${filename} requires non-empty criteria`);
+  }
+
+  const criteria = record.criteria.map((criterion, index) => {
+    if (!criterion || typeof criterion !== 'object') {
+      throw new Error(`${filename} criterion ${index + 1} must be an object`);
+    }
+    const item = criterion as Record<string, unknown>;
+    if (typeof item.id !== 'string' || typeof item.passed !== 'boolean' || typeof item.evidence !== 'string') {
+      throw new Error(`${filename} criterion ${index + 1} requires id, passed and evidence`);
+    }
+    return { id: item.id, passed: item.passed, evidence: item.evidence };
+  });
+
+  return {
+    ...(typeof record.review_id === 'string' ? { reviewId: record.review_id } : {}),
+    result: record.passed ? 'passed' : 'failed',
+    criteria,
+    ...(typeof record.rework_owner === 'string' ? { reworkOwner: record.rework_owner } : {}),
+    ...(typeof record.rework_instruction === 'string' ? { reworkInstruction: record.rework_instruction } : {}),
+  };
+}
+
+async function loadDemoReviewFixture(
+  filename: string,
+  fallback: DemoReviewFixture,
+): Promise<{ fixture: DemoReviewFixture; fromFile: boolean }> {
+  const path = join(process.cwd(), 'examples', 'agentarts', filename);
+  try {
+    return {
+      fixture: parseDemoReviewFixture(JSON.parse(await readFile(path, 'utf8')), path),
+      fromFile: true,
+    };
+  } catch (error) {
+    if (error instanceof Error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return { fixture: fallback, fromFile: false };
+    }
+    throw error;
+  }
+}
+
+function deterministicEvidence(value: string): string {
+  return value.startsWith(DETERMINISTIC_PREFIX) ? value : `${DETERMINISTIC_PREFIX}${value}`;
+}
+
+function demoReview(
+  workflow: WorkflowRecord,
+  task: WorkflowTask,
+  fixture: DemoReviewFixture,
+  reviewId: string,
+  scope: ReviewScope,
   targetId: string,
   reason: string,
-  producerAgentIds: string[],
-  attempt: number,
-) {
+): ReviewDecisionInput {
   return {
-    reviewId: `RV-${taskId}-A${attempt}-${targetId}`,
-    workflowId,
-    taskId,
-    scope: 'team' as const,
+    reviewId,
+    workflowId: workflow.id,
+    taskId: task.id,
+    scope,
     targetId,
-    reviewerAgentId: 'review-agent',
-    producerAgentIds,
-    result: 'passed' as const,
-    criteria: [{ id: 'automated-review', passed: true, evidence: `review:${reason}` }],
+    reviewerAgentId: 'deterministic-review-agent',
+    producerAgentIds: [task.ownerAgentId],
+    result: fixture.result,
+    criteria: fixture.criteria.map((criterion) => ({
+      id: criterion.id,
+      passed: criterion.passed,
+      evidence: deterministicEvidence(criterion.evidence),
+    })),
     reason,
-    attempt,
-    createdAt: new Date().toISOString(),
+    ...(fixture.result === 'failed'
+      ? {
+          reworkOwner: fixture.reworkOwner ?? 'frontend-agent',
+          reworkInstruction: fixture.reworkInstruction ?? 'Fix the deterministic regression fixture failure.',
+        }
+      : {}),
+    attempt: task.attempt ?? 0,
+    createdAt: DEMO_REVIEW_TIMESTAMP,
   };
 }
 
@@ -133,63 +271,11 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
         }
 
         try {
-          const state = await service.read();
-          if (!state) throw new Error('workflow not found');
-          if (state.status !== 'running') throw new Error('workflow must be approved before running');
-
-          for (const task of state.tasks.filter((item) => item.status === 'pending')) {
-            const result = await runner.runTask({
-              taskId: task.id,
-              prompt: task.prompt,
-              cwd: root,
-              projectId: process.env.CODEX_PROJECT_ID ?? 'local-project',
-              writeScope: task.writeScope,
-              acceptance: task.acceptance,
-            });
-            await service.completeTask(task.id, {
-              taskId: result.taskId,
-              status: result.status,
-              summary: result.summary,
-              changedFiles: result.changedFiles,
-              evidence: result.evidence,
-              decisions: result.decisions,
-              risks: result.risks,
-              ...(result.agentArts ? { agentArts: result.agentArts } : {}),
-            });
-            const review = passedReview(state.id, task.id, task.id, 'team review', [task.ownerAgentId], task.attempt ?? 0);
-            await service.recordReview(review);
+          const workflow = await executePendingTasks(service, runner, root);
+          io.write(`workflow ${workflow.id} status ${workflow.status}`);
+          if (runnerName === 'fake' && !io.runner) {
+            io.write('deterministic regression evidence only; not real AgentArts execution evidence');
           }
-
-          const latest = await service.read();
-          if (!latest) throw new Error('workflow not found');
-          const departmentIds = [...new Set(latest.tasks.map((task) => task.department))];
-          const firstTask = leafTasks(latest)[0];
-          if (!firstTask) throw new Error('workflow has no active tasks');
-          const firstAttempt = firstTask.attempt ?? 0;
-          for (const department of departmentIds) {
-            const review = passedReview(latest.id, firstTask.id, department, 'department review', [], firstAttempt);
-            await service.recordReview({ ...review, scope: 'department' });
-            await service.recordIntegration({
-              scope: 'department',
-              targetId: department,
-              inputs: latest.tasks.filter((task) => task.department === department).map((task) => task.id),
-              conflicts: [],
-              evidence: [`review:${department}`],
-              notes: 'department integration',
-            });
-          }
-          await service.recordIntegration({
-            scope: 'project',
-            targetId: 'all',
-            inputs: departmentIds,
-            conflicts: [],
-            evidence: ['review:project'],
-            notes: 'project integration',
-          });
-          const finalReview = passedReview(latest.id, firstTask.id, 'project', 'final review', [], firstAttempt);
-          await service.recordReview({ ...finalReview, scope: 'final' });
-          const awaiting = await service.requestAcceptance();
-          io.write(`workflow ${awaiting.id} awaiting user acceptance`);
           return 0;
         } finally {
           if (client) {
@@ -199,6 +285,187 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
             ]);
           }
         }
+      }
+      case 'review': {
+        const file = argValue(args, '--file');
+        if (!file) throw new Error('--file is required');
+        const decision = JSON.parse(await readFile(resolve(io.cwd, file), 'utf8')) as ReviewDecisionInput;
+        const workflow = await service.recordReview(decision);
+        io.write(`review ${decision.reviewId} recorded; status ${workflow.status}`);
+        return 0;
+      }
+      case 'integrate': {
+        const scope = argValue(args, '--scope');
+        const target = argValue(args, '--target');
+        const inputs = argValue(args, '--inputs');
+        const evidence = argValue(args, '--evidence');
+        if (!scope || !target || !inputs || !evidence) {
+          throw new Error('--scope, --target, --inputs and --evidence are required');
+        }
+        if (scope !== 'department' && scope !== 'project') {
+          throw new Error('--scope must be department or project');
+        }
+        const integrationInputs = splitCsv(inputs);
+        const integrationEvidence = splitCsv(evidence);
+        if (integrationInputs.length === 0 || integrationEvidence.length === 0) {
+          throw new Error('--inputs and --evidence must contain at least one value');
+        }
+        const workflow = await service.recordIntegration({
+          scope,
+          targetId: target,
+          inputs: integrationInputs,
+          conflicts: [],
+          evidence: integrationEvidence,
+          notes: `integration ${scope}:${target}`,
+        });
+        io.write(`integration ${scope}:${target} recorded; status ${workflow.status}`);
+        return 0;
+      }
+      case 'request-acceptance': {
+        const workflow = await service.requestAcceptance();
+        io.write(`workflow ${workflow.id} awaiting user acceptance`);
+        return 0;
+      }
+      case 'accept': {
+        const result = argValue(args, '--result');
+        const notes = argValue(args, '--notes');
+        if (result !== 'accepted' && result !== 'rejected') {
+          throw new Error('--result must be accepted or rejected');
+        }
+        if (!notes) throw new Error('--notes is required');
+        const workflow = await service.acceptWorkflow(result, notes);
+        io.write(`workflow ${workflow.id} ${workflow.status}`);
+        return 0;
+      }
+      case 'demo': {
+        io.write('demo mode: deterministic regression evidence only; not real AgentArts execution evidence');
+        let workflow = await service.read();
+        if (!workflow) throw new Error('workflow not found');
+        if (workflow.status === 'done') {
+          io.write(`workflow ${workflow.id} already done`);
+          return 0;
+        }
+
+        if (workflow.status === 'running') {
+          workflow = await executePendingTasks(service, new FakeAgentRunner(), root);
+          io.write(`run ${workflow.id} executed; status ${workflow.status}`);
+        }
+        if (workflow.status !== 'reviewing') {
+          throw new Error(`demo requires a reviewing workflow, received ${workflow.status}`);
+        }
+
+        const failed = await loadDemoReviewFixture('review-fail.json', {
+          reviewId: 'RV-DEMO-TEAM-FAIL',
+          result: 'failed',
+          criteria: [{
+            id: 'deterministic-regression',
+            passed: false,
+            evidence: 'fixture review intentionally fails before rework',
+          }],
+          reworkOwner: 'frontend-agent',
+          reworkInstruction: 'Fix the deterministic regression fixture failure.',
+        });
+        if (!failed.fromFile) {
+          io.write('review-fail.json not found; using deterministic inline fixture');
+        }
+
+        let activeTask = leafTasks(workflow)[0];
+        if (!activeTask) throw new Error('workflow has no active tasks');
+        const failedDecision = demoReview(
+          workflow,
+          activeTask,
+          failed.fixture,
+          failed.fixture.reviewId ?? 'RV-DEMO-TEAM-FAIL',
+          'team',
+          activeTask.id,
+          'deterministic regression fixture failed before rework',
+        );
+        workflow = await service.recordReview(failedDecision);
+        io.write(`review ${failedDecision.reviewId} failed; status ${workflow.status}`);
+        if (workflow.status === 'blocked') throw new Error('demo retry budget exhausted');
+
+        workflow = await executePendingTasks(service, new FakeAgentRunner(), root);
+        io.write(`rework executed; status ${workflow.status}`);
+
+        activeTask = leafTasks(workflow)[0];
+        if (!activeTask) throw new Error('workflow has no active tasks after rework');
+        const passed = await loadDemoReviewFixture('review-pass.json', {
+          reviewId: 'RV-DEMO-TEAM-PASS',
+          result: 'passed',
+          criteria: [{
+            id: 'deterministic-regression',
+            passed: true,
+            evidence: 'fixture review passes after rework',
+          }],
+        });
+        if (!passed.fromFile) {
+          io.write('review-pass.json not found; using deterministic inline fixture');
+        }
+
+        const teamDecision = demoReview(
+          workflow,
+          activeTask,
+          passed.fixture,
+          passed.fixture.reviewId ?? 'RV-DEMO-TEAM-PASS',
+          'team',
+          activeTask.id,
+          'deterministic regression fixture passed after rework',
+        );
+        workflow = await service.recordReview(teamDecision);
+        io.write(`review ${teamDecision.reviewId} passed; status ${workflow.status}`);
+
+        const departmentDecision = demoReview(
+          workflow,
+          activeTask,
+          passed.fixture,
+          'RV-DEMO-DEPARTMENT-PASS',
+          'department',
+          activeTask.department,
+          'deterministic regression department review passed',
+        );
+        workflow = await service.recordReview(departmentDecision);
+        io.write(`review ${departmentDecision.reviewId} passed; status ${workflow.status}`);
+
+        for (const department of workflow.plan.departments) {
+          workflow = await service.recordIntegration({
+            scope: 'department',
+            targetId: department.id,
+            inputs: workflow.tasks.filter((task) => task.department === department.id).map((task) => task.id),
+            conflicts: [],
+            evidence: [`${DETERMINISTIC_PREFIX}department:${department.id}`],
+            notes: `deterministic regression integration department:${department.id}`,
+          });
+          io.write(`integration department:${department.id} recorded; status ${workflow.status}`);
+        }
+
+        const departmentIds = workflow.plan.departments.map((department) => department.id);
+        workflow = await service.recordIntegration({
+          scope: 'project',
+          targetId: 'all',
+          inputs: departmentIds,
+          conflicts: [],
+          evidence: [`${DETERMINISTIC_PREFIX}project:all`],
+          notes: 'deterministic regression integration project:all',
+        });
+        io.write(`integration project:all recorded; status ${workflow.status}`);
+
+        const finalDecision = demoReview(
+          workflow,
+          activeTask,
+          passed.fixture,
+          'RV-DEMO-FINAL-PASS',
+          'final',
+          'project',
+          'deterministic regression final review passed',
+        );
+        workflow = await service.recordReview(finalDecision);
+        io.write(`review ${finalDecision.reviewId} passed; status ${workflow.status}`);
+
+        workflow = await service.requestAcceptance();
+        io.write(`workflow ${workflow.id} awaiting user acceptance`);
+        workflow = await service.acceptWorkflow('accepted', 'deterministic competition demo accepted');
+        io.write(`workflow ${workflow.id} ${workflow.status}`);
+        return 0;
       }
       case 'agentarts': {
         if (args[0] !== 'check') throw new Error('unknown agentarts command');

@@ -1,0 +1,82 @@
+{
+  "goal": "Build a competition-ready Campus Book Exchange page through explicit governance gates",
+  "plan": {
+    "title": "Campus Book Exchange Competition Demo",
+    "summary": "Design a reusable book-card system, then build the book list page through an explicit review, rework, integration, and acceptance path.",
+    "contracts": [
+      {
+        "id": "design-system",
+        "type": "design",
+        "version": "1.0.0",
+        "owner": "design-agent",
+        "content": {
+          "tone": "clean editorial campus marketplace",
+          "spacingUnit": 8,
+          "cardRadius": 18
+        }
+      }
+    ],
+    "departments": [
+      {
+        "id": "design",
+        "name": "Design Department",
+        "tasks": ["T-1"]
+      },
+      {
+        "id": "engineering",
+        "name": "Engineering Department",
+        "tasks": ["T-2"]
+      }
+    ],
+    "tasks": [
+      {
+        "id": "T-1",
+        "department": "design",
+        "team": "Design System Team",
+        "type": "design",
+        "ownerAgentId": "design-agent",
+        "goal": "Define the book-card design contract",
+        "prompt": "Create the visual tokens and book-card states required by the book list page.",
+        "inputs": [],
+        "readScope": ["docs/**"],
+        "writeScope": ["apps/campus-book-exchange/src/design/**"],
+        "dependencies": [],
+        "contracts": ["design-system"],
+        "deliverable": "A design contract for typography, spacing, colors, and book-card states",
+        "acceptance": ["design contract is complete"],
+        "evidenceRequired": ["deterministic-regression"],
+        "retryBudget": 2,
+        "status": "pending"
+      },
+      {
+        "id": "T-2",
+        "department": "engineering",
+        "team": "Frontend Team",
+        "type": "frontend",
+        "ownerAgentId": "frontend-agent",
+        "goal": "Build the Campus Book Exchange list page",
+        "prompt": "Use the approved design contract to build a responsive book list page with an empty state.",
+        "inputs": ["design-system"],
+        "readScope": ["apps/campus-book-exchange/src/design/**"],
+        "writeScope": ["apps/campus-book-exchange/src/pages/**"],
+        "dependencies": ["T-1"],
+        "contracts": ["design-system"],
+        "deliverable": "A responsive book list page with an empty state",
+        "acceptance": ["build passes", "responsive layout is defined", "empty state works"],
+        "evidenceRequired": ["deterministic-regression"],
+        "retryBudget": 2,
+        "status": "pending"
+      }
+    ],
+    "assumptions": [
+      "The competition demo uses deterministic regression fixtures and is not evidence of a live AgentArts run.",
+      "Real AgentArts runtime and trace evidence must be captured separately."
+    ],
+    "acceptance": [
+      "A failed review creates rework before the pass gate",
+      "Team, department, and final reviews are recorded",
+      "Department and project integrations are recorded",
+      "The user explicitly accepts the final workflow"
+    ]
+  }
+}
