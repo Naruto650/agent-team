@@ -2,7 +2,7 @@
 
 ## Status
 
-`local-built / platform-import-unverified`
+`local-native-import-built / platform-import-pending`
 
 ## Generated artifacts
 
@@ -37,9 +37,19 @@ pnpm vitest run tests/agentarts-v7-topology.test.ts tests/agentarts-v7-contract.
 - bounded retry loops and rework routes;
 - commander-only user-channel nodes.
 
+## Native AgentArts import artifact
+
+AgentArts export inspection showed that import requires `.jsonl` resources, not the platform-neutral `.json` topology files. A native Team workflow was generated from the exported workflow/provider/model resource format:
+
+- `docs/competition/evidence/agentarts-native-import/AgentTeam-V7-Team-Native.jsonl`
+- builder: `scripts/agentarts-v7/build-native-import.mjs`
+
+The native artifact contains native `Start`, `LLM`, `Branch` and `End` nodes, fixed gate tokens, plan review, artifact review and bounded rework routes. It uses model/provider references copied from the user's existing AgentArts export, without credentials.
+
 ## What is not verified
 
-- the five artifacts have not been imported into AgentArts;
+- the native Team artifact has not yet been imported into the AgentArts account;
+- the five platform-neutral topology artifacts have not been imported;
 - no V7 workflow version has been published;
 - no V7 demo has been invoked;
 - no AgentArts call chain or trace exists for these artifacts;

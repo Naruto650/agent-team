@@ -46,11 +46,42 @@ There are only three hierarchy levels. Review and Integration are shared departm
 
 Production-responsibility agents are the Commander, active business departments, active teams and integration operators. Each requires plan review and artifact review by the Review Department. Review Department outputs are verified by Code gates and the Commander's final evidence check. Integration Department never reviews its own merge output.
 
-## 3. AgentArts building blocks
+## 3. AgentArts platform planes
+
+Huawei Cloud describes AgentArts through three capability planes:
+
+| Plane | Role in this project | Must not be confused with |
+|---|---|---|
+| AgentStudio | Build the Commander, four business departments, twelve teams, Review and Integration agent assets; version the Master/Department/Team/Review/Integration workflows | It is not the production execution environment |
+| AgentRun | Run workflow instances and agent invocations in isolated runtime/sandbox environments with scaling, memory, gateway and network controls | It does not own business approval or replace the workflow engine |
+| AgentOps | Collect traces, logs, latency, token usage, inputs/outputs, online/offline evaluation, monitoring and alerts | It is not the orchestrator and cannot issue PASS |
+
+Official basis:
+
+- Versatile/AgentArts service declaration lists `AgentStudio`, `AgentRun` and `AgentOps`: <https://www.huaweicloud.com/declaration/versatile.html>
+- AgentArts overview describes development, runtime and observability/optimization as the three core components: <https://support.huaweicloud.com/bestpractice-agentarts/agentarts_06_0126.html>
+- Huawei Cloud strategy announcement names AgentStudio (development), AgentRun (runtime), AgentOps (operations): <https://tech.chinadaily.com.cn/a/202603/23/WS69c101a2a310942cc49a4874.html>
+
+### 3.1 Logical agents vs runtime instances
+
+The organization has these independent logical agent identities:
+
+- one Commander;
+- four business-department agents;
+- twelve team agents;
+- Review agents, shared as a capability but instantiated independently per review scope so a reviewer cannot review its own work;
+- Integration operators, shared as a capability but instantiated per department/project integration scope.
+
+They are created and versioned as AgentStudio assets. A workflow references them by stable `agentId`. AgentRun may execute many workflow/agent instances from the same asset; it should not require one permanently running process per team.
+
+AgentOps is the evidence and operations plane. It records the actual call chain and performance/quality metrics, but the deterministic PASS/RETRY/BLOCKED/INVALID decision still comes from the workflow Code gates and the governance service.
+
+## 4. AgentArts building blocks
 
 | Concern | AgentArts implementation |
 |---|---|
-| Commander, departments and teams | LLM/Agent nodes |
+| Commander, departments and teams | AgentStudio agent assets referenced by LLM/Agent workflow nodes |
+| Workflow versions | AgentStudio task workflows and reusable subworkflows |
 | Deterministic governance | Code nodes in Python |
 | PASS/FAIL routing | Branch nodes |
 | Bounded rework | Loop nodes plus workflow variables |
@@ -60,7 +91,7 @@ Production-responsibility agents are the Commander, active business departments,
 | Peer communication | Shared Peer Hub through MCP/HTTP |
 | Runtime evidence | AgentOps traces, node duration and final output |
 
-## 4. Workflow decomposition
+## 5. Workflow decomposition
 
 ### 4.1 Master workflow
 
@@ -157,7 +188,7 @@ If integration review fails:
 - source content or contract error -> specific source production agent, increment its task `attempt`;
 - every re-integration validates all input stamps and hashes again.
 
-## 5. User channel
+## 6. User channel
 
 Only the Commander node can expose or consume a user channel.
 
@@ -166,7 +197,7 @@ Only the Commander node can expose or consume a user channel.
 - If the platform lacks a native mid-run human interaction node, the Commander emits `waiting_for_user` and the outer control plane pauses/resumes the run.
 - Non-commander Code gate must reject `target=user`.
 
-## 6. Same-level collaboration
+## 7. Same-level collaboration
 
 Same-level agents use a shared Peer Hub rather than arbitrary free chat.
 
@@ -190,7 +221,7 @@ Rules:
 - Contract changes must be versioned and visible to both parent departments.
 - Unresolved threads escalate upward after a bounded number of rounds.
 
-## 7. Review stamps
+## 8. Review stamps
 
 Every artifact is wrapped with metadata:
 
@@ -229,7 +260,7 @@ Artifact review recomputes the plan hash and revalidates the plan stamp. Any pla
 
 `IntegrationStamp` binds the integration artifact hash, all input stamp ids, source hashes, plan hash and criteria hash. Code nodes reject stale, modified, missing or mismatched stamps.
 
-## 8. Rework
+## 9. Rework
 
 ```text
 Review FAIL
@@ -253,7 +284,7 @@ The Commander cannot convert blocked to PASS without a recorded decision.
 
 `waiting_for_user`, `escalated` and `failed_transport` are never mapped to `blocked`.
 
-## 9. Durable evidence
+## 10. Durable evidence
 
 MCP/HTTP storage:
 
@@ -271,10 +302,12 @@ MCP/HTTP storage:
 
 Mission Control reads these records and AgentArts trace metadata. It never issues PASS or edits artifacts.
 
-## 10. Current implementation boundary
+## 11. Current implementation boundary
 
 - `v20261124234841` is the preserved stable 12-node baseline.
 - `v20261125030544` is a flat parallel prototype and is not the target organization.
-- V7 has not yet been implemented in AgentArts.
+- Five V7 workflow artifacts are generated locally and topology-tested.
+- They have not yet been imported, submitted as a version or invoked as the complete V7 runtime.
+- The AgentArts console exposes the required node families; Code-node configuration was inspected, but end-to-end execution remains unverified.
 - Console test runs must not be described as production traces.
 - Production deployment and trace evidence remain future work.

@@ -18,6 +18,10 @@ async function json<T>(path: string): Promise<T> {
   return JSON.parse(await readFile(join(process.cwd(), path), 'utf8')) as T;
 }
 
+async function text(path: string): Promise<string> {
+  return readFile(join(process.cwd(), path), 'utf8');
+}
+
 async function build(): Promise<Record<'master' | 'department' | 'team' | 'review' | 'integration', Workflow>> {
   execFileSync(process.execPath, ['scripts/agentarts-v7/build-all-workflows.mjs'], {
     cwd: process.cwd(),
@@ -101,6 +105,21 @@ describe('AgentArts V7 runtime topology', () => {
         }
       }
     }
+  });
+
+  it('ships a native AgentArts JSONL Team workflow in the exported resource format', async () => {
+    const content = await text('docs/competition/evidence/agentarts-native-import/AgentTeam-V7-Team-Native.jsonl');
+    const lines = content.trim().split('\n').map((line) => JSON.parse(line) as Record<string, any>);
+    expect(lines.map((line) => line.resource_type)).toEqual(['workflow', 'provider', 'model']);
+    const workflow = lines[0]!;
+    expect(workflow.resource_name).toBe('AgentTeam-V7-Team-Native');
+    expect(workflow.dsl.name).toBe('AgentTeam-V7-Team-Native');
+    const types = new Set(workflow.dsl.nodes.map((node: any) => node.type));
+    for (const type of ['Start', 'LLM', 'Branch', 'End']) expect(types.has(type)).toBe(true);
+    const branchEdges = workflow.dsl.edges.filter((edge: any) => edge.branch);
+    expect(new Set(branchEdges.map((edge: any) => edge.branch))).toEqual(new Set(['default', 'if']));
+    expect(JSON.stringify(workflow.dsl)).toContain('__GATE_PASS__');
+    expect(JSON.stringify(workflow.dsl)).toContain('__GATE_RETRY__');
   });
 
   it('keeps review and integration as shared controls with two-stage integration review', async () => {
