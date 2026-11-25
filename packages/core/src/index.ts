@@ -6,3 +6,7 @@ export * from './server/index.js';
 export * from './simulation/index.js';
 export * from './store/index.js';
 export * from './workflow/index.js';
+
+export * from './governance/canonical-json.js';
+export * from './governance/stamps.js';
+export * from './governance/communication-policy.js';
