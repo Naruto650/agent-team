@@ -1,8 +1,7 @@
-import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TaskV2Schema, type TaskHandoff, type V2GovernancePlan } from '@agent-team/core';
+import { TaskV2Schema, type TaskHandoff } from '@agent-team/core';
 import {
   ArtifactSchema,
   CommanderAdjudicationSchema,
@@ -13,7 +12,6 @@ import {
   EscalationSchema,
   GateReceiptSchema,
   IntegrationRecordV2Schema,
-  OrganizationV2Schema,
   PeerMessageSchema,
   PeerParticipantSchema,
   ReviewDecisionV2Schema,
@@ -28,7 +26,7 @@ import { createMcpExpressApp } from '@modelcontextprotocol/sdk/server/express.js
 import type { Express, NextFunction, Request, Response } from 'express';
 import { z } from 'zod';
 import { StateMcpService, type EvidenceInput } from './service.js';
-import { V2StateMcpService } from './v2-service.js';
+import { createV2StateMcpServiceFromEnv, type V2StateMcpService } from './v2-service.js';
 
 const DEFAULT_HOST = '0.0.0.0';
 const DEFAULT_PORT = 8000;
@@ -335,7 +333,7 @@ export async function startStateMcpServer(
   const port = options.port ?? DEFAULT_PORT;
   const mcpPath = normalizePath(options.path ?? DEFAULT_PATH);
   const service = new StateMcpService(projectRoot);
-  const v2Service = options.v2Service ?? (await createV2ServiceFromEnv(projectRoot, process.env));
+  const v2Service = options.v2Service ?? (await createV2StateMcpServiceFromEnv(projectRoot, process.env));
   const app = createStateMcpApp(service, {
     host,
     path: mcpPath,
@@ -370,39 +368,6 @@ export async function startStateMcpServer(
         });
       }),
   };
-}
-
-async function createV2ServiceFromEnv(
-  projectRoot: string,
-  env: NodeJS.ProcessEnv,
-): Promise<V2StateMcpService | undefined> {
-  const organizationPath = env.AGENT_TEAM_V2_ORGANIZATION_PATH;
-  const governancePlanPath = env.AGENT_TEAM_V2_GOVERNANCE_PLAN_PATH;
-  const callerAgentId = env.AGENT_TEAM_AGENT_ID;
-  const authoritySecret = env.AGENT_TEAM_AUTHORITY_SECRET;
-  const issuerKeyId = env.AGENT_TEAM_AUTHORITY_KEY_ID;
-  if (!organizationPath && !governancePlanPath && !callerAgentId && !authoritySecret && !issuerKeyId) {
-    return undefined;
-  }
-  if (!organizationPath || !governancePlanPath || !callerAgentId || !authoritySecret || !issuerKeyId) {
-    throw new Error(
-      'V2 MCP requires AGENT_TEAM_V2_ORGANIZATION_PATH, AGENT_TEAM_V2_GOVERNANCE_PLAN_PATH, AGENT_TEAM_AGENT_ID, AGENT_TEAM_AUTHORITY_SECRET and AGENT_TEAM_AUTHORITY_KEY_ID',
-    );
-  }
-  const organization = OrganizationV2Schema.parse(
-    JSON.parse(await readFile(resolve(organizationPath), 'utf8')) as unknown,
-  );
-  const governancePlan = JSON.parse(
-    await readFile(resolve(governancePlanPath), 'utf8'),
-  ) as V2GovernancePlan;
-  return new V2StateMcpService({
-    root: projectRoot,
-    callerAgentId,
-    organization,
-    governancePlan,
-    authoritySecret,
-    issuerKeyId,
-  });
 }
 
 export function readProjectRoot(env: NodeJS.ProcessEnv = process.env): string {

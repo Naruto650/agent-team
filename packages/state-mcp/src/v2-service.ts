@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import {
   PeerHub,
   ReviewAuthority,
@@ -392,4 +394,37 @@ export class V2StateMcpService {
       sourceEvidence,
     };
   }
+}
+
+export async function createV2StateMcpServiceFromEnv(
+  projectRoot: string,
+  env: NodeJS.ProcessEnv,
+): Promise<V2StateMcpService | undefined> {
+  const organizationPath = env.AGENT_TEAM_V2_ORGANIZATION_PATH;
+  const governancePlanPath = env.AGENT_TEAM_V2_GOVERNANCE_PLAN_PATH;
+  const callerAgentId = env.AGENT_TEAM_AGENT_ID;
+  const authoritySecret = env.AGENT_TEAM_AUTHORITY_SECRET;
+  const issuerKeyId = env.AGENT_TEAM_AUTHORITY_KEY_ID;
+  if (!organizationPath && !governancePlanPath && !callerAgentId && !authoritySecret && !issuerKeyId) {
+    return undefined;
+  }
+  if (!organizationPath || !governancePlanPath || !callerAgentId || !authoritySecret || !issuerKeyId) {
+    throw new Error(
+      'V2 service requires AGENT_TEAM_V2_ORGANIZATION_PATH, AGENT_TEAM_V2_GOVERNANCE_PLAN_PATH, AGENT_TEAM_AGENT_ID, AGENT_TEAM_AUTHORITY_SECRET and AGENT_TEAM_AUTHORITY_KEY_ID',
+    );
+  }
+  const organization = OrganizationV2Schema.parse(
+    JSON.parse(await readFile(resolve(organizationPath), 'utf8')) as unknown,
+  );
+  const governancePlan = JSON.parse(
+    await readFile(resolve(governancePlanPath), 'utf8'),
+  ) as V2GovernancePlan;
+  return new V2StateMcpService({
+    root: projectRoot,
+    callerAgentId,
+    organization,
+    governancePlan,
+    authoritySecret,
+    issuerKeyId,
+  });
 }

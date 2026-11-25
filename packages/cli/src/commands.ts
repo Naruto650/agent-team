@@ -18,6 +18,7 @@ import {
 } from '@agent-team/core';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
+import { runV2CliCommand } from './v2-commands.js';
 
 function openDashboardWindow(url: string): boolean {
   const candidates = [
@@ -218,6 +219,8 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
   const service = new WorkflowService(store);
 
   try {
+    const v2ExitCode = await runV2CliCommand(command, args, root, io);
+    if (v2ExitCode !== undefined) return v2ExitCode;
     switch (command) {
       case 'init': {
         await store.init();

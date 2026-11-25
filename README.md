@@ -96,6 +96,24 @@ pnpm agent-team verify --root <project-root>
 pnpm agent-team dashboard --root <project-root>
 ```
 
+V2 governance commands use a server-configured agent identity; they do not accept a caller-supplied `agentId`:
+
+```powershell
+$env:AGENT_TEAM_AGENT_ID = 'development.frontend'
+$env:AGENT_TEAM_V2_ORGANIZATION_PATH = '<organization.json>'
+$env:AGENT_TEAM_V2_GOVERNANCE_PLAN_PATH = '<governance-plan.json>'
+$env:AGENT_TEAM_AUTHORITY_KEY_ID = '<issuer-key-id>'
+$env:AGENT_TEAM_AUTHORITY_SECRET = '<at-least-32-byte-secret>'
+pnpm agent-team plan-v2 submit --root <project-root> --file <plan.json>
+pnpm agent-team record-v2 submit --root <project-root> --file <record.json>
+pnpm agent-team artifact-v2 submit --root <project-root> --file <artifact.json>
+pnpm agent-team stamp verify --root <project-root> --id <stampId>
+pnpm agent-team peer publish --root <project-root> --file <peer-message.json>
+pnpm agent-team peer read --root <project-root> --id <communicationId>
+```
+
+`decision request`, `decision record` and `adjudicate blocked` are commander-only commands and enforce the same environment-bound identity.
+
 AgentArts configuration:
 
 ```powershell
