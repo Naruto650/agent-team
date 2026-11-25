@@ -1,0 +1,77 @@
+{
+  "id": "node_1795622629221",
+  "name": "AgentTeam-V7-Beautification-Department-Native",
+  "type": "Workflow",
+  "inputs": [
+    {
+      "name": "query",
+      "access_scope": "public",
+      "type": "string",
+      "description": "用户输入",
+      "required": true,
+      "source": "system",
+      "reflection": false,
+      "value": {
+        "type": "literal",
+        "content": "",
+        "hint": ""
+      }
+    },
+    {
+      "name": "task_packet_json",
+      "access_scope": "public",
+      "type": "string",
+      "description": "治理层任务包JSON字符串",
+      "required": true,
+      "source": "user",
+      "reflection": false,
+      "value": {
+        "default": "",
+        "type": "literal",
+        "content": "",
+        "hint": ""
+      }
+    },
+    {
+      "name": "session_id",
+      "access_scope": "public",
+      "type": "string",
+      "description": "工作流会话ID",
+      "required": true,
+      "source": "user",
+      "reflection": false,
+      "value": {
+        "default": "",
+        "type": "literal",
+        "content": "",
+        "hint": ""
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "response_content",
+      "type": "string",
+      "description": "最终输出",
+      "required": true,
+      "source": "system",
+      "reflection": false,
+      "value": {
+        "type": "generated"
+      }
+    }
+  ],
+  "configs": {
+    "original_info": {
+      "name": "AgentTeam-V7-Beautification-Department-Native",
+      "name_en": "AgentTeam-V7-Beautification-Department-Native",
+      "description": "Beautification Department V7 workflow: 视觉、品牌、原型、组件库、响应式与视觉验收; three team Agents execute in parallel, followed by department integration and review/rework gates."
+    },
+    "version_name": "v20261125235812",
+    "plugins": [],
+    "name": "AgentTeam-V7-Beautification-Department-Native",
+    "id": "a07821f6-4de8-4bae-ba51-2a55b348412e",
+    "version_id": "1795622342950",
+    "type": "task"
+  }
+}

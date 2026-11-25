@@ -49,13 +49,15 @@ pnpm vitest run tests/agentarts-v7-topology.test.ts tests/agentarts-v7-contract.
 
 The platform-neutral artifacts validate topology only.
 
-Current native state, as of 2026-11-25:
+Current native state, as of 2026-11-26:
 
 - `AgentTeam-V7-Vertical-Native` has been imported and invoked in AgentArts. The real run succeeded in 19.96 minutes; it is an engine proof, not the final four-department/twelve-team organization.
 - `AgentTeam-V7-Four-Departments-Native` has been imported with Beautification, Development, Quality and Maintenance executing in parallel before `All_Departments_Integration`.
 - Four department workflow resources have been imported; together they contain twelve team nodes (three per department).
-- The top-level four-department workflow has not yet been wired to invoke those department workflows as subworkflows, and the team nodes are not yet dedicated AgentStudio Agent assets.
-- Per-department and per-team dual review remain required before a full V7 claim.
+- Beautification and Development each have a submitted workflow version; Quality and Maintenance versions remain pending.
+- The exported AgentArts `Workflow` node schema is captured in `evidence/agentarts-native-import/child-workflow-node-schema.json`, and `scripts/agentarts-v7/build-master-subworkflows.mjs` can generate four native child-workflow calls with Commander-plan data flow.
+- The generated master resource has not yet been imported because two department versions are pending.
+- The team nodes are not yet dedicated AgentStudio Agent assets, and per-team dual review remains required before a full V7 claim.
 - Runtime evidence is recorded in [2026-11-25-agentarts-v7-runtime.md](evidence/2026-11-25-agentarts-v7-runtime.md).
 
 ## 3. Preconditions

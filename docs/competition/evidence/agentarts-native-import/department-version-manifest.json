@@ -1,0 +1,39 @@
+{
+  "capturedAt": "2026-11-26T00:52:00+08:00",
+  "sourceManifest": "department-natives-manifest.json",
+  "note": "versionName and versionId must come from AgentArts workflow version history. The master builder intentionally rejects entries without both fields.",
+  "departments": [
+    {
+      "id": "beautification",
+      "resourceId": "a07821f6-4de8-4bae-ba51-2a55b348412e",
+      "name": "AgentTeam-V7-Beautification-Department-Native",
+      "description": "Beautification Department V7 workflow: visual design, prototypes, component library, responsive behavior and visual acceptance.",
+      "status": "version-submitted",
+      "versionName": "v20261125235812",
+      "versionId": "1795622342950"
+    },
+    {
+      "id": "development",
+      "resourceId": "130c4b99-80ad-4aec-a1e1-9772d82e6d93",
+      "name": "AgentTeam-V7-Development-Department-Native",
+      "description": "Development Department V7 workflow: frontend, backend, API contracts, data flow and integration alignment.",
+      "status": "version-submitted",
+      "versionName": "v20261126002019",
+      "versionId": "1795623684825"
+    },
+    {
+      "id": "quality",
+      "resourceId": "43e934f6-16e0-4801-92db-b4927f40d0e8",
+      "name": "AgentTeam-V7-Quality-Department-Native",
+      "description": "Quality Department V7 workflow: test design, automation, regression, acceptance matrix and quality gates.",
+      "status": "version-pending"
+    },
+    {
+      "id": "maintenance",
+      "resourceId": "04e42114-d61d-4a85-ae22-d809b82a6bdb",
+      "name": "AgentTeam-V7-Maintenance-Department-Native",
+      "description": "Maintenance Department V7 workflow: build, deployment, database operations, backup recovery, observability and stability.",
+      "status": "version-pending"
+    }
+  ]
+}
