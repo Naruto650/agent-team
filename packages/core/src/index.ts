@@ -10,3 +10,4 @@ export * from './workflow/index.js';
 export * from './governance/canonical-json.js';
 export * from './governance/stamps.js';
 export * from './governance/communication-policy.js';
+export * from './workflow/v2/index.js';

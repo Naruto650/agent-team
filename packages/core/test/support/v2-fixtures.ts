@@ -1,0 +1,466 @@
+import type {
+  Artifact,
+  ArtifactStamp,
+  ConstructionPlan,
+  ConstructionRecord,
+  IntegrationRecordV2,
+  IntegrationStamp,
+  OrganizationV2,
+  PlanStamp,
+  ReviewDecisionV2,
+  Stamp,
+} from '@agent-team/shared';
+import { sha256Hex } from '../../src/governance/canonical-json.js';
+
+const businessDepartmentIds = ['beautification', 'development', 'quality', 'maintenance'] as const;
+const teamIdsByDepartment = {
+  beautification: ['beautification.ui', 'beautification.ux', 'beautification.visual'],
+  development: ['development.frontend', 'development.backend', 'development.database'],
+  quality: ['quality.test', 'quality.optimization', 'quality.security'],
+  maintenance: ['maintenance.deployment', 'maintenance.operations', 'maintenance.iteration'],
+} as const;
+
+export function makeOrganization(): OrganizationV2 {
+  return {
+    commanderAgentId: 'commander',
+    departments: [
+      ...businessDepartmentIds.map((departmentId) => ({
+        departmentId,
+        name: `${departmentId} department`,
+        leadAgentId: departmentId,
+        active: true,
+        teams: teamIdsByDepartment[departmentId].map((teamId) => ({
+          teamId,
+          name: `${teamId} team`,
+          leadAgentId: teamId,
+          active: true,
+        })),
+      })),
+      { departmentId: 'review', name: 'review department', leadAgentId: 'review', active: true, teams: [] },
+      { departmentId: 'integration', name: 'integration department', leadAgentId: 'integration', active: true, teams: [] },
+    ],
+    agents: [
+      { agentId: 'commander', level: 'commander', departmentId: null, teamId: null, isProduction: true },
+      ...businessDepartmentIds.flatMap((departmentId) => [
+        {
+          agentId: departmentId,
+          level: 'department' as const,
+          departmentId,
+          teamId: null,
+          isProduction: true,
+        },
+        ...teamIdsByDepartment[departmentId].map((teamId) => ({
+          agentId: teamId,
+          level: 'team' as const,
+          departmentId,
+          teamId,
+          isProduction: true,
+        })),
+      ]),
+      { agentId: 'review', level: 'department', departmentId: 'review', teamId: null, isProduction: false },
+      { agentId: 'integration', level: 'department', departmentId: 'integration', teamId: null, isProduction: false },
+    ],
+  };
+}
+
+export function activeProductionAgentIds(org: OrganizationV2): string[] {
+  const activeDepartmentIds = new Set(
+    org.departments
+      .filter((department) => department.active)
+      .map((department) => department.departmentId),
+  );
+  const activeTeamIds = new Set(
+    org.departments.flatMap((department) =>
+      department.teams.filter((team) => team.active).map((team) => team.teamId),
+    ),
+  );
+
+  return org.agents
+    .filter((agent) => agent.isProduction)
+    .filter((agent) => {
+      if (agent.level === 'commander') return true;
+      if (!agent.departmentId || !activeDepartmentIds.has(agent.departmentId)) return false;
+      if (agent.level === 'team') return Boolean(agent.teamId && activeTeamIds.has(agent.teamId));
+      return true;
+    })
+    .map((agent) => agent.agentId);
+}
+
+export function makeGovernancePlan(organization = makeOrganization()) {
+  const activeAgentIds = activeProductionAgentIds(organization);
+  const activeBusinessDepartments = organization.departments.filter(
+    (department) => department.active && department.departmentId !== 'review' && department.departmentId !== 'integration',
+  );
+
+  return {
+    organization,
+    tasks: activeAgentIds.map((agentId) => {
+      const agent = organization.agents.find((candidate) => candidate.agentId === agentId);
+      return {
+        taskId: `T-${agentId}`,
+        ownerAgentId: agentId,
+        departmentId: agent?.departmentId ?? null,
+        teamId: agent?.teamId ?? null,
+        active: true,
+      };
+    }),
+    reviewArrangements: activeAgentIds.map((agentId) => {
+      const agent = organization.agents.find((candidate) => candidate.agentId === agentId);
+      if (agent?.level === 'commander') {
+        return {
+          productionAgentId: agentId,
+          planReviewerAgentId: 'review.commander.plan',
+          artifactReviewerAgentId: 'review.commander.delivery',
+        };
+      }
+      if (agent?.level === 'department') {
+        return {
+          productionAgentId: agentId,
+          planReviewerAgentId: `review.department.${agentId}.plan`,
+          artifactReviewerAgentId: `review.department.${agentId}.artifact`,
+        };
+      }
+      return {
+        productionAgentId: agentId,
+        planReviewerAgentId: `review.team.${agentId}.plan`,
+        artifactReviewerAgentId: `review.team.${agentId}.artifact`,
+      };
+    }),
+    integrations: [
+      ...activeBusinessDepartments.map((department) => ({
+        scope: 'department' as const,
+        targetId: department.departmentId,
+        integratorAgentId: `integration.department.${department.departmentId}`,
+        planReviewerAgentId: `review.integration.${department.departmentId}.plan`,
+        artifactReviewerAgentId: `review.integration.${department.departmentId}.artifact`,
+      })),
+      {
+        scope: 'project' as const,
+        targetId: 'project',
+        integratorAgentId: 'integration.project',
+        planReviewerAgentId: 'review.integration.project.plan',
+        artifactReviewerAgentId: 'review.integration.project.artifact',
+      },
+    ],
+    finalReviewerAgentId: organization.commanderAgentId,
+  };
+}
+
+export interface GateSnapshotFixture {
+  organization: OrganizationV2;
+  tasks: Array<{ taskId: string; agentId: string; attempt: number; state: string }>;
+  plans: ConstructionPlan[];
+  records: ConstructionRecord[];
+  artifacts: Artifact[];
+  stamps: Stamp[];
+  reviews: ReviewDecisionV2[];
+  integrations: IntegrationRecordV2[];
+  skippedDepartments: string[];
+  finalReview: ReviewDecisionV2;
+  userAcceptance: { accepted: boolean; evidence: string };
+}
+
+function issuedAt(): string {
+  return '2026-11-25T10:00:00.000Z';
+}
+
+export function makeCompleteGateSnapshot(): GateSnapshotFixture {
+  const organization = makeOrganization();
+  const governancePlan = makeGovernancePlan(organization);
+  const activeAgentIds = activeProductionAgentIds(organization);
+  const plans: ConstructionPlan[] = [];
+  const records: ConstructionRecord[] = [];
+  const artifacts: Artifact[] = [];
+  const stamps: Stamp[] = [];
+  const reviews: ReviewDecisionV2[] = [];
+  const tasks: GateSnapshotFixture['tasks'] = [];
+  const artifactByAgent = new Map<string, Artifact>();
+  const artifactStampByAgent = new Map<string, ArtifactStamp>();
+
+  for (const agentId of activeAgentIds) {
+    const agent = organization.agents.find((candidate) => candidate.agentId === agentId);
+    if (!agent) throw new Error(`missing fixture agent ${agentId}`);
+    const arrangement = governancePlan.reviewArrangements.find(
+      (candidate) => candidate.productionAgentId === agentId,
+    );
+    if (!arrangement) throw new Error(`missing fixture arrangement ${agentId}`);
+
+    const taskId = `T-${agentId}`;
+    const criteriaHash = sha256Hex({ agentId, criterion: 'deliverable' });
+    const plan: ConstructionPlan = {
+      planId: `PLAN-${agentId}-A1`,
+      taskId,
+      workflowId: 'WF-V2-001',
+      level: agent.level,
+      department: agent.departmentId,
+      team: agent.teamId,
+      agentId,
+      attempt: 1,
+      goal: `Deliver ${agentId} responsibility`,
+      inputs: ['PROJECT-BRIEF-v1'],
+      readScope: [`scope/${agentId}`],
+      writeScope: [`scope/${agentId}`],
+      dependencies: [],
+      contracts: ['PROJECT-BRIEF-v1'],
+      steps: [{ stepId: 'S1', description: 'Complete responsibility', expectedFiles: [`${agentId}.txt`] }],
+      expectedFiles: [`${agentId}.txt`],
+      acceptanceMap: { deliverable: ['test evidence'] },
+      evidencePlan: ['test evidence'],
+      risks: [],
+      criteriaHash,
+      retryBudget: 2,
+    };
+    const planHash = sha256Hex(plan);
+    const planStamp: PlanStamp = {
+      stampId: `PS-${agentId}-A1`,
+      stampType: 'PlanStamp',
+      targetType: 'plan',
+      targetId: plan.planId,
+      targetHash: planHash,
+      planHash,
+      recordHash: null,
+      criteriaHash,
+      reviewId: `R-PLAN-${agentId}-A1`,
+      reviewerAgentId: arrangement.planReviewerAgentId,
+      producerAgentIds: [agentId],
+      attempt: 1,
+      criteriaPassed: true,
+      status: 'issued',
+      issuedAt: issuedAt(),
+      revokedAt: null,
+      invalidatedReason: null,
+    };
+    const planReview: ReviewDecisionV2 = {
+      reviewId: planStamp.reviewId,
+      workflowId: plan.workflowId,
+      taskId,
+      stage: 'plan',
+      targetType: 'plan',
+      targetId: plan.planId,
+      reviewerAgentId: arrangement.planReviewerAgentId,
+      producerAgentIds: [agentId],
+      result: 'PASS',
+      criteria: [{ criterionId: 'plan-scope', passed: true, evidence: 'plan reviewed' }],
+      reason: 'Plan is within scope',
+      attempt: 1,
+      createdAt: issuedAt(),
+    };
+    const record: ConstructionRecord = {
+      recordId: `REC-${agentId}-A1`,
+      planId: plan.planId,
+      taskId,
+      agentId,
+      attempt: 1,
+      status: 'completed',
+      summary: `Completed ${agentId} responsibility`,
+      changedFiles: [`${agentId}.txt`],
+      commands: ['pnpm vitest run'],
+      evidence: ['test evidence'],
+      acceptanceResults: [{ criterionId: 'deliverable', passed: true, evidence: 'test evidence' }],
+      deviations: [],
+      decisions: [],
+      risks: [],
+    };
+    const content = { agentId, output: `${agentId} complete` };
+    const artifact: Artifact = {
+      artifactId: `ART-${agentId}-A1`,
+      taskId,
+      producerAgentId: agentId,
+      level: agent.level,
+      department: agent.departmentId,
+      team: agent.teamId,
+      attempt: 1,
+      contentHash: sha256Hex(content),
+      planHash,
+      recordHash: sha256Hex(record),
+      criteriaHash,
+      planStampId: planStamp.stampId,
+      planRef: `plans/${agentId}-A1.md`,
+      recordRef: `records/${agentId}-A1.md`,
+      content,
+    };
+    const artifactStamp: ArtifactStamp = {
+      stampId: `AS-${agentId}-A1`,
+      stampType: 'ArtifactStamp',
+      targetType: 'artifact',
+      targetId: artifact.artifactId,
+      targetHash: artifact.contentHash,
+      planHash: artifact.planHash,
+      recordHash: artifact.recordHash,
+      criteriaHash: artifact.criteriaHash,
+      planStampId: planStamp.stampId,
+      reviewId: `R-ARTIFACT-${agentId}-A1`,
+      reviewerAgentId: arrangement.artifactReviewerAgentId,
+      producerAgentIds: [agentId],
+      attempt: 1,
+      criteriaPassed: true,
+      status: 'issued',
+      issuedAt: issuedAt(),
+      revokedAt: null,
+      invalidatedReason: null,
+    };
+    const artifactReview: ReviewDecisionV2 = {
+      reviewId: artifactStamp.reviewId,
+      workflowId: plan.workflowId,
+      taskId,
+      stage: 'artifact',
+      targetType: 'artifact',
+      targetId: artifact.artifactId,
+      reviewerAgentId: arrangement.artifactReviewerAgentId,
+      producerAgentIds: [agentId],
+      result: 'PASS',
+      criteria: [{ criterionId: 'artifact-evidence', passed: true, evidence: 'test evidence' }],
+      reason: 'Artifact and evidence satisfy acceptance',
+      attempt: 1,
+      createdAt: issuedAt(),
+    };
+
+    plans.push(plan);
+    records.push(record);
+    artifacts.push(artifact);
+    stamps.push(planStamp, artifactStamp);
+    reviews.push(planReview, artifactReview);
+    tasks.push({ taskId, agentId, attempt: 1, state: 'completed' });
+    artifactByAgent.set(agentId, artifact);
+    artifactStampByAgent.set(agentId, artifactStamp);
+  }
+
+  const integrations: IntegrationRecordV2[] = [];
+  const departmentIntegrationStamps: IntegrationStamp[] = [];
+
+  function addIntegration(
+    scope: 'department' | 'project',
+    targetId: string,
+    sourceStamps: Stamp[],
+    arrangement: {
+      integratorAgentId: string;
+      artifactReviewerAgentId: string;
+    },
+  ): IntegrationStamp {
+    const integrationId = `INT-${scope}-${targetId}`;
+    const outputArtifactId = `${integrationId}-ART`;
+    const integrationAttempt = 1;
+    const inputStamps = sourceStamps.map((stamp) => stamp.stampId);
+    const sourceHashes = sourceStamps.map((stamp) => stamp.targetHash);
+    const planHash = sha256Hex({ integrationId, plan: 1 });
+    const integrationHash = sha256Hex({ integrationId, output: 1 });
+    const criteriaHash = sha256Hex({ integrationId, criteria: ['complete', 'consistent'] });
+    const stamp: IntegrationStamp = {
+      stampId: `IS-${integrationId}`,
+      stampType: 'IntegrationStamp',
+      targetType: scope === 'department' ? 'department_integration' : 'project_integration',
+      targetId: outputArtifactId,
+      targetHash: integrationHash,
+      planHash,
+      recordHash: null,
+      criteriaHash,
+      inputStampIds: inputStamps,
+      sourceHashes,
+      reviewId: `R-${integrationId}`,
+      reviewerAgentId: arrangement.artifactReviewerAgentId,
+      producerAgentIds: [arrangement.integratorAgentId],
+      attempt: integrationAttempt,
+      criteriaPassed: true,
+      status: 'issued',
+      issuedAt: issuedAt(),
+      revokedAt: null,
+      invalidatedReason: null,
+    };
+    const integration: IntegrationRecordV2 = {
+      integrationId,
+      workflowId: 'WF-V2-001',
+      scope,
+      targetId,
+      integrationAttempt,
+      integratorAgentId: arrangement.integratorAgentId,
+      inputStamps,
+      outputArtifactId,
+      reviewStampId: stamp.stampId,
+      status: 'completed',
+      summary: `Integrated ${targetId}`,
+      evidence: ['integration test evidence'],
+      planHash,
+      integrationHash,
+      criteriaHash,
+      sourceHashes,
+      createdAt: issuedAt(),
+    };
+    const review: ReviewDecisionV2 = {
+      reviewId: stamp.reviewId,
+      workflowId: integration.workflowId,
+      taskId: integrationId,
+      stage: 'integration',
+      targetType: scope === 'department' ? 'department_integration' : 'project_integration',
+      targetId: outputArtifactId,
+      reviewerAgentId: arrangement.artifactReviewerAgentId,
+      producerAgentIds: [arrangement.integratorAgentId],
+      result: 'PASS',
+      criteria: [{ criterionId: 'integration-complete', passed: true, evidence: 'integration evidence' }],
+      reason: 'Integration is complete and consistent',
+      attempt: integrationAttempt,
+      createdAt: issuedAt(),
+    };
+
+    integrations.push(integration);
+    stamps.push(stamp);
+    reviews.push(review);
+    return stamp;
+  }
+
+  for (const department of organization.departments.filter(
+    (candidate) =>
+      candidate.active &&
+      candidate.departmentId !== 'review' &&
+      candidate.departmentId !== 'integration',
+  )) {
+    const arrangement = governancePlan.integrations.find(
+      (candidate) => candidate.scope === 'department' && candidate.targetId === department.departmentId,
+    );
+    if (!arrangement) throw new Error(`missing fixture department integration ${department.departmentId}`);
+    const teamStamps = department.teams
+      .filter((team) => team.active)
+      .map((team) => artifactStampByAgent.get(team.leadAgentId))
+      .filter((stamp): stamp is ArtifactStamp => Boolean(stamp));
+    departmentIntegrationStamps.push(
+      addIntegration('department', department.departmentId, teamStamps, arrangement),
+    );
+  }
+
+  const projectArrangement = governancePlan.integrations.find(
+    (candidate) => candidate.scope === 'project' && candidate.targetId === 'project',
+  );
+  if (!projectArrangement) throw new Error('missing fixture project integration');
+  const projectStamp = addIntegration('project', 'project', departmentIntegrationStamps, projectArrangement);
+  const projectIntegration = integrations.find((candidate) => candidate.scope === 'project');
+  if (!projectIntegration) throw new Error('missing project integration record');
+
+  const finalReview: ReviewDecisionV2 = {
+    reviewId: 'R-FINAL-PROJECT',
+    workflowId: 'WF-V2-001',
+    taskId: projectIntegration.integrationId,
+    stage: 'integration',
+    targetType: 'project_integration',
+    targetId: projectStamp.targetId,
+    reviewerAgentId: organization.commanderAgentId,
+    producerAgentIds: [projectArrangement.integratorAgentId],
+    result: 'PASS',
+    criteria: [{ criterionId: 'final-evidence', passed: true, evidence: 'all stamps verified' }],
+    reason: 'Commander verified all stamps and delivery evidence',
+    attempt: projectIntegration.integrationAttempt,
+    createdAt: issuedAt(),
+  };
+
+  return {
+    organization,
+    tasks,
+    plans,
+    records,
+    artifacts,
+    stamps,
+    reviews,
+    integrations,
+    skippedDepartments: [],
+    finalReview,
+    userAcceptance: { accepted: true, evidence: 'user accepted delivery' },
+  };
+}
