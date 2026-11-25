@@ -114,12 +114,87 @@ describe('AgentArts V7 runtime topology', () => {
     const workflow = lines[0]!;
     expect(workflow.resource_name).toBe('AgentTeam-V7-Team-Native');
     expect(workflow.dsl.name).toBe('AgentTeam-V7-Team-Native');
+    expect(workflow.metadata.id).toBe(workflow.resource_id);
+    expect(workflow.metadata.code).toBe('AgentTeam-V7-Team-Native');
+    expect(workflow.metadata.trace_id).toBe(workflow.resource_id);
+    expect(workflow.metadata.dsl_path).toContain(workflow.resource_id);
+    expect(workflow.metadata.ir_path).toContain(workflow.resource_id);
     const types = new Set(workflow.dsl.nodes.map((node: any) => node.type));
     for (const type of ['Start', 'LLM', 'Branch', 'End']) expect(types.has(type)).toBe(true);
     const branchEdges = workflow.dsl.edges.filter((edge: any) => edge.branch);
     expect(new Set(branchEdges.map((edge: any) => edge.branch))).toEqual(new Set(['default', 'if']));
+    expect(workflow.dsl.nodes.filter((node: any) => node.type === 'Branch').every((node: any) => !('layoutX' in node))).toBe(true);
+    const end = workflow.dsl.nodes.find((node: any) => node.type === 'End');
+    expect(end.inputs.map((input: any) => input.name)).toContain('final_output');
     expect(JSON.stringify(workflow.dsl)).toContain('__GATE_PASS__');
     expect(JSON.stringify(workflow.dsl)).toContain('__GATE_RETRY__');
+  });
+
+  it('ships the platform-imported V7 vertical slice with four business teams and three review gates', async () => {
+    const content = await text('docs/competition/evidence/agentarts-native-import/AgentTeam-V7-Vertical-Native.jsonl');
+    const workflow = JSON.parse(content.trim().split('\n')[0]!) as Record<string, any>;
+    expect(workflow.resource_name).toBe('AgentTeam-V7-Vertical-Native');
+    expect(workflow.metadata.id).toBe(workflow.resource_id);
+    expect(workflow.dsl.nodes).toHaveLength(18);
+    expect(workflow.dsl.edges).toHaveLength(22);
+    const names = new Set(workflow.dsl.nodes.map((node: any) => node.name));
+    for (const name of [
+      'Beautification_Team',
+      'Development_Team',
+      'Maintenance_Team',
+      'Quality_Team',
+      'Department_Integration',
+      'Project_Integration',
+      'Plan_Gate',
+      'Department_Gate',
+      'Commander_Gate',
+    ]) {
+      expect(names.has(name)).toBe(true);
+    }
+    expect(workflow.dsl.nodes.filter((node: any) => node.type === 'Branch')).toHaveLength(3);
+    expect(JSON.stringify(workflow.dsl)).toContain('DECISION:PASS');
+  });
+
+  it('ships a four-department native topology with all business departments before integration', async () => {
+    const content = await text('docs/competition/evidence/agentarts-native-import/AgentTeam-V7-Four-Departments-Native.jsonl');
+    const workflow = JSON.parse(content.trim().split('\n')[0]!) as Record<string, any>;
+    expect(workflow.resource_name).toBe('AgentTeam-V7-Four-Departments-Native');
+    expect(workflow.metadata.id).toBe(workflow.resource_id);
+    const names = workflow.dsl.nodes.map((node: any) => node.name);
+    for (const name of ['Beautification_Department', 'Development_Department', 'Quality_Department', 'Maintenance_Department']) {
+      expect(names).toContain(name);
+    }
+    const departmentIds = ['node_role_design', 'node_role_frontend', 'node_role_test', 'node_role_backend'];
+    for (const id of departmentIds) {
+      expect(workflow.dsl.edges).toContainEqual({ source: id, target: 'node_department_integration', exception_branch: false });
+    }
+    expect(workflow.dsl.edges).not.toContainEqual({ source: 'node_department_integration', target: 'node_role_test', exception_branch: false });
+    expect(workflow.dsl.edges).toContainEqual({ source: 'node_department_integration', target: 'node_review_1', exception_branch: false });
+    const integration = workflow.dsl.nodes.find((node: any) => node.id === 'node_department_integration');
+    expect(integration.inputs.map((input: any) => input.name)).toContain('test_result');
+  });
+
+  it('ships four native department workflows containing twelve team Agents', async () => {
+    const manifest = await json<{ workflows: Array<{ name: string; resourceId: string; file: string; teams: string[] }> }>(
+      'docs/competition/evidence/agentarts-native-import/department-natives-manifest.json',
+    );
+    expect(manifest.workflows).toHaveLength(4);
+    const teamNames = manifest.workflows.flatMap((workflow) => workflow.teams);
+    expect(teamNames).toHaveLength(12);
+    expect(new Set(teamNames).size).toBe(12);
+    for (const item of manifest.workflows) {
+      const content = await text(`docs/competition/evidence/agentarts-native-import/${item.file}`);
+      const workflow = JSON.parse(content.trim().split('\n')[0]!) as Record<string, any>;
+      expect(workflow.resource_name).toBe(item.name);
+      expect(workflow.resource_id).toBe(item.resourceId);
+      expect(workflow.metadata.id).toBe(item.resourceId);
+      expect(workflow.dsl.nodes).toHaveLength(18);
+      expect(workflow.dsl.edges).toHaveLength(22);
+      const names = new Set(workflow.dsl.nodes.map((node: any) => node.name));
+      for (const team of item.teams) expect(names.has(team)).toBe(true);
+      expect(names.has('Department_Review')).toBe(true);
+      expect(names.has('Department_Integration_Review')).toBe(true);
+    }
   });
 
   it('keeps review and integration as shared controls with two-stage integration review', async () => {

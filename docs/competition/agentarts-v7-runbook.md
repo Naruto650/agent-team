@@ -47,7 +47,16 @@ node scripts/agentarts-v7/build-all-workflows.mjs
 pnpm vitest run tests/agentarts-v7-topology.test.ts tests/agentarts-v7-contract.test.ts
 ```
 
-They validate topology only. Importing, configuring credentials, submitting a version and running the four-department demo remain separate operator steps.
+The platform-neutral artifacts validate topology only.
+
+Current native state, as of 2026-11-25:
+
+- `AgentTeam-V7-Vertical-Native` has been imported and invoked in AgentArts. The real run succeeded in 19.96 minutes; it is an engine proof, not the final four-department/twelve-team organization.
+- `AgentTeam-V7-Four-Departments-Native` has been imported with Beautification, Development, Quality and Maintenance executing in parallel before `All_Departments_Integration`.
+- Four department workflow resources have been imported; together they contain twelve team nodes (three per department).
+- The top-level four-department workflow has not yet been wired to invoke those department workflows as subworkflows, and the team nodes are not yet dedicated AgentStudio Agent assets.
+- Per-department and per-team dual review remain required before a full V7 claim.
+- Runtime evidence is recorded in [2026-11-25-agentarts-v7-runtime.md](evidence/2026-11-25-agentarts-v7-runtime.md).
 
 ## 3. Preconditions
 

@@ -30,3 +30,8 @@ Thumbs.db
 # TypeScript accidental source-side emit
 packages/**/src/**/*.js
 packages/**/src/**/*.d.ts
+
+# Local AgentArts import probes and intermediate exports
+/docs/competition/evidence/agentarts-native-import/AgentTeam-V7-*.workflow-only.jsonl
+/docs/competition/evidence/agentarts-native-import/AgentTeam-V7-Import-Control-*.jsonl
+/docs/competition/evidence/agentarts-runs/**/run-output-full.txt

@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-11-25T15:43:40.954Z",
+  "template": "AgentTeam-V7-Vertical-Native.jsonl",
+  "workflows": [
+    {
+      "id": "beautification",
+      "name": "AgentTeam-V7-Beautification-Department-Native",
+      "resourceId": "a07821f6-4de8-4bae-ba51-2a55b348412e",
+      "file": "AgentTeam-V7-Beautification-Department-Native.jsonl",
+      "teams": [
+        "Visual_Design_Team",
+        "Prototype_Team",
+        "UX_Content_Team"
+      ]
+    },
+    {
+      "id": "development",
+      "name": "AgentTeam-V7-Development-Department-Native",
+      "resourceId": "130c4b99-80ad-4aec-a1e1-9772d82e6d93",
+      "file": "AgentTeam-V7-Development-Department-Native.jsonl",
+      "teams": [
+        "Frontend_Team",
+        "Backend_Team",
+        "Integration_API_Team"
+      ]
+    },
+    {
+      "id": "quality",
+      "name": "AgentTeam-V7-Quality-Department-Native",
+      "resourceId": "43e934f6-16e0-4801-92db-b4927f40d0e8",
+      "file": "AgentTeam-V7-Quality-Department-Native.jsonl",
+      "teams": [
+        "Test_Design_Team",
+        "Automation_Team",
+        "Release_Validation_Team"
+      ]
+    },
+    {
+      "id": "maintenance",
+      "name": "AgentTeam-V7-Maintenance-Department-Native",
+      "resourceId": "04e42114-d61d-4a85-ae22-d809b82a6bdb",
+      "file": "AgentTeam-V7-Maintenance-Department-Native.jsonl",
+      "teams": [
+        "Build_Deploy_Team",
+        "Database_Ops_Team",
+        "Observability_Team"
+      ]
+    }
+  ]
+}

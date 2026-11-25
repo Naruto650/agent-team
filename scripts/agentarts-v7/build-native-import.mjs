@@ -39,7 +39,7 @@ function llmNode(template, id, name, prompt, startId, layoutX, layoutY = 0) {
   return node;
 }
 
-function branchNode(template, id, name, sourceNodeId, layoutX) {
+function branchNode(template, id, name, sourceNodeId) {
   const node = clone(template);
   node.id = id;
   node.name = name;
@@ -56,7 +56,6 @@ function branchNode(template, id, name, sourceNodeId, layoutX) {
     condition.right.value = { type: 'literal', content: '__GATE_PASS__', hint: '' };
     return next;
   });
-  node.layoutX = layoutX;
   return node;
 }
 
@@ -75,26 +74,32 @@ function makeEnd(template, id, name, inputRefNodeId, inputRefVar = 'result') {
   const node = clone(template);
   node.id = id;
   node.name = name;
-  node.inputs = [{
-    name: 'result',
-    type: 'string',
-    description: '最终输出',
-    required: true,
-    source: 'user',
-    reflection: false,
-    value: { type: 'ref', content: { ref_node_id: inputRefNodeId, ref_var_name: inputRefVar, source: 'user' } },
-  }];
+  node.inputs = node.inputs.map((input) => ({
+    ...input,
+    value: {
+      type: 'ref',
+      content: { ref_node_id: inputRefNodeId, ref_var_name: inputRefVar, source: 'user' },
+    },
+  }));
   return node;
 }
 
 function finalizeWorkflow(templateLine, dsl, name, description) {
+  const resourceId = randomUUID();
+  const baseMetadata = templateLine.metadata ?? {};
+  const oldIds = [baseMetadata.id, templateLine.dsl?.id].filter(Boolean);
+  const rebasePath = (value) => {
+    if (typeof value !== 'string') return value;
+    return oldIds.reduce((current, oldId) => current.split(oldId).join(resourceId), value);
+  };
+  const now = Date.now();
   return {
     ...templateLine,
-    resource_id: randomUUID(),
+    resource_id: resourceId,
     resource_name: name,
     dsl: {
       ...templateLine.dsl,
-      id: randomUUID(),
+      id: resourceId,
       name,
       description,
       nodes: dsl.nodes,
@@ -104,9 +109,20 @@ function finalizeWorkflow(templateLine, dsl, name, description) {
       comments: {},
     },
     metadata: {
-      ...(templateLine.metadata ?? {}),
+      ...baseMetadata,
+      id: resourceId,
       name,
+      code: name,
       description,
+      trace_id: resourceId,
+      dsl_path: rebasePath(baseMetadata.dsl_path),
+      ir_path: rebasePath(baseMetadata.ir_path),
+      created_at: now,
+      updated_at: now,
+      published_at: 0,
+      deploy_wf_version: 0,
+      last_version_id: '',
+      test_status: 0,
     },
   };
 }
@@ -125,11 +141,11 @@ export async function buildNativeTeamImport(templatePath, outputDirectory) {
     makeStart(startTemplate, startId),
     llmNode(llmTemplate, 'team_plan', 'Team Agent - Plan', '你是专属 Team Agent。根据 query 输出施工方案，必须包含目标、输入、写入范围、步骤、验收标准和风险。最后一行输出 __GATE_PASS__ 或 __GATE_INVALID__。', startId, 0),
     llmNode(llmTemplate, 'plan_review', 'Review Agent - Plan Review', '你是独立审查 Agent，不得审查自己的产物。检查 Team 方案的范围、验收标准、证据计划。通过输出 __GATE_PASS__，失败输出 __GATE_RETRY__，超预算输出 __GATE_BLOCKED__，无效输入输出 __GATE_INVALID__。', startId, 300),
-    branchNode(branchTemplate, 'plan_gate', 'Plan Gate', 'plan_review', 600),
+    branchNode(branchTemplate, 'plan_gate', 'Plan Gate', 'plan_review'),
     llmNode(llmTemplate, 'plan_rework', 'Team Agent - Plan Rework', '你是原 Team Agent。根据审查意见修订方案，只输出修订后的方案和最终门禁 token。', startId, 900, 220),
     llmNode(llmTemplate, 'execute', 'Team Agent - Execute', '你是原 Team Agent。按已通过方案执行任务，输出施工记录、变更文件、验收证据和最终门禁 token。', startId, 1200),
     llmNode(llmTemplate, 'artifact_review', 'Review Agent - Artifact Review', '你是独立审查 Agent。核对施工记录、产物哈希、验收证据和方案一致性。通过输出 __GATE_PASS__，失败输出 __GATE_RETRY__，超预算输出 __GATE_BLOCKED__，无效输出 __GATE_INVALID__。', startId, 1500),
-    branchNode(branchTemplate, 'artifact_gate', 'Artifact Gate', 'artifact_review', 1800),
+    branchNode(branchTemplate, 'artifact_gate', 'Artifact Gate', 'artifact_review'),
     llmNode(llmTemplate, 'artifact_rework', 'Team Agent - Artifact Rework', '你是原 Team Agent。根据审查意见修复产物和施工记录，重新提交验收证据和门禁 token。', startId, 2100, 220),
     makeEnd(endTemplate, 'end', '结束', 'artifact_review'),
   ];
@@ -152,6 +168,7 @@ export async function buildNativeTeamImport(templatePath, outputDirectory) {
     'AgentTeam-V7-Team-Native',
     'V7 Team workflow: plan review, bounded rework, execute, artifact review, fixed gate tokens.',
   );
+  modelLine.parents = [workflow.resource_id];
   await mkdir(outputDirectory, { recursive: true });
   const output = resolve(outputDirectory, 'AgentTeam-V7-Team-Native.jsonl');
   await writeFile(output, [workflow, providerLine, modelLine].map((line) => JSON.stringify(line)).join('\n') + '\n', 'utf8');

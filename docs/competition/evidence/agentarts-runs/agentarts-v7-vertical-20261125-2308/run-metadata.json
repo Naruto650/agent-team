@@ -1,0 +1,100 @@
+{
+  "workflow": {
+    "name": "AgentTeam-V7-Vertical-Native",
+    "resourceId": "811db7fc-bf31-4cc4-9da6-210585d034a0"
+  },
+  "fourDepartmentWorkflow": {
+    "name": "AgentTeam-V7-Four-Departments-Native",
+    "resourceId": "fcbbb8ab-0ba9-45e7-9614-d729d38e681e",
+    "importStatus": "success",
+    "importMode": "created-then-updated"
+  },
+  "run": {
+    "sessionId": "agentarts-v7-vertical-20261125-2308",
+    "status": "success",
+    "startedAt": "2026-11-25T23:04:54+08:00",
+    "finishedAt": "2026-11-25T23:24:52+08:00",
+    "duration": "19.96min"
+  },
+  "callChain": [
+    [
+      "开始",
+      "3.00ms"
+    ],
+    [
+      "Commander_Plan",
+      "1.51min"
+    ],
+    [
+      "Maintenance_Team",
+      "1.75min"
+    ],
+    [
+      "Beautification_Team",
+      "1.75min"
+    ],
+    [
+      "Development_Team",
+      "1.75min"
+    ],
+    [
+      "Department_Integration",
+      "3.00min"
+    ],
+    [
+      "Quality_Team",
+      "1.76min"
+    ],
+    [
+      "Plan_Review",
+      "1.50min"
+    ],
+    [
+      "Plan_Gate",
+      "1.00ms"
+    ],
+    [
+      "Plan_Rework",
+      "1.58min"
+    ],
+    [
+      "Department_Review",
+      "1.98min"
+    ],
+    [
+      "Department_Gate",
+      "1.00ms"
+    ],
+    [
+      "Department_Rework",
+      "1.68min"
+    ],
+    [
+      "Commander_Review",
+      "1.62min"
+    ],
+    [
+      "Commander_Gate",
+      "1.00ms"
+    ],
+    [
+      "Commander_Rework",
+      "50.09s"
+    ],
+    [
+      "Project_Integration",
+      "2.73min"
+    ],
+    [
+      "结束",
+      "421.00ms"
+    ]
+  ],
+  "truthBoundary": {
+    "workflowExecutionSucceeded": true,
+    "projectAccepted": false,
+    "agentOpsTraceCaptured": false,
+    "twelveTeamDecompositionImplemented": false,
+    "fourDepartmentParallelTopologyImported": true
+  }
+}
