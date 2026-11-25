@@ -109,3 +109,33 @@ describe('validateV2Plan', () => {
     expect(validateV2Plan(wrongFinalReviewer).errors.join('\n')).toMatch(/final reviewer.*commander/i);
   });
 });
+
+describe('V2 integration execution identity validation', () => {
+  it('requires a traceable task id for every department and project integration', () => {
+    const missing = makeGovernancePlan();
+    const arrangement = missing.integrations[0]!;
+    delete (arrangement as Partial<typeof arrangement>).taskId;
+    const result = validateV2Plan(missing);
+    expect(result.valid).toBe(false);
+    expect(result.errors.join('\n')).toMatch(/integration taskId/i);
+  });
+
+  it('rejects duplicate integration task ids without marking control agents as production', () => {
+    const plan = makeGovernancePlan();
+    plan.integrations[1]!.taskId = plan.integrations[0]!.taskId;
+    const result = validateV2Plan(plan);
+    expect(result.valid).toBe(false);
+    expect(result.errors.join('\n')).toMatch(/duplicate integration taskId/i);
+    expect(plan.tasks.some((task) => task.ownerAgentId.startsWith('integration.'))).toBe(false);
+  });
+});
+
+describe('V2 task identity ambiguity validation', () => {
+  it('rejects duplicate active task ownership deterministically', () => {
+    const plan = makeGovernancePlan();
+    plan.tasks.push({ ...plan.tasks[0]!, taskId: 'T-DUPLICATE-OWNER' });
+    const result = validateV2Plan(plan);
+    expect(result.valid).toBe(false);
+    expect(result.errors.join('\n')).toMatch(/duplicate active task owner/i);
+  });
+});

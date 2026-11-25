@@ -99,9 +99,15 @@ export class PeerHub {
 
     const targetAgentId =
       message.target.targetType === 'agent' ? message.target.targetId : null;
+    const declaredTopicParticipants =
+      message.target.targetType === 'topic'
+        ? message.target.participantAgentIds.map((agentId) =>
+            participantFor(this.requireAgent(agentId)),
+          )
+        : [];
     const derivedParticipants = targetAgentId
       ? [participantFor(sender), participantFor(this.requireAgent(targetAgentId))]
-      : [];
+      : declaredTopicParticipants;
     const requestedParticipants = input.participants
       ? input.participants.map((participant) => this.validateParticipant(participant))
       : [];
@@ -114,6 +120,15 @@ export class PeerHub {
     }
     if (requestedParticipants.length > 0 && !sameParticipantSet(requestedParticipants, participants)) {
       throw new Error('peer participants cannot change within an existing communication thread');
+    }
+    if (message.target.targetType === 'topic') {
+      const topicLevel = message.target.topicLevel;
+      if (!sameParticipantSet(declaredTopicParticipants, participants)) {
+        throw new Error('topic target participantAgentIds must exactly match peer participants');
+      }
+      if (participants.some((participant) => participant.level !== topicLevel)) {
+        throw new Error('all topic participants must share the declared topic level');
+      }
     }
     if (!participants.some((participant) => participant.agentId === sender.agentId)) {
       throw new Error('peer participants must include sender ' + sender.agentId);

@@ -6,7 +6,9 @@ import type {
   PeerCommunicationRecord,
   PeerMessage,
 } from '@agent-team/shared';
-import { sha256Hex } from '../src/governance/canonical-json.js';
+import { sha256Hex as digest } from '../src/governance/canonical-json.js';
+
+const hashValue = (value: unknown): string => `sha256:${digest(value)}`;
 import type { Stamp } from '@agent-team/shared';
 import { V2Store } from '../src/store/v2-store.js';
 import { makeCompleteGateSnapshot } from './support/v2-fixtures.js';
@@ -74,6 +76,7 @@ describe('V2Store evidence persistence', () => {
     const artifact = first(snapshot.artifacts, 'artifact');
     const review = first(snapshot.reviews, 'review');
     const stamp = first(snapshot.stamps, 'stamp');
+    const integrationPlan = first(snapshot.integrationPlans, 'integration plan');
     const integration = first(snapshot.integrations, 'integration');
     const communication = peerRecord();
 
@@ -83,6 +86,7 @@ describe('V2Store evidence persistence', () => {
     await store.writeArtifact(artifact);
     await store.writeReview(review);
     await store.issueStamp(stamp);
+    await store.writeIntegrationPlan(integrationPlan);
     await store.writeIntegration(integration);
     await store.writePeerMessage(communication);
 
@@ -91,6 +95,7 @@ describe('V2Store evidence persistence', () => {
     expect(await store.readArtifact(artifact.artifactId)).toEqual(artifact);
     expect(await store.readReview(review.reviewId)).toEqual(review);
     expect(await store.readStamp(stamp.stampId)).toEqual(stamp);
+    expect(await store.readIntegrationPlan(integrationPlan.planId)).toEqual(integrationPlan);
     expect(await store.readIntegration(integration.integrationId)).toEqual(integration);
     expect(await store.readPeerThread(communication.communicationId)).toEqual(communication);
 
@@ -118,16 +123,17 @@ describe('V2Store evidence persistence', () => {
     const artifact = first(makeCompleteGateSnapshot().artifacts, 'artifact');
 
     await expect(
-      store.writeArtifact({ ...artifact, contentHash: sha256Hex({ tampered: true }) }),
+      store.writeArtifact({ ...artifact, contentHash: hashValue({ tampered: true }) }),
     ).rejects.toThrow(/content hash/i);
 
     await store.writeArtifact(artifact);
     await expect(store.writeArtifact(artifact)).resolves.toEqual(artifact);
+    const changedContent = { ...(artifact.content as Record<string, unknown>), changed: true };
     await expect(
       store.writeArtifact({
         ...artifact,
-        content: { ...artifact.content, changed: true },
-        contentHash: sha256Hex({ ...artifact.content, changed: true }),
+        content: changedContent,
+        contentHash: hashValue(changedContent),
       }),
     ).rejects.toThrow(/artifact.*already|different content|immutable/i);
   });
@@ -136,11 +142,11 @@ describe('V2Store evidence persistence', () => {
     const root = await makeRoot();
     const store = new V2Store(root);
     const artifact = first(makeCompleteGateSnapshot().artifacts, 'artifact');
-    const changedContent = { ...artifact.content, alternate: true };
+    const changedContent = { ...(artifact.content as Record<string, unknown>), alternate: true };
     const changed = {
       ...artifact,
       content: changedContent,
-      contentHash: sha256Hex(changedContent),
+      contentHash: hashValue(changedContent),
     };
 
     const results = await Promise.allSettled([

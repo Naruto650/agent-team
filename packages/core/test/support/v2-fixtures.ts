@@ -3,6 +3,7 @@ import type {
   ArtifactStamp,
   ConstructionPlan,
   ConstructionRecord,
+  IntegrationPlan,
   IntegrationRecordV2,
   IntegrationStamp,
   OrganizationV2,
@@ -10,7 +11,11 @@ import type {
   ReviewDecisionV2,
   Stamp,
 } from '@agent-team/shared';
-import { sha256Hex } from '../../src/governance/canonical-json.js';
+import { sha256Hex as digest } from '../../src/governance/canonical-json.js';
+import type { V2GovernancePlan } from '../../src/workflow/v2/plan-validator.js';
+import type { TaskStateV2 } from '../../src/workflow/v2/state-machine.js';
+
+const hashValue = (value: unknown): string => `sha256:${digest(value)}`;
 
 const businessDepartmentIds = ['beautification', 'development', 'quality', 'maintenance'] as const;
 const teamIdsByDepartment = {
@@ -130,6 +135,7 @@ export function makeGovernancePlan(organization = makeOrganization()) {
       ...activeBusinessDepartments.map((department) => ({
         scope: 'department' as const,
         targetId: department.departmentId,
+        taskId: `T-INT-department-${department.departmentId}`,
         integratorAgentId: `integration.department.${department.departmentId}`,
         planReviewerAgentId: `review.integration.${department.departmentId}.plan`,
         artifactReviewerAgentId: `review.integration.${department.departmentId}.artifact`,
@@ -137,6 +143,7 @@ export function makeGovernancePlan(organization = makeOrganization()) {
       {
         scope: 'project' as const,
         targetId: 'project',
+        taskId: 'T-INT-project',
         integratorAgentId: 'integration.project',
         planReviewerAgentId: 'review.integration.project.plan',
         artifactReviewerAgentId: 'review.integration.project.artifact',
@@ -147,15 +154,26 @@ export function makeGovernancePlan(organization = makeOrganization()) {
 }
 
 export interface GateSnapshotFixture {
+  governancePlan: V2GovernancePlan;
   organization: OrganizationV2;
-  tasks: Array<{ taskId: string; agentId: string; attempt: number; state: string }>;
+  tasks: Array<{
+    taskId: string;
+    agentId: string;
+    scope?: 'task' | 'department_integration' | 'project_integration';
+    attempt: number;
+    integrationAttempt?: number;
+    state: TaskStateV2;
+    exceptionState?: 'waiting_for_user' | 'escalated' | 'failed_transport';
+  }>;
   plans: ConstructionPlan[];
   records: ConstructionRecord[];
   artifacts: Artifact[];
   stamps: Stamp[];
   reviews: ReviewDecisionV2[];
+  integrationPlans: IntegrationPlan[];
   integrations: IntegrationRecordV2[];
   skippedDepartments: string[];
+  skippedTeams: string[];
   finalReview: ReviewDecisionV2;
   userAcceptance: { accepted: boolean; evidence: string };
 }
@@ -173,6 +191,7 @@ export function makeCompleteGateSnapshot(): GateSnapshotFixture {
   const artifacts: Artifact[] = [];
   const stamps: Stamp[] = [];
   const reviews: ReviewDecisionV2[] = [];
+  const integrationPlans: IntegrationPlan[] = [];
   const tasks: GateSnapshotFixture['tasks'] = [];
   const artifactByAgent = new Map<string, Artifact>();
   const artifactStampByAgent = new Map<string, ArtifactStamp>();
@@ -186,7 +205,7 @@ export function makeCompleteGateSnapshot(): GateSnapshotFixture {
     if (!arrangement) throw new Error(`missing fixture arrangement ${agentId}`);
 
     const taskId = `T-${agentId}`;
-    const criteriaHash = sha256Hex({ agentId, criterion: 'deliverable' });
+    const criteriaHash = hashValue({ agentId, criterion: 'deliverable' });
     const plan: ConstructionPlan = {
       planId: `PLAN-${agentId}-A1`,
       taskId,
@@ -210,7 +229,7 @@ export function makeCompleteGateSnapshot(): GateSnapshotFixture {
       criteriaHash,
       retryBudget: 2,
     };
-    const planHash = sha256Hex(plan);
+    const planHash = hashValue(plan);
     const planStamp: PlanStamp = {
       stampId: `PS-${agentId}-A1`,
       stampType: 'PlanStamp',
@@ -221,6 +240,15 @@ export function makeCompleteGateSnapshot(): GateSnapshotFixture {
       recordHash: null,
       criteriaHash,
       reviewId: `R-PLAN-${agentId}-A1`,
+      taskId,
+      taskScope: 'task',
+      decision: 'PASS',
+      reviewScope:
+        agent.level === 'commander'
+          ? 'commander'
+          : agent.level === 'department'
+            ? 'department'
+            : 'team',
       reviewerAgentId: arrangement.planReviewerAgentId,
       producerAgentIds: [agentId],
       attempt: 1,
@@ -239,6 +267,13 @@ export function makeCompleteGateSnapshot(): GateSnapshotFixture {
       targetId: plan.planId,
       reviewerAgentId: arrangement.planReviewerAgentId,
       producerAgentIds: [agentId],
+      taskScope: 'task',
+      reviewScope:
+        agent.level === 'commander'
+          ? 'commander'
+          : agent.level === 'department'
+            ? 'department'
+            : 'team',
       result: 'PASS',
       criteria: [{ criterionId: 'plan-scope', passed: true, evidence: 'plan reviewed' }],
       reason: 'Plan is within scope',
@@ -270,9 +305,9 @@ export function makeCompleteGateSnapshot(): GateSnapshotFixture {
       department: agent.departmentId,
       team: agent.teamId,
       attempt: 1,
-      contentHash: sha256Hex(content),
+      contentHash: hashValue(content),
       planHash,
-      recordHash: sha256Hex(record),
+      recordHash: hashValue(record),
       criteriaHash,
       planStampId: planStamp.stampId,
       planRef: `plans/${agentId}-A1.md`,
@@ -290,6 +325,15 @@ export function makeCompleteGateSnapshot(): GateSnapshotFixture {
       criteriaHash: artifact.criteriaHash,
       planStampId: planStamp.stampId,
       reviewId: `R-ARTIFACT-${agentId}-A1`,
+      taskId,
+      taskScope: 'task',
+      decision: 'PASS',
+      reviewScope:
+        agent.level === 'commander'
+          ? 'commander'
+          : agent.level === 'department'
+            ? 'department'
+            : 'team',
       reviewerAgentId: arrangement.artifactReviewerAgentId,
       producerAgentIds: [agentId],
       attempt: 1,
@@ -308,6 +352,13 @@ export function makeCompleteGateSnapshot(): GateSnapshotFixture {
       targetId: artifact.artifactId,
       reviewerAgentId: arrangement.artifactReviewerAgentId,
       producerAgentIds: [agentId],
+      taskScope: 'task',
+      reviewScope:
+        agent.level === 'commander'
+          ? 'commander'
+          : agent.level === 'department'
+            ? 'department'
+            : 'team',
       result: 'PASS',
       criteria: [{ criterionId: 'artifact-evidence', passed: true, evidence: 'test evidence' }],
       reason: 'Artifact and evidence satisfy acceptance',
@@ -320,7 +371,7 @@ export function makeCompleteGateSnapshot(): GateSnapshotFixture {
     artifacts.push(artifact);
     stamps.push(planStamp, artifactStamp);
     reviews.push(planReview, artifactReview);
-    tasks.push({ taskId, agentId, attempt: 1, state: 'completed' });
+    tasks.push({ taskId, agentId, scope: 'task', attempt: 1, state: 'completed' });
     artifactByAgent.set(agentId, artifact);
     artifactStampByAgent.set(agentId, artifactStamp);
   }
@@ -333,30 +384,147 @@ export function makeCompleteGateSnapshot(): GateSnapshotFixture {
     targetId: string,
     sourceStamps: Stamp[],
     arrangement: {
+      taskId: string;
       integratorAgentId: string;
+      planReviewerAgentId: string;
       artifactReviewerAgentId: string;
     },
   ): IntegrationStamp {
     const integrationId = `INT-${scope}-${targetId}`;
-    const outputArtifactId = `${integrationId}-ART`;
+    const taskId = arrangement.taskId;
     const integrationAttempt = 1;
+    const taskAttempt = 1;
+    const planId = `IPLAN-${integrationId}-A1`;
+    const outputArtifactId = `${integrationId}-ART`;
     const inputStamps = sourceStamps.map((stamp) => stamp.stampId);
     const sourceHashes = sourceStamps.map((stamp) => stamp.targetHash);
-    const planHash = sha256Hex({ integrationId, plan: 1 });
-    const integrationHash = sha256Hex({ integrationId, output: 1 });
-    const criteriaHash = sha256Hex({ integrationId, criteria: ['complete', 'consistent'] });
-    const stamp: IntegrationStamp = {
-      stampId: `IS-${integrationId}`,
-      stampType: 'IntegrationStamp',
-      targetType: scope === 'department' ? 'department_integration' : 'project_integration',
-      targetId: outputArtifactId,
-      targetHash: integrationHash,
+    const criteriaHash = hashValue({ integrationId, criteria: ['complete', 'consistent'] });
+    const integrationPlan: IntegrationPlan = {
+      planId,
+      integrationId,
+      taskId,
+      workflowId: 'WF-V2-001',
+      scope,
+      targetId,
+      taskAttempt,
+      attempt: integrationAttempt,
+      agentId: arrangement.integratorAgentId,
+      objective: `Integrate ${targetId} sources`,
+      inputStampIds: inputStamps,
+      sourceHashes,
+      criteriaHash,
+      createdAt: issuedAt(),
+    };
+    const planHash = hashValue(integrationPlan);
+    const planStampId = `IPS-${integrationId}-A1`;
+    const planReviewId = `R-INT-PLAN-${integrationId}-A1`;
+    const integrationStampId = `IS-${integrationId}`;
+    const artifactReviewId = `R-INT-ARTIFACT-${integrationId}-A1`;
+    const reviewScope = scope === 'department' ? 'department_integration' : 'project_integration';
+    const planStamp: PlanStamp = {
+      stampId: planStampId,
+      stampType: 'PlanStamp',
+      targetType: 'plan',
+      targetId: planId,
+      targetHash: planHash,
       planHash,
       recordHash: null,
       criteriaHash,
+      reviewId: planReviewId,
+      taskId,
+      taskScope: reviewScope,
+      decision: 'PASS',
+      reviewScope,
+      reviewerAgentId: arrangement.planReviewerAgentId,
+      producerAgentIds: [arrangement.integratorAgentId],
+      attempt: integrationAttempt,
+      criteriaPassed: true,
+      status: 'issued',
+      issuedAt: issuedAt(),
+      revokedAt: null,
+      invalidatedReason: null,
+    };
+    const planReview: ReviewDecisionV2 = {
+      reviewId: planReviewId,
+      workflowId: integrationPlan.workflowId,
+      taskId,
+      stage: 'plan',
+      targetType: 'plan',
+      targetId: planId,
+      reviewerAgentId: arrangement.planReviewerAgentId,
+      producerAgentIds: [arrangement.integratorAgentId],
+      taskScope: reviewScope,
+      reviewScope,
+      result: 'PASS',
+      criteria: [{ criterionId: 'integration-plan', passed: true, evidence: 'integration plan reviewed' }],
+      reason: 'Integration plan is complete and bounded',
+      attempt: integrationAttempt,
+      integrationAttempt,
+      createdAt: issuedAt(),
+    };    const outputContent = {
+      integrationId,
+      targetId,
+      output: `${targetId} integrated`,
+      sources: inputStamps,
+    };
+    const integrationHash = hashValue(outputContent);
+    const integration: IntegrationRecordV2 = {
+      integrationId,
+      planId,
+      planStampId,
+      workflowId: 'WF-V2-001',
+      taskId,
+      scope,
+      targetId,
+      taskAttempt,
+      integrationAttempt,
+      integratorAgentId: arrangement.integratorAgentId,
+      inputStamps,
+      sourceHashes,
+      outputArtifactId,
+      reviewStampId: integrationStampId,
+      status: 'completed',
+      summary: `Integrated ${targetId}`,
+      evidence: ['integration test evidence'],
+      planHash,
+      integrationHash,
+      criteriaHash,
+      createdAt: issuedAt(),
+    };
+    const outputArtifact: Artifact = {
+      artifactId: outputArtifactId,
+      taskId,
+      producerAgentId: arrangement.integratorAgentId,
+      level: 'department',
+      department: 'integration',
+      team: null,
+      attempt: integrationAttempt,
+      contentHash: integrationHash,
+      planHash,
+      recordHash: hashValue(integration),
+      criteriaHash,
+      planStampId,
+      planRef: `integration-plans/${planId}.json`,
+      recordRef: `integrations/${integrationId}.json`,
+      content: outputContent,
+    };
+    const integrationStamp: IntegrationStamp = {
+      stampId: integrationStampId,
+      stampType: 'IntegrationStamp',
+      targetType: reviewScope,
+      targetId: outputArtifactId,
+      targetHash: integrationHash,
+      planHash,
+      recordHash: hashValue(integration),
+      criteriaHash,
+      planStampId,
       inputStampIds: inputStamps,
       sourceHashes,
-      reviewId: `R-${integrationId}`,
+      reviewId: artifactReviewId,
+      taskId,
+      taskScope: reviewScope,
+      decision: 'PASS',
+      reviewScope,
       reviewerAgentId: arrangement.artifactReviewerAgentId,
       producerAgentIds: [arrangement.integratorAgentId],
       attempt: integrationAttempt,
@@ -366,47 +534,40 @@ export function makeCompleteGateSnapshot(): GateSnapshotFixture {
       revokedAt: null,
       invalidatedReason: null,
     };
-    const integration: IntegrationRecordV2 = {
-      integrationId,
-      workflowId: 'WF-V2-001',
-      scope,
-      targetId,
-      integrationAttempt,
-      integratorAgentId: arrangement.integratorAgentId,
-      inputStamps,
-      outputArtifactId,
-      reviewStampId: stamp.stampId,
-      status: 'completed',
-      summary: `Integrated ${targetId}`,
-      evidence: ['integration test evidence'],
-      planHash,
-      integrationHash,
-      criteriaHash,
-      sourceHashes,
-      createdAt: issuedAt(),
-    };
-    const review: ReviewDecisionV2 = {
-      reviewId: stamp.reviewId,
+    const artifactReview: ReviewDecisionV2 = {
+      reviewId: artifactReviewId,
       workflowId: integration.workflowId,
-      taskId: integrationId,
+      taskId,
       stage: 'integration',
-      targetType: scope === 'department' ? 'department_integration' : 'project_integration',
+      targetType: reviewScope,
       targetId: outputArtifactId,
       reviewerAgentId: arrangement.artifactReviewerAgentId,
       producerAgentIds: [arrangement.integratorAgentId],
+      taskScope: reviewScope,
+      reviewScope,
       result: 'PASS',
       criteria: [{ criterionId: 'integration-complete', passed: true, evidence: 'integration evidence' }],
-      reason: 'Integration is complete and consistent',
+      reason: 'Integration output is complete and consistent',
       attempt: integrationAttempt,
+      integrationAttempt,
       createdAt: issuedAt(),
     };
 
+    integrationPlans.push(integrationPlan);
     integrations.push(integration);
-    stamps.push(stamp);
-    reviews.push(review);
-    return stamp;
+    artifacts.push(outputArtifact);
+    stamps.push(planStamp, integrationStamp);
+    reviews.push(planReview, artifactReview);
+    tasks.push({
+      taskId,
+      agentId: arrangement.integratorAgentId,
+      scope: reviewScope,
+      attempt: taskAttempt,
+      integrationAttempt,
+      state: 'completed',
+    });
+    return integrationStamp;
   }
-
   for (const department of organization.departments.filter(
     (candidate) =>
       candidate.active &&
@@ -437,20 +598,24 @@ export function makeCompleteGateSnapshot(): GateSnapshotFixture {
   const finalReview: ReviewDecisionV2 = {
     reviewId: 'R-FINAL-PROJECT',
     workflowId: 'WF-V2-001',
-    taskId: projectIntegration.integrationId,
+    taskId: projectIntegration.taskId,
     stage: 'integration',
     targetType: 'project_integration',
     targetId: projectStamp.targetId,
     reviewerAgentId: organization.commanderAgentId,
     producerAgentIds: [projectArrangement.integratorAgentId],
+    taskScope: 'project_integration',
+    reviewScope: 'project_integration',
     result: 'PASS',
     criteria: [{ criterionId: 'final-evidence', passed: true, evidence: 'all stamps verified' }],
     reason: 'Commander verified all stamps and delivery evidence',
     attempt: projectIntegration.integrationAttempt,
+    integrationAttempt: projectIntegration.integrationAttempt,
     createdAt: issuedAt(),
   };
 
   return {
+    governancePlan,
     organization,
     tasks,
     plans,
@@ -458,8 +623,10 @@ export function makeCompleteGateSnapshot(): GateSnapshotFixture {
     artifacts,
     stamps,
     reviews,
+    integrationPlans,
     integrations,
     skippedDepartments: [],
+    skippedTeams: [],
     finalReview,
     userAcceptance: { accepted: true, evidence: 'user accepted delivery' },
   };

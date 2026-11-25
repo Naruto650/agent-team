@@ -16,6 +16,8 @@ export const CommunicationTargetSchema = z.discriminatedUnion('targetType', [
   z.object({
     targetType: z.literal('topic'),
     targetId: IdentifierSchema,
+    topicLevel: AgentLevelSchema,
+    participantAgentIds: z.array(IdentifierSchema).min(2),
   }),
 ]);
 
@@ -56,14 +58,48 @@ export const PeerMessageSchema = z
     sentAt: TimestampSchema,
   })
   .superRefine((message, context) => {
+    if (message.target.targetType === 'user') {
+      context.addIssue({
+        code: 'custom',
+        path: ['target'],
+        message: 'peer messages cannot target the user channel; use DecisionRequest',
+      });
+      return;
+    }
+
+    if (message.target.targetType === 'agent') {
+      if (message.senderLevel !== message.target.targetLevel) {
+        context.addIssue({
+          code: 'custom',
+          path: ['target', 'targetLevel'],
+          message: 'peer messages require sender and target to be at the same level',
+        });
+      }
+      return;
+    }
+
+    if (message.target.topicLevel !== message.senderLevel) {
+      context.addIssue({
+        code: 'custom',
+        path: ['target', 'topicLevel'],
+        message: 'topic level must match the sender level',
+      });
+    }
+    if (!message.target.participantAgentIds.includes(message.senderAgentId)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['target', 'participantAgentIds'],
+        message: 'topic participantAgentIds must include the sender',
+      });
+    }
     if (
-      message.target.targetType === 'agent' &&
-      message.senderLevel !== message.target.targetLevel
+      new Set(message.target.participantAgentIds).size !==
+      message.target.participantAgentIds.length
     ) {
       context.addIssue({
         code: 'custom',
-        path: ['target', 'targetLevel'],
-        message: 'peer messages require sender and target to be at the same level',
+        path: ['target', 'participantAgentIds'],
+        message: 'topic participantAgentIds must be unique',
       });
     }
   });
@@ -120,15 +156,47 @@ export const PeerCommunicationRecordSchema = z
           message: 'peer message sender must share the same level as the communication record',
         });
       }
-      if (
-        message.target.targetType === 'agent' &&
-        message.target.targetLevel !== record.level
-      ) {
+      if (!participantIds.has(message.senderAgentId)) {
         context.addIssue({
           code: 'custom',
-          path: ['messages', index, 'target', 'targetLevel'],
-          message: 'peer message target must share the same level as the communication record',
+          path: ['messages', index, 'senderAgentId'],
+          message: 'peer message sender must be a communication participant',
         });
+      }
+      if (message.target.targetType === 'agent') {
+        if (message.target.targetLevel !== record.level) {
+          context.addIssue({
+            code: 'custom',
+            path: ['messages', index, 'target', 'targetLevel'],
+            message: 'peer message target must share the same level as the communication record',
+          });
+        }
+        if (!participantIds.has(message.target.targetId)) {
+          context.addIssue({
+            code: 'custom',
+            path: ['messages', index, 'target', 'targetId'],
+            message: 'peer message target must be a communication participant',
+          });
+        }
+      } else if (message.target.targetType === 'topic') {
+        if (message.target.topicLevel !== record.level) {
+          context.addIssue({
+            code: 'custom',
+            path: ['messages', index, 'target', 'topicLevel'],
+            message: 'topic level must match the communication record level',
+          });
+        }
+        const messageParticipants = new Set(message.target.participantAgentIds);
+        if (
+          messageParticipants.size !== participantIds.size ||
+          ![...participantIds].every((agentId) => messageParticipants.has(agentId))
+        ) {
+          context.addIssue({
+            code: 'custom',
+            path: ['messages', index, 'target', 'participantAgentIds'],
+            message: 'topic participantAgentIds must exactly match communication participants',
+          });
+        }
       }
     });
 

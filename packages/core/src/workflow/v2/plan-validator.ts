@@ -28,6 +28,7 @@ export interface AgentReviewArrangementV2 {
 export interface IntegrationArrangementV2 {
   scope: 'department' | 'project';
   targetId: string;
+  taskId: string;
   integratorAgentId: string;
   planReviewerAgentId: string;
   artifactReviewerAgentId: string;
@@ -135,6 +136,8 @@ export function validateV2Plan(plan: V2GovernancePlan): ValidationResult {
   }
 
   const seenTaskIds = new Set<string>();
+  const activeTaskOwners = new Set<string>();
+  const integrationTaskIds = new Set<string>();
   for (const task of plan.tasks ?? []) {
     if (!task.taskId.trim()) {
       add('[tasks] task id is required');
@@ -162,6 +165,10 @@ export function validateV2Plan(plan: V2GovernancePlan): ValidationResult {
     if (!task.active) {
       continue;
     }
+    if (activeTaskOwners.has(task.ownerAgentId)) {
+      add(`[task:${task.taskId}] duplicate active task owner: ${task.ownerAgentId}`);
+    }
+    activeTaskOwners.add(task.ownerAgentId);
 
     const department = task.departmentId
       ? departmentsById.get(task.departmentId)
@@ -186,6 +193,11 @@ export function validateV2Plan(plan: V2GovernancePlan): ValidationResult {
 
   const activeAgents = activeProductionAgents(organization);
   const activeAgentIds = new Set(activeAgents.map((agent) => agent.agentId));
+  for (const agent of activeAgents) {
+    if (!activeTaskOwners.has(agent.agentId)) {
+      add(`[task:${agent.agentId}] missing active task assignment`);
+    }
+  }
   const arrangementsByAgent = new Map<string, AgentReviewArrangementV2>();
 
   for (const arrangement of plan.reviewArrangements ?? []) {
@@ -245,6 +257,14 @@ export function validateV2Plan(plan: V2GovernancePlan): ValidationResult {
   const integrationKeys = new Set<string>();
   for (const integration of plan.integrations ?? []) {
     const key = `${integration.scope}:${integration.targetId}`;
+    if (!integration.taskId?.trim()) {
+      add(`[integration:${key}] integration taskId is required`);
+    } else {
+      if (seenTaskIds.has(integration.taskId) || integrationTaskIds.has(integration.taskId)) {
+        add(`[integration:${key}] duplicate integration taskId: ${integration.taskId}`);
+      }
+      integrationTaskIds.add(integration.taskId);
+    }
     if (integrationKeys.has(key)) {
       add(`[integration] duplicate integration arrangement: ${key}`);
     }

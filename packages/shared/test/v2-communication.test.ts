@@ -73,7 +73,12 @@ describe('V2 communication targets and peer messaging', () => {
     });
     expect(CommunicationTargetSchema.parse(peerTarget)).toEqual(peerTarget);
     expect(
-      CommunicationTargetSchema.parse({ targetType: 'topic', targetId: 'PEER-BOOK-API' })
+      CommunicationTargetSchema.parse({
+        targetType: 'topic',
+        targetId: 'PEER-BOOK-API',
+        topicLevel: 'team',
+        participantAgentIds: ['development.frontend', 'development.backend'],
+      })
         .targetType,
     ).toBe('topic');
   });

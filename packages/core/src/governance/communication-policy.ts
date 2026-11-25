@@ -101,16 +101,33 @@ export function assertCommunicationAllowed(
   const purpose = normalizePurpose(purposeInput);
 
   if (target.targetType === 'user') {
-    if (sender.agentId !== org.commanderAgentId) {
-      throw new Error('only the commander may target the user channel');
-    }
-    return;
+    throw new Error('user communication must use the commander DecisionRequest path');
   }
 
   assertNotPrivileged(sender, org, purpose);
 
   if (target.targetType === 'topic') {
     assertPeerPurpose(purpose);
+    if (target.topicLevel !== sender.level) {
+      throw new Error('topic level must match the sender level');
+    }
+    if (
+      new Set(target.participantAgentIds).size !== target.participantAgentIds.length
+    ) {
+      throw new Error('topic participants must be unique');
+    }
+    if (!target.participantAgentIds.includes(sender.agentId)) {
+      throw new Error('topic participants must include the sender ' + sender.agentId);
+    }
+    for (const participantId of target.participantAgentIds) {
+      const participant = org.agents.find((agent) => agent.agentId === participantId);
+      if (!participant) {
+        throw new Error('unknown topic participant: ' + participantId);
+      }
+      if (participant.level !== target.topicLevel) {
+        throw new Error('all topic participants must share topic level ' + target.topicLevel);
+      }
+    }
     return;
   }
 

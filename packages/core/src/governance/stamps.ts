@@ -3,6 +3,7 @@ import type {
   ArtifactStamp,
   ConstructionPlan,
   ConstructionRecord,
+  IntegrationPlan,
   IntegrationRecordV2,
   IntegrationStamp,
   PlanStamp,
@@ -20,6 +21,9 @@ export type StampVerificationCode =
   | 'MISSING_PLAN_EVIDENCE'
   | 'MISSING_RECORD_EVIDENCE'
   | 'MISSING_INPUT_STAMPS'
+  | 'MISSING_INTEGRATION_PLAN'
+  | 'MISSING_OUTPUT_ARTIFACT'
+  | 'TASK_SCOPE_MISMATCH'
   | 'INPUT_STAMP_MISSING'
   | 'INPUT_STAMP_INVALID'
   | 'STAMP_NOT_ISSUED'
@@ -52,13 +56,22 @@ export interface StampVerification {
 
 export interface IntegrationSourceEvidence {
   stamp: Stamp;
-  plan?: ConstructionPlan;
+  plan?: ConstructionPlan | IntegrationPlan;
   record?: ConstructionRecord;
   artifact?: Artifact;
+  planStamp?: PlanStamp;
+  integration?: IntegrationRecordV2;
+  integrationPlan?: IntegrationPlan;
+  outputArtifact?: Artifact;
+  inputStamps?: readonly Stamp[];
+  sourceEvidence?: readonly IntegrationSourceEvidence[];
 }
 
 export interface IntegrationVerificationInputs {
   integration: IntegrationRecordV2;
+  plan: IntegrationPlan;
+  outputArtifact: Artifact;
+  planStamp: PlanStamp;
   stamp: IntegrationStamp;
   inputStamps: readonly Stamp[];
   sourceEvidence?: readonly IntegrationSourceEvidence[];
@@ -157,17 +170,9 @@ function verifyIssuedStamp(
   return null;
 }
 
-function verifyAnyInputStamp(stamp: Stamp): StampVerification | null {
-  const issued = verifyIssuedStamp(stamp);
-  if (issued) {
-    return issued;
-  }
-
-  return hasProducer(stamp);
-}
 
 export function verifyPlanStamp(
-  plan: ConstructionPlan,
+  plan: ConstructionPlan | IntegrationPlan,
   stamp: PlanStamp,
 ): StampVerification {
   if (!plan) {
@@ -195,6 +200,9 @@ export function verifyPlanStamp(
 
   if (!hasText(plan.planId) || !hasText(plan.agentId)) {
     return fail('MISSING_PLAN', 'plan must identify itself and its production agent');
+  }
+  if (stamp.taskId !== plan.taskId) {
+    return fail('TASK_SCOPE_MISMATCH', 'stamp taskId does not match plan taskId');
   }
   if (stamp.attempt !== plan.attempt) {
     return fail(
@@ -225,6 +233,7 @@ export function verifyArtifactStamp(
   plan: ConstructionPlan,
   record: ConstructionRecord,
   stamp: ArtifactStamp,
+  planStamp: PlanStamp,
 ): StampVerification {
   if (!artifact) {
     return fail('MISSING_RECORD', 'artifact evidence is required');
@@ -237,6 +246,14 @@ export function verifyArtifactStamp(
   }
   if (!stamp) {
     return fail('MISSING_STAMP', 'artifact stamp is required');
+  }
+  if (!planStamp) {
+    return fail('MISSING_PLAN_EVIDENCE', 'ArtifactStamp requires its PlanStamp evidence');
+  }
+
+  const planVerification = verifyPlanStamp(plan, planStamp);
+  if (!planVerification.valid) {
+    return planVerification;
   }
 
   if (stamp.stampType !== 'ArtifactStamp') {
@@ -262,38 +279,46 @@ export function verifyArtifactStamp(
   if (!hasText(artifact.recordRef)) {
     return fail('MISSING_RECORD_EVIDENCE', 'artifact must reference its construction record');
   }
+
+  const sharedTaskId = plan.taskId;
   if (
-    plan.taskId !== artifact.taskId ||
-    plan.agentId !== artifact.producerAgentId ||
-    plan.attempt !== artifact.attempt
+    artifact.taskId !== sharedTaskId ||
+    record.taskId !== sharedTaskId ||
+    stamp.taskId !== sharedTaskId ||
+    planStamp.taskId !== sharedTaskId
   ) {
-    return fail('RECORD_SCOPE_MISMATCH', 'plan does not belong to the artifact task, producer and attempt');
+    return fail('TASK_SCOPE_MISMATCH', 'plan, record, artifact and stamps must share taskId');
+  }
+  if (
+    plan.attempt !== artifact.attempt ||
+    record.attempt !== artifact.attempt ||
+    stamp.attempt !== artifact.attempt ||
+    planStamp.attempt !== artifact.attempt
+  ) {
+    return fail('ATTEMPT_MISMATCH', 'plan, record, artifact and stamps must share attempt');
+  }
+  if (
+    artifact.planStampId !== planStamp.stampId ||
+    stamp.planStampId !== planStamp.stampId
+  ) {
+    return fail('MISSING_PLAN_EVIDENCE', 'artifact and ArtifactStamp must reference the verified PlanStamp');
+  }
+  if (planStamp.taskScope !== 'task' || stamp.taskScope !== 'task') {
+    return fail('TASK_SCOPE_MISMATCH', 'production artifact stamps require task scope');
+  }
+  if (
+    plan.agentId !== artifact.producerAgentId ||
+    plan.department !== artifact.department ||
+    plan.team !== artifact.team
+  ) {
+    return fail('RECORD_SCOPE_MISMATCH', 'plan does not belong to the artifact producer scope');
   }
   if (
     record.planId !== plan.planId ||
-    record.taskId !== artifact.taskId ||
     record.agentId !== artifact.producerAgentId ||
-    record.attempt !== artifact.attempt
+    record.status !== 'completed'
   ) {
-    return fail('RECORD_SCOPE_MISMATCH', 'record does not belong to the artifact plan, task, producer and attempt');
-  }
-  if (record.status !== 'completed') {
-    return fail('RECORD_NOT_COMPLETED', `construction record status is ${record.status}`);
-  }
-  if (stamp.attempt !== artifact.attempt) {
-    return fail(
-      'ATTEMPT_MISMATCH',
-      `stamp attempt ${stamp.attempt} does not match artifact attempt ${artifact.attempt}`,
-    );
-  }
-  if (stamp.targetId !== artifact.artifactId) {
-    return fail(
-      'TARGET_ID_MISMATCH',
-      `stamp target ${stamp.targetId} is not artifact ${artifact.artifactId}`,
-    );
-  }
-  if (stamp.planStampId && stamp.planStampId !== artifact.planStampId) {
-    return fail('MISSING_PLAN_EVIDENCE', 'artifact stamp refers to a different PlanStamp');
+    return fail('RECORD_NOT_COMPLETED', 'record must be completed for the artifact plan and producer');
   }
 
   const artifactHash = sha256Hex(artifact.content);
@@ -325,32 +350,101 @@ export function verifyArtifactStamp(
     return fail('CRITERIA_HASH_MISMATCH', 'stamp criteria hash does not match the plan');
   }
 
-  return ok('artifact stamp, attempt, producer, plan, record and hashes are valid');
+  return ok('artifact stamp, plan stamp, attempt, task scope, evidence and hashes are valid');
+}
+function isConstructionPlan(plan: ConstructionPlan | IntegrationPlan): plan is ConstructionPlan {
+  return 'level' in plan;
 }
 
-function verifySourceEvidence(evidence: IntegrationSourceEvidence): StampVerification {
-  if (evidence.stamp.stampType === 'PlanStamp') {
-    return evidence.plan
-      ? verifyPlanStamp(evidence.plan, evidence.stamp)
-      : fail('MISSING_PLAN', 'integration source PlanStamp requires plan evidence');
+function verifySourceEvidence(
+  evidence: IntegrationSourceEvidence,
+  visited: Set<string>,
+): StampVerification {
+  if (visited.has(evidence.stamp.stampId)) {
+    return fail('INPUT_STAMP_INVALID', `cyclic integration source stamp: ${evidence.stamp.stampId}`);
   }
-  if (evidence.stamp.stampType === 'ArtifactStamp') {
-    return evidence.plan && evidence.record && evidence.artifact
-      ? verifyArtifactStamp(evidence.artifact, evidence.plan, evidence.record, evidence.stamp)
-      : fail('INPUT_STAMP_INVALID', 'integration source ArtifactStamp requires artifact, plan and record evidence');
+  visited.add(evidence.stamp.stampId);
+  try {
+    if (evidence.stamp.stampType === 'PlanStamp') {
+      return evidence.plan
+        ? verifyPlanStamp(evidence.plan, evidence.stamp)
+        : fail('MISSING_PLAN', 'integration source PlanStamp requires plan evidence');
+    }
+
+    if (evidence.stamp.stampType === 'ArtifactStamp') {
+      if (!evidence.plan || !isConstructionPlan(evidence.plan)) {
+        return fail('MISSING_PLAN', 'integration source ArtifactStamp requires construction plan evidence');
+      }
+      if (!evidence.record || !evidence.artifact || !evidence.planStamp) {
+        return fail(
+          'INPUT_STAMP_INVALID',
+          'integration source ArtifactStamp requires artifact, record and PlanStamp evidence',
+        );
+      }
+      return verifyArtifactStamp(
+        evidence.artifact,
+        evidence.plan,
+        evidence.record,
+        evidence.stamp,
+        evidence.planStamp,
+      );
+    }
+
+    if (
+      !evidence.integration ||
+      !evidence.integrationPlan ||
+      !evidence.outputArtifact ||
+      !evidence.planStamp ||
+      !evidence.inputStamps
+    ) {
+      return fail(
+        'INPUT_STAMP_INVALID',
+        'integration source IntegrationStamp requires its full plan, record, artifact and input evidence',
+      );
+    }
+    return verifyIntegrationInputsInternal(
+      {
+        integration: evidence.integration,
+        plan: evidence.integrationPlan,
+        outputArtifact: evidence.outputArtifact,
+        planStamp: evidence.planStamp,
+        stamp: evidence.stamp,
+        inputStamps: evidence.inputStamps,
+        ...(evidence.sourceEvidence
+          ? { sourceEvidence: evidence.sourceEvidence }
+          : {}),
+      },
+      visited,
+    );
+  } finally {
+    visited.delete(evidence.stamp.stampId);
   }
-  return verifyAnyInputStamp(evidence.stamp) ?? ok('integration source stamp is valid');
 }
 
 export function verifyIntegrationInputs(
   inputs: IntegrationVerificationInputs,
 ): StampVerification {
-  const { integration, stamp, inputStamps } = inputs;
+  return verifyIntegrationInputsInternal(inputs, new Set<string>());
+}
+function verifyIntegrationInputsInternal(
+  inputs: IntegrationVerificationInputs,
+  visited: Set<string>,
+): StampVerification {
+  const { integration, plan, outputArtifact, planStamp, stamp, inputStamps } = inputs;
   if (!integration) {
     return fail('INTEGRATION_NOT_COMPLETED', 'integration record is required');
   }
   if (integration.status !== 'completed') {
     return fail('INTEGRATION_NOT_COMPLETED', `integration status is ${integration.status}`);
+  }
+  if (!plan) {
+    return fail('MISSING_INTEGRATION_PLAN', 'integration plan evidence is required');
+  }
+  if (!outputArtifact) {
+    return fail('MISSING_OUTPUT_ARTIFACT', 'integration output artifact evidence is required');
+  }
+  if (!planStamp) {
+    return fail('MISSING_PLAN_EVIDENCE', 'integration PlanStamp evidence is required');
   }
   if (!stamp) {
     return fail('MISSING_STAMP', 'integration stamp is required');
@@ -362,58 +456,102 @@ export function verifyIntegrationInputs(
     return fail('WRONG_STAMP_TYPE', 'integration review requires an IntegrationStamp');
   }
 
+  const planVerification = verifyPlanStamp(plan, planStamp);
+  if (!planVerification.valid) {
+    return planVerification;
+  }
+
   const expectedTargetType =
     integration.scope === 'department' ? 'department_integration' : 'project_integration';
-  if (stamp.targetType !== expectedTargetType) {
-    return fail('WRONG_TARGET_TYPE', `IntegrationStamp targetType must be ${expectedTargetType}`);
+  if (stamp.targetType !== expectedTargetType || stamp.taskScope !== expectedTargetType) {
+    return fail('WRONG_TARGET_TYPE', `IntegrationStamp target/scope must be ${expectedTargetType}`);
+  }
+  if (plan.scope !== integration.scope || plan.targetId !== integration.targetId) {
+    return fail('TASK_SCOPE_MISMATCH', 'integration plan scope/target does not match the integration record');
+  }
+  if (
+    plan.integrationId !== integration.integrationId ||
+    plan.planId !== integration.planId ||
+    plan.taskId !== integration.taskId ||
+    plan.workflowId !== integration.workflowId ||
+    plan.agentId !== integration.integratorAgentId ||
+    plan.taskAttempt !== integration.taskAttempt ||
+    plan.attempt !== integration.integrationAttempt
+  ) {
+    return fail('TASK_SCOPE_MISMATCH', 'integration plan identity does not match the integration record');
+  }
+  if (
+    planStamp.taskId !== integration.taskId ||
+    planStamp.taskScope !== expectedTargetType ||
+    planStamp.reviewScope !== expectedTargetType ||
+    !hashesEqual(planStamp.planHash, integration.planHash) ||
+    integration.planStampId !== planStamp.stampId
+  ) {
+    return fail('MISSING_PLAN_EVIDENCE', 'integration record does not reference the verified integration PlanStamp');
+  }
+  if (!sameStrings(plan.inputStampIds, integration.inputStamps)) {
+    return fail('SOURCE_HASH_MISMATCH', 'integration plan input stamps differ from the integration record');
+  }
+  if (!sameHashes(plan.sourceHashes, integration.sourceHashes)) {
+    return fail('SOURCE_HASH_MISMATCH', 'integration plan source hashes differ from the integration record');
   }
 
   const issued = verifyIssuedStamp(stamp);
   if (issued) {
     return issued;
   }
-
   const producer = hasProducer(stamp, integration.integratorAgentId);
   if (producer) {
     return producer;
   }
-
-  if (stamp.attempt !== integration.integrationAttempt) {
-    return fail(
-      'ATTEMPT_MISMATCH',
-      `stamp attempt ${stamp.attempt} does not match integration attempt ${integration.integrationAttempt}`,
-    );
+  if (
+    stamp.attempt !== integration.integrationAttempt ||
+    stamp.taskId !== integration.taskId ||
+    stamp.taskScope !== expectedTargetType ||
+    stamp.reviewScope !== expectedTargetType ||
+    stamp.planStampId !== planStamp.stampId
+  ) {
+    return fail('ATTEMPT_MISMATCH', 'integration stamp task/attempt/plan binding is inconsistent');
   }
   if (stamp.targetId !== integration.outputArtifactId) {
-    return fail(
-      'TARGET_ID_MISMATCH',
-      `stamp target ${stamp.targetId} is not integration output ${integration.outputArtifactId}`,
-    );
+    return fail('TARGET_ID_MISMATCH', `stamp target ${stamp.targetId} is not integration output ${integration.outputArtifactId}`);
   }
   if (integration.reviewStampId !== stamp.stampId) {
     return fail('REVIEW_STAMP_MISMATCH', 'integration record does not reference this review stamp');
   }
-  if (!stamp.inputStampIds || !sameStrings(stamp.inputStampIds, integration.inputStamps)) {
-    return fail('INPUT_STAMP_MISSING', 'integration stamp does not bind every input stamp id');
+  if (!sameStrings(stamp.inputStampIds, integration.inputStamps)) {
+    return fail('INPUT_STAMP_MISSING', 'integration stamp does not bind the exact input stamp sequence');
   }
 
-  const suppliedById = new Map(inputStamps.map((input) => [input.stampId, input]));
+  const suppliedById = new Map<string, Stamp>();
+  for (const supplied of inputStamps) {
+    if (suppliedById.has(supplied.stampId)) {
+      return fail('INPUT_STAMP_INVALID', `duplicate integration input stamp: ${supplied.stampId}`);
+    }
+    suppliedById.set(supplied.stampId, supplied);
+  }
   for (const inputStampId of integration.inputStamps) {
-    const inputStamp = suppliedById.get(inputStampId);
-    if (!inputStamp) {
+    if (!suppliedById.has(inputStampId)) {
       return fail('INPUT_STAMP_MISSING', `missing integration input stamp: ${inputStampId}`);
     }
-    const inputVerification = verifyAnyInputStamp(inputStamp);
-    if (inputVerification) {
-      return fail(
-        'INPUT_STAMP_INVALID',
-        `integration input ${inputStampId} is invalid: ${inputVerification.reason}`,
-      );
-    }
+  }
+  if (suppliedById.size !== integration.inputStamps.length) {
+    return fail('INPUT_STAMP_MISSING', 'integration received extra input stamps outside the exact source set');
   }
 
+  const evidenceById = new Map<string, IntegrationSourceEvidence>();
   for (const evidence of inputs.sourceEvidence ?? []) {
-    const sourceVerification = verifySourceEvidence(evidence);
+    if (evidenceById.has(evidence.stamp.stampId)) {
+      return fail('INPUT_STAMP_INVALID', `duplicate integration source evidence: ${evidence.stamp.stampId}`);
+    }
+    evidenceById.set(evidence.stamp.stampId, evidence);
+  }
+  for (const inputStampId of integration.inputStamps) {
+    const evidence = evidenceById.get(inputStampId);
+    if (!evidence) {
+      return fail('INPUT_STAMP_INVALID', `missing actual evidence for integration input ${inputStampId}`);
+    }
+    const sourceVerification = verifySourceEvidence(evidence, visited);
     if (!sourceVerification.valid) {
       return fail(
         'INPUT_STAMP_INVALID',
@@ -421,41 +559,73 @@ export function verifyIntegrationInputs(
       );
     }
   }
+  if (evidenceById.size !== integration.inputStamps.length) {
+    return fail('INPUT_STAMP_INVALID', 'integration source evidence contains extra stamps');
+  }
 
-  const orderedInputHashes = integration.inputStamps.flatMap((inputStampId) => {
-    const inputStamp = suppliedById.get(inputStampId);
-    return inputStamp ? [inputStamp.targetHash] : [];
-  });
-  if (integration.sourceHashes && !sameHashes(integration.sourceHashes, orderedInputHashes)) {
+  const orderedInputHashes = integration.inputStamps.map(
+    (inputStampId) => suppliedById.get(inputStampId)!.targetHash,
+  );
+  if (!sameHashes(integration.sourceHashes, orderedInputHashes)) {
     return fail('SOURCE_HASH_MISMATCH', 'integration source hashes do not match current input stamps');
   }
-  if (stamp.sourceHashes && !sameHashes(stamp.sourceHashes, orderedInputHashes)) {
+  if (!sameHashes(stamp.sourceHashes, orderedInputHashes)) {
     return fail('SOURCE_HASH_MISMATCH', 'integration stamp source hashes do not match input stamps');
   }
-  if (
-    integration.sourceHashes &&
-    stamp.sourceHashes &&
-    !sameHashes(stamp.sourceHashes, integration.sourceHashes)
-  ) {
+  if (!sameHashes(stamp.sourceHashes, integration.sourceHashes)) {
     return fail('SOURCE_HASH_MISMATCH', 'integration stamp and record bind different source hashes');
   }
-  if (!hasText(integration.integrationHash)) {
-    return fail('INTEGRATION_HASH_MISMATCH', 'integration record must carry its output hash');
+
+  if (
+    outputArtifact.artifactId !== integration.outputArtifactId ||
+    outputArtifact.taskId !== integration.taskId ||
+    outputArtifact.producerAgentId !== integration.integratorAgentId ||
+    outputArtifact.attempt !== integration.integrationAttempt
+  ) {
+    return fail('TASK_SCOPE_MISMATCH', 'output artifact identity does not match the integration execution');
   }
-  if (!hashesEqual(stamp.targetHash, integration.integrationHash)) {
-    return fail('INTEGRATION_HASH_MISMATCH', 'integration stamp target hash does not match integration output');
+
+  let outputArtifactHash: string;
+  let integrationPlanHash: string;
+  let integrationRecordHash: string;
+  try {
+    outputArtifactHash = sha256Hex(outputArtifact.content);
+    integrationPlanHash = sha256Hex(plan);
+    integrationRecordHash = sha256Hex(integration);
+  } catch {
+    return fail('INTEGRATION_HASH_MISMATCH', 'integration evidence is not strictly JSON serializable');
   }
-  if (!hasText(integration.planHash) || !hashesEqual(stamp.planHash, integration.planHash)) {
-    return fail('PLAN_HASH_MISMATCH', 'integration stamp plan hash does not match the integration plan');
+
+  if (
+    !hashesEqual(outputArtifact.contentHash, outputArtifactHash) ||
+    !hashesEqual(integration.integrationHash, outputArtifactHash) ||
+    !hashesEqual(stamp.targetHash, outputArtifactHash)
+  ) {
+    return fail('INTEGRATION_HASH_MISMATCH', 'integration output hash is not derived from the actual output artifact');
   }
   if (
-    !hasText(integration.criteriaHash) ||
-    !hashesEqual(stamp.criteriaHash, integration.criteriaHash)
+    !hashesEqual(outputArtifact.planHash, integrationPlanHash) ||
+    !hashesEqual(integration.planHash, integrationPlanHash) ||
+    !hashesEqual(stamp.planHash, integrationPlanHash)
   ) {
-    return fail('CRITERIA_HASH_MISMATCH', 'integration stamp criteria hash does not match the integration record');
+    return fail('PLAN_HASH_MISMATCH', 'integration plan hash is not derived from the actual integration plan');
+  }
+  if (
+    !hashesEqual(outputArtifact.criteriaHash, plan.criteriaHash) ||
+    !hashesEqual(integration.criteriaHash, plan.criteriaHash) ||
+    !hashesEqual(stamp.criteriaHash, plan.criteriaHash)
+  ) {
+    return fail('CRITERIA_HASH_MISMATCH', 'integration criteria hash is not derived from the actual integration plan');
+  }
+  if (!hashesEqual(outputArtifact.recordHash, integrationRecordHash)) {
+    return fail('RECORD_HASH_MISMATCH', 'output artifact binds a stale integration record hash');
+  }
+  if (!hashesEqual(stamp.recordHash, integrationRecordHash)) {
+    return fail('RECORD_HASH_MISMATCH', 'integration stamp record hash does not match the actual record');
+  }
+  if (outputArtifact.planStampId !== planStamp.stampId) {
+    return fail('MISSING_PLAN_EVIDENCE', 'output artifact does not reference the verified integration PlanStamp');
   }
 
-  return ok('integration inputs, source hashes, attempt, producer and output hashes are valid');
+  return ok('integration plan, output artifact, record, source hashes and stamps are all bound to actual evidence');
 }
-
-

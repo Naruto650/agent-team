@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
   ArtifactSchema,
@@ -10,7 +11,7 @@ import {
   ReviewDecisionV2Schema,
 } from '../src/index.js';
 
-const hash = (value: string) => `sha256:${value}`;
+const hash = (value: unknown) => 'sha256:' + createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
 const validPlan = {
   planId: 'PLAN-T-FE-001-A1',
@@ -74,6 +75,10 @@ const validArtifact = {
 
 const baseStamp = {
   reviewId: 'R-PLAN-T-FE-001-A1',
+  taskId: 'T-FE-001',
+  taskScope: 'task' as const,
+  decision: 'PASS' as const,
+  reviewScope: 'team' as const,
   targetId: 'PLAN-T-FE-001-A1',
   targetHash: hash('plan'),
   criteriaHash: hash('criteria-plan'),
@@ -104,6 +109,7 @@ const validArtifactStamp = {
   planHash: hash('plan'),
   recordHash: hash('record'),
   criteriaHash: hash('criteria-artifact'),
+  planStampId: 'PS-T-FE-001-A1',
 };
 
 const validReview = {
@@ -115,6 +121,8 @@ const validReview = {
   targetId: validPlan.planId,
   reviewerAgentId: 'review',
   producerAgentIds: ['development.frontend'],
+  taskScope: 'task' as const,
+  reviewScope: 'team' as const,
   result: 'PASS' as const,
   criteria: [{ criterionId: 'scope', passed: true, evidence: 'write scope is minimal' }],
   reason: 'Plan satisfies all criteria',
@@ -216,8 +224,13 @@ describe('V2 review and stamp contracts', () => {
       stampId: 'IS-DEV-001',
       stampType: 'IntegrationStamp',
       targetType: 'department_integration',
-      targetId: 'INT-DEV-001',
+      targetId: 'INT-DEV-001-A1',
+      taskId: 'T-INT-DEV',
+      taskScope: 'department_integration',
+      reviewScope: 'department_integration',
       planHash: hash('integration-plan'),
+      recordHash: hash('integration-record'),
+      planStampId: 'IPS-INT-DEV-001',
       reviewId: 'R-INT-DEV-001',
       inputStampIds: ['AS-T-FE-001-A1'],
       sourceHashes: [hash('artifact')],
@@ -231,17 +244,25 @@ describe('V2 integration records', () => {
   it('requires at least one input stamp for integration', () => {
     const integration = {
       integrationId: 'INT-DEV-001',
+      planId: 'IPLAN-INT-DEV-001',
+      planStampId: 'IPS-INT-DEV-001',
       workflowId: 'WF-001',
+      taskId: 'T-INT-DEV',
       scope: 'department' as const,
       targetId: 'development',
+      taskAttempt: 1,
       integrationAttempt: 1,
       integratorAgentId: 'integration',
       inputStamps: ['AS-T-FE-001-A1'],
+      sourceHashes: [hash('artifact')],
       outputArtifactId: 'INT-DEV-001-A1',
       reviewStampId: 'IS-DEV-001',
       status: 'completed' as const,
       summary: 'Integrated frontend and backend artifacts',
       evidence: ['integration test output'],
+      planHash: hash('integration-plan'),
+      integrationHash: hash('integration-output'),
+      criteriaHash: hash('integration-criteria'),
       createdAt: '2026-11-25T12:00:00.000Z',
     };
 

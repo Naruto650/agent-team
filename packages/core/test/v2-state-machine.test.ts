@@ -46,6 +46,8 @@ function makeReview(
     targetId: stage === 'plan' ? 'PLAN-1' : stage === 'artifact' ? 'ART-1' : 'INT-1',
     reviewerAgentId: 'review.team.development.frontend.plan',
     producerAgentIds: ['development.frontend'],
+    taskScope: stage === 'integration' ? 'department_integration' : 'task',
+    reviewScope: stage === 'integration' ? 'department_integration' : 'team',
     result,
     criteria: [{ criterionId: 'quality', passed: result === 'PASS', evidence: 'review evidence' }],
     reason: result === 'PASS' ? 'All criteria passed' : 'Rework required',
@@ -56,6 +58,7 @@ function makeReview(
         }
       : {}),
     attempt: 1,
+    ...(stage === 'integration' ? { integrationAttempt: 1 } : {}),
     createdAt: '2026-11-25T10:00:00.000Z',
     ...overrides,
   };
@@ -171,8 +174,8 @@ describe('V2 retry budgets and blocked adjudication', () => {
     ['continue_integration', 'integrating'],
     ['cancel', 'cancelled'],
   ] as const)('maps commander adjudication %s to %s', (decision, nextState) => {
-    const blocked = makeTask({ state: 'blocked', attempt: 3, retryBudget: 2 });
-    const result = adjudicateBlockedV2(blocked, adjudication(decision, nextState));
+    const blocked = makeTask({ state: 'commander_review', attempt: 3, retryBudget: 2 });
+    const result = adjudicateBlockedV2(blocked, adjudication(decision, nextState), 'commander');
 
     expect(result.accepted).toBe(true);
     expect(result.task.state).toBe(nextState);
@@ -188,7 +191,13 @@ describe('V2 non-budget interruptions and project separation', () => {
     ['transport_failure', 'failed_transport'],
   ] as const)('keeps %s as %s without consuming retry budget or becoming blocked', (type, exceptionState) => {
     const task = makeTask({ state: 'executing', attempt: 1 });
-    const transition = transitionTaskV2(task, { type });
+    const event =
+      type === 'request_user'
+        ? ({ type, actorAgentId: 'commander', actorLevel: 'commander' } as const)
+        : type === 'escalate'
+          ? ({ type, actorAgentId: 'development.frontend', actorLevel: 'team' } as const)
+          : ({ type } as const);
+    const transition = transitionTaskV2(task, event);
 
     expect(transition.task.state).toBe('executing');
     expect(transition.task.exceptionState).toBe(exceptionState);
@@ -216,7 +225,11 @@ describe('V2 non-budget interruptions and project separation', () => {
     expect(task.state).toBe('blocked');
     expect(project.state).toBe('collecting_active_departments');
 
-    const interrupted = transitionProjectV2(project, { type: 'request_user' });
+    const interrupted = transitionProjectV2(project, {
+      type: 'request_user',
+      actorAgentId: 'commander',
+      actorLevel: 'commander',
+    });
     expect(interrupted.project.state).toBe('collecting_active_departments');
     expect(interrupted.project.exceptionState).toBe('waiting_for_user');
     expect(interrupted.project.state).not.toBe('blocked');

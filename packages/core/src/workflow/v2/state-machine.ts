@@ -42,6 +42,26 @@ export const TASK_INTERRUPTION_STATES_V2 = [
   'failed_transport',
 ] as const satisfies readonly TaskInterruptionStateV2[];
 
+const TASK_INTERRUPTIBLE_STATES = new Set<TaskStateV2>([
+  'plan_drafting',
+  'plan_reviewing',
+  'plan_approved',
+  'executing',
+  'artifact_reviewing',
+  'artifact_approved',
+  'integration_planned',
+  'integration_plan_reviewing',
+  'integration_approved',
+  'integrating',
+  'integration_artifact_reviewing',
+  'integration_approved_stamped',
+  'plan_rework_required',
+  'artifact_rework_required',
+  'source_rework_required',
+  'integration_rework_required',
+  'commander_review',
+]);
+
 export const PROJECT_STATES_V2 = [
   'draft',
   'planning',
@@ -62,6 +82,7 @@ export type ProjectStateV2 = (typeof PROJECT_STATES_V2)[number];
 export interface TaskV2 {
   taskId: string;
   workflowId: string;
+  agentId?: string | undefined;
   scope: 'task' | 'department_integration' | 'project_integration';
   state: TaskStateV2;
   attempt: number;
@@ -95,6 +116,8 @@ export interface TaskTransitionResult {
   failedState?: TaskStateV2 | undefined;
   reworkState?: TaskStateV2 | undefined;
   blockedReason?: string | undefined;
+  sourceTask?: TaskV2 | undefined;
+  projectAttentionRequired?: 'task_blocked' | undefined;
 }
 
 export interface ProjectTransitionResult {
@@ -117,8 +140,8 @@ export type TaskTransitionEventV2 =
   | { type: 'reject_artifact' }
   | { type: 'complete' }
   | { type: 'commander_review' }
-  | { type: 'request_user' }
-  | { type: 'escalate' }
+  | { type: 'request_user'; actorAgentId: string; actorLevel: 'commander' | 'department' | 'team' }
+  | { type: 'escalate'; actorAgentId: string; actorLevel: 'commander' | 'department' | 'team' }
   | { type: 'transport_failure' }
   | { type: 'resume' }
   | { type: 'cancel' };
@@ -135,10 +158,11 @@ export type ProjectTransitionEventV2 =
   | { type: 'integration_approved' }
   | { type: 'final_validated' }
   | { type: 'user_accepted' }
-  | { type: 'request_user' }
-  | { type: 'escalate' }
+  | { type: 'request_user'; actorAgentId: string; actorLevel: 'commander' | 'department' | 'team' }
+  | { type: 'escalate'; actorAgentId: string; actorLevel: 'commander' | 'department' | 'team' }
   | { type: 'transport_failure' }
-  | { type: 'resume' };
+  | { type: 'resume' }
+  | { type: 'task_blocked'; taskId: string };
 
 function transitionResult(
   task: TaskV2,
@@ -149,21 +173,34 @@ function transitionResult(
     failedState?: TaskStateV2;
     reworkState?: TaskStateV2;
     reworkRequired?: boolean;
+    previousTask?: TaskV2;
+    sourceTask?: TaskV2;
+    projectAttentionRequired?: 'task_blocked';
   } = {},
 ): TaskTransitionResult {
+  const changed = options.previousTask
+    ? task.state !== options.previousTask.state ||
+      task.exceptionState !== options.previousTask.exceptionState ||
+      task.resumeState !== options.previousTask.resumeState ||
+      task.blockedReason !== options.previousTask.blockedReason ||
+      task.attempt !== options.previousTask.attempt ||
+      task.integrationAttempt !== options.previousTask.integrationAttempt
+    : task.state !== previousState;
   return {
     task,
     state: task.state,
     previousState,
     nextState: task.state,
     accepted,
-    changed: task.state !== previousState,
+    changed,
     blocked: task.state === 'blocked',
     reworkRequired: options.reworkRequired ?? false,
     reason,
     failedState: options.failedState,
     reworkState: options.reworkState,
     blockedReason: task.blockedReason,
+    sourceTask: options.sourceTask,
+    projectAttentionRequired: options.projectAttentionRequired,
   };
 }
 
@@ -197,6 +234,7 @@ function applyBudgetExhaustion(
       previousState,
       true,
       blockedTask.blockedReason ?? 'retry budget exhausted',
+      { projectAttentionRequired: 'task_blocked' },
     );
   }
 
@@ -265,18 +303,77 @@ function failIntegration(task: TaskV2, budget: number): TaskTransitionResult {
   };
   return transitionResult(nextTask, previousState, true, 'integration rework required', {
     failedState: 'integration_artifact_reviewing',
-    reworkState:
-      task.scope === 'project_integration'
-        ? 'integration_rework_required'
-        : 'source_rework_required',
+    reworkState: 'integration_rework_required',
     reworkRequired: true,
   });
+}
+
+function failIntegrationSource(
+  task: TaskV2,
+  review: ReviewDecisionV2,
+  sourceTask: TaskV2 | undefined,
+): TaskTransitionResult {
+  const previousState = task.state;
+  if (
+    !sourceTask ||
+    !review.sourceTaskId ||
+    sourceTask.taskId !== review.sourceTaskId ||
+    (sourceTask.agentId && review.sourceAgentId && sourceTask.agentId !== review.sourceAgentId)
+  ) {
+    return transitionResult(
+      task,
+      previousState,
+      false,
+      'source failure requires the concrete source task and matching source owner evidence',
+    );
+  }
+
+  const nextAttempt = sourceTask.attempt + 1;
+  const sourceBudget = sourceTask.retryBudget;
+  const updatedSource: TaskV2 =
+    nextAttempt > sourceBudget
+      ? {
+          ...clearInterruption(sourceTask),
+          state: 'blocked',
+          attempt: nextAttempt,
+          blockedReason: `source retry budget exhausted: next attempt ${nextAttempt} > ${sourceBudget}`,
+        }
+      : {
+          ...clearInterruption(sourceTask),
+          state: 'artifact_rework_required',
+          attempt: nextAttempt,
+        };
+  delete updatedSource.blockedReason;
+  if (updatedSource.state === 'blocked') {
+    updatedSource.blockedReason = `source retry budget exhausted: next attempt ${nextAttempt} > ${sourceBudget}`;
+  }
+
+  const integrationTask: TaskV2 = {
+    ...clearInterruption(task),
+    state: 'source_rework_required',
+  };
+  delete integrationTask.blockedReason;
+  return transitionResult(
+    integrationTask,
+    previousState,
+    true,
+    'source failure returned to the source agent and consumed source retry budget',
+    {
+      reworkRequired: true,
+      reworkState: 'source_rework_required',
+      sourceTask: updatedSource,
+      ...(updatedSource.state === 'blocked'
+        ? { projectAttentionRequired: 'task_blocked' as const }
+        : {}),
+    },
+  );
 }
 
 export function applyReviewResultV2(
   task: TaskV2,
   review: ReviewDecisionV2,
   retryBudget?: number,
+  sourceTask?: TaskV2,
 ): TaskTransitionResult {
   const previousState = task.state;
   if (review.taskId !== task.taskId || review.workflowId !== task.workflowId) {
@@ -290,13 +387,28 @@ export function applyReviewResultV2(
       'blocked tasks require commander review and cannot be changed by review output',
     );
   }
-  if (review.attempt !== task.attempt) {
+  const reviewedAttempt =
+    review.stage === 'integration' ? review.integrationAttempt : review.attempt;
+  const currentAttempt =
+    review.stage === 'integration' ? task.integrationAttempt : task.attempt;
+  if (reviewedAttempt !== currentAttempt) {
     return transitionResult(
       task,
       previousState,
       false,
-      `review attempt ${review.attempt} does not match task attempt ${task.attempt}`,
+      `review attempt ${reviewedAttempt ?? 'missing'} does not match task attempt ${currentAttempt ?? 'missing'}`,
     );
+  }
+  if (
+    review.stage === 'integration' &&
+    review.taskScope !==
+      (task.scope === 'department_integration'
+        ? 'department_integration'
+        : task.scope === 'project_integration'
+          ? 'project_integration'
+          : 'task')
+  ) {
+    return transitionResult(task, previousState, false, 'integration review task scope does not match task scope');
   }
 
   const taskBudget = retryBudget ?? task.retryBudget;
@@ -307,7 +419,13 @@ export function applyReviewResultV2(
     if (review.stage === 'artifact') {
       return failArtifact(task, taskBudget);
     }
-    return failIntegration(task, task.integrationRetryBudget ?? taskBudget);
+    if (review.failureClass === 'merge_operation') {
+      return failIntegration(task, task.integrationRetryBudget ?? taskBudget);
+    }
+    if (review.failureClass === 'source_content' || review.failureClass === 'source_contract') {
+      return failIntegrationSource(task, review, sourceTask);
+    }
+    return transitionResult(task, previousState, false, 'integration FAIL requires a supported failureClass');
   }
 
   const passState: TaskStateV2 =
@@ -336,34 +454,74 @@ export function transitionTaskV2(
     event.type === 'escalate' ||
     event.type === 'transport_failure'
   ) {
+    if (current.exceptionState) {
+      return transitionResult(current, previousState, false, 'task is already interrupted', { previousTask: task });
+    }
+    if (
+      (TASK_INTERRUPTION_STATES_V2 as readonly string[]).includes(current.state) ||
+      !TASK_INTERRUPTIBLE_STATES.has(current.state)
+    ) {
+      return transitionResult(
+        current,
+        previousState,
+        false,
+        `task in ${current.state} cannot enter an interruption state`,
+        { previousTask: task },
+      );
+    }
+    if (event.type === 'request_user' && (!event.actorAgentId || event.actorLevel !== 'commander')) {
+      return transitionResult(current, previousState, false, 'waiting_for_user is commander-only', { previousTask: task });
+    }
+    if (
+      event.type === 'escalate' &&
+      (!event.actorAgentId ||
+        event.actorLevel === 'commander' ||
+        (current.agentId !== undefined && current.agentId !== event.actorAgentId))
+    ) {
+      return transitionResult(
+        current,
+        previousState,
+        false,
+        'escalation actor must be the owning non-commander agent',
+        { previousTask: task },
+      );
+    }
+
     const exceptionState: TaskInterruptionStateV2 =
       event.type === 'request_user'
         ? 'waiting_for_user'
         : event.type === 'escalate'
           ? 'escalated'
           : 'failed_transport';
-    const interruptedTask: TaskV2 = {
-      ...current,
-      exceptionState,
-      resumeState: current.resumeState ?? current.state,
-    };
     return transitionResult(
-      interruptedTask,
+      { ...current, exceptionState, resumeState: current.state },
       previousState,
       true,
       `${exceptionState} is an independent interruption state`,
+      { previousTask: task },
     );
   }
 
   if (event.type === 'resume') {
-    if (!current.exceptionState) {
-      return transitionResult(current, previousState, false, 'task is not interrupted');
+    if (!current.exceptionState || !current.resumeState) {
+      return transitionResult(current, previousState, false, 'task is not interrupted', { previousTask: task });
     }
-    const resumedTask: TaskV2 = {
-      ...clearInterruption(current),
-      state: current.resumeState ?? current.state,
-    };
-    return transitionResult(resumedTask, previousState, true, 'task resumed without consuming budget');
+    if (!TASK_INTERRUPTIBLE_STATES.has(current.resumeState)) {
+      return transitionResult(current, previousState, false, 'task cannot resume from an illegal source state', { previousTask: task });
+    }
+    return transitionResult(
+      { ...clearInterruption(current), state: current.resumeState },
+      previousState,
+      true,
+      'task resumed without consuming budget',
+      { previousTask: task },
+    );
+  }
+
+  if (current.exceptionState) {
+    return transitionResult(current, previousState, false, 'interrupted tasks require resume or commander action', {
+      previousTask: task,
+    });
   }
 
   if (event.type === 'commander_review') {
@@ -430,7 +588,9 @@ export function transitionTaskV2(
       }
       break;
     case 'cancel':
-      nextState = 'cancelled';
+      if (current.state !== 'completed' && current.state !== 'cancelled' && current.state !== 'blocked') {
+        nextState = 'cancelled';
+      }
       break;
     default:
       break;
@@ -455,20 +615,30 @@ export function transitionTaskV2(
 export function adjudicateBlockedV2(
   task: TaskV2,
   adjudication: CommanderAdjudication,
+  commanderAgentId: string,
 ): TaskTransitionResult {
   const previousState = task.state;
-  if (task.state !== 'blocked') {
-    return transitionResult(task, previousState, false, 'only blocked tasks can be adjudicated');
+  if (task.state !== 'commander_review') {
+    return transitionResult(task, previousState, false, 'only commander_review tasks can be adjudicated');
+  }
+  if (adjudication.workflowId !== task.workflowId) {
+    return transitionResult(task, previousState, false, 'adjudication workflowId does not match the task');
   }
   if (adjudication.taskId !== task.taskId) {
     return transitionResult(task, previousState, false, 'adjudication targets another task');
   }
-  if (adjudication.blockedAfterAttempt !== task.attempt) {
+  if (!commanderAgentId || adjudication.commanderAgentId !== commanderAgentId) {
+    return transitionResult(task, previousState, false, 'adjudication commander is not the organization commander');
+  }
+
+  const blockedAttempt =
+    task.scope === 'task' ? task.attempt : (task.integrationAttempt ?? task.attempt);
+  if (adjudication.blockedAfterAttempt !== blockedAttempt) {
     return transitionResult(
       task,
       previousState,
       false,
-      'adjudication does not match the blocked attempt',
+      'adjudication does not match the blocked stage attempt',
     );
   }
 
@@ -483,6 +653,7 @@ export function adjudicateBlockedV2(
     true,
     `commander adjudication: ${adjudication.decision}`,
     {
+      previousTask: task,
       reworkRequired:
         adjudication.decision === 'return_to_plan' ||
         adjudication.decision === 'resume_execution' ||
@@ -496,14 +667,21 @@ function projectTransitionResult(
   previousState: ProjectStateV2,
   accepted: boolean,
   reason: string,
+  previousProject?: ProjectV2,
 ): ProjectTransitionResult {
+  const changed = previousProject
+    ? project.state !== previousProject.state ||
+      project.exceptionState !== previousProject.exceptionState ||
+      project.resumeState !== previousProject.resumeState ||
+      project.attentionRequired !== previousProject.attentionRequired
+    : project.state !== previousState;
   return {
     project,
     state: project.state,
     previousState,
     nextState: project.state,
     accepted,
-    changed: project.state !== previousState,
+    changed,
     reason,
   };
 }
@@ -515,11 +693,36 @@ export function transitionProjectV2(
   const previousState = project.state;
   const current = { ...project };
 
+  if (event.type === 'task_blocked') {
+    if (!event.taskId.trim()) {
+      return projectTransitionResult(current, previousState, false, 'task_blocked requires a taskId', project);
+    }
+    return projectTransitionResult(
+      { ...current, attentionRequired: 'task_blocked' },
+      previousState,
+      true,
+      'project attentionRequired set to task_blocked',
+      project,
+    );
+  }
+
   if (
     event.type === 'request_user' ||
     event.type === 'escalate' ||
     event.type === 'transport_failure'
   ) {
+    if (current.exceptionState) {
+      return projectTransitionResult(current, previousState, false, 'project is already interrupted', project);
+    }
+    if (current.state === 'done') {
+      return projectTransitionResult(current, previousState, false, 'done project cannot be interrupted', project);
+    }
+    if (event.type === 'request_user' && (!event.actorAgentId || event.actorLevel !== 'commander')) {
+      return projectTransitionResult(current, previousState, false, 'waiting_for_user is commander-only', project);
+    }
+    if (event.type === 'escalate' && (!event.actorAgentId || event.actorLevel === 'commander')) {
+      return projectTransitionResult(current, previousState, false, 'project escalation requires a non-commander actor', project);
+    }
     const exceptionState: TaskInterruptionStateV2 =
       event.type === 'request_user'
         ? 'waiting_for_user'
@@ -527,28 +730,29 @@ export function transitionProjectV2(
           ? 'escalated'
           : 'failed_transport';
     return projectTransitionResult(
-      {
-        ...current,
-        exceptionState,
-        resumeState: current.resumeState ?? current.state,
-      },
+      { ...current, exceptionState, resumeState: current.state },
       previousState,
       true,
       `${exceptionState} is an independent project interruption state`,
+      project,
     );
   }
 
   if (event.type === 'resume') {
-    if (!current.exceptionState) {
-      return projectTransitionResult(current, previousState, false, 'project is not interrupted');
+    if (!current.exceptionState || !current.resumeState) {
+      return projectTransitionResult(current, previousState, false, 'project is not interrupted', project);
     }
-    const resumedProject: ProjectV2 = {
-      ...current,
-      state: current.resumeState ?? current.state,
-    };
+    if (current.resumeState === 'done') {
+      return projectTransitionResult(current, previousState, false, 'project cannot resume into done', project);
+    }
+    const resumedProject: ProjectV2 = { ...current, state: current.resumeState };
     delete resumedProject.exceptionState;
     delete resumedProject.resumeState;
-    return projectTransitionResult(resumedProject, previousState, true, 'project resumed');
+    return projectTransitionResult(resumedProject, previousState, true, 'project resumed', project);
+  }
+
+  if (current.exceptionState) {
+    return projectTransitionResult(current, previousState, false, 'interrupted project requires resume', project);
   }
 
   const transitions: Partial<
@@ -585,7 +789,6 @@ export function transitionProjectV2(
   };
   delete nextProject.exceptionState;
   delete nextProject.resumeState;
-  delete nextProject.attentionRequired;
-  return projectTransitionResult(nextProject, previousState, true, `transitioned by ${event.type}`);
+  return projectTransitionResult(nextProject, previousState, true, `transitioned by ${event.type}`, project);
 }
 

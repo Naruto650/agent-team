@@ -73,19 +73,20 @@ const agent = (targetId: string, targetLevel: 'commander' | 'department' | 'team
   targetId,
   targetLevel,
 });
-const topic = { targetType: 'topic' as const, targetId: 'PEER-BOOK-API' };
+const topic = {
+  targetType: 'topic' as const,
+  targetId: 'PEER-BOOK-API',
+  topicLevel: 'team' as const,
+  participantAgentIds: ['development.frontend', 'development.backend'],
+};
 
 describe('user communication policy', () => {
-  it('allows only the commander to target the user channel', () => {
-    expect(() =>
-      assertCommunicationAllowed(org, 'commander', user, 'user_decision'),
-    ).not.toThrow();
-    expect(() =>
-      assertCommunicationAllowed(org, 'development.frontend', user, 'user_decision'),
-    ).toThrow(/only the commander.*user/i);
-    expect(() =>
-      assertCommunicationAllowed(org, 'review', user, 'user_decision'),
-    ).toThrow(/only the commander.*user/i);
+  it('routes every user communication through the commander DecisionRequest path', () => {
+    for (const sender of ['commander', 'development.frontend', 'review']) {
+      expect(() => assertCommunicationAllowed(org, sender, user, 'user_decision')).toThrow(
+        /DecisionRequest/i,
+      );
+    }
   });
 });
 

@@ -9,7 +9,9 @@ import type {
   IntegrationStamp,
   PlanStamp,
 } from '@agent-team/shared';
-import { canonicalJson, sha256Hex } from '../src/governance/canonical-json.js';
+import { canonicalJson, sha256Hex as digest } from '../src/governance/canonical-json.js';
+
+const hashValue = (value: unknown): string => `sha256:${digest(value)}`;
 import {
   verifyArtifactStamp,
   verifyIntegrationInputs,
@@ -18,7 +20,7 @@ import {
 
 const reviewAgentId = 'review.team.development.frontend';
 const producerAgentId = 'development.frontend';
-const criteriaHash = sha256Hex({ criteria: ['scope', 'tests', 'evidence'] });
+const criteriaHash = hashValue({ criteria: ['scope', 'tests', 'evidence'] });
 
 function makePlan(overrides: Partial<ConstructionPlan> = {}): ConstructionPlan {
   return {
@@ -80,7 +82,7 @@ function makeRecord(plan: ConstructionPlan, overrides: Partial<ConstructionRecor
 }
 
 function makePlanStamp(plan: ConstructionPlan, overrides: Partial<PlanStamp> = {}): PlanStamp {
-  const planHash = sha256Hex(plan);
+  const planHash = hashValue(plan);
   return {
     stampId: `PS-${plan.taskId}-A${plan.attempt}`,
     stampType: 'PlanStamp',
@@ -91,6 +93,10 @@ function makePlanStamp(plan: ConstructionPlan, overrides: Partial<PlanStamp> = {
     recordHash: null,
     criteriaHash: plan.criteriaHash,
     reviewId: `R-PLAN-${plan.taskId}-A${plan.attempt}`,
+    taskId: plan.taskId,
+    taskScope: 'task',
+    decision: 'PASS',
+    reviewScope: 'team',
     reviewerAgentId: reviewAgentId,
     producerAgentIds: [plan.agentId],
     attempt: plan.attempt,
@@ -117,9 +123,9 @@ function makeArtifact(
     department: plan.department,
     team: plan.team,
     attempt: plan.attempt,
-    contentHash: sha256Hex(content),
-    planHash: sha256Hex(plan),
-    recordHash: sha256Hex(record),
+    contentHash: hashValue(content),
+    planHash: hashValue(plan),
+    recordHash: hashValue(record),
     criteriaHash: plan.criteriaHash,
     planStampId: `PS-${plan.taskId}-A${plan.attempt}`,
     planRef: `plans/${plan.taskId}-A${plan.attempt}.md`,
@@ -144,6 +150,10 @@ function makeArtifactStamp(
     criteriaHash: artifact.criteriaHash,
     planStampId: artifact.planStampId,
     reviewId: `R-ARTIFACT-${artifact.taskId}-A${artifact.attempt}`,
+    taskId: artifact.taskId,
+    taskScope: 'task',
+    decision: 'PASS',
+    reviewScope: 'team',
     reviewerAgentId: reviewAgentId,
     producerAgentIds: [artifact.producerAgentId],
     attempt: artifact.attempt,
@@ -159,38 +169,91 @@ function makeArtifactStamp(
 function makeIntegration(
   artifactStamp: ArtifactStamp,
   artifact: Artifact,
-): {
-  integration: IntegrationRecordV2;
-  stamp: IntegrationStamp;
-  inputStamps: ArtifactStamp[];
-  sourceEvidence: Array<{
-    stamp: ArtifactStamp;
-    plan: ConstructionPlan;
-    record: ConstructionRecord;
-    artifact: Artifact;
-  }>;
-} {
-  const integrationHash = sha256Hex({ rounded: true, artifactId: artifact.artifactId });
-  const integrationPlanHash = sha256Hex({ integrationPlan: 'development' });
-  const integrationCriteriaHash = sha256Hex({ criteria: ['complete', 'consistent'] });
-  const integration: IntegrationRecordV2 = {
+) {
+  const plan = makePlan();
+  const record = makeRecord(plan);
+  const sourcePlanStamp = makePlanStamp(plan);
+  const integrationPlan = {
+    planId: 'IPLAN-INT-DEV-A1',
     integrationId: 'INT-DEV-A1',
+    taskId: 'T-INT-DEV',
     workflowId: 'WF-001',
+    scope: 'department' as const,
+    targetId: 'development',
+    taskAttempt: 1,
+    attempt: 1,
+    agentId: 'integration',
+    objective: 'Integrate the frontend artifact',
+    inputStampIds: [artifactStamp.stampId],
+    sourceHashes: [artifactStamp.targetHash],
+    criteriaHash: hashValue({ criteria: ['complete', 'consistent'] }),
+    createdAt: '2026-11-25T11:30:00.000Z',
+  };
+  const planHash = hashValue(integrationPlan);
+  const planStamp: PlanStamp = {
+    stampId: 'IPS-INT-DEV-A1',
+    stampType: 'PlanStamp',
+    targetType: 'plan',
+    targetId: integrationPlan.planId,
+    targetHash: planHash,
+    planHash,
+    recordHash: null,
+    criteriaHash: integrationPlan.criteriaHash,
+    reviewId: 'R-INT-PLAN-DEV-A1',
+    taskId: integrationPlan.taskId,
+    taskScope: 'department_integration',
+    decision: 'PASS',
+    reviewScope: 'department_integration',
+    reviewerAgentId: 'review.integration.department.development.plan',
+    producerAgentIds: ['integration'],
+    attempt: 1,
+    criteriaPassed: true,
+    status: 'issued',
+    issuedAt: '2026-11-25T11:35:00.000Z',
+    revokedAt: null,
+    invalidatedReason: null,
+  };
+  const outputContent = { output: 'integrated development artifacts' };
+  const integrationHash = hashValue(outputContent);
+  const integration: IntegrationRecordV2 = {
+    integrationId: integrationPlan.integrationId,
+    planId: integrationPlan.planId,
+    planStampId: planStamp.stampId,
+    workflowId: 'WF-001',
+    taskId: integrationPlan.taskId,
     scope: 'department',
     targetId: 'development',
+    taskAttempt: 1,
     integrationAttempt: 1,
     integratorAgentId: 'integration',
     inputStamps: [artifactStamp.stampId],
+    sourceHashes: [artifactStamp.targetHash],
     outputArtifactId: 'INT-DEV-A1',
     reviewStampId: 'IS-INT-DEV-A1',
     status: 'completed',
     summary: 'Integrated the frontend artifact',
     evidence: ['integration test output'],
-    planHash: integrationPlanHash,
+    planHash,
     integrationHash,
-    criteriaHash: integrationCriteriaHash,
-    sourceHashes: [artifact.contentHash],
+    criteriaHash: integrationPlan.criteriaHash,
     createdAt: '2026-11-25T12:00:00.000Z',
+  };
+  const outputArtifact: Artifact = {
+    artifactId: integration.outputArtifactId,
+    taskId: integration.taskId,
+    producerAgentId: integration.integratorAgentId,
+    level: 'department',
+    department: 'integration',
+    team: null,
+    attempt: integration.integrationAttempt,
+    contentHash: integrationHash,
+    planHash,
+    recordHash: hashValue(integration),
+    criteriaHash: integrationPlan.criteriaHash,
+    planStampId: planStamp.stampId,
+    planRef: 'integration/plan.json',
+    recordRef: 'integration/record.json',
+    content: outputContent,
   };
   const stamp: IntegrationStamp = {
     stampId: 'IS-INT-DEV-A1',
@@ -198,13 +261,18 @@ function makeIntegration(
     targetType: 'department_integration',
     targetId: 'INT-DEV-A1',
     targetHash: integrationHash,
-    planHash: integrationPlanHash,
-    recordHash: null,
-    criteriaHash: integrationCriteriaHash,
+    planHash,
+    recordHash: hashValue(integration),
+    criteriaHash: integrationPlan.criteriaHash,
+    planStampId: planStamp.stampId,
     inputStampIds: [artifactStamp.stampId],
-    sourceHashes: [artifact.contentHash],
+    sourceHashes: [artifactStamp.targetHash],
     reviewId: 'R-INT-DEV-A1',
-    reviewerAgentId: reviewAgentId,
+    taskId: integration.taskId,
+    taskScope: 'department_integration',
+    decision: 'PASS',
+    reviewScope: 'department_integration',
+    reviewerAgentId: 'review.integration.department.development.artifact',
     producerAgentIds: ['integration'],
     attempt: 1,
     criteriaPassed: true,
@@ -213,17 +281,19 @@ function makeIntegration(
     revokedAt: null,
     invalidatedReason: null,
   };
-  const plan = makePlan();
-  const record = makeRecord(plan);
 
   return {
     integration,
+    plan: integrationPlan,
+    planStamp,
+    outputArtifact,
     stamp,
     inputStamps: [artifactStamp],
-    sourceEvidence: [{ stamp: artifactStamp, plan, record, artifact }],
+    sourceEvidence: [
+      { stamp: artifactStamp, plan, record, artifact, planStamp: sourcePlanStamp },
+    ],
   };
 }
-
 describe('canonical JSON hashing', () => {
   it('sorts object keys recursively while preserving array order', () => {
     const left = {
@@ -243,8 +313,8 @@ describe('canonical JSON hashing', () => {
 
     expect(canonicalJson(left)).toBe('{"a":{"b":[{"x":1,"y":2}],"c":true},"z":1}');
     expect(canonicalJson(left)).toBe(canonicalJson(right));
-    expect(sha256Hex(left)).toBe(sha256Hex(right));
-    expect(sha256Hex(left)).toBe(
+    expect(hashValue(left)).toBe(hashValue(right));
+    expect(digest(left)).toBe(
       createHash('sha256').update(canonicalJson(left), 'utf8').digest('hex'),
     );
     expect(canonicalJson({ b: 1, a: 2 })).not.toBe(canonicalJson({ a: 2, b: 3 }));
@@ -319,7 +389,15 @@ describe('artifact stamp verification', () => {
     const record = makeRecord(plan);
     const artifact = makeArtifact(plan, record);
 
-    expect(verifyArtifactStamp(artifact, plan, record, makeArtifactStamp(artifact))).toMatchObject({
+    expect(
+      verifyArtifactStamp(
+        artifact,
+        plan,
+        record,
+        makeArtifactStamp(artifact),
+        makePlanStamp(plan),
+      ),
+    ).toMatchObject({
       valid: true,
       code: 'OK',
     });
@@ -335,7 +413,7 @@ describe('artifact stamp verification', () => {
       content: { route: '/books', status: 'tampered' },
     };
 
-    expect(verifyArtifactStamp(changedArtifact, plan, record, stamp)).toMatchObject({
+    expect(verifyArtifactStamp(changedArtifact, plan, record, stamp, makePlanStamp(plan))).toMatchObject({
       valid: false,
       code: 'ARTIFACT_HASH_MISMATCH',
     });
@@ -347,19 +425,22 @@ describe('artifact stamp verification', () => {
     const artifact = makeArtifact(plan, record);
     const stamp = makeArtifactStamp(artifact);
 
-    expect(verifyArtifactStamp(artifact, { ...plan, goal: 'changed' }, record, stamp)).toMatchObject({
+    expect(verifyArtifactStamp(artifact, { ...plan, goal: 'changed' }, record, stamp, makePlanStamp(plan))).toMatchObject({
       valid: false,
       code: 'PLAN_HASH_MISMATCH',
     });
-    expect(verifyArtifactStamp(artifact, plan, { ...record, summary: 'changed' }, stamp)).toMatchObject({
+    expect(verifyArtifactStamp(artifact, plan, { ...record, summary: 'changed' }, stamp, makePlanStamp(plan))).toMatchObject({
       valid: false,
       code: 'RECORD_HASH_MISMATCH',
     });
     expect(
-      verifyArtifactStamp(artifact, plan, record, {
-        ...stamp,
-        criteriaHash: sha256Hex({ different: true }),
-      }),
+      verifyArtifactStamp(
+        artifact,
+        plan,
+        record,
+        { ...stamp, criteriaHash: hashValue({ different: true }) },
+        makePlanStamp(plan),
+      ),
     ).toMatchObject({ valid: false, code: 'CRITERIA_HASH_MISMATCH' });
     expect(
       verifyArtifactStamp(
@@ -367,6 +448,7 @@ describe('artifact stamp verification', () => {
         undefined as unknown as ConstructionPlan,
         record,
         stamp,
+        makePlanStamp(plan),
       ),
     ).toMatchObject({ valid: false, code: 'MISSING_PLAN' });
     expect(
@@ -375,6 +457,7 @@ describe('artifact stamp verification', () => {
         plan,
         undefined as unknown as ConstructionRecord,
         stamp,
+        makePlanStamp(plan),
       ),
     ).toMatchObject({ valid: false, code: 'MISSING_RECORD' });
   });
@@ -386,13 +469,13 @@ describe('integration input verification', () => {
     const record = makeRecord(plan);
     const artifact = makeArtifact(plan, record);
     const artifactStamp = makeArtifactStamp(artifact);
-    const { integration, stamp, inputStamps, sourceEvidence } = makeIntegration(
+    const { integration, plan: integrationPlan, planStamp, outputArtifact, stamp, inputStamps, sourceEvidence } = makeIntegration(
       artifactStamp,
       artifact,
     );
 
     expect(
-      verifyIntegrationInputs({ integration, stamp, inputStamps, sourceEvidence }),
+      verifyIntegrationInputs({ integration, plan: integrationPlan, outputArtifact, planStamp, stamp, inputStamps, sourceEvidence }),
     ).toMatchObject({ valid: true, code: 'OK' });
   });
 
@@ -401,17 +484,20 @@ describe('integration input verification', () => {
     const record = makeRecord(plan);
     const artifact = makeArtifact(plan, record);
     const artifactStamp = makeArtifactStamp(artifact);
-    const { integration, stamp, inputStamps, sourceEvidence } = makeIntegration(
+    const { integration, plan: integrationPlan, planStamp, outputArtifact, stamp, inputStamps, sourceEvidence } = makeIntegration(
       artifactStamp,
       artifact,
     );
 
     expect(
-      verifyIntegrationInputs({ integration, stamp, inputStamps: [] }),
+      verifyIntegrationInputs({ integration, plan: integrationPlan, outputArtifact, planStamp, stamp, inputStamps: [] }),
     ).toMatchObject({ valid: false, code: 'MISSING_INPUT_STAMPS' });
     expect(
       verifyIntegrationInputs({
         integration,
+        plan: integrationPlan,
+        outputArtifact,
+        planStamp,
         stamp,
         inputStamps: [
           {
@@ -424,7 +510,10 @@ describe('integration input verification', () => {
     ).toMatchObject({ valid: false, code: 'INPUT_STAMP_INVALID' });
     expect(
       verifyIntegrationInputs({
-        integration: { ...integration, sourceHashes: [sha256Hex({ changed: true })] },
+        integration: { ...integration, sourceHashes: [hashValue({ changed: true })] },
+        plan: integrationPlan,
+        outputArtifact,
+        planStamp,
         stamp,
         inputStamps,
         sourceEvidence,
@@ -433,7 +522,10 @@ describe('integration input verification', () => {
     expect(
       verifyIntegrationInputs({
         integration,
-        stamp: { ...stamp, targetHash: sha256Hex({ changed: true }) },
+        plan: integrationPlan,
+        outputArtifact,
+        planStamp,
+        stamp: { ...stamp, targetHash: hashValue({ changed: true }) },
         inputStamps,
         sourceEvidence,
       }),

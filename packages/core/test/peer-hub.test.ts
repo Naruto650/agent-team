@@ -109,7 +109,7 @@ describe('PeerHub publishing and policy', () => {
     ).rejects.toThrow(/same level|peer/i);
     await expect(
       hub.publish({ workflowId: 'WF-V2-001', topic: 'User', message: unauthorizedUser }),
-    ).rejects.toThrow(/only the commander.*user/i);
+    ).rejects.toThrow(/user.*DecisionRequest|PeerHub cannot carry user/i);
   });
 
   it('requires both participant departments to be notified before accepting a contract change', async () => {

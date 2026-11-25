@@ -6,6 +6,7 @@ import {
   ConstructionPlanSchema,
   ConstructionRecordSchema,
   EscalationSchema,
+  IntegrationPlanSchema,
   IntegrationRecordV2Schema,
   PeerCommunicationRecordSchema,
   ReviewDecisionV2Schema,
@@ -16,6 +17,7 @@ import type {
   ConstructionPlan,
   ConstructionRecord,
   Escalation,
+  IntegrationPlan,
   IntegrationRecordV2,
   PeerCommunicationRecord,
   ReviewDecisionV2,
@@ -37,6 +39,7 @@ const EVIDENCE_DIRECTORIES = {
   artifacts: 'artifacts',
   reviews: 'reviews',
   stamps: 'stamps',
+  integrationPlans: 'integration-plans',
   integrations: 'integrations',
   communications: 'communications',
   escalations: 'escalations',
@@ -236,6 +239,26 @@ export class V2Store {
     });
     await this.writeJson(EVIDENCE_DIRECTORIES.stamps, revoked.stampId, revoked, 'stamp');
     return revoked;
+  }
+
+  async writeIntegrationPlan(plan: IntegrationPlan): Promise<IntegrationPlan> {
+    const parsed = IntegrationPlanSchema.parse(plan);
+    await this.writeJson(
+      EVIDENCE_DIRECTORIES.integrationPlans,
+      parsed.planId,
+      parsed,
+      'integration plan',
+    );
+    return parsed;
+  }
+
+  async readIntegrationPlan(planId: string): Promise<IntegrationPlan | null> {
+    return this.readJson(
+      EVIDENCE_DIRECTORIES.integrationPlans,
+      planId,
+      IntegrationPlanSchema,
+      'integration plan',
+    );
   }
 
   async writeIntegration(integration: IntegrationRecordV2): Promise<IntegrationRecordV2> {

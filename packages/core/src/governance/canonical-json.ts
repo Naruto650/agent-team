@@ -1,15 +1,21 @@
 import { createHash } from 'node:crypto';
 
+function isPlainObject(value: object): value is Record<string, unknown> {
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
 function canonicalize(value: unknown, seen: WeakSet<object>, path: string): string {
-  if (value === null) {
-    return 'null';
-  }
+  if (value === null) return 'null';
 
   switch (typeof value) {
     case 'boolean':
       return value ? 'true' : 'false';
     case 'number':
-      return Number.isFinite(value) ? JSON.stringify(value) : 'null';
+      if (!Number.isFinite(value)) {
+        throw new TypeError(`canonical JSON only supports finite numbers at ${path}`);
+      }
+      return JSON.stringify(value);
     case 'string':
       return JSON.stringify(value);
     case 'bigint':
@@ -31,45 +37,40 @@ function canonicalize(value: unknown, seen: WeakSet<object>, path: string): stri
   seen.add(value);
   try {
     if (Array.isArray(value)) {
-      return `[${value
-        .map((item, index) => {
-          if (
-            item === undefined ||
-            typeof item === 'function' ||
-            typeof item === 'symbol'
-          ) {
-            return 'null';
-          }
-          return canonicalize(item, seen, `${path}[${index}]`);
-        })
-        .join(',')}]`;
+      const entries: string[] = [];
+      for (let index = 0; index < value.length; index += 1) {
+        if (!(index in value)) {
+          throw new TypeError(`canonical JSON cannot encode sparse array hole at ${path}[${index}]`);
+        }
+        entries.push(canonicalize(value[index], seen, `${path}[${index}]`));
+      }
+      return `[${entries.join(',')}]`;
     }
 
+    if (!isPlainObject(value)) {
+      throw new TypeError(`canonical JSON only supports plain objects at ${path}`);
+    }
+    if (Object.getOwnPropertySymbols(value).length > 0) {
+      throw new TypeError(`canonical JSON does not support symbol keys at ${path}`);
+    }
+
+    const descriptors = Object.getOwnPropertyDescriptors(value);
     const entries = Object.keys(value)
       .sort()
-      .flatMap((key) => {
-        const item = (value as Record<string, unknown>)[key];
-        if (
-          item === undefined ||
-          typeof item === 'function' ||
-          typeof item === 'symbol'
-        ) {
-          return [];
+      .map((key) => {
+        const descriptor = descriptors[key];
+        if (!descriptor || !('value' in descriptor)) {
+          throw new TypeError(`canonical JSON does not support accessor properties at ${path}.${key}`);
         }
-        return [`${JSON.stringify(key)}:${canonicalize(item, seen, `${path}.${key}`)}`];
+        return `${JSON.stringify(key)}:${canonicalize(descriptor.value, seen, `${path}.${key}`)}`;
       });
-
     return `{${entries.join(',')}}`;
   } finally {
     seen.delete(value);
   }
 }
 
-/**
- * Deterministic JSON: object keys are sorted recursively and array order is preserved.
- * The output follows JSON serialization semantics for non-finite numbers and undefined
- * values inside arrays/objects.
- */
+/** Deterministic strict JSON: keys sorted, array order preserved, no lossy coercions. */
 export function canonicalJson(value: unknown): string {
   return canonicalize(value, new WeakSet<object>(), '$');
 }
