@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-11-25T19:38:29.482Z",
+  "quotaBoundary": "MaaS model deployment permits 4 requests per second; four departments run in parallel with one active team per department.",
+  "workflows": [
+    {
+      "id": "beautification",
+      "name": "AgentTeam-V7-Beautification-Department-Bounded",
+      "resourceId": "38302de0-0dda-491d-b1a9-c27c1427d25b",
+      "file": "AgentTeam-V7-Beautification-Department-Bounded.jsonl",
+      "teams": [
+        "Visual_Design_Team",
+        "Prototype_Team",
+        "UX_Content_Team"
+      ],
+      "executionMode": "department-parallel-team-serial",
+      "versionName": "v20261126034338",
+      "versionId": "1795635855569",
+      "status": "version-submitted"
+    },
+    {
+      "id": "development",
+      "name": "AgentTeam-V7-Development-Department-Bounded",
+      "resourceId": "41c15ae3-a575-402f-9611-d09373dca13b",
+      "file": "AgentTeam-V7-Development-Department-Bounded.jsonl",
+      "teams": [
+        "Frontend_Team",
+        "Backend_Team",
+        "Integration_API_Team"
+      ],
+      "executionMode": "department-parallel-team-serial",
+      "versionName": "v20261126034438",
+      "versionId": "1795635893556",
+      "status": "version-submitted"
+    },
+    {
+      "id": "quality",
+      "name": "AgentTeam-V7-Quality-Department-Bounded",
+      "resourceId": "dc070849-e452-4a19-9cd2-750816f06e99",
+      "file": "AgentTeam-V7-Quality-Department-Bounded.jsonl",
+      "teams": [
+        "Test_Design_Team",
+        "Automation_Team",
+        "Release_Validation_Team"
+      ],
+      "executionMode": "department-parallel-team-serial",
+      "versionName": "v20261126034501",
+      "versionId": "1795635951394",
+      "status": "version-submitted"
+    },
+    {
+      "id": "maintenance",
+      "name": "AgentTeam-V7-Maintenance-Department-Bounded",
+      "resourceId": "07118de4-e16b-4885-b056-8d46f5507b77",
+      "file": "AgentTeam-V7-Maintenance-Department-Bounded.jsonl",
+      "teams": [
+        "Build_Deploy_Team",
+        "Database_Ops_Team",
+        "Observability_Team"
+      ],
+      "executionMode": "department-parallel-team-serial",
+      "versionName": "v20261126034606",
+      "versionId": "1795636001983",
+      "status": "version-submitted"
+    }
+  ]
+}

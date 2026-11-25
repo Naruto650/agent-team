@@ -2,9 +2,9 @@
 
 ## Status
 
-`platform-vertical-run-passed / four-department-native-imported / twelve-team-workflows-imported / child-workflow-builder-ready / department-versions-2-of-4-submitted / master-subworkflow-import-pending`
+`platform-vertical-run-passed / four-department-native-imported / twelve-team-workflows-imported / master-fast-run-completed / final-master-imported-and-versioned / final-master-run-pending`
 
-The vertical workflow executed end-to-end in AgentArts and produced a real call chain and final output. This proves the workflow runtime path, not full V7 project acceptance. The four-business-department graph and four department workflows are imported; the native master child-workflow builder is ready. Quality and Maintenance versions are still unsubmitted, so the master resource has not been imported. Dedicated AgentStudio identities, per-team dual review, V7 stamps and AgentOps trace remain pending.
+The vertical workflow executed end-to-end in AgentArts and produced a real call chain and final output. This proves the workflow runtime path, not full V7 project acceptance. A newer Fast master run completed successfully through four parallel department child workflows, department integration, three routed review/rework stages and project integration. Its final review conclusion was not closed, so this is a routing/runtime proof rather than V7 acceptance. Dedicated AgentStudio identities, per-team dual review instances, V7 stamps and AgentOps trace remain pending.
 
 ## Four-department native workflow
 
@@ -50,7 +50,86 @@ The capability-spike workflow was exported from AgentArts on 2026-11-26 as `work
 
 The extracted schema fixture is `docs/competition/evidence/agentarts-native-import/child-workflow-node-schema.json`. `scripts/agentarts-v7/build-master-subworkflows.mjs` uses it to replace the four department LLM nodes with four parallel native child-workflow nodes. The Commander plan output flows into each child as `query`; `task_packet_json` and `session_id` flow from Start. `All_Departments_Integration` consumes the four `response_content` outputs.
 
-This proves the local builder is based on a real exported platform node. It does not prove that the resulting master resource has been imported or invoked.
+This proves the local builder is based on a real exported platform node. The bounded master was later imported and invoked; the current Fast run is documented below.
+
+## Rate-limit boundary and bounded execution
+
+The first master child-workflow run failed at the Maintenance child workflow with `ModelArts.81101 Too many requests, the rate limit is 4 per second`. The master was calling four department workflows in parallel while every department started three team LLMs, producing a burst of twelve model requests.
+
+The Bounded and Fast department workflows preserve the four-department parallel fan-out but serialize the three teams inside each department. The Fast variants also disable reasoning and cap output tokens. This keeps at most four team LLM requests in flight for the current MaaS quota.
+
+## Completed Master Fast run
+
+- Workflow: `AgentTeam-V7-Master-Fast-Native`
+- Workflow resource ID: `a6d942d9-0994-4ae2-8d3f-2ead37d686c6`
+- Workflow version: `v20261126051251`
+- Workflow version ID: `1795641193219`
+- Session ID: `agentarts-v7-master-fast-20261126-0514`
+- Started: `2026-11-26 05:14:40`
+- Finished: `2026-11-26 05:41:36`
+- Platform duration: `26.94min`
+- Platform run status: success
+
+Call chain:
+
+| Node | Duration | Result |
+|---|---:|---|
+| 开始 | 4.00 ms | success |
+| Commander_Plan | 41.07 s | success |
+| Maintenance_Department_Fast | 4.25 min | success |
+| Development_Department_Fast | 2.90 min | success |
+| Beautification_Department_Fast | 3.75 min | success |
+| Quality_Department_Fast | 2.77 min | success |
+| All_Departments_Integration | 2.53 min | success |
+| Plan_Review | 18.94 s | FAIL branch |
+| Plan_Gate | 1.00 ms | default branch |
+| Plan_Rework | 30.11 s | success |
+| Department_Review | 13.90 min | FAIL branch |
+| Department_Gate | 2.00 ms | default branch |
+| Department_Rework | 25.71 s | success |
+| Commander_Review | 33.08 s | FAIL branch |
+| Commander_Gate | 1.00 ms | default branch |
+| Commander_Rework | 43.46 s | success |
+| Project_Integration | 3.05 min | success |
+| 结束 | 271.00 ms | success |
+
+The final output honestly reported that the review chain was not closed: `test_result` was not valid JSON, required fields were missing, and tests were not executed. It must not be presented as an accepted delivery.
+
+Evidence:
+
+- `docs/competition/evidence/agentarts-runs/agentarts-v7-master-fast-20261126-0514/master-fast-success.png`
+- `docs/competition/evidence/agentarts-runs/agentarts-v7-master-fast-20261126-0514/master-fast-run-panel.png`
+- `docs/competition/evidence/agentarts-runs/agentarts-v7-master-fast-20261126-0514/call-chain.txt`
+- `docs/competition/evidence/agentarts-runs/agentarts-v7-master-fast-20261126-0514/final-output.md`
+- `docs/competition/evidence/agentarts-runs/agentarts-v7-master-fast-20261126-0514/run-metadata.json`
+- `docs/competition/evidence/agentarts-native-import/master-run-rate-limit.png`
+
+The Fast run used the earlier master order: its three review chains ran before `Project_Integration`. A corrected final master has now been built and imported so that department integration is reviewed before project integration, and project integration is followed by independent project-integration review and Commander final acceptance.
+
+## Final master imported
+
+- Workflow: `AgentTeam-V7-Master-Final-Native`
+- Workflow resource ID: `a06978e8-f008-48f1-9e83-bea410bfde99`
+- Submitted version: `v20261126055106`
+- Version ID: `1795643487982`
+- Native artifact: `docs/competition/evidence/agentarts-native-import/AgentTeam-V7-Master-Final-Native.jsonl`
+- Canvas evidence: `docs/competition/evidence/agentarts-native-import/master-final-topology.png`
+
+Final review order:
+
+```text
+Start
+→ Commander_Plan
+→ four Fast department child workflows
+→ All_Departments_Integration
+→ Department_Integration_Review
+→ Project_Integration
+→ Project_Integration_Review
+→ Commander_Final_Review
+→ End
+```
+
+FAIL paths return to the corresponding rework node and then to the responsible integration/review point. The Final master is imported and versioned, but it has not yet been invoked. That is why the runtime evidence remains separate from the successful Fast run.
 
 ## Completed vertical run
 
@@ -97,16 +176,16 @@ The final output honestly reported missing prototypes, components, API routes, t
 
 - `AgentTeam-V7-Vertical-Native` is an engine proof, not the final V7 organization. It originally had three parallel teams before department integration; Quality ran afterward. It must not be presented as four-department compliant.
 - `AgentTeam-V7-Four-Departments-Native` now has four parallel business-department nodes and is imported, but it has not yet been invoked as a complete four-department demo.
-- The native master builder now generates four real `Workflow` child nodes, but the resulting master resource has not yet been imported because Quality and Maintenance versions are pending.
+- The Fast master resource is imported and its successful call chain proves four parallel child workflows and bounded internal team execution. The corrected Final master is imported and versioned, with final invocation still pending.
 - The twelve team nodes are not yet dedicated AgentStudio Agent assets with independent identities; their current runtime identity is the containing department workflow node.
 - The imported department workflows contain shared review/rework gates, but per-team plan/artifact dual review is not yet represented by dedicated review nodes for each team.
 - The AgentArts call chain is visible, but an AgentOps trace identifier has not yet been captured.
-- No version has been submitted/published for the top-level four-department or master subworkflow resource.
+- The Fast master version was submitted/published for the test run. Final project acceptance remains pending because the review chain did not close.
 
 ## What remains
 
 1. Build and import the shared Review and Integration control workflows.
-2. Submit Quality and Maintenance versions, fill the four-entry version manifest, generate `AgentTeam-V7-Master-Subworkflows-Native`, import it and verify the four parallel child-workflow calls.
+2. Invoke and archive the corrected `AgentTeam-V7-Master-Final-Native` version.
 3. Convert the twelve team nodes into dedicated AgentStudio Agent assets and add per-team plan/artifact review instances.
 4. Make each department perform its integration and integration re-review.
 5. Invoke the four-department or master graph and archive AgentOps trace evidence.

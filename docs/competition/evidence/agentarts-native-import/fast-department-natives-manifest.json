@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-11-25T21:03:12.666Z",
+  "quotaBoundary": "Four departments execute in parallel; each department keeps one team LLM in flight at a time. Reasoning is disabled and output is capped for demo latency.",
+  "workflows": [
+    {
+      "id": "beautification",
+      "name": "AgentTeam-V7-Beautification-Department-Fast",
+      "resourceId": "01862fad-ae36-4fa4-825c-be2fe48e32b4",
+      "file": "AgentTeam-V7-Beautification-Department-Fast.jsonl",
+      "teams": [
+        "Visual_Design_Team",
+        "Prototype_Team",
+        "UX_Content_Team"
+      ],
+      "executionMode": "department-parallel-team-serial-fast",
+      "versionName": "v20261126050729",
+      "versionId": "1795640870767",
+      "status": "version-submitted"
+    },
+    {
+      "id": "development",
+      "name": "AgentTeam-V7-Development-Department-Fast",
+      "resourceId": "d0b4c05a-567a-4c37-8baa-8da3d1913201",
+      "file": "AgentTeam-V7-Development-Department-Fast.jsonl",
+      "teams": [
+        "Frontend_Team",
+        "Backend_Team",
+        "Integration_API_Team"
+      ],
+      "executionMode": "department-parallel-team-serial-fast",
+      "versionName": "v20261126050855",
+      "versionId": "1795640957650",
+      "status": "version-submitted"
+    },
+    {
+      "id": "quality",
+      "name": "AgentTeam-V7-Quality-Department-Fast",
+      "resourceId": "a9f4ad05-f2d0-48d9-b1fa-ebca2baf0a13",
+      "file": "AgentTeam-V7-Quality-Department-Fast.jsonl",
+      "teams": [
+        "Test_Design_Team",
+        "Automation_Team",
+        "Release_Validation_Team"
+      ],
+      "executionMode": "department-parallel-team-serial-fast",
+      "versionName": "v20261126051001",
+      "versionId": "1795641022917",
+      "status": "version-submitted"
+    },
+    {
+      "id": "maintenance",
+      "name": "AgentTeam-V7-Maintenance-Department-Fast",
+      "resourceId": "bbc7f851-6309-435d-8f16-a971485865a2",
+      "file": "AgentTeam-V7-Maintenance-Department-Fast.jsonl",
+      "teams": [
+        "Build_Deploy_Team",
+        "Database_Ops_Team",
+        "Observability_Team"
+      ],
+      "executionMode": "department-parallel-team-serial-fast",
+      "versionName": "v20261126051102",
+      "versionId": "1795641084060",
+      "status": "version-submitted"
+    }
+  ]
+}

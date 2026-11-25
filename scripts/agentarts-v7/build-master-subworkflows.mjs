@@ -271,7 +271,7 @@ function validateTopology(nodes, edges, departmentByNodeId) {
   assertReferencesResolve(nodes, departmentByNodeId);
 }
 
-function rebaseIdentity(workflow, modelLine, departmentsManifest) {
+function rebaseIdentity(workflow, modelLine, departmentsManifest, outputName) {
   const oldIds = [workflow.resource_id, workflow.metadata?.id, workflow.dsl?.id].filter(Boolean);
   const resourceId = randomUUID();
   const now = Date.now();
@@ -281,15 +281,15 @@ function rebaseIdentity(workflow, modelLine, departmentsManifest) {
   );
 
   workflow.resource_id = resourceId;
-  workflow.resource_name = OUTPUT_NAME;
+  workflow.resource_name = outputName;
   workflow.dsl.id = resourceId;
-  workflow.dsl.name = OUTPUT_NAME;
+  workflow.dsl.name = outputName;
   workflow.dsl.description = OUTPUT_DESCRIPTION;
   workflow.metadata = {
     ...workflow.metadata,
     id: resourceId,
-    name: OUTPUT_NAME,
-    code: OUTPUT_NAME,
+    name: outputName,
+    code: outputName,
     description: OUTPUT_DESCRIPTION,
     trace_id: resourceId,
     dsl_path: rebasePath(workflow.metadata?.dsl_path),
@@ -316,6 +316,7 @@ export async function buildMasterSubworkflows(
   outputDirectory = DEFAULT_OUTPUT_DIRECTORY,
   templatePath = DEFAULT_TEMPLATE,
   schemaPath = DEFAULT_SCHEMA,
+  outputName = OUTPUT_NAME,
 ) {
   const [templateContent, schemaContent, manifestContent] = await Promise.all([
     readFile(templatePath, 'utf8'),
@@ -367,10 +368,10 @@ export async function buildMasterSubworkflows(
 
   redirectReferences(workflow.dsl.nodes, departmentByNodeId);
   validateTopology(workflow.dsl.nodes, workflow.dsl.edges, departmentByNodeId);
-  rebaseIdentity(workflow, modelLine, departmentsManifest);
+  rebaseIdentity(workflow, modelLine, departmentsManifest, outputName);
 
   await mkdir(outputDirectory, { recursive: true });
-  const outputPath = resolve(outputDirectory, `${OUTPUT_NAME}.jsonl`);
+  const outputPath = resolve(outputDirectory, `${outputName}.jsonl`);
   await writeFile(
     outputPath,
     [workflow, providerLine, modelLine].map((line) => JSON.stringify(line)).join('\n') + '\n',
@@ -388,6 +389,9 @@ if (isEntrypoint) {
   const output = await buildMasterSubworkflows(
     resolve(manifestPath),
     resolve(process.argv[3] ?? DEFAULT_OUTPUT_DIRECTORY),
+    DEFAULT_TEMPLATE,
+    DEFAULT_SCHEMA,
+    process.argv[4] ?? OUTPUT_NAME,
   );
   console.log(output);
 }

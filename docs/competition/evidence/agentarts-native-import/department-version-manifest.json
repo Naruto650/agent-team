@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-11-26T00:52:00+08:00",
+  "capturedAt": "2026-11-26T03:20:00+08:00",
   "sourceManifest": "department-natives-manifest.json",
   "note": "versionName and versionId must come from AgentArts workflow version history. The master builder intentionally rejects entries without both fields.",
   "departments": [
@@ -26,14 +26,18 @@
       "resourceId": "43e934f6-16e0-4801-92db-b4927f40d0e8",
       "name": "AgentTeam-V7-Quality-Department-Native",
       "description": "Quality Department V7 workflow: test design, automation, regression, acceptance matrix and quality gates.",
-      "status": "version-pending"
+      "status": "version-submitted",
+      "versionName": "v20261126031645",
+      "versionId": "1795634266102"
     },
     {
       "id": "maintenance",
       "resourceId": "04e42114-d61d-4a85-ae22-d809b82a6bdb",
       "name": "AgentTeam-V7-Maintenance-Department-Native",
       "description": "Maintenance Department V7 workflow: build, deployment, database operations, backup recovery, observability and stability.",
-      "status": "version-pending"
+      "status": "version-submitted",
+      "versionName": "v20261126031907",
+      "versionId": "1795634389055"
     }
   ]
 }

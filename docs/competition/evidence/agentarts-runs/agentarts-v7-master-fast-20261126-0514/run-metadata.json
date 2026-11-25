@@ -1,0 +1,17 @@
+{
+  "workflowName": "AgentTeam-V7-Master-Fast-Native",
+  "workflowResourceId": "a6d942d9-0994-4ae2-8d3f-2ead37d686c6",
+  "workflowVersionName": "v20261126051251",
+  "workflowVersionId": "1795641193219",
+  "sessionId": "agentarts-v7-master-fast-20261126-0514",
+  "status": "success",
+  "startedAt": "2026-11-26 05:14:40",
+  "finishedAt": "2026-11-26 05:41:36",
+  "duration": "26.94min",
+  "fourDepartmentChildWorkflows": true,
+  "departmentExecution": "parallel",
+  "teamExecution": "serial-within-department",
+  "rateLimitFailureObservedInEarlierRun": "ModelArts.81101 Too many requests, rate limit is 4 per second",
+  "finalReviewStatus": "not_closed",
+  "agentOpsTraceStatus": "pending"
+}

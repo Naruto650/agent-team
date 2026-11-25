@@ -54,9 +54,11 @@ Current native state, as of 2026-11-26:
 - `AgentTeam-V7-Vertical-Native` has been imported and invoked in AgentArts. The real run succeeded in 19.96 minutes; it is an engine proof, not the final four-department/twelve-team organization.
 - `AgentTeam-V7-Four-Departments-Native` has been imported with Beautification, Development, Quality and Maintenance executing in parallel before `All_Departments_Integration`.
 - Four department workflow resources have been imported; together they contain twelve team nodes (three per department).
-- Beautification and Development each have a submitted workflow version; Quality and Maintenance versions remain pending.
-- The exported AgentArts `Workflow` node schema is captured in `evidence/agentarts-native-import/child-workflow-node-schema.json`, and `scripts/agentarts-v7/build-master-subworkflows.mjs` can generate four native child-workflow calls with Commander-plan data flow.
-- The generated master resource has not yet been imported because two department versions are pending.
+- All four Bounded/Fast department workflow versions are submitted.
+- The exported AgentArts `Workflow` node schema is captured in `evidence/agentarts-native-import/child-workflow-node-schema.json`.
+- `AgentTeam-V7-Master-Fast-Native` is imported and its `v20261126051251` run completed successfully in 26.94 minutes through four parallel department child workflows, department integration, three routed review/rework chains and project integration.
+- The Fast run's final review chain did not close: `test_result` was invalid/missing and tests were not executed.
+- The corrected `AgentTeam-V7-Master-Final-Native` is imported and versioned as `v20261126055106`; it places project-integration review before Commander final acceptance, but this final version has not yet been invoked.
 - The team nodes are not yet dedicated AgentStudio Agent assets, and per-team dual review remains required before a full V7 claim.
 - Runtime evidence is recorded in [2026-11-25-agentarts-v7-runtime.md](evidence/2026-11-25-agentarts-v7-runtime.md).
 
