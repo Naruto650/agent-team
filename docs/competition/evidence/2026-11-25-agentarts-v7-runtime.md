@@ -2,7 +2,7 @@
 
 ## Status
 
-`platform-vertical-run-passed / four-department-native-imported / twelve-team-workflows-imported / master-fast-run-completed / final-master-imported-and-versioned / final-master-run-pending`
+`platform-vertical-run-passed / four-department-native-imported / master-fast-run-completed / bounded-review-run-success-terminal-blocked / final-acceptance-pending`
 
 The vertical workflow executed end-to-end in AgentArts and produced a real call chain and final output. This proves the workflow runtime path, not full V7 project acceptance. A newer Fast master run completed successfully through four parallel department child workflows, department integration, three routed review/rework stages and project integration. Its final review conclusion was not closed, so this is a routing/runtime proof rather than V7 acceptance. Dedicated AgentStudio identities, per-team dual review instances, V7 stamps and AgentOps trace remain pending.
 
@@ -129,7 +129,46 @@ Start
 → End
 ```
 
-FAIL paths return to the corresponding rework node and then to the responsible integration/review point. The Final master is imported and versioned, but it has not yet been invoked. That is why the runtime evidence remains separate from the successful Fast run.
+FAIL paths return to the corresponding rework node and then to the responsible integration/review point. The Final master is imported and versioned, but the unbounded retry variant was stopped after repeated review failures.
+
+## Completed bounded-review run
+
+- Workflow: `AgentTeam-V7-Master-Bounded-Review-Native`
+- Workflow resource ID: `c5a51ee8-11e9-47f0-aeff-a83c822b4463`
+- Workflow version: `v20261126064645`
+- Workflow version ID: `1795646834151`
+- Session ID: `agentarts-v7-master-bounded-review-20261126-0648`
+- Started: `2026-11-26 06:48:35`
+- Finished: `2026-11-26 07:01:36`
+- Platform duration: `13.02min`
+- Platform run status: success
+- Terminal output: `{"status":"blocked","reason":"department_integration_review_failed_after_rework"}`
+
+Call chain:
+
+| Node | Duration |
+|---|---:|
+| 开始 | 4.00 ms |
+| Commander_Plan | 1.40 min |
+| Maintenance_Department_Fast | 4.71 min |
+| Beautification_Department_Fast | 5.10 min |
+| Quality_Department_Fast | 6.81 min |
+| Development_Department_Fast | 5.67 min |
+| All_Departments_Integration | 3.71 min |
+| Department_Integration_Review | 28.39 s |
+| Plan_Gate | 1.00 ms |
+| Department_Integration_Rework | 36.99 s |
+| Department_Integration_Blocked | 49.00 ms |
+| 结束-部门整合Blocked | 2.00 ms |
+
+This proves the bounded-review behavior: one review failure returns to the original rework node, then terminates in an explicit blocked End instead of looping forever.
+
+Evidence:
+
+- `docs/competition/evidence/agentarts-runs/agentarts-v7-master-bounded-review-20261126-0648/bounded-review-blocked.png`
+- `docs/competition/evidence/agentarts-runs/agentarts-v7-master-bounded-review-20261126-0648/call-chain.txt`
+- `docs/competition/evidence/agentarts-runs/agentarts-v7-master-bounded-review-20261126-0648/final-output.md`
+- `docs/competition/evidence/agentarts-runs/agentarts-v7-master-bounded-review-20261126-0648/run-metadata.json`
 
 ## Completed vertical run
 
@@ -176,7 +215,7 @@ The final output honestly reported missing prototypes, components, API routes, t
 
 - `AgentTeam-V7-Vertical-Native` is an engine proof, not the final V7 organization. It originally had three parallel teams before department integration; Quality ran afterward. It must not be presented as four-department compliant.
 - `AgentTeam-V7-Four-Departments-Native` now has four parallel business-department nodes and is imported, but it has not yet been invoked as a complete four-department demo.
-- The Fast master resource is imported and its successful call chain proves four parallel child workflows and bounded internal team execution. The corrected Final master is imported and versioned, with final invocation still pending.
+- The Fast master resource proves four parallel child workflows and bounded internal team execution. The Bounded-Review master proves one-rework-then-blocked behavior with a real terminal run.
 - The twelve team nodes are not yet dedicated AgentStudio Agent assets with independent identities; their current runtime identity is the containing department workflow node.
 - The imported department workflows contain shared review/rework gates, but per-team plan/artifact dual review is not yet represented by dedicated review nodes for each team.
 - The AgentArts call chain is visible, but an AgentOps trace identifier has not yet been captured.
@@ -185,7 +224,7 @@ The final output honestly reported missing prototypes, components, API routes, t
 ## What remains
 
 1. Build and import the shared Review and Integration control workflows.
-2. Invoke and archive the corrected `AgentTeam-V7-Master-Final-Native` version.
+2. Fix the Quality child output contract so the bounded-review success path can pass, then rerun `AgentTeam-V7-Master-Bounded-Review-Native`.
 3. Convert the twelve team nodes into dedicated AgentStudio Agent assets and add per-team plan/artifact review instances.
 4. Make each department perform its integration and integration re-review.
 5. Invoke the four-department or master graph and archive AgentOps trace evidence.

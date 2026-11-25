@@ -1,0 +1,39 @@
+{
+  "id": "node_1795585422110",
+  "name": "代码",
+  "type": "Code",
+  "inputs": [
+    {
+      "name": "gate_token",
+      "description": "fixed gate token",
+      "required": true,
+      "source": "user",
+      "reflection": false,
+      "value": {
+        "type": "literal",
+        "content": "__GATE_PASS__",
+        "hint": ""
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "result",
+      "type": "string",
+      "description": "gate token",
+      "required": true,
+      "source": "user",
+      "reflection": false,
+      "value": {
+        "default": "",
+        "type": "generated",
+        "hint": ""
+      }
+    }
+  ],
+  "configs": {
+    "code": "def main(args: dict) -> dict:\n    return {\"result\": args.get(\"gate_token\", \"__GATE_INVALID__\")}\n",
+    "isDefaultName": true,
+    "exec_env": "local"
+  }
+}

@@ -146,3 +146,23 @@ describe('AgentArts V7 final master review order', () => {
     expect(review3.inputs.find((input: any) => input.name === 'project_integration_result')?.value.content.ref_node_id).toBe('node_project_integration');
   });
 });
+describe('AgentArts V7 bounded-review master', () => {
+  it('terminates every failed rework path in an explicit blocked end instead of looping', async () => {
+    const { workflow } = await readWorkflow(`${root}/AgentTeam-V7-Master-Bounded-Review-Native.jsonl`);
+    expect(workflow.resource_name).toBe('AgentTeam-V7-Master-Bounded-Review-Native');
+    expect(workflow.dsl.nodes.filter((node: any) => node.type === 'Workflow')).toHaveLength(4);
+    expect(workflow.dsl.nodes.filter((node: any) => node.type === 'Code')).toHaveLength(3);
+    expect(workflow.dsl.nodes.filter((node: any) => node.type === 'End')).toHaveLength(4);
+    for (const [rework, code, end] of [
+      ['node_rework_1', 'node_blocked_department', 'node_blocked_department_end'],
+      ['node_rework_2', 'node_blocked_project', 'node_blocked_project_end'],
+      ['node_rework_3', 'node_blocked_commander', 'node_blocked_commander_end'],
+    ]) {
+      expect(workflow.dsl.edges).toContainEqual({ source: rework, target: code, exception_branch: false });
+      expect(workflow.dsl.edges).toContainEqual({ source: code, target: end, exception_branch: false });
+    }
+    expect(workflow.dsl.edges).not.toContainEqual({ source: 'node_rework_1', target: 'node_review_1', exception_branch: false });
+    expect(workflow.dsl.edges).not.toContainEqual({ source: 'node_rework_2', target: 'node_project_integration', exception_branch: false });
+    expect(workflow.dsl.edges).not.toContainEqual({ source: 'node_rework_3', target: 'node_project_integration', exception_branch: false });
+  });
+});

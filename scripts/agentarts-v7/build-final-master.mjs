@@ -4,8 +4,8 @@ import { resolve } from 'node:path';
 
 const ROOT = resolve('docs/competition/evidence/agentarts-native-import');
 const INPUT = resolve(ROOT, 'AgentTeam-V7-Master-Fast-Native.jsonl');
-const OUTPUT = resolve(ROOT, 'AgentTeam-V7-Master-Final-Native.jsonl');
-const OUTPUT_NAME = 'AgentTeam-V7-Master-Final-Native';
+const OUTPUT_NAME = process.argv[2] ?? 'AgentTeam-V7-Master-Final-Fast';
+const OUTPUT = resolve(ROOT, `${OUTPUT_NAME}.jsonl`);
 
 function ref(nodeId, varName, source = 'user') {
   return { type: 'ref', content: { ref_node_id: nodeId, ref_var_name: varName, source } };
@@ -95,6 +95,14 @@ nodes.node_rework_3.inputs = [
 ];
 nodes.node_rework_3.configs.system_prompt = '你是 Commander 最终返工 Agent。只按最终审查意见修复项目整合产物和证据，不得伪造 PASS；完成后交回项目整合复审。';
 nodes.node_rework_3.configs.template_content = 'project_integration_result：{{project_integration_result}}\n\nreview：{{review}}';
+
+for (const node of workflow.dsl.nodes) {
+  if (node.type !== 'LLM' || !node.configs) continue;
+  node.configs.enable_thinking = false;
+  node.configs.max_tokens = /Review|Rework|Gate/.test(node.name) ? 500 : 900;
+  node.configs.temperature = 0.1;
+  node.configs.system_prompt = `${node.configs.system_prompt ?? ''}\n\n重要：比赛演示拓扑，关闭推理过程，不复述输入，只输出满足节点契约的最短完整结果。`;
+}
 
 const managed = new Set([
   'node_review_1', 'node_judge_1', 'node_rework_1',

@@ -1,0 +1,14 @@
+{
+  "workflowName": "AgentTeam-V7-Master-Bounded-Review-Native",
+  "workflowResourceId": "c5a51ee8-11e9-47f0-aeff-a83c822b4463",
+  "workflowVersionName": "v20261126064645",
+  "workflowVersionId": "1795646834151",
+  "sessionId": "agentarts-v7-master-bounded-review-20261126-0648",
+  "status": "success",
+  "startedAt": "2026-11-26 06:48:35",
+  "finishedAt": "2026-11-26 07:01:36",
+  "duration": "13.02min",
+  "terminalState": "blocked",
+  "terminalReason": "department_integration_review_failed_after_rework",
+  "reviewLoopBounded": true
+}
