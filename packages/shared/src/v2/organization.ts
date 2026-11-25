@@ -192,6 +192,7 @@ export const TeamDefinitionV2Schema = z.object({
   teamId: TeamIdSchema,
   name: z.string().trim().min(1),
   leadAgentId: z.string().trim().min(1),
+  active: z.boolean(),
 });
 
 export type TeamDefinitionV2 = z.infer<typeof TeamDefinitionV2Schema>;
@@ -200,6 +201,7 @@ export const DepartmentDefinitionV2Schema = z.object({
   departmentId: DepartmentIdSchema,
   name: z.string().trim().min(1),
   leadAgentId: z.string().trim().min(1),
+  active: z.boolean(),
   teams: z.array(TeamDefinitionV2Schema),
 });
 
@@ -236,6 +238,13 @@ export const OrganizationV2Schema = z
 
     organization.departments.forEach((department, departmentIndex) => {
       if (isCrosscutDepartmentId(department.departmentId)) {
+        if (!department.active) {
+          context.addIssue({
+            code: 'custom',
+            path: ['departments', departmentIndex, 'active'],
+            message: `cross-cutting department must be active: ${department.departmentId}`,
+          });
+        }
         if (department.teams.length > 0) {
           context.addIssue({
             code: 'custom',
@@ -262,6 +271,13 @@ export const OrganizationV2Schema = z
             code: 'custom',
             path: ['departments', departmentIndex, 'teams', teamIndex, 'teamId'],
             message: `team ${team.teamId} does not belong to department: ${department.departmentId}`,
+          });
+        }
+        if (!department.active && team.active) {
+          context.addIssue({
+            code: 'custom',
+            path: ['departments', departmentIndex, 'teams', teamIndex, 'active'],
+            message: `inactive department cannot contain active team: ${team.teamId}`,
           });
         }
       });

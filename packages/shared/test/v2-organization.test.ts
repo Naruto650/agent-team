@@ -20,47 +20,51 @@ const businessDepartments = [
     departmentId: 'beautification',
     name: 'Beautification Department',
     leadAgentId: 'beautification',
+    active: true,
     teams: [
-      { teamId: 'beautification.ui', name: 'UI Team', leadAgentId: 'beautification.ui' },
-      { teamId: 'beautification.ux', name: 'UX Team', leadAgentId: 'beautification.ux' },
-      { teamId: 'beautification.visual', name: 'Visual Team', leadAgentId: 'beautification.visual' },
+      { teamId: 'beautification.ui', name: 'UI Team', leadAgentId: 'beautification.ui', active: true },
+      { teamId: 'beautification.ux', name: 'UX Team', leadAgentId: 'beautification.ux', active: true },
+      { teamId: 'beautification.visual', name: 'Visual Team', leadAgentId: 'beautification.visual', active: true },
     ],
   },
   {
     departmentId: 'development',
     name: 'Development Department',
     leadAgentId: 'development',
+    active: true,
     teams: [
-      { teamId: 'development.frontend', name: 'Frontend Team', leadAgentId: 'development.frontend' },
-      { teamId: 'development.backend', name: 'Backend Team', leadAgentId: 'development.backend' },
-      { teamId: 'development.database', name: 'Database Team', leadAgentId: 'development.database' },
+      { teamId: 'development.frontend', name: 'Frontend Team', leadAgentId: 'development.frontend', active: true },
+      { teamId: 'development.backend', name: 'Backend Team', leadAgentId: 'development.backend', active: true },
+      { teamId: 'development.database', name: 'Database Team', leadAgentId: 'development.database', active: true },
     ],
   },
   {
     departmentId: 'quality',
     name: 'Quality Department',
     leadAgentId: 'quality',
+    active: true,
     teams: [
-      { teamId: 'quality.test', name: 'Test Team', leadAgentId: 'quality.test' },
-      { teamId: 'quality.optimization', name: 'Optimization Team', leadAgentId: 'quality.optimization' },
-      { teamId: 'quality.security', name: 'Security Team', leadAgentId: 'quality.security' },
+      { teamId: 'quality.test', name: 'Test Team', leadAgentId: 'quality.test', active: true },
+      { teamId: 'quality.optimization', name: 'Optimization Team', leadAgentId: 'quality.optimization', active: true },
+      { teamId: 'quality.security', name: 'Security Team', leadAgentId: 'quality.security', active: true },
     ],
   },
   {
     departmentId: 'maintenance',
     name: 'Maintenance Department',
     leadAgentId: 'maintenance',
+    active: true,
     teams: [
-      { teamId: 'maintenance.deployment', name: 'Deployment Team', leadAgentId: 'maintenance.deployment' },
-      { teamId: 'maintenance.operations', name: 'Operations Team', leadAgentId: 'maintenance.operations' },
-      { teamId: 'maintenance.iteration', name: 'Iteration Team', leadAgentId: 'maintenance.iteration' },
+      { teamId: 'maintenance.deployment', name: 'Deployment Team', leadAgentId: 'maintenance.deployment', active: true },
+      { teamId: 'maintenance.operations', name: 'Operations Team', leadAgentId: 'maintenance.operations', active: true },
+      { teamId: 'maintenance.iteration', name: 'Iteration Team', leadAgentId: 'maintenance.iteration', active: true },
     ],
   },
 ] satisfies DepartmentDefinitionV2[];
 
 const crosscutDepartments = [
-  { departmentId: 'review', name: 'Review Department', leadAgentId: 'review', teams: [] },
-  { departmentId: 'integration', name: 'Integration Department', leadAgentId: 'integration', teams: [] },
+  { departmentId: 'review', name: 'Review Department', leadAgentId: 'review', active: true, teams: [] },
+  { departmentId: 'integration', name: 'Integration Department', leadAgentId: 'integration', active: true, teams: [] },
 ] satisfies DepartmentDefinitionV2[];
 
 const commander: AgentIdentity = {
@@ -145,6 +149,84 @@ describe('V2 fixed organization catalog', () => {
   });
 });
 
+describe('OrganizationV2Schema activation validation', () => {
+  it('rejects inactive cross-cutting departments', () => {
+    const organization = cloneOrganization();
+    const review = organization.departments.find(
+      (department) => department.departmentId === 'review',
+    )!;
+    review.active = false;
+
+    expect(() => OrganizationV2Schema.parse(organization)).toThrow(
+      'cross-cutting department must be active: review',
+    );
+  });
+
+  it('rejects active teams under an inactive business department', () => {
+    const organization = cloneOrganization();
+    const development = organization.departments.find(
+      (department) => department.departmentId === 'development',
+    )!;
+    development.active = false;
+
+    expect(() => OrganizationV2Schema.parse(organization)).toThrow(
+      'inactive department cannot contain active team: development.frontend',
+    );
+  });
+
+  it('keeps inactive departments and teams in the fixed catalog', () => {
+    const organization = cloneOrganization();
+    const maintenance = organization.departments.find(
+      (department) => department.departmentId === 'maintenance',
+    )!;
+    maintenance.active = false;
+    maintenance.teams.forEach((team) => {
+      team.active = false;
+    });
+
+    const parsed = OrganizationV2Schema.parse(organization);
+    expect(parsed.departments.map((department) => department.departmentId)).toEqual(DEPARTMENT_IDS);
+    expect(parsed.departments.flatMap((department) => department.teams)).toHaveLength(
+      FIXED_TEAM_IDS.length,
+    );
+
+    const withoutInactiveDepartment = structuredClone(organization);
+    withoutInactiveDepartment.departments = withoutInactiveDepartment.departments.filter(
+      (department) => department.departmentId !== 'maintenance',
+    );
+    expect(() => OrganizationV2Schema.parse(withoutInactiveDepartment)).toThrow(
+      'missing fixed department: maintenance',
+    );
+
+    const withoutInactiveTeam = structuredClone(organization);
+    const inactiveMaintenance = withoutInactiveTeam.departments.find(
+      (department) => department.departmentId === 'maintenance',
+    )!;
+    inactiveMaintenance.teams = inactiveMaintenance.teams.filter(
+      (team) => team.teamId !== 'maintenance.operations',
+    );
+    expect(() => OrganizationV2Schema.parse(withoutInactiveTeam)).toThrow(
+      'missing fixed team: maintenance.operations',
+    );
+  });
+
+  it('accepts active and inactive teams under an active business department', () => {
+    const organization = cloneOrganization();
+    const development = organization.departments.find(
+      (department) => department.departmentId === 'development',
+    )!;
+    development.active = true;
+    development.teams[0]!.active = false;
+    development.teams[1]!.active = true;
+
+    const parsed = OrganizationV2Schema.parse(organization);
+    const parsedDevelopment = parsed.departments.find(
+      (department) => department.departmentId === 'development',
+    )!;
+    expect(parsedDevelopment.teams.map((team) => team.active)).toEqual([false, true, true]);
+  });
+});
+
 describe('OrganizationV2Schema validation', () => {
   it('rejects duplicate departments', () => {
     const organization = cloneOrganization();
@@ -170,6 +252,7 @@ describe('OrganizationV2Schema validation', () => {
       teamId: 'quality.test',
       name: 'Misfiled Test Team',
       leadAgentId: 'quality.test',
+      active: true,
     };
 
     expect(() => OrganizationV2Schema.parse(organization)).toThrow('does not belong to department: development');
