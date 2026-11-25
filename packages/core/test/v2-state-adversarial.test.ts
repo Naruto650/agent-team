@@ -1,13 +1,69 @@
 import { describe, expect, it } from 'vitest';
 import type { CommanderAdjudication, ReviewDecisionV2 } from '@agent-team/shared';
 import {
-  adjudicateBlockedV2,
-  applyReviewResultV2,
-  transitionProjectV2,
-  transitionTaskV2,
+  adjudicateBlockedV2 as adjudicateBlockedRaw,
+  applyReviewResultV2 as applyReviewResultRaw,
+  transitionProjectV2 as transitionProjectRaw,
+  transitionTaskV2 as transitionTaskRaw,
+  type ProjectTransitionEvidence,
   type ProjectV2,
+  type TaskTransitionEvidence,
   type TaskV2,
 } from '../src/workflow/v2/state-machine.js';
+import { sha256Hex } from '../src/governance/canonical-json.js';
+import { TEST_STAMP_ISSUER } from './support/v2-fixtures.js';
+function taskStateEvidence(
+  task: TaskV2,
+  extra: Partial<TaskTransitionEvidence> = {},
+): TaskTransitionEvidence {
+  return {
+    authority: TEST_STAMP_ISSUER,
+    stateToken: TEST_STAMP_ISSUER.createTaskStateToken({
+      workflowId: task.workflowId,
+      taskId: task.taskId,
+      taskScope: task.scope,
+      state: task.state,
+      attempt: task.attempt,
+      ...(task.integrationAttempt !== undefined
+        ? { integrationAttempt: task.integrationAttempt }
+        : {}),
+      ...(task.exceptionState ? { exceptionState: task.exceptionState } : {}),
+      ...(task.resumeState ? { resumeState: task.resumeState } : {}),
+    }),
+    ...extra,
+  };
+}
+
+function projectStateEvidence(
+  project: ProjectV2,
+  extra: Partial<ProjectTransitionEvidence> = {},
+): ProjectTransitionEvidence {
+  return {
+    authority: TEST_STAMP_ISSUER,
+    stateToken: TEST_STAMP_ISSUER.createProjectStateToken({
+      workflowId: project.workflowId,
+      projectId: project.projectId,
+      state: project.state,
+      ...(project.exceptionState ? { exceptionState: project.exceptionState } : {}),
+      ...(project.resumeState ? { resumeState: project.resumeState } : {}),
+    }),
+    ...extra,
+  };
+}
+
+function transitionTaskV2(
+  task: TaskV2,
+  event: Parameters<typeof transitionTaskRaw>[1],
+): ReturnType<typeof transitionTaskRaw> {
+  return transitionTaskRaw(task, event, taskStateEvidence(task));
+}
+
+function transitionProjectV2(
+  project: ProjectV2,
+  event: Parameters<typeof transitionProjectRaw>[1],
+): ReturnType<typeof transitionProjectRaw> {
+  return transitionProjectRaw(project, event, projectStateEvidence(project));
+}
 
 function makeTask(overrides: Partial<TaskV2> = {}): TaskV2 {
   return {
@@ -21,6 +77,74 @@ function makeTask(overrides: Partial<TaskV2> = {}): TaskV2 {
     integrationRetryBudget: 2,
     ...overrides,
   };
+}
+
+function applyReviewResultV2(
+  task: TaskV2,
+  review: ReviewDecisionV2,
+  retryBudget?: number,
+  sourceTask?: TaskV2,
+  invalidateStampId?: string,
+): ReturnType<typeof applyReviewResultRaw> {
+  const toState =
+    review.result === 'PASS'
+      ? review.stage === 'plan'
+        ? review.taskScope === 'task'
+          ? 'plan_approved'
+          : 'integration_approved'
+        : review.stage === 'artifact'
+          ? 'artifact_approved'
+          : 'integration_approved_stamped'
+      : 'rework_required';
+  const receipt = TEST_STAMP_ISSUER.createGateReceipt({
+    workflowId: task.workflowId,
+    taskId: task.taskId,
+    taskScope: task.scope,
+    transition: 'apply_review',
+    fromState: task.state,
+    toState,
+    attempt: task.attempt,
+    ...(task.scope === 'task' ? {} : { integrationAttempt: task.integrationAttempt as number }),
+    reviewId: review.reviewId,
+    reviewHash: `sha256:${sha256Hex(review)}`,
+    reviewResult: review.result,
+    actorAgentId: review.reviewerAgentId,
+  });
+  const evidence: TaskTransitionEvidence = taskStateEvidence(task, {
+    gateReceipt: receipt,
+    ...(sourceTask ? { integrationInputTasks: [sourceTask] } : {}),
+    ...(invalidateStampId ? { invalidateStampId } : {}),
+  });
+  return applyReviewResultRaw(task, review, retryBudget, sourceTask, evidence);
+}
+
+function adjudicateBlockedV2(
+  task: TaskV2,
+  adjudicationInput: CommanderAdjudication,
+  commanderAgentId: string,
+): ReturnType<typeof adjudicateBlockedRaw> {
+  const receipt = TEST_STAMP_ISSUER.createGateReceipt({
+    workflowId: task.workflowId,
+    taskId: task.taskId,
+    taskScope: task.scope,
+    transition: 'adjudicate',
+    fromState: 'commander_review',
+    toState: adjudicationInput.nextState,
+    attempt: task.attempt,
+    ...(task.scope === 'task'
+      ? {}
+      : { integrationAttempt: task.integrationAttempt ?? task.attempt }),
+    adjudicationId: adjudicationInput.adjudicationId,
+    adjudicationHash: `sha256:${sha256Hex(adjudicationInput)}`,
+    decision: adjudicationInput.decision,
+    actorAgentId: adjudicationInput.commanderAgentId,
+  });
+  return adjudicateBlockedRaw(
+    task,
+    adjudicationInput,
+    commanderAgentId,
+    taskStateEvidence(task, { gateReceipt: receipt }),
+  );
 }
 
 function adjudication(overrides: Partial<CommanderAdjudication> = {}): CommanderAdjudication {
@@ -54,7 +178,8 @@ function integrationFailure(overrides: Partial<ReviewDecisionV2> = {}): ReviewDe
     reviewScope: 'department_integration',
     result: 'FAIL',
     criteria: [{ criterionId: 'merge', passed: false, evidence: 'diff evidence' }],
-    reason: 'merge operation inserted invalid content',
+    criteriaHash: `sha256:${sha256Hex([{ criterionId: 'merge', passed: false, evidence: 'diff evidence' }])}`,
+    reason: 'integration evidence is incomplete',
     reworkOwner: 'integration.department.development',
     reworkInstruction: 'redo merge',
     failureClass: 'merge_operation',
@@ -238,6 +363,28 @@ describe('adversarial integration failure ownership', () => {
     expect(result.reworkState).toBe('integration_rework_required');
   });
 
+  it('requires prior integration stamp invalidation after integration rework', () => {
+    const integrationTask = makeTask({
+      taskId: 'T-INT-DEV',
+      scope: 'department_integration',
+      state: 'integration_artifact_reviewing',
+      integrationAttempt: 2,
+      integrationRetryBudget: 3,
+    });
+    const failure = integrationFailure({ integrationAttempt: 2 });
+    expect(applyReviewResultV2(integrationTask, failure, 2).accepted).toBe(false);
+    const retried = applyReviewResultV2(
+      integrationTask,
+      failure,
+      2,
+      undefined,
+      'IS-OLD-INTEGRATION',
+    );
+    expect(retried.accepted).toBe(true);
+    expect(retried.task.state).toBe('integrating');
+    expect(retried.invalidatedStampIds).toEqual(['IS-OLD-INTEGRATION']);
+  });
+
   it('routes source_content failures to the source task and consumes the source budget', () => {
     const integrationTask = makeTask({
       taskId: 'T-INT-DEV',
@@ -248,6 +395,7 @@ describe('adversarial integration failure ownership', () => {
     });
     const sourceTask = makeTask({
       taskId: 'T-FE-001',
+      agentId: 'development.frontend',
       state: 'completed',
       attempt: 1,
       retryBudget: 2,
@@ -265,7 +413,7 @@ describe('adversarial integration failure ownership', () => {
     );
 
     expect(result.task.state).toBe('source_rework_required');
-    expect(result.task.integrationAttempt).toBe(1);
+    expect(result.task.integrationAttempt).toBe(2);
     expect(result.sourceTask?.taskId).toBe('T-FE-001');
     expect(result.sourceTask?.attempt).toBe(2);
     expect(result.sourceTask?.state).toBe('artifact_rework_required');
@@ -300,8 +448,8 @@ describe('adversarial source_contract ownership', () => {
       sourceTask,
     );
     expect(result.task.state).toBe('source_rework_required');
-    expect(result.task.integrationAttempt).toBe(1);
+    expect(result.task.integrationAttempt).toBe(2);
     expect(result.sourceTask?.attempt).toBe(2);
-    expect(result.sourceTask?.state).toBe('artifact_rework_required');
+    expect(result.sourceTask?.state).toBe('plan_drafting');
   });
 });

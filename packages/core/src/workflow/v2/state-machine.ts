@@ -1,7 +1,21 @@
+import {
+  CommanderAdjudicationSchema,
+  GateReceiptSchema,
+  ReviewDecisionV2Schema,
+  UserAcceptanceRecordSchema,
+} from '@agent-team/shared';
+import { z } from 'zod';
 import type {
   CommanderAdjudication,
+  GateReceipt,
+  ProjectStateToken,
   ReviewDecisionV2,
+  Stamp,
+  TaskStateToken,
+  UserAcceptanceRecord,
 } from '@agent-team/shared';
+import { sha256Hex } from '../../governance/canonical-json.js';
+import { isTrustedProofAuthority } from '../../governance/review-authority.js';
 
 export const TASK_STATES_V2 = [
   'created',
@@ -79,6 +93,85 @@ export const PROJECT_STATES_V2 = [
 
 export type ProjectStateV2 = (typeof PROJECT_STATES_V2)[number];
 
+export const TaskV2Schema = z
+  .object({
+    taskId: z.string().trim().min(1),
+    workflowId: z.string().trim().min(1),
+    agentId: z.string().trim().min(1).optional(),
+    scope: z.enum(['task', 'department_integration', 'project_integration']),
+    state: z.enum(TASK_STATES_V2),
+    attempt: z.number().int().min(1),
+    retryBudget: z.number().int().min(0),
+    integrationAttempt: z.number().int().min(1).optional(),
+    integrationRetryBudget: z.number().int().min(0).optional(),
+    exceptionState: z.enum(TASK_INTERRUPTION_STATES_V2).optional(),
+    resumeState: z.enum(TASK_STATES_V2).optional(),
+    blockedReason: z.string().trim().min(1).optional(),
+  })
+  .strict();
+
+export interface TrustedTransitionAuthority {
+  verifyStamp(stamp: Stamp): boolean;
+  verifyGateReceipt(receipt: GateReceipt): boolean;
+  verifyUserAcceptance?(record: UserAcceptanceRecord): boolean;
+  verifyTaskStateToken?(
+    token: TaskStateToken,
+    expected: {
+      workflowId: string;
+      taskId: string;
+      taskScope: TaskV2['scope'];
+      state: TaskStateV2;
+      attempt: number;
+      integrationAttempt?: number;
+      exceptionState?: TaskInterruptionStateV2;
+      resumeState?: TaskStateV2;
+    },
+  ): boolean;
+  createTaskStateToken?(input: {
+    workflowId: string;
+    taskId: string;
+    taskScope: TaskV2['scope'];
+    state: TaskStateV2;
+    attempt: number;
+    integrationAttempt?: number;
+    exceptionState?: TaskInterruptionStateV2;
+    resumeState?: TaskStateV2;
+  }): TaskStateToken;
+  verifyProjectStateToken?(
+    token: ProjectStateToken,
+    expected: {
+      workflowId: string;
+      projectId: string;
+      state: ProjectStateV2;
+      exceptionState?: TaskInterruptionStateV2;
+      resumeState?: ProjectStateV2;
+    },
+  ): boolean;
+  createProjectStateToken?(input: {
+    workflowId: string;
+    projectId: string;
+    state: ProjectStateV2;
+    exceptionState?: TaskInterruptionStateV2;
+    resumeState?: ProjectStateV2;
+  }): ProjectStateToken;
+}
+
+export interface TaskTransitionEvidence {
+  authority: TrustedTransitionAuthority;
+  stateToken?: TaskStateToken;
+  stamp?: Stamp;
+  gateReceipt?: GateReceipt;
+  integrationInputTasks?: readonly TaskV2[];
+  invalidateStampId?: string;
+}
+
+export interface ProjectTransitionEvidence {
+  authority: TrustedTransitionAuthority;
+  stateToken?: ProjectStateToken;
+  expectedCommanderAgentId?: string;
+  expectedProjectArtifactHash?: string;
+}
+
 export interface TaskV2 {
   taskId: string;
   workflowId: string;
@@ -101,7 +194,36 @@ export interface ProjectV2 {
   exceptionState?: TaskInterruptionStateV2 | undefined;
   resumeState?: ProjectStateV2 | undefined;
   attentionRequired?: string | undefined;
+  attentionTaskId?: string | undefined;
 }
+
+export const ProjectV2Schema = z
+  .object({
+    projectId: z.string().trim().min(1),
+    workflowId: z.string().trim().min(1),
+    state: z.enum(PROJECT_STATES_V2),
+    exceptionState: z.enum(TASK_INTERRUPTION_STATES_V2).optional(),
+    resumeState: z.enum(PROJECT_STATES_V2).optional(),
+    attentionRequired: z.string().trim().min(1).optional(),
+    attentionTaskId: z.string().trim().min(1).optional(),
+  })
+  .strict()
+  .superRefine((project, context) => {
+    if (project.attentionRequired === 'task_blocked' && !project.attentionTaskId) {
+      context.addIssue({
+        code: 'custom',
+        path: ['attentionTaskId'],
+        message: 'task_blocked attention requires attentionTaskId',
+      });
+    }
+    if (project.attentionRequired !== 'task_blocked' && project.attentionTaskId) {
+      context.addIssue({
+        code: 'custom',
+        path: ['attentionTaskId'],
+        message: 'attentionTaskId is valid only for task_blocked attention',
+      });
+    }
+  });
 
 export interface TaskTransitionResult {
   task: TaskV2;
@@ -117,7 +239,9 @@ export interface TaskTransitionResult {
   reworkState?: TaskStateV2 | undefined;
   blockedReason?: string | undefined;
   sourceTask?: TaskV2 | undefined;
-  projectAttentionRequired?: 'task_blocked' | undefined;
+  invalidatedStampIds?: string[] | undefined;
+  projectAttentionRequired?: 'task_blocked' | 'task_unblocked' | undefined;
+  stateToken?: TaskStateToken | undefined;
 }
 
 export interface ProjectTransitionResult {
@@ -128,6 +252,7 @@ export interface ProjectTransitionResult {
   accepted: boolean;
   changed: boolean;
   reason: string;
+  stateToken?: ProjectStateToken | undefined;
 }
 
 export type TaskTransitionEventV2 =
@@ -157,12 +282,13 @@ export type ProjectTransitionEventV2 =
   | { type: 'integration_complete' }
   | { type: 'integration_approved' }
   | { type: 'final_validated' }
-  | { type: 'user_accepted' }
+  | { type: 'user_accepted'; acceptance: UserAcceptanceRecord }
   | { type: 'request_user'; actorAgentId: string; actorLevel: 'commander' | 'department' | 'team' }
   | { type: 'escalate'; actorAgentId: string; actorLevel: 'commander' | 'department' | 'team' }
   | { type: 'transport_failure' }
   | { type: 'resume' }
-  | { type: 'task_blocked'; taskId: string };
+  | { type: 'task_blocked'; taskId: string }
+  | { type: 'task_unblocked'; taskId: string };
 
 function transitionResult(
   task: TaskV2,
@@ -175,7 +301,8 @@ function transitionResult(
     reworkRequired?: boolean;
     previousTask?: TaskV2;
     sourceTask?: TaskV2;
-    projectAttentionRequired?: 'task_blocked';
+    invalidatedStampIds?: string[];
+    projectAttentionRequired?: 'task_blocked' | 'task_unblocked';
   } = {},
 ): TaskTransitionResult {
   const changed = options.previousTask
@@ -200,8 +327,104 @@ function transitionResult(
     reworkState: options.reworkState,
     blockedReason: task.blockedReason,
     sourceTask: options.sourceTask,
+    invalidatedStampIds: options.invalidatedStampIds,
     projectAttentionRequired: options.projectAttentionRequired,
   };
+}
+
+function taskStateTokenInput(task: TaskV2) {
+  return {
+    workflowId: task.workflowId,
+    taskId: task.taskId,
+    taskScope: task.scope,
+    state: task.state,
+    attempt: task.attempt,
+    ...(task.integrationAttempt !== undefined
+      ? { integrationAttempt: task.integrationAttempt }
+      : {}),
+    ...(task.exceptionState ? { exceptionState: task.exceptionState } : {}),
+    ...(task.resumeState ? { resumeState: task.resumeState } : {}),
+  };
+}
+
+function projectStateTokenInput(project: ProjectV2) {
+  return {
+    workflowId: project.workflowId,
+    projectId: project.projectId,
+    state: project.state,
+    ...(project.exceptionState ? { exceptionState: project.exceptionState } : {}),
+    ...(project.resumeState ? { resumeState: project.resumeState } : {}),
+  };
+}
+
+function verifyTaskStateTokenEvidence(
+  task: TaskV2,
+  evidence: TaskTransitionEvidence | undefined,
+): string | null {
+  if (!evidence || !isTrustedProofAuthority(evidence.authority)) {
+    return 'a sealed trusted state authority is required';
+  }
+  if (
+    !evidence.stateToken ||
+    !evidence.authority.verifyTaskStateToken ||
+    !evidence.authority.verifyTaskStateToken(evidence.stateToken, taskStateTokenInput(task))
+  ) {
+    return 'the task state token is missing, invalid or does not match the current state';
+  }
+  return null;
+}
+
+function verifyProjectStateTokenEvidence(
+  project: ProjectV2,
+  evidence: ProjectTransitionEvidence | undefined,
+): string | null {
+  if (!evidence || !isTrustedProofAuthority(evidence.authority)) {
+    return 'a sealed trusted state authority is required';
+  }
+  if (
+    !evidence.stateToken ||
+    !evidence.authority.verifyProjectStateToken ||
+    !evidence.authority.verifyProjectStateToken(evidence.stateToken, projectStateTokenInput(project))
+  ) {
+    return 'the project state token is missing, invalid or does not match the current state';
+  }
+  return null;
+}
+
+function executeTaskTransition(
+  task: TaskV2,
+  evidence: TaskTransitionEvidence | undefined,
+  operation: () => TaskTransitionResult,
+): TaskTransitionResult {
+  const proofProblem = verifyTaskStateTokenEvidence(task, evidence);
+  if (proofProblem) {
+    return transitionResult(task, task.state, false, proofProblem);
+  }
+  const result = operation();
+  if (!result.accepted) return result;
+  if (!evidence?.authority.createTaskStateToken) {
+    return transitionResult(task, result.previousState, false, 'trusted authority cannot issue the next task state token');
+  }
+  const stateToken = evidence.authority.createTaskStateToken(taskStateTokenInput(result.task));
+  return { ...result, stateToken };
+}
+
+function executeProjectTransition(
+  project: ProjectV2,
+  evidence: ProjectTransitionEvidence | undefined,
+  operation: () => ProjectTransitionResult,
+): ProjectTransitionResult {
+  const proofProblem = verifyProjectStateTokenEvidence(project, evidence);
+  if (proofProblem) {
+    return projectTransitionResult(project, project.state, false, proofProblem, project);
+  }
+  const result = operation();
+  if (!result.accepted) return result;
+  if (!evidence?.authority.createProjectStateToken) {
+    return projectTransitionResult(project, result.previousState, false, 'trusted authority cannot issue the next project state token', project);
+  }
+  const stateToken = evidence.authority.createProjectStateToken(projectStateTokenInput(result.project));
+  return { ...result, stateToken };
 }
 
 function clearInterruption(task: TaskV2): TaskV2 {
@@ -209,6 +432,143 @@ function clearInterruption(task: TaskV2): TaskV2 {
   delete next.exceptionState;
   delete next.resumeState;
   return next;
+}
+
+function reviewingStateFor(review: ReviewDecisionV2): TaskStateV2 | null {
+  if (review.stage === 'plan') {
+    return review.taskScope === 'task' ? 'plan_reviewing' : 'integration_plan_reviewing';
+  }
+  if (review.stage === 'artifact') return 'artifact_reviewing';
+  return 'integration_artifact_reviewing';
+}
+
+function passedStateFor(review: ReviewDecisionV2): TaskStateV2 {
+  if (review.stage === 'plan') {
+    return review.taskScope === 'task' ? 'plan_approved' : 'integration_approved';
+  }
+  if (review.stage === 'artifact') return 'artifact_approved';
+  return 'integration_approved_stamped';
+}
+
+function verifiedReceipt(
+  task: TaskV2,
+  evidence: TaskTransitionEvidence,
+  transition: GateReceipt['transition'],
+  fromState: TaskStateV2,
+): GateReceipt | null {
+  if (!isTrustedProofAuthority(evidence.authority)) return null;
+  const parsed = GateReceiptSchema.safeParse(evidence.gateReceipt);
+  if (!parsed.success || !evidence.authority.verifyGateReceipt(parsed.data)) return null;
+  const receipt = parsed.data;
+  if (
+    receipt.subjectType !== 'task' ||
+    receipt.workflowId !== task.workflowId ||
+    receipt.taskId !== task.taskId ||
+    receipt.taskScope !== task.scope ||
+    receipt.transition !== transition ||
+    receipt.fromState !== fromState ||
+    receipt.attempt !== task.attempt ||
+    (task.scope === 'task'
+      ? receipt.integrationAttempt !== undefined
+      : receipt.integrationAttempt !== task.integrationAttempt)
+  ) {
+    return null;
+  }
+  return receipt;
+}
+
+function verifiedStamp(
+  task: TaskV2,
+  evidence: TaskTransitionEvidence,
+  stampType: Stamp['stampType'],
+): Stamp | null {
+  if (!isTrustedProofAuthority(evidence.authority)) return null;
+  const stamp = evidence.stamp;
+  if (!stamp || stamp.stampType !== stampType || !evidence.authority.verifyStamp(stamp)) return null;
+  if (
+    stamp.workflowId !== task.workflowId ||
+    stamp.taskId !== task.taskId ||
+    stamp.taskScope !== task.scope ||
+    stamp.attempt !==
+      (task.scope === 'task' ? task.attempt : (task.integrationAttempt ?? 0)) ||
+    stamp.status !== 'issued' ||
+    !stamp.criteriaPassed
+  ) {
+    return null;
+  }
+  return stamp;
+}
+
+function transitionProof(
+  task: TaskV2,
+  evidence: TaskTransitionEvidence | undefined,
+  transition: GateReceipt['transition'],
+  toState: TaskStateV2,
+  stampType: Stamp['stampType'],
+): string | null {
+  if (!evidence) return `${transition} requires a trusted ${stampType} and matching gate receipt`;
+  const stamp = verifiedStamp(task, evidence, stampType);
+  if (!stamp) return `${transition} requires a currently valid ${stampType}`;
+  const receipt = verifiedReceipt(task, evidence, transition, task.state);
+  if (!receipt) return `${transition} requires a trusted gate receipt`;
+  if (receipt.toState !== toState) return `${transition} receipt targets ${receipt.toState}, not ${toState}`;
+  if (!receipt.stampId || receipt.stampId !== stamp.stampId) {
+    return `${transition} receipt does not bind the verified ${stampType}`;
+  }
+  return null;
+}
+
+function reviewProof(
+  task: TaskV2,
+  review: ReviewDecisionV2,
+  evidence: TaskTransitionEvidence | undefined,
+): string | null {
+  if (!evidence) return 'review application requires a trusted stamp or gate receipt';
+  const currentAttempt =
+    review.stage === 'integration' ? (task.integrationAttempt ?? 0) : task.attempt;
+  const reviewAttempt =
+    review.stage === 'integration' ? (review.integrationAttempt ?? 0) : review.attempt;
+  if (reviewAttempt !== currentAttempt) {
+    return `review attempt ${reviewAttempt} does not match current attempt ${currentAttempt}`;
+  }
+  const receipt = verifiedReceipt(task, evidence, 'apply_review', task.state);
+  if (receipt) {
+    if (
+      receipt.reviewId !== review.reviewId ||
+      receipt.reviewResult !== review.result ||
+      receipt.reviewHash !== `sha256:${sha256Hex(review)}` ||
+      receipt.actorAgentId !== review.reviewerAgentId
+    ) {
+      return 'gate receipt does not bind this review result and exact review content';
+    }
+    if (review.result === 'PASS' && receipt.toState !== passedStateFor(review)) {
+      return 'gate receipt does not authorize the PASS transition';
+    }
+    if (review.result === 'FAIL') return null;
+  } else if (review.result === 'FAIL') {
+    return 'FAIL review application requires a trusted gate receipt';
+  }
+  const expectedType =
+    review.stage === 'plan'
+      ? 'PlanStamp'
+      : review.stage === 'artifact'
+        ? 'ArtifactStamp'
+        : 'IntegrationStamp';
+  const stamp = verifiedStamp(task, evidence, expectedType);
+  if (!stamp) return `${review.stage} PASS requires a currently valid ${expectedType}`;
+  if (receipt && receipt.stampId !== stamp.stampId) {
+    return 'PASS gate receipt does not bind the verified stamp';
+  }
+  if (
+    stamp.reviewId !== review.reviewId ||
+    stamp.reviewerAgentId !== review.reviewerAgentId ||
+    stamp.criteriaHash !== review.criteriaHash ||
+    stamp.reviewScope !== review.reviewScope ||
+    stamp.taskScope !== task.scope
+  ) {
+    return 'stamp does not bind the review identity/criteria/scope';
+  }
+  return null;
 }
 
 function applyBudgetExhaustion(
@@ -284,8 +644,20 @@ function failArtifact(task: TaskV2, budget: number): TaskTransitionResult {
   });
 }
 
-function failIntegration(task: TaskV2, budget: number): TaskTransitionResult {
+function failIntegration(
+  task: TaskV2,
+  budget: number,
+  evidence: TaskTransitionEvidence | undefined,
+): TaskTransitionResult {
   const previousState = task.state;
+  if ((task.integrationAttempt ?? 1) > 1 && !evidence?.invalidateStampId) {
+    return transitionResult(
+      task,
+      previousState,
+      false,
+      'integration FAIL after rework must invalidate the prior IntegrationStamp',
+    );
+  }
   const nextAttempt = (task.integrationAttempt ?? 1) + 1;
   const budgetResult = applyBudgetExhaustion(
     task,
@@ -305,6 +677,9 @@ function failIntegration(task: TaskV2, budget: number): TaskTransitionResult {
     failedState: 'integration_artifact_reviewing',
     reworkState: 'integration_rework_required',
     reworkRequired: true,
+    invalidatedStampIds: evidence?.invalidateStampId
+      ? [evidence.invalidateStampId]
+      : [],
   });
 }
 
@@ -312,142 +687,209 @@ function failIntegrationSource(
   task: TaskV2,
   review: ReviewDecisionV2,
   sourceTask: TaskV2 | undefined,
+  integrationBudget: number,
+  evidence: TaskTransitionEvidence | undefined,
 ): TaskTransitionResult {
   const previousState = task.state;
+  if ((task.integrationAttempt ?? 1) > 1 && !evidence?.invalidateStampId) {
+    return transitionResult(
+      task,
+      previousState,
+      false,
+      'source failure after integration rework must invalidate the prior IntegrationStamp',
+    );
+  }
+  const parsedSource = TaskV2Schema.safeParse(sourceTask);
+  if (!parsedSource.success || !review.sourceTaskId || !review.sourceAgentId) {
+    return transitionResult(
+      task,
+      previousState,
+      false,
+      'source failure requires concrete sourceTaskId/sourceAgentId evidence',
+    );
+  }
   if (
-    !sourceTask ||
-    !review.sourceTaskId ||
-    sourceTask.taskId !== review.sourceTaskId ||
-    (sourceTask.agentId && review.sourceAgentId && sourceTask.agentId !== review.sourceAgentId)
+    parsedSource.data.taskId !== review.sourceTaskId ||
+    parsedSource.data.agentId !== review.sourceAgentId
   ) {
     return transitionResult(
       task,
       previousState,
       false,
-      'source failure requires the concrete source task and matching source owner evidence',
+      'source failure ownership does not match the source task evidence',
+    );
+  }
+  const graph = evidence?.integrationInputTasks ?? [];
+  const parsedGraph = graph.map((item) => TaskV2Schema.safeParse(item));
+  if (
+    parsedGraph.some((item) => !item.success) ||
+    !parsedGraph.some(
+      (item) =>
+        item.success &&
+        item.data.taskId === parsedSource.data.taskId &&
+        item.data.agentId === parsedSource.data.agentId,
+    )
+  ) {
+    return transitionResult(
+      task,
+      previousState,
+      false,
+      'source failure evidence is absent from this integration input graph',
     );
   }
 
-  const nextAttempt = sourceTask.attempt + 1;
-  const sourceBudget = sourceTask.retryBudget;
-  const updatedSource: TaskV2 =
-    nextAttempt > sourceBudget
-      ? {
-          ...clearInterruption(sourceTask),
-          state: 'blocked',
-          attempt: nextAttempt,
-          blockedReason: `source retry budget exhausted: next attempt ${nextAttempt} > ${sourceBudget}`,
-        }
-      : {
-          ...clearInterruption(sourceTask),
-          state: 'artifact_rework_required',
-          attempt: nextAttempt,
-        };
-  delete updatedSource.blockedReason;
-  if (updatedSource.state === 'blocked') {
-    updatedSource.blockedReason = `source retry budget exhausted: next attempt ${nextAttempt} > ${sourceBudget}`;
-  }
+  const nextIntegrationAttempt = (task.integrationAttempt ?? 1) + 1;
+  const nextSourceAttempt = parsedSource.data.attempt + 1;
+  const integrationExhausted = nextIntegrationAttempt > integrationBudget;
+  const sourceExhausted = nextSourceAttempt > parsedSource.data.retryBudget;
+  const blockedReasonParts = [
+    ...(integrationExhausted
+      ? [`integration retry budget exhausted: next attempt ${nextIntegrationAttempt} > ${integrationBudget}`]
+      : []),
+    ...(sourceExhausted
+      ? [`source retry budget exhausted: next attempt ${nextSourceAttempt} > ${parsedSource.data.retryBudget}`]
+      : []),
+  ];
 
+  const sourceReworkState: TaskStateV2 =
+    review.failureClass === 'source_contract' ? 'plan_drafting' : 'artifact_rework_required';
+  const updatedSource: TaskV2 = sourceExhausted
+    ? {
+        ...clearInterruption(parsedSource.data),
+        state: 'blocked',
+        attempt: nextSourceAttempt,
+        blockedReason: blockedReasonParts[blockedReasonParts.length - 1]!,
+      }
+    : {
+        ...clearInterruption(parsedSource.data),
+        state: sourceReworkState,
+        attempt: nextSourceAttempt,
+      };
+  delete updatedSource.blockedReason;
+  if (sourceExhausted) updatedSource.blockedReason = blockedReasonParts[blockedReasonParts.length - 1]!;
+
+  const integrationBlocked = integrationExhausted || sourceExhausted;
   const integrationTask: TaskV2 = {
     ...clearInterruption(task),
-    state: 'source_rework_required',
+    state: integrationBlocked ? 'blocked' : 'source_rework_required',
+    integrationAttempt: nextIntegrationAttempt,
+    ...(integrationBlocked
+      ? { blockedReason: blockedReasonParts.join('; ') }
+      : {}),
   };
-  delete integrationTask.blockedReason;
+  if (!integrationBlocked) delete integrationTask.blockedReason;
+
   return transitionResult(
     integrationTask,
     previousState,
     true,
-    'source failure returned to the source agent and consumed source retry budget',
+    integrationBlocked
+      ? `source failure blocked the integration: ${blockedReasonParts.join('; ')}`
+      : 'source failure consumed both integration and source retry budgets',
     {
-      reworkRequired: true,
+      reworkRequired: !integrationBlocked,
       reworkState: 'source_rework_required',
       sourceTask: updatedSource,
-      ...(updatedSource.state === 'blocked'
-        ? { projectAttentionRequired: 'task_blocked' as const }
-        : {}),
+      invalidatedStampIds: evidence?.invalidateStampId
+        ? [evidence.invalidateStampId]
+        : [],
+      ...(integrationBlocked ? { projectAttentionRequired: 'task_blocked' as const } : {}),
     },
   );
 }
 
-export function applyReviewResultV2(
+function applyReviewResultV2Internal(
   task: TaskV2,
-  review: ReviewDecisionV2,
+  reviewInput: ReviewDecisionV2,
   retryBudget?: number,
   sourceTask?: TaskV2,
+  evidence?: TaskTransitionEvidence,
 ): TaskTransitionResult {
   const previousState = task.state;
+  const parsedTask = TaskV2Schema.safeParse(task);
+  if (!parsedTask.success) {
+    return transitionResult(task, previousState, false, 'task failed schema validation');
+  }
+  const parsedReview = ReviewDecisionV2Schema.safeParse(reviewInput);
+  if (!parsedReview.success) {
+    return transitionResult(task, previousState, false, 'review decision failed schema validation');
+  }
+  const review = parsedReview.data;
   if (review.taskId !== task.taskId || review.workflowId !== task.workflowId) {
-    return transitionResult(task, previousState, false, 'review does not belong to this task');
+    return transitionResult(task, previousState, false, 'review does not belong to this task/workflow');
   }
-  if (task.state === 'blocked') {
+  if (review.taskScope !== task.scope) {
+    return transitionResult(task, previousState, false, 'review taskScope does not match the task');
+  }
+  if (task.exceptionState) {
+    return transitionResult(task, previousState, false, 'interrupted tasks require resume and cannot be approved by review');
+  }
+  const expectedReviewState = reviewingStateFor(review);
+  if (!expectedReviewState || task.state !== expectedReviewState) {
     return transitionResult(
       task,
       previousState,
       false,
-      'blocked tasks require commander review and cannot be changed by review output',
+      `review stage ${review.stage} requires task state ${expectedReviewState ?? 'reviewing'}, received ${task.state}`,
     );
   }
-  const reviewedAttempt =
-    review.stage === 'integration' ? review.integrationAttempt : review.attempt;
   const currentAttempt =
-    review.stage === 'integration' ? task.integrationAttempt : task.attempt;
-  if (reviewedAttempt !== currentAttempt) {
+    review.stage === 'integration' ? (task.integrationAttempt ?? 0) : task.attempt;
+  const reviewedAttempt =
+    review.stage === 'integration' ? (review.integrationAttempt ?? 0) : review.attempt;
+  if (currentAttempt !== reviewedAttempt) {
     return transitionResult(
       task,
       previousState,
       false,
-      `review attempt ${reviewedAttempt ?? 'missing'} does not match task attempt ${currentAttempt ?? 'missing'}`,
+      `review attempt ${reviewedAttempt} does not match current attempt ${currentAttempt}`,
     );
   }
-  if (
-    review.stage === 'integration' &&
-    review.taskScope !==
-      (task.scope === 'department_integration'
-        ? 'department_integration'
-        : task.scope === 'project_integration'
-          ? 'project_integration'
-          : 'task')
-  ) {
-    return transitionResult(task, previousState, false, 'integration review task scope does not match task scope');
+  if (`sha256:${sha256Hex(review.criteria)}` !== review.criteriaHash) {
+    return transitionResult(task, previousState, false, 'review criteriaHash does not match its criteria');
+  }
+  const proofProblem = reviewProof(task, review, evidence);
+  if (proofProblem) return transitionResult(task, previousState, false, proofProblem);
+
+  if (review.result === 'PASS') {
+    const passState = passedStateFor(review);
+    const passedTask: TaskV2 = {
+      ...clearInterruption(task),
+      state: passState,
+    };
+    delete passedTask.blockedReason;
+    return transitionResult(passedTask, previousState, true, `${review.stage} review passed`);
   }
 
   const taskBudget = retryBudget ?? task.retryBudget;
-  if (review.result === 'FAIL') {
-    if (review.stage === 'plan') {
-      return failPlan(task, taskBudget);
-    }
-    if (review.stage === 'artifact') {
-      return failArtifact(task, taskBudget);
-    }
-    if (review.failureClass === 'merge_operation') {
-      return failIntegration(task, task.integrationRetryBudget ?? taskBudget);
-    }
-    if (review.failureClass === 'source_content' || review.failureClass === 'source_contract') {
-      return failIntegrationSource(task, review, sourceTask);
-    }
-    return transitionResult(task, previousState, false, 'integration FAIL requires a supported failureClass');
+  if (review.stage === 'plan') return failPlan(task, taskBudget);
+  if (review.stage === 'artifact') return failArtifact(task, taskBudget);
+  if (review.failureClass === 'merge_operation') {
+    return failIntegration(task, task.integrationRetryBudget ?? taskBudget, evidence);
   }
-
-  const passState: TaskStateV2 =
-    review.stage === 'plan'
-      ? 'plan_approved'
-      : review.stage === 'artifact'
-        ? 'artifact_approved'
-        : 'integration_approved_stamped';
-  const passedTask: TaskV2 = {
-    ...clearInterruption(task),
-    state: passState,
-  };
-  delete passedTask.blockedReason;
-  return transitionResult(passedTask, previousState, true, `${review.stage} review passed`);
+  if (review.failureClass === 'source_content' || review.failureClass === 'source_contract') {
+    return failIntegrationSource(
+      task,
+      review,
+      sourceTask,
+      task.integrationRetryBudget ?? taskBudget,
+      evidence,
+    );
+  }
+  return transitionResult(task, previousState, false, 'integration FAIL requires a supported failureClass');
 }
 
-export function transitionTaskV2(
+function transitionTaskV2Internal(
   task: TaskV2,
   event: TaskTransitionEventV2,
+  evidence?: TaskTransitionEvidence,
 ): TaskTransitionResult {
   const previousState = task.state;
-  const current = { ...task };
+  const parsedTask = TaskV2Schema.safeParse(task);
+  if (!parsedTask.success) {
+    return transitionResult(task, previousState, false, 'task failed schema validation');
+  }
+  const current = { ...parsedTask.data };
 
   if (
     event.type === 'request_user' ||
@@ -561,6 +1003,8 @@ export function transitionTaskV2(
       break;
     case 'approve_plan':
       if (current.state === 'plan_reviewing') {
+        const problem = transitionProof(current, evidence, 'approve_plan', 'plan_approved', 'PlanStamp');
+        if (problem) return transitionResult(current, previousState, false, problem, { previousTask: task });
         nextState = 'plan_approved';
       }
       break;
@@ -576,14 +1020,28 @@ export function transitionTaskV2(
       break;
     case 'approve_artifact':
       if (current.state === 'artifact_reviewing') {
+        const problem = transitionProof(
+          current,
+          evidence,
+          'approve_artifact',
+          'artifact_approved',
+          'ArtifactStamp',
+        );
+        if (problem) return transitionResult(current, previousState, false, problem, { previousTask: task });
         nextState = 'artifact_approved';
       }
       break;
     case 'complete':
-      if (
-        current.state === 'artifact_approved' ||
+      if (current.scope === 'task' && current.state === 'artifact_approved') {
+        const problem = transitionProof(current, evidence, 'complete', 'completed', 'ArtifactStamp');
+        if (problem) return transitionResult(current, previousState, false, problem, { previousTask: task });
+        nextState = 'completed';
+      } else if (
+        current.scope !== 'task' &&
         current.state === 'integration_approved_stamped'
       ) {
+        const problem = transitionProof(current, evidence, 'complete', 'completed', 'IntegrationStamp');
+        if (problem) return transitionResult(current, previousState, false, problem, { previousTask: task });
         nextState = 'completed';
       }
       break;
@@ -612,14 +1070,24 @@ export function transitionTaskV2(
   return transitionResult(nextTask, previousState, true, `transitioned by ${event.type}`);
 }
 
-export function adjudicateBlockedV2(
+function adjudicateBlockedV2Internal(
   task: TaskV2,
-  adjudication: CommanderAdjudication,
+  adjudicationInput: CommanderAdjudication,
   commanderAgentId: string,
+  evidence?: TaskTransitionEvidence,
 ): TaskTransitionResult {
   const previousState = task.state;
-  if (task.state !== 'commander_review') {
-    return transitionResult(task, previousState, false, 'only commander_review tasks can be adjudicated');
+  const parsedTask = TaskV2Schema.safeParse(task);
+  if (!parsedTask.success) {
+    return transitionResult(task, previousState, false, 'task failed schema validation');
+  }
+  const parsed = CommanderAdjudicationSchema.safeParse(adjudicationInput);
+  if (!parsed.success) {
+    return transitionResult(task, previousState, false, 'commander adjudication failed schema validation');
+  }
+  const adjudication = parsed.data;
+  if (task.state !== 'commander_review' || task.exceptionState) {
+    return transitionResult(task, previousState, false, 'only an uninterrupted commander_review task can be adjudicated');
   }
   if (adjudication.workflowId !== task.workflowId) {
     return transitionResult(task, previousState, false, 'adjudication workflowId does not match the task');
@@ -630,7 +1098,6 @@ export function adjudicateBlockedV2(
   if (!commanderAgentId || adjudication.commanderAgentId !== commanderAgentId) {
     return transitionResult(task, previousState, false, 'adjudication commander is not the organization commander');
   }
-
   const blockedAttempt =
     task.scope === 'task' ? task.attempt : (task.integrationAttempt ?? task.attempt);
   if (adjudication.blockedAfterAttempt !== blockedAttempt) {
@@ -640,6 +1107,25 @@ export function adjudicateBlockedV2(
       false,
       'adjudication does not match the blocked stage attempt',
     );
+  }
+  if (adjudication.decision === 'resume_execution' && task.scope !== 'task') {
+    return transitionResult(task, previousState, false, 'resume_execution is valid only for ordinary tasks');
+  }
+  if (adjudication.decision === 'continue_integration' && task.scope === 'task') {
+    return transitionResult(task, previousState, false, 'continue_integration is valid only for integration tasks');
+  }
+  const receipt = evidence
+    ? verifiedReceipt(task, evidence, 'adjudicate', 'commander_review')
+    : null;
+  if (
+    !receipt ||
+    receipt.adjudicationId !== adjudication.adjudicationId ||
+    receipt.adjudicationHash !== `sha256:${sha256Hex(adjudication)}` ||
+    receipt.decision !== adjudication.decision ||
+    receipt.toState !== adjudication.nextState ||
+    receipt.actorAgentId !== adjudication.commanderAgentId
+  ) {
+    return transitionResult(task, previousState, false, 'commander adjudication requires a matching trusted gate receipt');
   }
 
   const nextTask: TaskV2 = {
@@ -658,10 +1144,10 @@ export function adjudicateBlockedV2(
         adjudication.decision === 'return_to_plan' ||
         adjudication.decision === 'resume_execution' ||
         adjudication.decision === 'continue_integration',
+      projectAttentionRequired: 'task_unblocked',
     },
   );
 }
-
 function projectTransitionResult(
   project: ProjectV2,
   previousState: ProjectStateV2,
@@ -686,22 +1172,52 @@ function projectTransitionResult(
   };
 }
 
-export function transitionProjectV2(
+function transitionProjectV2Internal(
   project: ProjectV2,
   event: ProjectTransitionEventV2,
+  evidence?: ProjectTransitionEvidence,
 ): ProjectTransitionResult {
   const previousState = project.state;
-  const current = { ...project };
+  const parsedProject = ProjectV2Schema.safeParse(project);
+  if (!parsedProject.success) {
+    return projectTransitionResult(project, previousState, false, 'project failed schema validation', project);
+  }
+  const current = { ...parsedProject.data };
 
   if (event.type === 'task_blocked') {
     if (!event.taskId.trim()) {
       return projectTransitionResult(current, previousState, false, 'task_blocked requires a taskId', project);
     }
+    if (current.state === 'done') {
+      return projectTransitionResult(current, previousState, false, 'done project cannot receive task_blocked attention', project);
+    }
     return projectTransitionResult(
-      { ...current, attentionRequired: 'task_blocked' },
+      { ...current, attentionRequired: 'task_blocked', attentionTaskId: event.taskId },
       previousState,
       true,
       'project attentionRequired set to task_blocked',
+      project,
+    );
+  }
+
+  if (event.type === 'task_unblocked') {
+    if (!event.taskId.trim()) {
+      return projectTransitionResult(current, previousState, false, 'task_unblocked requires a taskId', project);
+    }
+    if (current.attentionRequired !== 'task_blocked') {
+      return projectTransitionResult(current, previousState, false, 'project does not have task_blocked attention', project);
+    }
+    if (current.attentionTaskId !== event.taskId) {
+      return projectTransitionResult(current, previousState, false, 'task_unblocked does not match the blocked task', project);
+    }
+    const nextProject = { ...current };
+    delete nextProject.attentionRequired;
+    delete nextProject.attentionTaskId;
+    return projectTransitionResult(
+      nextProject,
+      previousState,
+      true,
+      'project attentionRequired cleared by task_unblocked',
       project,
     );
   }
@@ -755,6 +1271,40 @@ export function transitionProjectV2(
     return projectTransitionResult(current, previousState, false, 'interrupted project requires resume', project);
   }
 
+  if (event.type === 'user_accepted') {
+    const parsedAcceptance = UserAcceptanceRecordSchema.safeParse(event.acceptance);
+    if (!parsedAcceptance.success) {
+      return projectTransitionResult(current, previousState, false, 'user acceptance failed schema validation', project);
+    }
+    if (
+      !evidence ||
+      !isTrustedProofAuthority(evidence.authority) ||
+      !evidence.authority.verifyUserAcceptance ||
+      !evidence.authority.verifyUserAcceptance(parsedAcceptance.data)
+    ) {
+      return projectTransitionResult(current, previousState, false, 'user acceptance signature is not trusted', project);
+    }
+    if (
+      !parsedAcceptance.data.accepted ||
+      parsedAcceptance.data.workflowId !== current.workflowId ||
+      !parsedAcceptance.data.evidence.trim()
+    ) {
+      return projectTransitionResult(current, previousState, false, 'user acceptance is false, empty or for another workflow', project);
+    }
+    if (
+      !evidence.expectedCommanderAgentId ||
+      parsedAcceptance.data.commanderAgentId !== evidence.expectedCommanderAgentId
+    ) {
+      return projectTransitionResult(current, previousState, false, 'user acceptance commander does not match the expected commander', project);
+    }
+    if (
+      !evidence.expectedProjectArtifactHash ||
+      parsedAcceptance.data.projectArtifactHash !== evidence.expectedProjectArtifactHash
+    ) {
+      return projectTransitionResult(current, previousState, false, 'user acceptance does not bind the expected project artifact', project);
+    }
+  }
+
   const transitions: Partial<
     Record<ProjectStateV2, Partial<Record<ProjectTransitionEventV2['type'], ProjectStateV2>>>
   > = {
@@ -792,3 +1342,45 @@ export function transitionProjectV2(
   return projectTransitionResult(nextProject, previousState, true, `transitioned by ${event.type}`, project);
 }
 
+export function applyReviewResultV2(
+  task: TaskV2,
+  review: ReviewDecisionV2,
+  retryBudget?: number,
+  sourceTask?: TaskV2,
+  evidence?: TaskTransitionEvidence,
+): TaskTransitionResult {
+  return executeTaskTransition(task, evidence, () =>
+    applyReviewResultV2Internal(task, review, retryBudget, sourceTask, evidence),
+  );
+}
+
+export function transitionTaskV2(
+  task: TaskV2,
+  event: TaskTransitionEventV2,
+  evidence?: TaskTransitionEvidence,
+): TaskTransitionResult {
+  return executeTaskTransition(task, evidence, () =>
+    transitionTaskV2Internal(task, event, evidence),
+  );
+}
+
+export function adjudicateBlockedV2(
+  task: TaskV2,
+  adjudication: CommanderAdjudication,
+  commanderAgentId: string,
+  evidence?: TaskTransitionEvidence,
+): TaskTransitionResult {
+  return executeTaskTransition(task, evidence, () =>
+    adjudicateBlockedV2Internal(task, adjudication, commanderAgentId, evidence),
+  );
+}
+
+export function transitionProjectV2(
+  project: ProjectV2,
+  event: ProjectTransitionEventV2,
+  evidence?: ProjectTransitionEvidence,
+): ProjectTransitionResult {
+  return executeProjectTransition(project, evidence, () =>
+    transitionProjectV2Internal(project, event, evidence),
+  );
+}

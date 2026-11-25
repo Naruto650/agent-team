@@ -11,7 +11,7 @@ import { sha256Hex as digest } from '../src/governance/canonical-json.js';
 const hashValue = (value: unknown): string => `sha256:${digest(value)}`;
 import type { Stamp } from '@agent-team/shared';
 import { V2Store } from '../src/store/v2-store.js';
-import { makeCompleteGateSnapshot } from './support/v2-fixtures.js';
+import { makeCompleteGateSnapshot, TEST_STAMP_ISSUER } from './support/v2-fixtures.js';
 
 const roots: string[] = [];
 
@@ -84,8 +84,8 @@ describe('V2Store evidence persistence', () => {
     await store.writePlan(plan);
     await store.writeRecord(record);
     await store.writeArtifact(artifact);
-    await store.writeReview(review);
-    await store.issueStamp(stamp);
+    store.attachStampIssuer(TEST_STAMP_ISSUER);
+    await store.commitReviewAndStamp(review, stamp);
     await store.writeIntegrationPlan(integrationPlan);
     await store.writeIntegration(integration);
     await store.writePeerMessage(communication);
@@ -164,13 +164,17 @@ describe('V2Store evidence persistence', () => {
   it('issues and revokes stamps while rejecting missing stamps', async () => {
     const root = await makeRoot();
     const store = new V2Store(root);
-    const stamp = first(makeCompleteGateSnapshot().stamps, 'stamp') as Stamp;
-
-    await store.issueStamp(stamp);
+    const snapshot = makeCompleteGateSnapshot();
+    const stamp = first(snapshot.stamps, 'stamp') as Stamp;
+    const matchingReview = snapshot.reviews.find(
+      (candidate) => candidate.reviewId === stamp.reviewId,
+    );
+    if (!matchingReview) throw new Error('fixture matching review missing');
+    store.attachStampIssuer(TEST_STAMP_ISSUER);
+    await store.commitReviewAndStamp(matchingReview, stamp);
     const revoked = await store.revokeStamp(stamp.stampId, {
       revokedAt: '2026-11-25T12:00:00.000Z',
     });
-
     expect(revoked).toMatchObject({
       stampId: stamp.stampId,
       status: 'revoked',
@@ -180,5 +184,3 @@ describe('V2Store evidence persistence', () => {
     await expect(store.revokeStamp('missing-stamp')).rejects.toThrow(/not found/i);
   });
 });
-
-

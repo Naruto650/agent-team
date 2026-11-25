@@ -1,16 +1,80 @@
 import { describe, expect, it } from 'vitest';
-import type { CommanderAdjudication, ReviewDecisionV2 } from '@agent-team/shared';
+import type {
+  ArtifactStamp,
+  CommanderAdjudication,
+  IntegrationStamp,
+  PlanStamp,
+  ReviewDecisionV2,
+  Stamp,
+} from '@agent-team/shared';
 import {
   PROJECT_STATES_V2,
   TASK_INTERRUPTION_STATES_V2,
   TASK_STATES_V2,
-  adjudicateBlockedV2,
-  applyReviewResultV2,
-  transitionProjectV2,
-  transitionTaskV2,
+  adjudicateBlockedV2 as adjudicateBlockedRaw,
+  applyReviewResultV2 as applyReviewResultRaw,
+  transitionProjectV2 as transitionProjectRaw,
+  transitionTaskV2 as transitionTaskRaw,
+  type ProjectTransitionEvidence,
   type ProjectV2,
+  type TaskTransitionEvidence,
   type TaskV2,
 } from '../src/workflow/v2/state-machine.js';
+import { sha256Hex } from '../src/governance/canonical-json.js';
+import { TEST_STAMP_ISSUER } from './support/v2-fixtures.js';
+
+function taskStateEvidence(
+  task: TaskV2,
+  extra: Partial<TaskTransitionEvidence> = {},
+): TaskTransitionEvidence {
+  return {
+    authority: TEST_STAMP_ISSUER,
+    stateToken: TEST_STAMP_ISSUER.createTaskStateToken({
+      workflowId: task.workflowId,
+      taskId: task.taskId,
+      taskScope: task.scope,
+      state: task.state,
+      attempt: task.attempt,
+      ...(task.integrationAttempt !== undefined
+        ? { integrationAttempt: task.integrationAttempt }
+        : {}),
+      ...(task.exceptionState ? { exceptionState: task.exceptionState } : {}),
+      ...(task.resumeState ? { resumeState: task.resumeState } : {}),
+    }),
+    ...extra,
+  };
+}
+
+function projectStateEvidence(
+  project: ProjectV2,
+  extra: Partial<ProjectTransitionEvidence> = {},
+): ProjectTransitionEvidence {
+  return {
+    authority: TEST_STAMP_ISSUER,
+    stateToken: TEST_STAMP_ISSUER.createProjectStateToken({
+      workflowId: project.workflowId,
+      projectId: project.projectId,
+      state: project.state,
+      ...(project.exceptionState ? { exceptionState: project.exceptionState } : {}),
+      ...(project.resumeState ? { resumeState: project.resumeState } : {}),
+    }),
+    ...extra,
+  };
+}
+
+function transitionTaskV2(
+  task: TaskV2,
+  event: Parameters<typeof transitionTaskRaw>[1],
+): ReturnType<typeof transitionTaskRaw> {
+  return transitionTaskRaw(task, event, taskStateEvidence(task));
+}
+
+function transitionProjectV2(
+  project: ProjectV2,
+  event: Parameters<typeof transitionProjectRaw>[1],
+): ReturnType<typeof transitionProjectRaw> {
+  return transitionProjectRaw(project, event, projectStateEvidence(project));
+}
 
 function makeTask(overrides: Partial<TaskV2> = {}): TaskV2 {
   return {
@@ -50,6 +114,7 @@ function makeReview(
     reviewScope: stage === 'integration' ? 'department_integration' : 'team',
     result,
     criteria: [{ criterionId: 'quality', passed: result === 'PASS', evidence: 'review evidence' }],
+    criteriaHash: `sha256:${sha256Hex([{ criterionId: 'quality', passed: result === 'PASS', evidence: 'review evidence' }])}`,
     reason: result === 'PASS' ? 'All criteria passed' : 'Rework required',
     ...(result === 'FAIL'
       ? {
@@ -62,6 +127,109 @@ function makeReview(
     createdAt: '2026-11-25T10:00:00.000Z',
     ...overrides,
   };
+}
+
+function stampForReview(task: TaskV2, review: ReviewDecisionV2): Stamp {
+  const common = {
+    workflowId: task.workflowId,
+    taskId: task.taskId,
+    taskScope: task.scope,
+    targetId: review.targetId,
+    targetHash: `sha256:${sha256Hex('review target')}`,
+    criteriaHash: review.criteriaHash,
+    reviewId: review.reviewId,
+    reviewerAgentId: review.reviewerAgentId,
+    producerAgentIds: review.producerAgentIds,
+    attempt:
+      review.stage === 'integration'
+        ? (task.integrationAttempt ?? task.attempt)
+        : task.attempt,
+    criteriaPassed: true,
+    status: 'issued' as const,
+    issuedAt: '2026-11-25T10:00:00.000Z',
+    revokedAt: null,
+    invalidatedReason: null,
+  };
+  if (review.stage === 'plan') {
+    return TEST_STAMP_ISSUER.signStamp({
+      ...common,
+      stampId: `PS-${review.reviewId}`,
+      stampType: 'PlanStamp',
+      targetType: 'plan',
+      planHash: common.targetHash,
+      recordHash: null,
+      decision: 'PASS',
+      reviewScope: review.reviewScope,
+    }) as PlanStamp;
+  }
+  if (review.stage === 'artifact') {
+    return TEST_STAMP_ISSUER.signStamp({
+      ...common,
+      stampId: `AS-${review.reviewId}`,
+      stampType: 'ArtifactStamp',
+      targetType: 'artifact',
+      taskScope: 'task',
+      reviewScope: review.reviewScope as ArtifactStamp['reviewScope'],
+      planHash: common.targetHash,
+      recordHash: common.targetHash,
+      planStampId: `PS-${review.reviewId}`,
+      decision: 'PASS',
+    }) as ArtifactStamp;
+  }
+  return TEST_STAMP_ISSUER.signStamp({
+    ...common,
+    stampId: `IS-${review.reviewId}`,
+    stampType: 'IntegrationStamp',
+    targetType: review.targetType as IntegrationStamp['targetType'],
+    taskScope: task.scope as IntegrationStamp['taskScope'],
+    reviewScope: review.reviewScope as IntegrationStamp['reviewScope'],
+    planHash: common.targetHash,
+    recordHash: common.targetHash,
+    planStampId: `PS-${review.reviewId}`,
+    inputStampIds: ['AS-integration-input'],
+    sourceHashes: [`sha256:${sha256Hex('integration input')}`],
+    decision: 'PASS',
+  }) as IntegrationStamp;
+}
+
+function applyReviewResultV2(
+  task: TaskV2,
+  review: ReviewDecisionV2,
+  retryBudget?: number,
+  sourceTask?: TaskV2,
+): ReturnType<typeof applyReviewResultRaw> {
+  const toState =
+    review.result === 'PASS'
+      ? review.stage === 'plan'
+        ? review.taskScope === 'task'
+          ? 'plan_approved'
+          : 'integration_approved'
+        : review.stage === 'artifact'
+          ? 'artifact_approved'
+          : 'integration_approved_stamped'
+      : 'rework_required';
+  const stamp = review.result === 'PASS' ? stampForReview(task, review) : undefined;
+  const receipt = TEST_STAMP_ISSUER.createGateReceipt({
+    workflowId: task.workflowId,
+    taskId: task.taskId,
+    taskScope: task.scope,
+    transition: 'apply_review',
+    fromState: task.state,
+    toState,
+    attempt: task.attempt,
+    ...(task.scope === 'task' ? {} : { integrationAttempt: task.integrationAttempt as number }),
+    reviewId: review.reviewId,
+    reviewHash: `sha256:${sha256Hex(review)}`,
+    ...(stamp ? { stampId: stamp.stampId } : {}),
+    reviewResult: review.result,
+    actorAgentId: review.reviewerAgentId,
+  });
+  const evidence: TaskTransitionEvidence = taskStateEvidence(task, {
+    gateReceipt: receipt,
+    ...(stamp ? { stamp } : {}),
+    ...(sourceTask ? { integrationInputTasks: [sourceTask] } : {}),
+  });
+  return applyReviewResultRaw(task, review, retryBudget, sourceTask, evidence);
 }
 
 function adjudication(
@@ -81,6 +249,35 @@ function adjudication(
     evidence: ['Blocked task review evidence'],
     createdAt: '2026-11-25T11:00:00.000Z',
   };
+}
+
+function adjudicateBlockedV2(
+  task: TaskV2,
+  adjudicationInput: CommanderAdjudication,
+  commanderAgentId: string,
+): ReturnType<typeof adjudicateBlockedRaw> {
+  const receipt = TEST_STAMP_ISSUER.createGateReceipt({
+    workflowId: task.workflowId,
+    taskId: task.taskId,
+    taskScope: task.scope,
+    transition: 'adjudicate',
+    fromState: 'commander_review',
+    toState: adjudicationInput.nextState,
+    attempt: task.attempt,
+    ...(task.scope === 'task'
+      ? {}
+      : { integrationAttempt: task.integrationAttempt ?? task.attempt }),
+    adjudicationId: adjudicationInput.adjudicationId,
+    adjudicationHash: `sha256:${sha256Hex(adjudicationInput)}`,
+    decision: adjudicationInput.decision,
+    actorAgentId: adjudicationInput.commanderAgentId,
+  });
+  return adjudicateBlockedRaw(
+    task,
+    adjudicationInput,
+    commanderAgentId,
+    taskStateEvidence(task, { gateReceipt: receipt }),
+  );
 }
 
 describe('V2 task review transitions', () => {
@@ -174,7 +371,14 @@ describe('V2 retry budgets and blocked adjudication', () => {
     ['continue_integration', 'integrating'],
     ['cancel', 'cancelled'],
   ] as const)('maps commander adjudication %s to %s', (decision, nextState) => {
-    const blocked = makeTask({ state: 'commander_review', attempt: 3, retryBudget: 2 });
+    const blocked = makeTask({
+      state: 'commander_review',
+      attempt: 3,
+      retryBudget: 2,
+      ...(decision === 'continue_integration'
+        ? { scope: 'department_integration' as const, integrationAttempt: 3, integrationRetryBudget: 2 }
+        : {}),
+    });
     const result = adjudicateBlockedV2(blocked, adjudication(decision, nextState), 'commander');
 
     expect(result.accepted).toBe(true);

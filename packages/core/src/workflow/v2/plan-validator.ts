@@ -48,12 +48,33 @@ export interface ValidationResult {
   reasons: string[];
 }
 
-function isReviewActor(agentId: string): boolean {
-  return agentId === 'review' || agentId.startsWith('review.');
+function isRegisteredCrosscutActor(
+  agentsById: ReadonlyMap<string, AgentIdentity>,
+  agentId: string,
+  departmentId: 'review' | 'integration',
+): boolean {
+  const agent = agentsById.get(agentId);
+  return Boolean(
+    agent &&
+      agent.level === 'department' &&
+      agent.departmentId === departmentId &&
+      agent.teamId === null &&
+      !agent.isProduction,
+  );
 }
 
-function isIntegrationActor(agentId: string): boolean {
-  return agentId === 'integration' || agentId.startsWith('integration.');
+function isReviewActor(
+  agentsById: ReadonlyMap<string, AgentIdentity>,
+  agentId: string,
+): boolean {
+  return isRegisteredCrosscutActor(agentsById, agentId, 'review');
+}
+
+function isIntegrationActor(
+  agentsById: ReadonlyMap<string, AgentIdentity>,
+  agentId: string,
+): boolean {
+  return isRegisteredCrosscutActor(agentsById, agentId, 'integration');
 }
 
 function isBusinessDepartment(
@@ -216,12 +237,12 @@ export function validateV2Plan(plan: V2GovernancePlan): ValidationResult {
       );
       continue;
     }
-    if (!isReviewActor(arrangement.planReviewerAgentId)) {
+    if (!isReviewActor(agentsById, arrangement.planReviewerAgentId)) {
       add(
         `[review:${agent.agentId}] plan reviewer must be a review actor, received ${arrangement.planReviewerAgentId}`,
       );
     }
-    if (!isReviewActor(arrangement.artifactReviewerAgentId)) {
+    if (!isReviewActor(agentsById, arrangement.artifactReviewerAgentId)) {
       add(
         `[review:${agent.agentId}] artifact reviewer must be a review actor, received ${arrangement.artifactReviewerAgentId}`,
       );
@@ -270,17 +291,17 @@ export function validateV2Plan(plan: V2GovernancePlan): ValidationResult {
     }
     integrationKeys.add(key);
 
-    if (!isIntegrationActor(integration.integratorAgentId)) {
+    if (!isIntegrationActor(agentsById, integration.integratorAgentId)) {
       add(
         `[integration:${key}] integrator must be an integration actor, received ${integration.integratorAgentId}`,
       );
     }
-    if (!isReviewActor(integration.planReviewerAgentId)) {
+    if (!isReviewActor(agentsById, integration.planReviewerAgentId)) {
       add(
         `[integration:${key}] integration plan reviewer must be a review actor`,
       );
     }
-    if (!isReviewActor(integration.artifactReviewerAgentId)) {
+    if (!isReviewActor(agentsById, integration.artifactReviewerAgentId)) {
       add(
         `[integration:${key}] integration artifact reviewer must be a review actor`,
       );

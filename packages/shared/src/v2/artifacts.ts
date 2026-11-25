@@ -57,27 +57,45 @@ export const ReviewScopeSchema = z.enum([
 ]);
 export type ReviewScope = z.infer<typeof ReviewScopeSchema>;
 
-export const PlanStepSchema = z.object({
-  stepId: IdentifierSchema,
-  description: IdentifierSchema,
-  expectedFiles: z.array(IdentifierSchema),
-});
+export const PlanStepSchema = z
+  .object({
+    stepId: IdentifierSchema,
+    description: IdentifierSchema,
+    expectedFiles: z.array(IdentifierSchema),
+  })
+  .strict();
 
-export const AcceptanceResultSchema = z.object({
-  criterionId: IdentifierSchema,
-  passed: z.boolean(),
-  evidence: IdentifierSchema,
-});
+export const AcceptanceResultSchema = z
+  .object({
+    criterionId: IdentifierSchema,
+    passed: z.boolean(),
+    evidence: IdentifierSchema,
+  })
+  .strict();
 
-export const AgentArtsTraceSchema = z.object({
-  traceId: IdentifierSchema.optional(),
-  runId: IdentifierSchema.optional(),
-  nodeId: IdentifierSchema.optional(),
-  model: IdentifierSchema.optional(),
-  usage: z.record(z.string(), z.number()).optional(),
-});
+export const PlanCriterionSchema = z
+  .object({
+    criterionId: IdentifierSchema,
+    description: IdentifierSchema,
+    passed: z.boolean().optional(),
+    evidence: IdentifierSchema.optional(),
+  })
+  .strict();
 
-export const ConstructionPlanSchema = z.object({
+export type PlanCriterion = z.infer<typeof PlanCriterionSchema>;
+
+export const AgentArtsTraceSchema = z
+  .object({
+    traceId: IdentifierSchema.optional(),
+    runId: IdentifierSchema.optional(),
+    nodeId: IdentifierSchema.optional(),
+    model: IdentifierSchema.optional(),
+    usage: z.record(z.string(), z.number()).optional(),
+  })
+  .strict();
+
+export const ConstructionPlanSchema = z
+  .object({
   planId: IdentifierSchema,
   taskId: IdentifierSchema,
   workflowId: IdentifierSchema,
@@ -95,15 +113,33 @@ export const ConstructionPlanSchema = z.object({
   steps: z.array(PlanStepSchema).min(1),
   expectedFiles: z.array(IdentifierSchema),
   acceptanceMap: z.record(z.string(), z.array(IdentifierSchema).min(1)),
+  criteria: z.array(PlanCriterionSchema).min(1),
   evidencePlan: z.array(IdentifierSchema),
   risks: z.array(IdentifierSchema),
   criteriaHash: HashSchema,
   retryBudget: z.number().int().min(0),
-});
+  })
+  .strict()
+  .superRefine((plan, context) => {
+    const acceptanceKeys = Object.keys(plan.acceptanceMap).sort();
+    const criterionIds = plan.criteria.map((criterion) => criterion.criterionId).sort();
+    if (
+      new Set(criterionIds).size !== criterionIds.length ||
+      acceptanceKeys.length !== criterionIds.length ||
+      acceptanceKeys.some((key, index) => key !== criterionIds[index])
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['criteria'],
+        message: 'plan criteria keys must exactly match acceptanceMap keys',
+      });
+    }
+  });
 
 export type ConstructionPlan = z.infer<typeof ConstructionPlanSchema>;
 
-export const ConstructionRecordSchema = z.object({
+export const ConstructionRecordSchema = z
+  .object({
   recordId: IdentifierSchema,
   planId: IdentifierSchema,
   taskId: IdentifierSchema,
@@ -119,11 +155,26 @@ export const ConstructionRecordSchema = z.object({
   decisions: z.array(IdentifierSchema),
   risks: z.array(IdentifierSchema),
   agentArts: AgentArtsTraceSchema.optional(),
-});
+  })
+  .strict()
+  .superRefine((record, context) => {
+    const seen = new Set<string>();
+    record.acceptanceResults.forEach((result, index) => {
+      if (seen.has(result.criterionId)) {
+        context.addIssue({
+          code: 'custom',
+          path: ['acceptanceResults', index, 'criterionId'],
+          message: `duplicate acceptance criterionId: ${result.criterionId}`,
+        });
+      }
+      seen.add(result.criterionId);
+    });
+  });
 
 export type ConstructionRecord = z.infer<typeof ConstructionRecordSchema>;
 
-export const ArtifactSchema = z.object({
+export const ArtifactSchema = z
+  .object({
   artifactId: IdentifierSchema,
   taskId: IdentifierSchema,
   producerAgentId: IdentifierSchema,
@@ -139,15 +190,19 @@ export const ArtifactSchema = z.object({
   planRef: IdentifierSchema,
   recordRef: IdentifierSchema,
   content: StrictJsonValueSchema,
-});
+  })
+  .strict();
 
 export type Artifact = z.infer<typeof ArtifactSchema>;
 
-const ReviewCriterionSchema = z.object({
-  criterionId: IdentifierSchema,
-  passed: z.boolean(),
-  evidence: IdentifierSchema,
-});
+const ReviewCriterionSchema = z
+  .object({
+    criterionId: IdentifierSchema,
+    description: IdentifierSchema.optional(),
+    passed: z.boolean(),
+    evidence: IdentifierSchema,
+  })
+  .strict();
 
 const ReviewStageSchema = z.enum(['plan', 'artifact', 'integration']);
 const ReviewResultSchema = z.enum(['PASS', 'FAIL']);
@@ -174,6 +229,7 @@ export const ReviewDecisionV2Schema = z
     producerAgentIds: z.array(IdentifierSchema).min(1),
     result: ReviewResultSchema,
     criteria: z.array(ReviewCriterionSchema).min(1),
+    criteriaHash: HashSchema,
     reason: IdentifierSchema,
     reworkOwner: IdentifierSchema.optional(),
     reworkInstruction: IdentifierSchema.optional(),
@@ -185,9 +241,16 @@ export const ReviewDecisionV2Schema = z
     blockedAfterAttempt: z.number().int().min(1).optional(),
     createdAt: TimestampSchema,
   })
+  .strict()
   .superRefine((review, context) => {
     if (review.producerAgentIds.includes(review.reviewerAgentId)) {
       context.addIssue({ code: 'custom', path: ['reviewerAgentId'], message: 'reviewer cannot be a producer' });
+    }
+    if (new Set(review.producerAgentIds).size !== review.producerAgentIds.length) {
+      context.addIssue({ code: 'custom', path: ['producerAgentIds'], message: 'review producerAgentIds must be unique' });
+    }
+    if (new Set(review.criteria.map((criterion) => criterion.criterionId)).size !== review.criteria.length) {
+      context.addIssue({ code: 'custom', path: ['criteria'], message: 'review criterion IDs must be unique' });
     }
 
     const stageTargetMatches =
@@ -259,15 +322,21 @@ export const ReviewDecisionV2Schema = z
 
 export type ReviewDecisionV2 = z.infer<typeof ReviewDecisionV2Schema>;
 
+export const HmacSignatureSchema = z
+  .string()
+  .regex(/^hmac-sha256:[0-9a-f]{64}$/, 'signature must be hmac-sha256:<64 lower-case hex characters>');
+
 const StampStatusSchema = z.enum(['issued', 'revoked', 'invalidated']);
 const StampDecisionSchema = z.literal('PASS');
 const AgentReviewScopeSchema = z.enum(['team', 'department', 'commander']);
 const IntegrationTaskScopeSchema = z.enum(['department_integration', 'project_integration']);
 const IntegrationReviewScopeSchema = IntegrationTaskScopeSchema;
 
+
 const stampBaseShape = {
   stampId: IdentifierSchema,
   reviewId: IdentifierSchema,
+  workflowId: IdentifierSchema,
   taskId: IdentifierSchema,
   taskScope: TaskOperationScopeSchema,
   decision: StampDecisionSchema,
@@ -283,6 +352,8 @@ const stampBaseShape = {
   issuedAt: TimestampSchema,
   revokedAt: TimestampSchema.optional().nullable(),
   invalidatedReason: IdentifierSchema.optional().nullable(),
+  issuerKeyId: IdentifierSchema,
+  signature: HmacSignatureSchema,
 };
 
 type StampBase = z.infer<z.ZodObject<typeof stampBaseShape>>;
@@ -313,6 +384,7 @@ export const PlanStampSchema = z
     planHash: HashSchema,
     recordHash: HashSchema.optional().nullable(),
   })
+  .strict()
   .superRefine((stamp, context) => {
     refineStamp(stamp, context);
     if (stamp.recordHash != null) {
@@ -333,6 +405,7 @@ export const ArtifactStampSchema = z
     recordHash: HashSchema,
     planStampId: IdentifierSchema,
   })
+  .strict()
   .superRefine(refineStamp);
 
 export type ArtifactStamp = z.infer<typeof ArtifactStampSchema>;
@@ -350,6 +423,7 @@ export const IntegrationStampSchema = z
     inputStampIds: z.array(IdentifierSchema).min(1),
     sourceHashes: z.array(HashSchema).min(1),
   })
+  .strict()
   .superRefine((stamp, context) => {
     refineStamp(stamp, context);
     if (stamp.targetType !== stamp.taskScope) {
@@ -390,15 +464,25 @@ export const IntegrationPlanSchema = z
     objective: IdentifierSchema,
     inputStampIds: z.array(IdentifierSchema).min(1),
     sourceHashes: z.array(HashSchema).min(1),
+    criteria: z.array(PlanCriterionSchema).min(1),
     criteriaHash: HashSchema,
+    contractIds: z.array(IdentifierSchema),
+    contractVersionHashes: z.array(HashSchema),
     createdAt: TimestampSchema,
   })
+  .strict()
   .superRefine((plan, context) => {
     if (new Set(plan.inputStampIds).size !== plan.inputStampIds.length) {
       context.addIssue({ code: 'custom', path: ['inputStampIds'], message: 'integration plans require unique inputStampIds' });
     }
     if (plan.sourceHashes.length !== plan.inputStampIds.length) {
       context.addIssue({ code: 'custom', path: ['sourceHashes'], message: 'integration plan sourceHashes must align with inputStampIds' });
+    }
+    if (plan.contractVersionHashes.length !== plan.contractIds.length) {
+      context.addIssue({ code: 'custom', path: ['contractVersionHashes'], message: 'integration contract version hashes must align with contract IDs' });
+    }
+    if (new Set(plan.contractIds).size !== plan.contractIds.length) {
+      context.addIssue({ code: 'custom', path: ['contractIds'], message: 'integration contract IDs must be unique' });
     }
   });
 
@@ -426,17 +510,26 @@ export const IntegrationRecordV2Schema = z
     planHash: HashSchema,
     integrationHash: HashSchema,
     criteriaHash: HashSchema,
+    contractIds: z.array(IdentifierSchema),
+    contractVersionHashes: z.array(HashSchema),
     failureClass: FailureClassSchema.optional(),
     sourceAgentId: IdentifierSchema.optional(),
     sourceTaskId: IdentifierSchema.optional(),
     createdAt: TimestampSchema,
   })
+  .strict()
   .superRefine((integration, context) => {
     if (new Set(integration.inputStamps).size !== integration.inputStamps.length) {
       context.addIssue({ code: 'custom', path: ['inputStamps'], message: 'integration input stamp IDs must be unique' });
     }
     if (integration.sourceHashes.length !== integration.inputStamps.length) {
       context.addIssue({ code: 'custom', path: ['sourceHashes'], message: 'integration sourceHashes must align with inputStamps' });
+    }
+    if (integration.contractVersionHashes.length !== integration.contractIds.length) {
+      context.addIssue({ code: 'custom', path: ['contractVersionHashes'], message: 'integration contract version hashes must align with contract IDs' });
+    }
+    if (new Set(integration.contractIds).size !== integration.contractIds.length) {
+      context.addIssue({ code: 'custom', path: ['contractIds'], message: 'integration contract IDs must be unique' });
     }
     if (integration.status === 'completed' && (integration.failureClass || integration.sourceAgentId || integration.sourceTaskId)) {
       context.addIssue({ code: 'custom', path: ['status'], message: 'completed integration cannot carry failure ownership fields' });
@@ -455,3 +548,100 @@ export const IntegrationRecordV2Schema = z
   });
 
 export type IntegrationRecordV2 = z.infer<typeof IntegrationRecordV2Schema>;
+
+
+
+export const TaskStateTokenSchema = z
+  .object({
+    tokenId: IdentifierSchema,
+    subjectType: z.literal('task'),
+    workflowId: IdentifierSchema,
+    taskId: IdentifierSchema,
+    taskScope: TaskOperationScopeSchema,
+    state: IdentifierSchema,
+    attempt: z.number().int().min(1),
+    integrationAttempt: z.number().int().min(1).optional(),
+    exceptionState: IdentifierSchema.optional(),
+    resumeState: IdentifierSchema.optional(),
+    issuerKeyId: IdentifierSchema,
+    signature: HmacSignatureSchema,
+    issuedAt: TimestampSchema,
+  })
+  .strict();
+
+export type TaskStateToken = z.infer<typeof TaskStateTokenSchema>;
+
+export const ProjectStateTokenSchema = z
+  .object({
+    tokenId: IdentifierSchema,
+    subjectType: z.literal('project'),
+    workflowId: IdentifierSchema,
+    projectId: IdentifierSchema,
+    state: IdentifierSchema,
+    exceptionState: IdentifierSchema.optional(),
+    resumeState: IdentifierSchema.optional(),
+    issuerKeyId: IdentifierSchema,
+    signature: HmacSignatureSchema,
+    issuedAt: TimestampSchema,
+  })
+  .strict();
+
+export type ProjectStateToken = z.infer<typeof ProjectStateTokenSchema>;
+
+export const StateTokenSchema = z.discriminatedUnion('subjectType', [
+  TaskStateTokenSchema,
+  ProjectStateTokenSchema,
+]);
+
+export type StateToken = z.infer<typeof StateTokenSchema>;
+
+export const GateReceiptTransitionSchema = z.enum([
+  'approve_plan',
+  'approve_artifact',
+  'complete',
+  'apply_review',
+  'adjudicate',
+  'validate_final',
+]);
+
+export const GateReceiptSchema = z
+  .object({
+    receiptId: IdentifierSchema,
+    issuerKeyId: IdentifierSchema,
+    signature: HmacSignatureSchema,
+    subjectType: z.literal('task'),
+    workflowId: IdentifierSchema,
+    taskId: IdentifierSchema,
+    taskScope: TaskOperationScopeSchema,
+    transition: GateReceiptTransitionSchema,
+    fromState: IdentifierSchema,
+    toState: IdentifierSchema,
+    attempt: z.number().int().min(1),
+    integrationAttempt: z.number().int().min(1).optional(),
+    reviewId: IdentifierSchema.optional(),
+    reviewHash: HashSchema.optional(),
+    stampId: IdentifierSchema.optional(),
+    reviewResult: ReviewResultSchema.optional(),
+    adjudicationId: IdentifierSchema.optional(),
+    adjudicationHash: HashSchema.optional(),
+    decision: z.enum(['return_to_plan', 'resume_execution', 'continue_integration', 'cancel']).optional(),
+    actorAgentId: IdentifierSchema.optional(),
+    issuedAt: TimestampSchema,
+  })
+  .strict();
+
+export type GateReceipt = z.infer<typeof GateReceiptSchema>;
+
+export const UserAcceptanceRecordSchema = z
+  .object({
+    accepted: z.boolean(),
+    evidence: IdentifierSchema,
+    commanderAgentId: IdentifierSchema,
+    workflowId: IdentifierSchema,
+    projectArtifactHash: HashSchema,
+    issuerKeyId: IdentifierSchema,
+    signature: HmacSignatureSchema,
+  })
+  .strict();
+
+export type UserAcceptanceRecord = z.infer<typeof UserAcceptanceRecordSchema>;

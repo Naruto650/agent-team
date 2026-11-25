@@ -83,6 +83,7 @@ export const AgentIdentitySchema = z
     teamId: TeamIdSchema.nullable(),
     isProduction: z.boolean(),
   })
+  .strict()
   .superRefine((agent, context) => {
     if (agent.level === 'commander') {
       if (agent.departmentId !== null || agent.teamId !== null) {
@@ -188,22 +189,26 @@ export const AgentRegistryV2Schema = z.array(AgentIdentitySchema).superRefine((a
 
 export type AgentRegistryV2 = z.infer<typeof AgentRegistryV2Schema>;
 
-export const TeamDefinitionV2Schema = z.object({
-  teamId: TeamIdSchema,
-  name: z.string().trim().min(1),
-  leadAgentId: z.string().trim().min(1),
-  active: z.boolean(),
-});
+export const TeamDefinitionV2Schema = z
+  .object({
+    teamId: TeamIdSchema,
+    name: z.string().trim().min(1),
+    leadAgentId: z.string().trim().min(1),
+    active: z.boolean(),
+  })
+  .strict();
 
 export type TeamDefinitionV2 = z.infer<typeof TeamDefinitionV2Schema>;
 
-export const DepartmentDefinitionV2Schema = z.object({
-  departmentId: DepartmentIdSchema,
-  name: z.string().trim().min(1),
-  leadAgentId: z.string().trim().min(1),
-  active: z.boolean(),
-  teams: z.array(TeamDefinitionV2Schema),
-});
+export const DepartmentDefinitionV2Schema = z
+  .object({
+    departmentId: DepartmentIdSchema,
+    name: z.string().trim().min(1),
+    leadAgentId: z.string().trim().min(1),
+    active: z.boolean(),
+    teams: z.array(TeamDefinitionV2Schema),
+  })
+  .strict();
 
 export type DepartmentDefinitionV2 = z.infer<typeof DepartmentDefinitionV2Schema>;
 
@@ -213,6 +218,7 @@ export const OrganizationV2Schema = z
     departments: z.array(DepartmentDefinitionV2Schema),
     agents: AgentRegistryV2Schema,
   })
+  .strict()
   .superRefine((organization, context) => {
     const departmentIds = new Set<DepartmentId>();
     organization.departments.forEach((department, departmentIndex) => {
@@ -363,7 +369,13 @@ export const OrganizationV2Schema = z
     });
 
     organization.agents.forEach((agent, agentIndex) => {
-      if (!consumedAgentIds.has(agent.agentId)) {
+      const crosscutActor =
+        agent.level === 'department' &&
+        agent.teamId === null &&
+        !agent.isProduction &&
+        agent.departmentId !== null &&
+        isCrosscutDepartmentId(agent.departmentId);
+      if (!consumedAgentIds.has(agent.agentId) && !crosscutActor) {
         context.addIssue({
           code: 'custom',
           path: ['agents', agentIndex, 'agentId'],

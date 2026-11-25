@@ -7,18 +7,18 @@ const TimestampSchema = z.string().trim().min(1);
 export const CommunicationTargetSchema = z.discriminatedUnion('targetType', [
   z.object({
     targetType: z.literal('user'),
-  }),
+  }).strict(),
   z.object({
     targetType: z.literal('agent'),
     targetId: IdentifierSchema,
     targetLevel: AgentLevelSchema,
-  }),
+  }).strict(),
   z.object({
     targetType: z.literal('topic'),
     targetId: IdentifierSchema,
     topicLevel: AgentLevelSchema,
     participantAgentIds: z.array(IdentifierSchema).min(2),
-  }),
+  }).strict(),
 ]);
 
 export type CommunicationTarget = z.infer<typeof CommunicationTargetSchema>;
@@ -32,16 +32,18 @@ const PeerPurposeSchema = z.enum([
   'knowledge_sharing',
 ]);
 
-export const ContractChangeNotificationSchema = z.object({
-  contractId: IdentifierSchema,
-  fromVersion: IdentifierSchema,
-  toVersion: IdentifierSchema,
-  changedByAgentId: IdentifierSchema,
-  affectedTaskIds: z.array(IdentifierSchema),
-  notifiedAgentIds: z.array(IdentifierSchema).min(1),
-  notifiedDepartmentIds: z.array(IdentifierSchema).min(1),
-  requiresCommanderApproval: z.boolean(),
-});
+export const ContractChangeNotificationSchema = z
+  .object({
+    contractId: IdentifierSchema,
+    fromVersion: IdentifierSchema,
+    toVersion: IdentifierSchema,
+    changedByAgentId: IdentifierSchema,
+    affectedTaskIds: z.array(IdentifierSchema),
+    notifiedAgentIds: z.array(IdentifierSchema).min(1),
+    notifiedDepartmentIds: z.array(IdentifierSchema).min(1),
+    requiresCommanderApproval: z.boolean(),
+  })
+  .strict();
 
 export type ContractChangeNotification = z.infer<typeof ContractChangeNotificationSchema>;
 
@@ -57,6 +59,7 @@ export const PeerMessageSchema = z
     contractChange: ContractChangeNotificationSchema.optional(),
     sentAt: TimestampSchema,
   })
+  .strict()
   .superRefine((message, context) => {
     if (message.target.targetType === 'user') {
       context.addIssue({
@@ -106,10 +109,12 @@ export const PeerMessageSchema = z
 
 export type PeerMessage = z.infer<typeof PeerMessageSchema>;
 
-export const PeerParticipantSchema = z.object({
-  agentId: IdentifierSchema,
-  level: AgentLevelSchema,
-});
+export const PeerParticipantSchema = z
+  .object({
+    agentId: IdentifierSchema,
+    level: AgentLevelSchema,
+  })
+  .strict();
 
 export type PeerParticipant = z.infer<typeof PeerParticipantSchema>;
 
@@ -128,6 +133,7 @@ export const PeerCommunicationRecordSchema = z
     status: z.enum(['open', 'resolved']),
     createdAt: TimestampSchema,
   })
+  .strict()
   .superRefine((record, context) => {
     const participantIds = new Set<string>();
     record.participants.forEach((item, index) => {
@@ -227,11 +233,13 @@ export const PeerCommunicationRecordSchema = z
 
 export type PeerCommunicationRecord = z.infer<typeof PeerCommunicationRecordSchema>;
 
-export const EscalationOptionSchema = z.object({
-  optionId: IdentifierSchema,
-  description: IdentifierSchema,
-  tradeoffs: IdentifierSchema,
-});
+export const EscalationOptionSchema = z
+  .object({
+    optionId: IdentifierSchema,
+    description: IdentifierSchema,
+    tradeoffs: IdentifierSchema,
+  })
+  .strict();
 
 export const EscalationSchema = z
   .object({
@@ -259,6 +267,7 @@ export const EscalationSchema = z
     parentPath: z.array(IdentifierSchema).min(1),
     createdAt: TimestampSchema,
   })
+  .strict()
   .superRefine((escalation, context) => {
     if (escalation.sourceLevel === 'commander') {
       context.addIssue({
@@ -281,14 +290,16 @@ export const EscalationSchema = z
 
 export type Escalation = z.infer<typeof EscalationSchema>;
 
-export const DecisionQuestionSchema = z.object({
-  questionId: IdentifierSchema,
-  question: IdentifierSchema,
-  context: IdentifierSchema,
-  options: z.array(IdentifierSchema).min(1),
-  recommendedOption: IdentifierSchema.optional(),
-  affectedTaskIds: z.array(IdentifierSchema),
-});
+export const DecisionQuestionSchema = z
+  .object({
+    questionId: IdentifierSchema,
+    question: IdentifierSchema,
+    context: IdentifierSchema,
+    options: z.array(IdentifierSchema).min(1),
+    recommendedOption: IdentifierSchema.optional(),
+    affectedTaskIds: z.array(IdentifierSchema),
+  })
+  .strict();
 
 export const DecisionRequestSchema = z
   .object({
@@ -303,6 +314,7 @@ export const DecisionRequestSchema = z
     status: z.literal('waiting_for_user'),
     createdAt: TimestampSchema,
   })
+  .strict()
   .superRefine((request, context) => {
     if (request.requestedByAgentId !== request.commanderAgentId) {
       context.addIssue({
@@ -315,15 +327,17 @@ export const DecisionRequestSchema = z
 
 export type DecisionRequest = z.infer<typeof DecisionRequestSchema>;
 
-export const DecisionRecordSchema = z.object({
-  decisionId: IdentifierSchema,
-  decisionRequestId: IdentifierSchema,
-  userAnswer: IdentifierSchema,
-  affectedTasks: z.array(IdentifierSchema),
-  affectedContracts: z.array(IdentifierSchema),
-  approvedAt: TimestampSchema,
-  commanderSignature: IdentifierSchema,
-});
+export const DecisionRecordSchema = z
+  .object({
+    decisionId: IdentifierSchema,
+    decisionRequestId: IdentifierSchema,
+    userAnswer: IdentifierSchema,
+    affectedTasks: z.array(IdentifierSchema),
+    affectedContracts: z.array(IdentifierSchema),
+    approvedAt: TimestampSchema,
+    commanderSignature: IdentifierSchema,
+  })
+  .strict();
 
 export type DecisionRecord = z.infer<typeof DecisionRecordSchema>;
 

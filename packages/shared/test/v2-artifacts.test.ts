@@ -31,9 +31,10 @@ const validPlan = {
   steps: [{ stepId: 'S1', description: 'Implement the page', expectedFiles: ['BookList.tsx'] }],
   expectedFiles: ['BookList.tsx'],
   acceptanceMap: { 'books-render': ['component test', 'screenshot'] },
+  criteria: [{ criterionId: 'books-render', description: 'Books render with evidence' }],
   evidencePlan: ['test report', 'screenshot'],
   risks: ['empty state ambiguity'],
-  criteriaHash: hash('criteria-plan'),
+  criteriaHash: hash([{ criterionId: 'books-render', description: 'Books render with evidence' }]),
   retryBudget: 2,
 };
 
@@ -74,6 +75,9 @@ const validArtifact = {
 };
 
 const baseStamp = {
+  workflowId: 'WF-001',
+  issuerKeyId: 'test-issuer',
+  signature: 'hmac-sha256:' + '0'.repeat(64),
   reviewId: 'R-PLAN-T-FE-001-A1',
   taskId: 'T-FE-001',
   taskScope: 'task' as const,
@@ -124,7 +128,8 @@ const validReview = {
   taskScope: 'task' as const,
   reviewScope: 'team' as const,
   result: 'PASS' as const,
-  criteria: [{ criterionId: 'scope', passed: true, evidence: 'write scope is minimal' }],
+  criteria: [{ criterionId: 'books-render', passed: true, evidence: 'write scope is minimal' }],
+  criteriaHash: hash([{ criterionId: 'books-render', passed: true, evidence: 'write scope is minimal' }]),
   reason: 'Plan satisfies all criteria',
   attempt: 1,
   createdAt: '2026-11-25T10:00:00.000Z',
@@ -263,6 +268,8 @@ describe('V2 integration records', () => {
       planHash: hash('integration-plan'),
       integrationHash: hash('integration-output'),
       criteriaHash: hash('integration-criteria'),
+      contractIds: ['CONTRACT-BOOK-API-v1'],
+      contractVersionHashes: [hash('CONTRACT-BOOK-API-v1@1')],
       createdAt: '2026-11-25T12:00:00.000Z',
     };
 

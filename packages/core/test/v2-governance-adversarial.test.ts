@@ -5,14 +5,27 @@ import type {
   ArtifactStamp,
   ConstructionPlan,
   ConstructionRecord,
+  PlanStamp,
 } from '@agent-team/shared';
 import { canonicalJson, sha256Hex } from '../src/governance/canonical-json.js';
-import { verifyArtifactStamp } from '../src/governance/stamps.js';
+import { verifyArtifactStamp as verifyArtifactStampRaw } from '../src/governance/stamps.js';
+import { TEST_STAMP_ISSUER } from './support/v2-fixtures.js';
 
 const hash = (value: unknown): string => `sha256:${sha256Hex(value)}`;
+const verifyArguments = { verifySignature: (stamp: import('@agent-team/shared').Stamp) => TEST_STAMP_ISSUER.verifyStamp(stamp) };
+function verifyArtifactStamp(
+  artifact: Artifact,
+  plan: ConstructionPlan,
+  record: ConstructionRecord,
+  stamp: ArtifactStamp,
+  planStamp: PlanStamp,
+) {
+  return verifyArtifactStampRaw(artifact, plan, record, stamp, planStamp, verifyArguments);
+}
 
 function makeEvidence() {
-  const criteriaHash = hash('criteria');
+  const criteria = [{ criterionId: 'done', description: 'Implementation is complete' }];
+  const criteriaHash = hash(criteria);
   const plan: ConstructionPlan = {
     planId: 'PLAN-T-FE-001-A1',
     taskId: 'T-FE-001',
@@ -31,6 +44,7 @@ function makeEvidence() {
     steps: [{ stepId: 'S1', description: 'Implement', expectedFiles: ['page.tsx'] }],
     expectedFiles: ['page.tsx'],
     acceptanceMap: { done: ['test'] },
+    criteria,
     evidencePlan: ['test'],
     risks: [],
     criteriaHash,
@@ -70,8 +84,9 @@ function makeEvidence() {
     recordRef: 'records/page.md',
     content,
   };
-  const planStamp = {
+  const planStamp = TEST_STAMP_ISSUER.signStamp({
     stampId: 'PS-T-FE-001-A1',
+    workflowId: plan.workflowId,
     stampType: 'PlanStamp' as const,
     targetType: 'plan' as const,
     targetId: plan.planId,
@@ -92,19 +107,21 @@ function makeEvidence() {
     issuedAt: '2026-11-25T10:00:00.000Z',
     revokedAt: null,
     invalidatedReason: null,
-  };
-  const artifactStamp: ArtifactStamp = {
+  }) as PlanStamp;
+  const artifactStamp = TEST_STAMP_ISSUER.signStamp({
     ...planStamp,
     stampId: 'AS-T-FE-001-A1',
     stampType: 'ArtifactStamp',
     targetType: 'artifact',
+    taskScope: 'task' as const,
+    reviewScope: 'team' as const,
     targetId: artifact.artifactId,
     reviewId: 'R-ARTIFACT-T-FE-001-A1',
     reviewerAgentId: 'review.team.development.frontend.artifact',
     targetHash: artifact.contentHash,
     recordHash: hash(record),
     planStampId: planStamp.stampId,
-  };
+  }) as ArtifactStamp;
   return { plan, record, artifact, planStamp, artifactStamp };
 }
 
@@ -163,7 +180,10 @@ describe('artifact plan-stamp chaining', () => {
         artifact,
         plan,
         record,
-        { ...artifactStamp, planStampId: 'PS-OTHER' },
+        TEST_STAMP_ISSUER.signStamp({
+          ...artifactStamp,
+          planStampId: 'PS-OTHER',
+        } as ArtifactStamp) as ArtifactStamp,
         planStamp,
       ),
     ).toMatchObject({ valid: false, code: 'MISSING_PLAN_EVIDENCE' });
@@ -172,7 +192,7 @@ describe('artifact plan-stamp chaining', () => {
         artifact,
         plan,
         record,
-        { ...artifactStamp, taskId: 'T-OTHER' },
+        TEST_STAMP_ISSUER.signStamp({ ...artifactStamp, taskId: 'T-OTHER' } as ArtifactStamp) as ArtifactStamp,
         planStamp,
       ),
     ).toMatchObject({ valid: false, code: 'TASK_SCOPE_MISMATCH' });
@@ -182,7 +202,7 @@ describe('artifact plan-stamp chaining', () => {
         plan,
         record,
         artifactStamp,
-        { ...planStamp, taskId: 'T-OTHER' },
+        TEST_STAMP_ISSUER.signStamp({ ...planStamp, taskId: 'T-OTHER' } as PlanStamp) as PlanStamp,
       ),
     ).toMatchObject({ valid: false, code: 'TASK_SCOPE_MISMATCH' });
   });

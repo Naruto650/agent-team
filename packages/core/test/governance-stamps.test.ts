@@ -10,17 +10,32 @@ import type {
   PlanStamp,
 } from '@agent-team/shared';
 import { canonicalJson, sha256Hex as digest } from '../src/governance/canonical-json.js';
+import { TEST_STAMP_ISSUER } from './support/v2-fixtures.js';
 
 const hashValue = (value: unknown): string => `sha256:${digest(value)}`;
 import {
-  verifyArtifactStamp,
-  verifyIntegrationInputs,
-  verifyPlanStamp,
+  verifyArtifactStamp as verifyArtifactStampRaw,
+  verifyIntegrationInputs as verifyIntegrationInputsRaw,
+  verifyPlanStamp as verifyPlanStampRaw,
 } from '../src/governance/stamps.js';
+import type { IntegrationVerificationInputs } from '../src/governance/stamps.js';
+const stampVerification = { verifySignature: (stamp: import('@agent-team/shared').Stamp) => TEST_STAMP_ISSUER.verifyStamp(stamp) };
+function verifyPlanStamp(plan: ConstructionPlan, stamp: PlanStamp) {
+  return verifyPlanStampRaw(plan, stamp, stampVerification);
+}
+function verifyArtifactStamp(artifact: Artifact, plan: ConstructionPlan, record: ConstructionRecord, stamp: ArtifactStamp, planStamp: PlanStamp) {
+  return verifyArtifactStampRaw(artifact, plan, record, stamp, planStamp, stampVerification);
+}
+function verifyIntegrationInputs(inputs: IntegrationVerificationInputs) {
+  return verifyIntegrationInputsRaw(inputs, stampVerification);
+}
 
 const reviewAgentId = 'review.team.development.frontend';
 const producerAgentId = 'development.frontend';
-const criteriaHash = hashValue({ criteria: ['scope', 'tests', 'evidence'] });
+const criteria = [
+  { criterionId: 'books-render', description: 'Book list renders and has evidence' },
+];
+const criteriaHash = hashValue(criteria);
 
 function makePlan(overrides: Partial<ConstructionPlan> = {}): ConstructionPlan {
   return {
@@ -47,6 +62,7 @@ function makePlan(overrides: Partial<ConstructionPlan> = {}): ConstructionPlan {
     ],
     expectedFiles: ['BookList.tsx'],
     acceptanceMap: { 'books-render': ['component test', 'screenshot'] },
+    criteria,
     evidencePlan: ['test report', 'screenshot'],
     risks: ['empty state ambiguity'],
     criteriaHash,
@@ -67,13 +83,7 @@ function makeRecord(plan: ConstructionPlan, overrides: Partial<ConstructionRecor
     changedFiles: ['BookList.tsx'],
     commands: ['pnpm vitest run'],
     evidence: ['test output'],
-    acceptanceResults: [
-      {
-        criterionId: 'books-render',
-        passed: true,
-        evidence: 'vitest output',
-      },
-    ],
+    acceptanceResults: [{ criterionId: 'books-render', passed: true, evidence: 'vitest output' }],
     deviations: [],
     decisions: [],
     risks: [],
@@ -83,8 +93,9 @@ function makeRecord(plan: ConstructionPlan, overrides: Partial<ConstructionRecor
 
 function makePlanStamp(plan: ConstructionPlan, overrides: Partial<PlanStamp> = {}): PlanStamp {
   const planHash = hashValue(plan);
-  return {
+  return TEST_STAMP_ISSUER.signStamp({
     stampId: `PS-${plan.taskId}-A${plan.attempt}`,
+    workflowId: plan.workflowId,
     stampType: 'PlanStamp',
     targetType: 'plan',
     targetId: plan.planId,
@@ -106,14 +117,10 @@ function makePlanStamp(plan: ConstructionPlan, overrides: Partial<PlanStamp> = {
     revokedAt: null,
     invalidatedReason: null,
     ...overrides,
-  };
+  }) as PlanStamp;
 }
 
-function makeArtifact(
-  plan: ConstructionPlan,
-  record: ConstructionRecord,
-  overrides: Partial<Artifact> = {},
-): Artifact {
+function makeArtifact(plan: ConstructionPlan, record: ConstructionRecord, overrides: Partial<Artifact> = {}): Artifact {
   const content = { route: '/books', status: 'ready' };
   return {
     artifactId: `ART-${plan.taskId}-A${plan.attempt}`,
@@ -135,12 +142,10 @@ function makeArtifact(
   };
 }
 
-function makeArtifactStamp(
-  artifact: Artifact,
-  overrides: Partial<ArtifactStamp> = {},
-): ArtifactStamp {
-  return {
+function makeArtifactStamp(artifact: Artifact, overrides: Partial<ArtifactStamp> = {}): ArtifactStamp {
+  return TEST_STAMP_ISSUER.signStamp({
     stampId: `AS-${artifact.taskId}-A${artifact.attempt}`,
+    workflowId: 'WF-001',
     stampType: 'ArtifactStamp',
     targetType: 'artifact',
     targetId: artifact.artifactId,
@@ -163,7 +168,7 @@ function makeArtifactStamp(
     revokedAt: null,
     invalidatedReason: null,
     ...overrides,
-  };
+  }) as ArtifactStamp;
 }
 
 function makeIntegration(
@@ -186,12 +191,16 @@ function makeIntegration(
     objective: 'Integrate the frontend artifact',
     inputStampIds: [artifactStamp.stampId],
     sourceHashes: [artifactStamp.targetHash],
-    criteriaHash: hashValue({ criteria: ['complete', 'consistent'] }),
+    criteria: [{ criterionId: 'integration-complete', description: 'Integration is complete and consistent' }],
+    criteriaHash: hashValue([{ criterionId: 'integration-complete', description: 'Integration is complete and consistent' }]),
+    contractIds: ['CONTRACT-BOOK-API-v1'],
+    contractVersionHashes: [hashValue('CONTRACT-BOOK-API-v1@1')],
     createdAt: '2026-11-25T11:30:00.000Z',
   };
   const planHash = hashValue(integrationPlan);
-  const planStamp: PlanStamp = {
+  const planStamp = TEST_STAMP_ISSUER.signStamp({
     stampId: 'IPS-INT-DEV-A1',
+    workflowId: integrationPlan.workflowId,
     stampType: 'PlanStamp',
     targetType: 'plan',
     targetId: integrationPlan.planId,
@@ -212,7 +221,7 @@ function makeIntegration(
     issuedAt: '2026-11-25T11:35:00.000Z',
     revokedAt: null,
     invalidatedReason: null,
-  };
+  }) as PlanStamp;
   const outputContent = { output: 'integrated development artifacts' };
   const integrationHash = hashValue(outputContent);
   const integration: IntegrationRecordV2 = {
@@ -236,6 +245,8 @@ function makeIntegration(
     planHash,
     integrationHash,
     criteriaHash: integrationPlan.criteriaHash,
+    contractIds: integrationPlan.contractIds,
+    contractVersionHashes: integrationPlan.contractVersionHashes,
     createdAt: '2026-11-25T12:00:00.000Z',
   };
   const outputArtifact: Artifact = {
@@ -255,8 +266,9 @@ function makeIntegration(
     recordRef: 'integration/record.json',
     content: outputContent,
   };
-  const stamp: IntegrationStamp = {
+  const stamp = TEST_STAMP_ISSUER.signStamp({
     stampId: 'IS-INT-DEV-A1',
+    workflowId: integration.workflowId,
     stampType: 'IntegrationStamp',
     targetType: 'department_integration',
     targetId: 'INT-DEV-A1',
@@ -280,7 +292,7 @@ function makeIntegration(
     issuedAt: '2026-11-25T12:00:00.000Z',
     revokedAt: null,
     invalidatedReason: null,
-  };
+  }) as IntegrationStamp;
 
   return {
     integration,
@@ -346,20 +358,16 @@ describe('plan stamp verification', () => {
     const plan = makePlan();
     const stamp = makePlanStamp(plan);
 
-    expect(verifyPlanStamp(plan, { ...stamp, attempt: 2 })).toMatchObject({
+    expect(verifyPlanStamp(plan, makePlanStamp(plan, { attempt: 2 }))).toMatchObject({
       valid: false,
       code: 'ATTEMPT_MISMATCH',
     });
+    expect(() =>
+      makePlanStamp(plan, { reviewerAgentId: producerAgentId }),
+    ).toThrow(/reviewer|producer/i);
     expect(
-      verifyPlanStamp(plan, {
-        ...stamp,
-        reviewerAgentId: producerAgentId,
-      }),
-    ).toMatchObject({ valid: false, code: 'REVIEWER_IS_PRODUCER' });
-    expect(verifyPlanStamp(plan, { ...stamp, producerAgentIds: [] })).toMatchObject({
-      valid: false,
-      code: 'MISSING_PRODUCER',
-    });
+      verifyPlanStamp(plan, makePlanStamp(plan, { producerAgentIds: ['other.producer'] })),
+    ).toMatchObject({ valid: false, code: 'PRODUCER_MISMATCH' });
   });
 
   it('rejects revoked and invalidated stamps', () => {
@@ -438,7 +446,7 @@ describe('artifact stamp verification', () => {
         artifact,
         plan,
         record,
-        { ...stamp, criteriaHash: hashValue({ different: true }) },
+        makeArtifactStamp(artifact, { criteriaHash: hashValue({ different: true }) }),
         makePlanStamp(plan),
       ),
     ).toMatchObject({ valid: false, code: 'CRITERIA_HASH_MISMATCH' });
@@ -525,7 +533,10 @@ describe('integration input verification', () => {
         plan: integrationPlan,
         outputArtifact,
         planStamp,
-        stamp: { ...stamp, targetHash: hashValue({ changed: true }) },
+        stamp: TEST_STAMP_ISSUER.signStamp({
+          ...stamp,
+          targetHash: hashValue({ changed: true }),
+        }) as IntegrationStamp,
         inputStamps,
         sourceEvidence,
       }),

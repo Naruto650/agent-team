@@ -32,13 +32,17 @@ const plan = {
   steps: [{ stepId: 'S1', description: 'Implement', expectedFiles: ['page.tsx'] }],
   expectedFiles: ['page.tsx'],
   acceptanceMap: { done: ['test'] },
+  criteria: [{ criterionId: 'done', description: 'Page is done' }],
   evidencePlan: ['test'],
   risks: [],
-  criteriaHash: hash('criteria'),
+  criteriaHash: hash([{ criterionId: 'done', description: 'Page is done' }]),
   retryBudget: 2,
 };
 
 const stampBase = {
+  workflowId: 'WF-001',
+  issuerKeyId: 'test-issuer',
+  signature: 'hmac-sha256:' + '0'.repeat(64),
   stampId: 'PS-T-FE-001-A1',
   stampType: 'PlanStamp' as const,
   targetType: 'plan' as const,
@@ -85,9 +89,9 @@ const integrationStamp = {
   planHash: hash('integration-plan'),
   recordHash: hash('integration-record'),
   criteriaHash: hash('integration-criteria'),
-  inputStampIds: ['AS-T-FE-001-A1'],
   sourceHashes: [hash('source')],
   planStampId: 'PS-T-INT-DEV-A1',
+  inputStampIds: ['AS-T-FE-001-A1'],
 };
 
 const integrationRecord = {
@@ -111,6 +115,8 @@ const integrationRecord = {
   planHash: hash('integration-plan'),
   integrationHash: hash('integration-output'),
   criteriaHash: hash('integration-criteria'),
+  contractIds: ['contract'],
+  contractVersionHashes: [hash('contract@1')],
   createdAt: '2026-11-25T12:00:00.000Z',
 };
 
@@ -127,6 +133,7 @@ const review = {
   reviewScope: 'team' as const,
   result: 'PASS' as const,
   criteria: [{ criterionId: 'done', passed: true, evidence: 'test output' }],
+  criteriaHash: hash([{ criterionId: 'done', passed: true, evidence: 'test output' }]),
   reason: 'verified',
   attempt: 1,
   createdAt: '2026-11-25T10:30:00.000Z',
@@ -222,6 +229,22 @@ describe('V2 security hardening contracts', () => {
         sentAt: '2026-11-25T10:00:00.000Z',
       }),
     ).toThrow(/topicLevel|participantAgentIds/i);
+  });
+
+  it('rejects duplicate review producer identities and criterion IDs', () => {
+    expect(() =>
+      ReviewDecisionV2Schema.parse({
+        ...review,
+        producerAgentIds: ['development.frontend', 'development.frontend'],
+      }),
+    ).toThrow(/producerAgentIds|unique/i);
+    expect(() =>
+      ReviewDecisionV2Schema.parse({
+        ...review,
+        criteria: [review.criteria[0], { ...review.criteria[0] }],
+        criteriaHash: hash([review.criteria[0], { ...review.criteria[0] }]),
+      }),
+    ).toThrow(/criteria|unique/i);
   });
 
   it('requires integration failures to classify ownership and source evidence', () => {

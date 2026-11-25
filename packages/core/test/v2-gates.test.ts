@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateV2Gate } from '../src/workflow/v2/gates.js';
-import { makeCompleteGateSnapshot } from './support/v2-fixtures.js';
+import { evaluateV2Gate as evaluateV2GateRaw } from '../src/workflow/v2/gates.js';
+import { makeCompleteGateSnapshot, TEST_GATE_OPTIONS } from './support/v2-fixtures.js';
+
+function evaluateV2Gate(snapshot: Parameters<typeof evaluateV2GateRaw>[0]) {
+  return evaluateV2GateRaw(snapshot, TEST_GATE_OPTIONS);
+}
 
 describe('evaluateV2Gate', () => {
   it('can advance only when every active agent and all four department integrations and the project integration are fully stamped', () => {

@@ -115,8 +115,9 @@ export class PeerHub {
       requestedParticipants.length > 0 ? requestedParticipants : derivedParticipants
     );
 
-    if (participants.length < 2) {
-      throw new Error('peer communication requires at least two participants');
+
+    if (targetAgentId && !sameParticipantSet(participants, derivedParticipants)) {
+      throw new Error('agent target participants must exactly equal sender plus target');
     }
     if (requestedParticipants.length > 0 && !sameParticipantSet(requestedParticipants, participants)) {
       throw new Error('peer participants cannot change within an existing communication thread');
@@ -156,9 +157,13 @@ export class PeerHub {
     const messages = existing ? [...existing.messages, message] : [message];
     const contractChanges = [...(existing?.contractChanges ?? [])];
     for (const peerMessage of messages) {
-      if (!peerMessage.contractChange) continue;
-      if (!contractChanges.some((change) => sameContractChange(change, peerMessage.contractChange!))) {
-        contractChanges.push(peerMessage.contractChange);
+      const contractChange = peerMessage.contractChange;
+      if (!contractChange) continue;
+      if (contractChange.changedByAgentId !== peerMessage.senderAgentId) {
+        throw new Error('contractChange.changedByAgentId must equal the message sender ' + peerMessage.senderAgentId);
+      }
+      if (!contractChanges.some((change) => sameContractChange(change, contractChange))) {
+        contractChanges.push(contractChange);
       }
     }
 
@@ -321,5 +326,3 @@ export class PeerHub {
     }
   }
 }
-
-

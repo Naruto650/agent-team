@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { ArtifactStamp, IntegrationStamp, PlanStamp, Stamp } from '@agent-team/shared';
 import { sha256Hex } from '../src/governance/canonical-json.js';
-import { evaluateV2Gate } from '../src/workflow/v2/gates.js';
-import { makeCompleteGateSnapshot } from './support/v2-fixtures.js';
+import { evaluateV2Gate as evaluateV2GateRaw } from '../src/workflow/v2/gates.js';
+import { makeCompleteGateSnapshot, TEST_GATE_OPTIONS } from './support/v2-fixtures.js';
+
+function evaluateV2Gate(snapshot: Parameters<typeof evaluateV2GateRaw>[0]) {
+  return evaluateV2GateRaw(snapshot, TEST_GATE_OPTIONS);
+}
 
 function planStampFor(snapshot: ReturnType<typeof makeCompleteGateSnapshot>, agentId: string): PlanStamp {
   const stamp = snapshot.stamps.find(

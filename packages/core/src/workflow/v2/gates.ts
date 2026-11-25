@@ -3,26 +3,35 @@ import {
   BUSINESS_DEPARTMENT_IDS,
   ConstructionPlanSchema,
   ConstructionRecordSchema,
+  GateReceiptSchema,
   IntegrationPlanSchema,
   IntegrationRecordV2Schema,
   OrganizationV2Schema,
+  ProjectStateTokenSchema,
   ReviewDecisionV2Schema,
   StampSchema,
+  TaskStateTokenSchema,
+  UserAcceptanceRecordSchema,
 } from '@agent-team/shared';
+import { z } from 'zod';
 import type {
   AgentIdentity,
   Artifact,
   ArtifactStamp,
   ConstructionPlan,
   ConstructionRecord,
+  GateReceipt,
   IntegrationPlan,
   IntegrationRecordV2,
   IntegrationStamp,
   OrganizationV2,
   PlanStamp,
+  ProjectStateToken,
   ReviewDecisionV2,
   ReviewScope,
   Stamp,
+  TaskStateToken,
+  UserAcceptanceRecord,
 } from '@agent-team/shared';
 import {
   verifyArtifactStamp,
@@ -30,106 +39,141 @@ import {
   verifyPlanStamp,
 } from '../../governance/stamps.js';
 import type { IntegrationSourceEvidence } from '../../governance/stamps.js';
-import { canonicalJson } from '../../governance/canonical-json.js';
+import { canonicalJson, sha256Hex } from '../../governance/canonical-json.js';
+import { isTrustedEvidenceVerifier } from '../../governance/review-authority.js';
 import { activeProductionAgents, validateV2Plan } from './plan-validator.js';
 import type {
   AgentReviewArrangementV2,
   IntegrationArrangementV2,
   V2GovernancePlan,
 } from './plan-validator.js';
-import { TASK_STATES_V2, TASK_INTERRUPTION_STATES_V2 } from './state-machine.js';
+import {
+  PROJECT_STATES_V2,
+  TASK_STATES_V2,
+  TASK_INTERRUPTION_STATES_V2,
+} from './state-machine.js';
+import type { ProjectStateV2 } from './state-machine.js';
 
-const TASK_STATE_SET = new Set<string>(TASK_STATES_V2);
-const INTERRUPTION_SET = new Set<string>(TASK_INTERRUPTION_STATES_V2);
-const TASK_SCOPE_SET = new Set(['task', 'department_integration', 'project_integration']);
+const TASK_STATE_ENUM = z.enum(TASK_STATES_V2);
+const TASK_SCOPE_ENUM = z.enum(['task', 'department_integration', 'project_integration']);
+const PROJECT_STATE_ENUM = z.enum(PROJECT_STATES_V2);
 
-export interface V2GateTaskSnapshot {
-  taskId: string;
-  agentId: string;
-  scope?: 'task' | 'department_integration' | 'project_integration';
-  attempt: number;
-  integrationAttempt?: number;
-  state: (typeof TASK_STATES_V2)[number];
-  exceptionState?: (typeof TASK_INTERRUPTION_STATES_V2)[number];
+const GateTaskSchema = z
+  .object({
+    taskId: z.string().trim().min(1),
+    workflowId: z.string().trim().min(1),
+    agentId: z.string().trim().min(1),
+    scope: TASK_SCOPE_ENUM,
+    attempt: z.number().int().min(1),
+    integrationAttempt: z.number().int().min(1).optional(),
+    state: TASK_STATE_ENUM,
+    exceptionState: z.enum(TASK_INTERRUPTION_STATES_V2).optional(),
+  })
+  .strict();
+
+const GateGovernanceTaskSchema = z
+  .object({
+    taskId: z.string().trim().min(1),
+    ownerAgentId: z.string().trim().min(1),
+    departmentId: z.string().trim().min(1).nullable(),
+    teamId: z.string().trim().min(1).nullable(),
+    active: z.boolean(),
+  })
+  .strict();
+
+const GateReviewArrangementSchema = z
+  .object({
+    productionAgentId: z.string().trim().min(1),
+    planReviewerAgentId: z.string().trim().min(1),
+    artifactReviewerAgentId: z.string().trim().min(1),
+  })
+  .strict();
+
+const GateIntegrationArrangementSchema = z
+  .object({
+    scope: z.enum(['department', 'project']),
+    targetId: z.string().trim().min(1),
+    taskId: z.string().trim().min(1),
+    integratorAgentId: z.string().trim().min(1),
+    planReviewerAgentId: z.string().trim().min(1),
+    artifactReviewerAgentId: z.string().trim().min(1),
+  })
+  .strict();
+
+const GateGovernancePlanSchema = z
+  .object({
+    organization: OrganizationV2Schema,
+    tasks: z.array(GateGovernanceTaskSchema).min(1),
+    reviewArrangements: z.array(GateReviewArrangementSchema),
+    integrations: z.array(GateIntegrationArrangementSchema),
+    finalReviewerAgentId: z.string().trim().min(1),
+  })
+  .strict();
+
+export type V2GateTaskSnapshot = z.infer<typeof GateTaskSchema>;
+export type V2GateUserAcceptance = UserAcceptanceRecord;
+
+export const V2GateSnapshotSchema = z
+  .object({
+    workflowId: z.string().trim().min(1),
+    projectId: z.string().trim().min(1),
+    projectState: PROJECT_STATE_ENUM,
+    attentionRequired: z.string().trim().min(1).optional(),
+    governancePlan: GateGovernancePlanSchema,
+    organization: OrganizationV2Schema,
+    tasks: z.array(GateTaskSchema),
+    taskStateTokens: z.array(TaskStateTokenSchema),
+    projectStateToken: ProjectStateTokenSchema,
+    plans: z.array(ConstructionPlanSchema),
+    records: z.array(ConstructionRecordSchema),
+    artifacts: z.array(ArtifactSchema),
+    stamps: z.array(StampSchema),
+    reviews: z.array(ReviewDecisionV2Schema),
+    integrationPlans: z.array(IntegrationPlanSchema),
+    integrations: z.array(IntegrationRecordV2Schema),
+    skippedDepartments: z.array(z.string().trim().min(1)),
+    skippedTeams: z.array(z.string().trim().min(1)),
+    projectExceptionState: z.enum(TASK_INTERRUPTION_STATES_V2).optional(),
+    finalReview: ReviewDecisionV2Schema.optional(),
+    finalReviewReceipt: GateReceiptSchema,
+    userAcceptance: UserAcceptanceRecordSchema,
+  })
+  .strict();
+
+export type V2GateSnapshot = z.infer<typeof V2GateSnapshotSchema>;
+
+export interface V2GateTrust {
+  verifyStamp(stamp: Stamp): boolean;
+  verifyGateReceipt(receipt: GateReceipt): boolean;
+  verifyUserAcceptance(record: UserAcceptanceRecord): boolean;
+  verifyTaskStateToken(
+    token: TaskStateToken,
+    expected: {
+      workflowId: string;
+      taskId: string;
+      taskScope: 'task' | 'department_integration' | 'project_integration';
+      state: string;
+      attempt: number;
+      integrationAttempt?: number;
+      exceptionState?: string;
+      resumeState?: string;
+    },
+  ): boolean;
+  verifyProjectStateToken(
+    token: ProjectStateToken,
+    expected: {
+      workflowId: string;
+      projectId: string;
+      state: string;
+      exceptionState?: string;
+      resumeState?: string;
+    },
+  ): boolean;
 }
 
-export interface V2GateUserAcceptance {
-  accepted: boolean;
-  evidence: string;
+export interface V2GateOptions {
+  authority?: V2GateTrust;
 }
-
-function parseTaskSnapshot(value: unknown): V2GateTaskSnapshot | null {
-  if (!value || typeof value !== 'object') return null;
-  const task = value as Record<string, unknown>;
-  if (
-    typeof task.taskId !== 'string' ||
-    !task.taskId.trim() ||
-    typeof task.agentId !== 'string' ||
-    !task.agentId.trim() ||
-    typeof task.attempt !== 'number' ||
-    !Number.isInteger(task.attempt) ||
-    task.attempt < 1 ||
-    typeof task.state !== 'string' ||
-    !TASK_STATE_SET.has(task.state) ||
-    (task.scope !== undefined &&
-      (typeof task.scope !== 'string' || !TASK_SCOPE_SET.has(task.scope))) ||
-    (task.integrationAttempt !== undefined &&
-      (typeof task.integrationAttempt !== 'number' ||
-        !Number.isInteger(task.integrationAttempt) ||
-        task.integrationAttempt < 1)) ||
-    (task.exceptionState !== undefined &&
-      (typeof task.exceptionState !== 'string' ||
-        !INTERRUPTION_SET.has(task.exceptionState)))
-  ) {
-    return null;
-  }
-  return {
-    taskId: task.taskId,
-    agentId: task.agentId,
-    ...(task.scope !== undefined
-      ? { scope: task.scope as NonNullable<V2GateTaskSnapshot['scope']> }
-      : {}),
-    attempt: task.attempt,
-    ...(task.integrationAttempt !== undefined
-      ? { integrationAttempt: task.integrationAttempt }
-      : {}),
-    state: task.state as V2GateTaskSnapshot['state'],
-    ...(task.exceptionState !== undefined
-      ? { exceptionState: task.exceptionState as NonNullable<V2GateTaskSnapshot['exceptionState']> }
-      : {}),
-  };
-}
-
-function parseUserAcceptance(value: unknown): V2GateUserAcceptance | null {
-  if (!value || typeof value !== 'object') return null;
-  const acceptance = value as Record<string, unknown>;
-  if (
-    typeof acceptance.accepted !== 'boolean' ||
-    typeof acceptance.evidence !== 'string' ||
-    !acceptance.evidence.trim()
-  ) {
-    return null;
-  }
-  return { accepted: acceptance.accepted, evidence: acceptance.evidence };
-}
-export interface V2GateSnapshot {
-  governancePlan: V2GovernancePlan;
-  organization: OrganizationV2;
-  tasks?: readonly V2GateTaskSnapshot[];
-  plans: readonly ConstructionPlan[];
-  records: readonly ConstructionRecord[];
-  artifacts: readonly Artifact[];
-  stamps: readonly Stamp[];
-  reviews: readonly ReviewDecisionV2[];
-  integrationPlans: readonly IntegrationPlan[];
-  integrations: readonly IntegrationRecordV2[];
-  skippedDepartments?: readonly string[];
-  skippedTeams?: readonly string[];
-  projectExceptionState?: (typeof TASK_INTERRUPTION_STATES_V2)[number];
-  finalReview?: ReviewDecisionV2 | undefined;
-  userAcceptance?: V2GateUserAcceptance;
-}
-
 export interface V2GateResult {
   canAdvance: boolean;
   reasons: string[];
@@ -186,6 +230,7 @@ function expectedIntegrationTargetType(integration: IntegrationRecordV2) {
 function reviewChecks(
   review: ReviewDecisionV2 | undefined,
   expected: {
+    workflowId: string;
     stage: ReviewDecisionV2['stage'];
     targetType: ReviewDecisionV2['targetType'];
     targetId: string;
@@ -196,9 +241,12 @@ function reviewChecks(
     producerAgentIds: readonly string[];
     attempt: number;
     integrationAttempt?: number;
+    acceptanceKeys: readonly string[];
+    criteriaHash: string;
   },
 ): string | null {
   if (!review) return 'review record is missing';
+  if (review.workflowId !== expected.workflowId) return 'review workflowId does not match the snapshot';
   if (review.result !== 'PASS') return `review result is ${review.result}`;
   if (review.stage !== expected.stage || review.targetType !== expected.targetType) {
     return `review stage/target is ${review.stage}/${review.targetType}`;
@@ -238,14 +286,26 @@ function reviewChecks(
   ) {
     return 'not every review criterion passed with evidence';
   }
+  if (`sha256:${sha256Hex(review.criteria)}` !== review.criteriaHash) {
+    return 'review criteriaHash does not match the actual criteria';
+  }
+  if (review.criteriaHash !== expected.criteriaHash) {
+    return 'review criteriaHash does not match the approved acceptance criteria';
+  }
+  const reviewKeys = new Set(review.criteria.map((criterion) => criterion.criterionId));
+  const missingKeys = expected.acceptanceKeys.filter((key) => !reviewKeys.has(key));
+  if (missingKeys.length > 0) {
+    return `PASS review criteria do not cover acceptance keys: ${missingKeys.join(', ')}`;
+  }
   return null;
 }
-
 function parseGateCollections(snapshot: V2GateSnapshot):
   | { ok: false; errors: string[] }
   | {
       ok: true;
       tasks: V2GateTaskSnapshot[];
+      taskStateTokens: TaskStateToken[];
+      projectStateToken: ProjectStateToken;
       plans: ConstructionPlan[];
       records: ConstructionRecord[];
       artifacts: Artifact[];
@@ -254,81 +314,29 @@ function parseGateCollections(snapshot: V2GateSnapshot):
       integrationPlans: IntegrationPlan[];
       integrations: IntegrationRecordV2[];
       finalReview: ReviewDecisionV2 | undefined;
-      userAcceptance: V2GateUserAcceptance;
+      finalReviewReceipt: GateReceipt;
+      userAcceptance: UserAcceptanceRecord;
     } {
-  const errors: string[] = [];
-  const tasks: V2GateTaskSnapshot[] = [];
-  for (const [index, value] of (snapshot.tasks ?? []).entries()) {
-    const parsed = parseTaskSnapshot(value);
-    if (parsed) tasks.push(parsed);
-    else errors.push(`tasks[${index}] is invalid`);
-  }
-
-  type ParseResult<T> =
-    | { success: true; data: T }
-    | { success: false; error: { issues: Array<{ path: PropertyKey[]; message: string }> } };
-  const safeArray = <T>(
-    label: string,
-    schema: { safeParse(value: unknown): ParseResult<T> },
-    values: readonly unknown[] | undefined,
-  ): T[] => {
-    if (!Array.isArray(values)) {
-      errors.push(`${label} must be an array`);
-      return [];
-    }
-    return values.flatMap((value, index) => {
-      const parsed = schema.safeParse(value);
-      if (parsed.success) return [parsed.data];
-      for (const issue of parsed.error.issues) {
-        errors.push(`${label}[${index}] is invalid: ${issue.path.join('.') || 'value'}: ${issue.message}`);
-      }
-      return [];
-    });
+  return {
+    ok: true,
+    tasks: [...snapshot.tasks],
+    taskStateTokens: [...snapshot.taskStateTokens],
+    projectStateToken: snapshot.projectStateToken,
+    plans: [...snapshot.plans],
+    records: [...snapshot.records],
+    artifacts: [...snapshot.artifacts],
+    stamps: [...snapshot.stamps],
+    reviews: [...snapshot.reviews],
+    integrationPlans: [...snapshot.integrationPlans],
+    integrations: [...snapshot.integrations],
+    finalReview: snapshot.finalReview,
+    finalReviewReceipt: snapshot.finalReviewReceipt,
+    userAcceptance: snapshot.userAcceptance,
   };
-
-  const plans = safeArray<ConstructionPlan>('plans', ConstructionPlanSchema, snapshot.plans);
-  const records = safeArray<ConstructionRecord>('records', ConstructionRecordSchema, snapshot.records);
-  const artifacts = safeArray<Artifact>('artifacts', ArtifactSchema, snapshot.artifacts);
-  const stamps = safeArray<Stamp>('stamps', StampSchema, snapshot.stamps);
-  const reviews = safeArray<ReviewDecisionV2>('reviews', ReviewDecisionV2Schema, snapshot.reviews);
-  const integrationPlans = safeArray<IntegrationPlan>('integrationPlans', IntegrationPlanSchema, snapshot.integrationPlans);
-  const integrations = safeArray<IntegrationRecordV2>('integrations', IntegrationRecordV2Schema, snapshot.integrations);
-  let finalReview: ReviewDecisionV2 | undefined;
-  if (snapshot.finalReview !== undefined) {
-    const parsedFinalReview = ReviewDecisionV2Schema.safeParse(snapshot.finalReview);
-    if (parsedFinalReview.success) {
-      finalReview = parsedFinalReview.data;
-    } else {
-      for (const issue of parsedFinalReview.error.issues) {
-        errors.push(`finalReview is invalid: ${issue.path.join('.') || 'value'}: ${issue.message}`);
-      }
-    }
-  }
-
-  const userAcceptance = parseUserAcceptance(snapshot.userAcceptance);
-  if (!userAcceptance) {
-    errors.push('userAcceptance is required, accepted, and must include evidence');
-  }
-
-  return errors.length > 0 || !userAcceptance
-    ? { ok: false, errors }
-    : {
-        ok: true,
-        tasks,
-        plans,
-        records,
-        artifacts,
-        stamps,
-        reviews,
-        integrationPlans,
-        integrations,
-        finalReview,
-        userAcceptance,
-      };
 }
-
 function checkDuplicates(snapshot: {
   tasks: readonly V2GateTaskSnapshot[];
+  taskStateTokens: readonly TaskStateToken[];
   plans: readonly ConstructionPlan[];
   records: readonly ConstructionRecord[];
   artifacts: readonly Artifact[];
@@ -347,6 +355,7 @@ function checkDuplicates(snapshot: {
     }
   };
   duplicateIds('task', snapshot.tasks.map((item) => item.taskId));
+  duplicateIds('task state token', snapshot.taskStateTokens.map((item) => item.tokenId));
   duplicateIds('plan', snapshot.plans.map((item) => item.planId));
   duplicateIds('record', snapshot.records.map((item) => item.recordId));
   duplicateIds('artifact', snapshot.artifacts.map((item) => item.artifactId));
@@ -375,13 +384,32 @@ function checkDuplicates(snapshot: {
   return errors;
 }
 
-export function evaluateV2Gate(snapshot: V2GateSnapshot): V2GateResult {
+export function evaluateV2Gate(
+  snapshot: V2GateSnapshot,
+  options: V2GateOptions = {},
+): V2GateResult {
   const missing = new Set<string>();
   const reasons = new Set<string>();
   const add = (key: string, reason: string): void => {
     missing.add(key);
     reasons.add(reason);
   };
+
+  const parsedSnapshot = V2GateSnapshotSchema.safeParse(snapshot);
+  if (!parsedSnapshot.success) {
+    for (const issue of parsedSnapshot.error.issues) {
+      add(
+        'snapshot-schema',
+        `snapshot is invalid: ${issue.path.join('.') || 'value'}: ${issue.message}`,
+      );
+    }
+    return { canAdvance: false, reasons: [...reasons], missing: [...missing] };
+  }
+  snapshot = parsedSnapshot.data;
+  if (!options.authority || !isTrustedEvidenceVerifier(options.authority)) {
+    add('trusted-authority', 'a sealed trusted stamp and user-acceptance verifier is required');
+    return { canAdvance: false, reasons: [...reasons], missing: [...missing] };
+  }
 
   const parsedCollections = parseGateCollections(snapshot);
   if (!parsedCollections.ok) {
@@ -391,6 +419,8 @@ export function evaluateV2Gate(snapshot: V2GateSnapshot): V2GateResult {
 
   const {
     tasks,
+    taskStateTokens,
+    projectStateToken,
     plans,
     records,
     artifacts,
@@ -399,11 +429,13 @@ export function evaluateV2Gate(snapshot: V2GateSnapshot): V2GateResult {
     integrationPlans,
     integrations,
     finalReview,
+    finalReviewReceipt,
     userAcceptance,
   } = parsedCollections;
 
   for (const duplicate of checkDuplicates({
     tasks,
+    taskStateTokens,
     plans,
     records,
     artifacts,
@@ -428,7 +460,7 @@ export function evaluateV2Gate(snapshot: V2GateSnapshot): V2GateResult {
   }
   const organization = parsedOrganization.data;
 
-  const planValidation = validateV2Plan(snapshot.governancePlan);
+  const planValidation = validateV2Plan(snapshot.governancePlan as V2GovernancePlan);
   if (!planValidation.valid) {
     for (const error of planValidation.errors) add('governance-plan', `governance plan is invalid: ${error}`);
     return { canAdvance: false, reasons: [...reasons], missing: [...missing] };
@@ -454,12 +486,73 @@ export function evaluateV2Gate(snapshot: V2GateSnapshot): V2GateResult {
   );
   const taskById = new Map(tasks.map((task) => [task.taskId, task]));
 
-  if (snapshot.projectExceptionState) {
+  const workflowMismatch = (label: string, workflowId: string): void => {
+    if (workflowId !== snapshot.workflowId) {
+      add(`workflow:${label}`, `${label} workflowId ${workflowId} does not match snapshot ${snapshot.workflowId}`);
+    }
+  };
+  for (const task of tasks) workflowMismatch(`task:${task.taskId}`, task.workflowId);
+  for (const plan of plans) workflowMismatch(`plan:${plan.planId}`, plan.workflowId);
+  for (const stamp of stamps) workflowMismatch(`stamp:${stamp.stampId}`, stamp.workflowId);
+  for (const review of reviews) workflowMismatch(`review:${review.reviewId}`, review.workflowId);
+  for (const plan of integrationPlans) workflowMismatch(`integration-plan:${plan.planId}`, plan.workflowId);
+  for (const integration of integrations) {
+    workflowMismatch(`integration:${integration.integrationId}`, integration.workflowId);
+  }
+  if (finalReview) workflowMismatch(`review:${finalReview.reviewId}`, finalReview.workflowId);
+  if (snapshot.projectState !== 'awaiting_user_acceptance') {
+    add(
+      'project-state',
+      `project state ${snapshot.projectState} is not the required final acceptance state`,
+    );
+  }
+  if (snapshot.attentionRequired !== undefined) {
+    add(
+      'project-attention',
+      `project still requires attention: ${snapshot.attentionRequired}`,
+    );
+  }
+  if (snapshot.projectExceptionState !== undefined) {
     add('project-exception', `project exception state ${snapshot.projectExceptionState} blocks advancement`);
   }
+  if (
+    !options.authority.verifyProjectStateToken(projectStateToken, {
+      workflowId: snapshot.workflowId,
+      projectId: snapshot.projectId,
+      state: snapshot.projectState,
+      ...(snapshot.projectExceptionState ? { exceptionState: snapshot.projectExceptionState } : {}),
+    })
+  ) {
+    add('project-state-token', 'project state token is missing, invalid or does not match the snapshot state');
+  }
+  const taskStateTokenById = new Map(taskStateTokens.map((token) => [token.taskId, token]));
   for (const task of tasks) {
+    const token = taskStateTokenById.get(task.taskId);
+    if (
+      !token ||
+      !options.authority.verifyTaskStateToken(token, {
+        workflowId: task.workflowId,
+        taskId: task.taskId,
+        taskScope: task.scope,
+        state: task.state,
+        attempt: task.attempt,
+        ...(task.integrationAttempt !== undefined
+          ? { integrationAttempt: task.integrationAttempt }
+          : {}),
+        ...(task.exceptionState ? { exceptionState: task.exceptionState } : {}),
+      })
+    ) {
+      add(`task-state-token:${task.taskId}`, `task ${task.taskId} lacks a valid state token for its lifecycle state`);
+    }
     if (task.exceptionState) {
       add(`task-exception:${task.taskId}`, `task ${task.taskId} has exception state ${task.exceptionState}`);
+    }
+    const expectedFinalState = task.scope === 'task' ? 'completed' : 'integration_approved_stamped';
+    if (task.state !== expectedFinalState) {
+      add(
+        `task-final-state:${task.taskId}`,
+        `task ${task.taskId} is ${task.state}; final gate requires ${expectedFinalState}`,
+      );
     }
     if ((TASK_INTERRUPTION_STATES_V2 as readonly string[]).includes(task.state)) {
       add(`task-interruption:${task.taskId}`, `task ${task.taskId} is in interruption state ${task.state}`);
@@ -571,11 +664,12 @@ export function evaluateV2Gate(snapshot: V2GateSnapshot): V2GateResult {
       ) {
         add(`plan-stamp:${agentId}`, `plan stamp scope does not match ${agentId}`);
       }
-      const verification = verifyPlanStamp(plan, planStamp);
+      const verification = verifyPlanStamp(plan, planStamp, { verifySignature: (stamp) => options.authority!.verifyStamp(stamp) });
       if (!verification.valid) {
         add(`plan-stamp:${agentId}`, `plan stamp for ${agentId} is invalid: ${verification.reason}`);
       }
       const reviewProblem = reviewChecks(reviewById.get(planStamp.reviewId), {
+        workflowId: plan.workflowId,
         stage: 'plan',
         targetType: 'plan',
         targetId: plan.planId,
@@ -585,6 +679,8 @@ export function evaluateV2Gate(snapshot: V2GateSnapshot): V2GateResult {
         reviewerAgentId: arrangement.planReviewerAgentId,
         producerAgentIds: [agentId],
         attempt: plan.attempt,
+        acceptanceKeys: Object.keys(plan.acceptanceMap),
+        criteriaHash: plan.criteriaHash,
       });
       if (reviewProblem) {
         add(`plan-review:${agentId}`, `plan review for ${agentId} is invalid: ${reviewProblem}`);
@@ -661,12 +757,14 @@ export function evaluateV2Gate(snapshot: V2GateSnapshot): V2GateResult {
         record,
         artifactStamp,
         planStamp,
+        { verifySignature: (stamp) => options.authority!.verifyStamp(stamp) },
       );
       if (!verification.valid) {
         add(`artifact-stamp:${agentId}`, `artifact stamp for ${agentId} is invalid: ${verification.reason}`);
       }
     }
     const artifactReviewProblem = reviewChecks(reviewById.get(artifactStamp.reviewId), {
+      workflowId: plan.workflowId,
       stage: 'artifact',
       targetType: 'artifact',
       targetId: artifact.artifactId,
@@ -676,6 +774,8 @@ export function evaluateV2Gate(snapshot: V2GateSnapshot): V2GateResult {
       reviewerAgentId: arrangement.artifactReviewerAgentId,
       producerAgentIds: [agentId],
       attempt: artifact.attempt,
+      acceptanceKeys: Object.keys(plan.acceptanceMap),
+      criteriaHash: plan.criteriaHash,
     });
     if (artifactReviewProblem) {
       add(`artifact-review:${agentId}`, `artifact review for ${agentId} is invalid: ${artifactReviewProblem}`);
@@ -735,10 +835,15 @@ export function evaluateV2Gate(snapshot: V2GateSnapshot): V2GateResult {
 
     const expectedSourceIds =
       scope === 'department'
-        ? (organization.departments.find((department) => department.departmentId === targetId)?.teams ?? [])
-            .filter((team) => team.active)
-            .map((team) => artifactStampByAgent.get(team.leadAgentId)?.stampId)
-            .filter((stampId): stampId is string => Boolean(stampId))
+        ? (() => {
+            const department = organization.departments.find(
+              (candidate) => candidate.departmentId === targetId,
+            );
+            if (!department) return [];
+            return [department.leadAgentId, ...department.teams.filter((team) => team.active).map((team) => team.leadAgentId)]
+              .map((agentId) => artifactStampByAgent.get(agentId)?.stampId)
+              .filter((stampId): stampId is string => Boolean(stampId));
+          })()
         : activeBusinessDepartments(organization)
             .map((department) => departmentIntegrationStampById.get(department.departmentId)?.stampId)
             .filter((stampId): stampId is string => Boolean(stampId));
@@ -823,6 +928,22 @@ export function evaluateV2Gate(snapshot: V2GateSnapshot): V2GateResult {
     }
     if (sourceEvidence.length !== integration.inputStamps.length) {
       add(`integration-source:${scope}:${targetId}`, `${description} lacks complete actual source evidence`);
+    } else {
+      const sourceContractIds = [
+        ...new Set(
+          sourceEvidence.flatMap((evidence) => {
+            const sourcePlan = evidence.plan ?? evidence.integrationPlan;
+            if (!sourcePlan) return [];
+            return 'level' in sourcePlan ? sourcePlan.contracts : sourcePlan.contractIds;
+          }),
+        ),
+      ];
+      if (!sameStringSet(integrationPlan.contractIds, sourceContractIds)) {
+        add(
+          `integration-contracts:${scope}:${targetId}`,
+          `${description} contract IDs must exactly match the source plans' contract closure`,
+        );
+      }
     }
 
     const verification = verifyIntegrationInputs({
@@ -833,12 +954,13 @@ export function evaluateV2Gate(snapshot: V2GateSnapshot): V2GateResult {
       stamp: integrationStamp,
       inputStamps,
       sourceEvidence,
-    });
+    }, { verifySignature: (stamp) => options.authority!.verifyStamp(stamp) });
     if (!verification.valid) {
       add(`integration-stamp:${scope}:${targetId}`, `${description} is invalid: ${verification.reason}`);
     }
 
     const planReviewProblem = reviewChecks(reviewById.get(planStamp.reviewId), {
+      workflowId: integrationPlan.workflowId,
       stage: 'plan',
       targetType: 'plan',
       targetId: integrationPlan.planId,
@@ -849,12 +971,15 @@ export function evaluateV2Gate(snapshot: V2GateSnapshot): V2GateResult {
       producerAgentIds: [integration.integratorAgentId],
       attempt: integration.taskAttempt,
       integrationAttempt: integration.integrationAttempt,
+      acceptanceKeys: integrationPlan.criteria.map((criterion) => criterion.criterionId),
+      criteriaHash: integrationPlan.criteriaHash,
     });
     if (planReviewProblem) {
       add(`integration-plan-review:${scope}:${targetId}`, `${description} plan review is invalid: ${planReviewProblem}`);
     }
 
     const artifactReviewProblem = reviewChecks(reviewById.get(integrationStamp.reviewId), {
+      workflowId: integration.workflowId,
       stage: 'integration',
       targetType: expectedIntegrationTargetType(integration),
       targetId: integration.outputArtifactId,
@@ -865,6 +990,8 @@ export function evaluateV2Gate(snapshot: V2GateSnapshot): V2GateResult {
       producerAgentIds: [integration.integratorAgentId],
       attempt: integration.taskAttempt,
       integrationAttempt: integration.integrationAttempt,
+      acceptanceKeys: integrationPlan.criteria.map((criterion) => criterion.criterionId),
+      criteriaHash: integrationPlan.criteriaHash,
     });
     if (artifactReviewProblem) {
       add(`integration-review:${scope}:${targetId}`, `${description} artifact review is invalid: ${artifactReviewProblem}`);
@@ -917,7 +1044,11 @@ export function evaluateV2Gate(snapshot: V2GateSnapshot): V2GateResult {
   if (!projectIntegrationStamp || !projectIntegration) {
     add('final-review', 'final review cannot pass without a valid project integration');
   } else {
+    const projectIntegrationPlan = integrationPlans.find(
+      (candidate) => candidate.planId === projectIntegration.planId,
+    );
     const finalReviewProblem = reviewChecks(finalReview, {
+      workflowId: snapshot.workflowId,
       stage: 'integration',
       targetType: 'project_integration',
       targetId: projectIntegration.outputArtifactId,
@@ -928,17 +1059,59 @@ export function evaluateV2Gate(snapshot: V2GateSnapshot): V2GateResult {
       producerAgentIds: [projectIntegration.integratorAgentId],
       attempt: projectIntegration.taskAttempt,
       integrationAttempt: projectIntegration.integrationAttempt,
+      acceptanceKeys: projectIntegrationPlan?.criteria.map((criterion) => criterion.criterionId) ?? [],
+      criteriaHash: projectIntegrationPlan?.criteriaHash ?? '',
     });
     if (finalReviewProblem) {
       add('final-review', `final review is invalid: ${finalReviewProblem}`);
     }
+    if (!options.authority.verifyGateReceipt(finalReviewReceipt)) {
+      add('final-review-receipt', 'final review receipt signature is invalid or from an untrusted issuer');
+    }
+    if (
+      finalReviewReceipt.subjectType !== 'task' ||
+      finalReviewReceipt.workflowId !== snapshot.workflowId ||
+      finalReviewReceipt.taskId !== projectIntegration.taskId ||
+      finalReviewReceipt.taskScope !== 'project_integration' ||
+      finalReviewReceipt.transition !== 'validate_final' ||
+      finalReviewReceipt.fromState !== 'project_integration_reviewing' ||
+      finalReviewReceipt.toState !== 'commander_final_validation' ||
+      finalReviewReceipt.attempt !== projectIntegration.taskAttempt ||
+      finalReviewReceipt.integrationAttempt !== projectIntegration.integrationAttempt ||
+      finalReviewReceipt.reviewId !== finalReview?.reviewId ||
+      !finalReview ||
+      finalReviewReceipt.reviewHash !== `sha256:${sha256Hex(finalReview)}` ||
+      finalReviewReceipt.actorAgentId !== finalReview.reviewerAgentId ||
+      finalReviewReceipt.reviewResult !== 'PASS'
+    ) {
+      add('final-review-receipt', 'final review receipt does not bind the exact project integration review');
+    }
   }
 
+  if (!options.authority.verifyUserAcceptance(userAcceptance)) {
+    add('user-acceptance', 'user acceptance signature is invalid or from an untrusted issuer');
+  }
   if (!userAcceptance.accepted) {
     add('user-acceptance', 'user acceptance is required before the project can finish');
   }
   if (!hasEvidence(userAcceptance.evidence)) {
     add('user-acceptance', 'user acceptance requires evidence');
+  }
+  if (userAcceptance.workflowId !== snapshot.workflowId) {
+    add('user-acceptance', 'user acceptance workflowId does not match the snapshot');
+  }
+  if (userAcceptance.commanderAgentId !== organization.commanderAgentId) {
+    add('user-acceptance', 'user acceptance was not signed by the organization commander');
+  }
+  if (projectIntegration) {
+    const projectOutput = artifacts.find(
+      (candidate) => candidate.artifactId === projectIntegration.outputArtifactId,
+    );
+    if (!projectOutput || projectOutput.contentHash !== userAcceptance.projectArtifactHash) {
+      add('user-acceptance', 'user acceptance does not bind the final project artifact hash');
+    }
+  } else {
+    add('user-acceptance', 'user acceptance cannot be verified without project integration output');
   }
 
   return {
