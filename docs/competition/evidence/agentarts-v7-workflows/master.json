@@ -1,0 +1,529 @@
+{
+  "schemaVersion": "agentarts-workflow-dsl/v1",
+  "workflow": {
+    "id": "AgentTeam-V7-Master",
+    "name": "AgentTeam-V7-Master",
+    "type": "task"
+  },
+  "hierarchy": {
+    "levels": [
+      "commander",
+      "department",
+      "team"
+    ],
+    "businessDepartments": [
+      "beautification",
+      "development",
+      "quality",
+      "maintenance"
+    ],
+    "crossCuttingDepartments": [
+      "review",
+      "integration"
+    ]
+  },
+  "userChannel": {
+    "allowedAgentId": "commander",
+    "purpose": "commander_decision_and_acceptance_only"
+  },
+  "inputs": [
+    {
+      "name": "query",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "task_packet_json",
+      "type": "json-string",
+      "required": true
+    },
+    {
+      "name": "session_id",
+      "type": "string",
+      "required": true
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "title": "Start",
+      "config": {}
+    },
+    {
+      "id": "commander_plan",
+      "type": "agent",
+      "title": "Commander project plan",
+      "config": {
+        "agentId": "commander",
+        "level": "commander"
+      }
+    },
+    {
+      "id": "commander_plan_review",
+      "type": "subworkflow",
+      "title": "Review commander plan",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "reviewScope": "commander",
+        "stage": "plan"
+      }
+    },
+    {
+      "id": "commander_plan_gate",
+      "type": "code",
+      "title": "Validate commander PlanStamp",
+      "config": {
+        "tokens": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "commander_plan_branch",
+      "type": "branch",
+      "title": "Commander plan disposition",
+      "config": {
+        "operand": "commander_plan_gate.gate_token",
+        "conditions": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "commander_plan_pass",
+      "type": "code",
+      "title": "Commander plan accepted",
+      "config": {
+        "stampRef": "commander_plan_review.stamp_ref",
+        "receiptRef": "commander_plan_review.receipt_ref"
+      }
+    },
+    {
+      "id": "commander_plan_retry",
+      "type": "loop",
+      "title": "Commander plan rework",
+      "config": {
+        "maxIterations": "task.retryBudget",
+        "returnTo": "commander_plan"
+      }
+    },
+    {
+      "id": "commander_plan_blocked",
+      "type": "subworkflow",
+      "title": "Commander plan adjudication",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "mode": "commander_adjudication"
+      }
+    },
+    {
+      "id": "commander_plan_invalid",
+      "type": "end",
+      "title": "Fail closed",
+      "config": {
+        "status": "invalid"
+      }
+    },
+    {
+      "id": "user_plan_approval",
+      "type": "user_input",
+      "title": "Commander-only user approval",
+      "config": {
+        "channel": "user",
+        "actorAgentId": "commander",
+        "decision": "require_explicit_approval"
+      }
+    },
+    {
+      "id": "department_dispatch",
+      "type": "parallel",
+      "title": "Dispatch active business departments",
+      "config": {
+        "departments": [
+          "beautification",
+          "development",
+          "quality",
+          "maintenance"
+        ],
+        "join": "collect_all_active_departments"
+      }
+    },
+    {
+      "id": "department_beautification",
+      "type": "subworkflow",
+      "title": "beautification department",
+      "config": {
+        "workflow": "AgentTeam-V7-Department",
+        "departmentId": "beautification",
+        "activeTeams": [
+          "beautification.ui",
+          "beautification.ux",
+          "beautification.visual"
+        ]
+      }
+    },
+    {
+      "id": "department_development",
+      "type": "subworkflow",
+      "title": "development department",
+      "config": {
+        "workflow": "AgentTeam-V7-Department",
+        "departmentId": "development",
+        "activeTeams": [
+          "development.frontend",
+          "development.backend",
+          "development.database"
+        ]
+      }
+    },
+    {
+      "id": "department_quality",
+      "type": "subworkflow",
+      "title": "quality department",
+      "config": {
+        "workflow": "AgentTeam-V7-Department",
+        "departmentId": "quality",
+        "activeTeams": [
+          "quality.test",
+          "quality.optimization",
+          "quality.security"
+        ]
+      }
+    },
+    {
+      "id": "department_maintenance",
+      "type": "subworkflow",
+      "title": "maintenance department",
+      "config": {
+        "workflow": "AgentTeam-V7-Department",
+        "departmentId": "maintenance",
+        "activeTeams": [
+          "maintenance.deployment",
+          "maintenance.operations",
+          "maintenance.iteration"
+        ]
+      }
+    },
+    {
+      "id": "collect_all_active_departments",
+      "type": "join",
+      "title": "Collect departments with explicit skipped",
+      "config": {
+        "expectedDepartments": [
+          "beautification",
+          "development",
+          "quality",
+          "maintenance"
+        ],
+        "inactiveOutput": "skipped",
+        "requireAllActive": true
+      }
+    },
+    {
+      "id": "project_integration_plan",
+      "type": "subworkflow",
+      "title": "Project integration plan",
+      "config": {
+        "workflow": "AgentTeam-V7-Integration-Control",
+        "scope": "project",
+        "stage": "plan"
+      }
+    },
+    {
+      "id": "project_integration_execute",
+      "type": "subworkflow",
+      "title": "Project integration",
+      "config": {
+        "workflow": "AgentTeam-V7-Integration-Control",
+        "scope": "project",
+        "stage": "execute"
+      }
+    },
+    {
+      "id": "project_integration_review",
+      "type": "subworkflow",
+      "title": "Review project integration",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "reviewScope": "project_integration",
+        "stage": "integration"
+      }
+    },
+    {
+      "id": "project_integration_gate",
+      "type": "code",
+      "title": "Validate project IntegrationStamp",
+      "config": {
+        "tokens": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "project_integration_branch",
+      "type": "branch",
+      "title": "Project integration disposition",
+      "config": {
+        "operand": "project_integration_gate.gate_token",
+        "conditions": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "project_integration_pass",
+      "type": "subworkflow",
+      "title": "Commander final validation",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "mode": "commander_final_validation"
+      }
+    },
+    {
+      "id": "project_integration_retry",
+      "type": "loop",
+      "title": "Project integration rework",
+      "config": {
+        "maxIterations": "integrationRetryBudget",
+        "returnTo": "project_integration_plan"
+      }
+    },
+    {
+      "id": "project_integration_blocked",
+      "type": "subworkflow",
+      "title": "Commander integration adjudication",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "mode": "commander_adjudication"
+      }
+    },
+    {
+      "id": "project_integration_invalid",
+      "type": "end",
+      "title": "Fail closed",
+      "config": {
+        "status": "invalid"
+      }
+    },
+    {
+      "id": "final_review",
+      "type": "subworkflow",
+      "title": "Review final delivery evidence",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "reviewScope": "commander",
+        "stage": "artifact"
+      }
+    },
+    {
+      "id": "final_gate",
+      "type": "code",
+      "title": "Validate final stamps and receipts",
+      "config": {
+        "tokens": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "final_branch",
+      "type": "branch",
+      "title": "Final validation disposition",
+      "config": {
+        "operand": "final_gate.gate_token",
+        "conditions": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "user_acceptance",
+      "type": "user_input",
+      "title": "Commander-only user acceptance",
+      "config": {
+        "channel": "user",
+        "actorAgentId": "commander",
+        "decision": "require_signed_acceptance"
+      }
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "title": "Delivery complete",
+      "config": {}
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "commander_plan"
+    },
+    {
+      "from": "commander_plan",
+      "to": "commander_plan_review"
+    },
+    {
+      "from": "commander_plan_gate",
+      "to": "commander_plan_branch"
+    },
+    {
+      "from": "commander_plan_branch",
+      "to": "commander_plan_pass",
+      "when": "__GATE_PASS__"
+    },
+    {
+      "from": "commander_plan_branch",
+      "to": "commander_plan_retry",
+      "when": "__GATE_RETRY__"
+    },
+    {
+      "from": "commander_plan_branch",
+      "to": "commander_plan_blocked",
+      "when": "__GATE_BLOCKED__"
+    },
+    {
+      "from": "commander_plan_branch",
+      "to": "commander_plan_invalid",
+      "when": "__GATE_INVALID__"
+    },
+    {
+      "from": "commander_plan_pass",
+      "to": "user_plan_approval"
+    },
+    {
+      "from": "commander_plan_retry",
+      "to": "commander_plan"
+    },
+    {
+      "from": "user_plan_approval",
+      "to": "department_dispatch"
+    },
+    {
+      "from": "department_dispatch",
+      "to": "department_beautification"
+    },
+    {
+      "from": "department_dispatch",
+      "to": "department_development"
+    },
+    {
+      "from": "department_dispatch",
+      "to": "department_quality"
+    },
+    {
+      "from": "department_dispatch",
+      "to": "department_maintenance"
+    },
+    {
+      "from": "department_beautification",
+      "to": "collect_all_active_departments"
+    },
+    {
+      "from": "department_development",
+      "to": "collect_all_active_departments"
+    },
+    {
+      "from": "department_quality",
+      "to": "collect_all_active_departments"
+    },
+    {
+      "from": "department_maintenance",
+      "to": "collect_all_active_departments"
+    },
+    {
+      "from": "collect_all_active_departments",
+      "to": "project_integration_plan"
+    },
+    {
+      "from": "project_integration_plan",
+      "to": "project_integration_execute"
+    },
+    {
+      "from": "project_integration_execute",
+      "to": "project_integration_review"
+    },
+    {
+      "from": "project_integration_gate",
+      "to": "project_integration_branch"
+    },
+    {
+      "from": "project_integration_branch",
+      "to": "project_integration_pass",
+      "when": "__GATE_PASS__"
+    },
+    {
+      "from": "project_integration_branch",
+      "to": "project_integration_retry",
+      "when": "__GATE_RETRY__"
+    },
+    {
+      "from": "project_integration_branch",
+      "to": "project_integration_blocked",
+      "when": "__GATE_BLOCKED__"
+    },
+    {
+      "from": "project_integration_branch",
+      "to": "project_integration_invalid",
+      "when": "__GATE_INVALID__"
+    },
+    {
+      "from": "project_integration_pass",
+      "to": "final_review"
+    },
+    {
+      "from": "project_integration_retry",
+      "to": "project_integration_plan"
+    },
+    {
+      "from": "final_review",
+      "to": "final_gate"
+    },
+    {
+      "from": "final_gate",
+      "to": "final_branch"
+    },
+    {
+      "from": "final_branch",
+      "to": "user_acceptance",
+      "when": "__GATE_PASS__"
+    },
+    {
+      "from": "final_branch",
+      "to": "project_integration_retry",
+      "when": "__GATE_RETRY__"
+    },
+    {
+      "from": "final_branch",
+      "to": "project_integration_blocked",
+      "when": "__GATE_BLOCKED__"
+    },
+    {
+      "from": "final_branch",
+      "to": "end",
+      "when": "__GATE_INVALID__"
+    },
+    {
+      "from": "user_acceptance",
+      "to": "end"
+    }
+  ]
+}

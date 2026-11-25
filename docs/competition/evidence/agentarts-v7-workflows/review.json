@@ -1,0 +1,205 @@
+{
+  "schemaVersion": "agentarts-workflow-dsl/v1",
+  "workflow": {
+    "id": "AgentTeam-V7-Review-Control",
+    "name": "AgentTeam-V7-Review-Control",
+    "type": "task"
+  },
+  "hierarchyLevel": "shared-control",
+  "inputs": [
+    {
+      "name": "review_scope",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "stage",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "evidence_json",
+      "type": "json-string",
+      "required": true
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "title": "Start shared review",
+      "config": {}
+    },
+    {
+      "id": "review_classify",
+      "type": "code",
+      "title": "Classify review scope",
+      "config": {
+        "allowedScopes": [
+          "team",
+          "department",
+          "commander",
+          "department_integration",
+          "project_integration"
+        ]
+      }
+    },
+    {
+      "id": "review_identity_gate",
+      "type": "code",
+      "title": "Enforce independent reviewer",
+      "config": {
+        "checks": [
+          "reviewer_not_producer",
+          "reviewer_registered_in_review_department"
+        ]
+      }
+    },
+    {
+      "id": "semantic_review",
+      "type": "agent",
+      "title": "Review Department semantic review",
+      "config": {
+        "departmentId": "review",
+        "isProduction": false
+      }
+    },
+    {
+      "id": "stamp_verify",
+      "type": "mcp",
+      "title": "Validate stamps, hashes and receipts",
+      "config": {
+        "tool": "validate_stamp"
+      }
+    },
+    {
+      "id": "review_gate",
+      "type": "code",
+      "title": "Emit fixed review gate token",
+      "config": {
+        "tokens": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ],
+        "failClosed": true
+      }
+    },
+    {
+      "id": "review_branch",
+      "type": "branch",
+      "title": "Review disposition",
+      "config": {
+        "operand": "review_gate.gate_token",
+        "conditions": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "review_pass",
+      "type": "code",
+      "title": "Issue stamp and receipt",
+      "config": {
+        "outputs": [
+          "stamp_ref",
+          "receipt_ref"
+        ]
+      }
+    },
+    {
+      "id": "review_retry",
+      "type": "code",
+      "title": "Return to original responsibility",
+      "config": {
+        "outputs": [
+          "rework_owner",
+          "rework_instruction",
+          "attempt_increment"
+        ]
+      }
+    },
+    {
+      "id": "review_blocked",
+      "type": "code",
+      "title": "Emit commander_review",
+      "config": {
+        "output": "commander_review"
+      }
+    },
+    {
+      "id": "review_invalid",
+      "type": "end",
+      "title": "Fail closed",
+      "config": {}
+    },
+    {
+      "id": "review_end",
+      "type": "end",
+      "title": "Return review result",
+      "config": {}
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "review_classify"
+    },
+    {
+      "from": "review_classify",
+      "to": "review_identity_gate"
+    },
+    {
+      "from": "review_identity_gate",
+      "to": "semantic_review"
+    },
+    {
+      "from": "semantic_review",
+      "to": "stamp_verify"
+    },
+    {
+      "from": "stamp_verify",
+      "to": "review_gate"
+    },
+    {
+      "from": "review_gate",
+      "to": "review_branch"
+    },
+    {
+      "from": "review_branch",
+      "to": "review_pass",
+      "when": "__GATE_PASS__"
+    },
+    {
+      "from": "review_branch",
+      "to": "review_retry",
+      "when": "__GATE_RETRY__"
+    },
+    {
+      "from": "review_branch",
+      "to": "review_blocked",
+      "when": "__GATE_BLOCKED__"
+    },
+    {
+      "from": "review_branch",
+      "to": "review_invalid",
+      "when": "__GATE_INVALID__"
+    },
+    {
+      "from": "review_pass",
+      "to": "review_end"
+    },
+    {
+      "from": "review_retry",
+      "to": "review_end"
+    },
+    {
+      "from": "review_blocked",
+      "to": "review_end"
+    }
+  ]
+}

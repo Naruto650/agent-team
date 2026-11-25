@@ -38,6 +38,17 @@ This runbook describes the target V7 demonstration on Huawei Cloud AgentArts. It
 
 Review Department outputs are control outputs validated by Code nodes and included in the Commander's final evidence check. The Integration Department never approves its own merge.
 
+## 2.1 Local runtime artifacts
+
+The five workflow artifacts are generated locally:
+
+```powershell
+node scripts/agentarts-v7/build-all-workflows.mjs
+pnpm vitest run tests/agentarts-v7-topology.test.ts tests/agentarts-v7-contract.test.ts
+```
+
+They validate topology only. Importing, configuring credentials, submitting a version and running the four-department demo remain separate operator steps.
+
 ## 3. Preconditions
 
 - `AGENTARTS_API_KEY` is set in the current PowerShell session.

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "agentarts-v7-runtime-manifest/v1",
+  "workflows": {
+    "master": "master.json",
+    "department": "department.json",
+    "team": "team.json",
+    "review": "review.json",
+    "integration": "integration.json"
+  },
+  "truthBoundary": "local-structural-artifacts-only-until-console-import-and-run"
+}

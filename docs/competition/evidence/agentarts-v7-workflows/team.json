@@ -1,0 +1,278 @@
+{
+  "schemaVersion": "agentarts-workflow-dsl/v1",
+  "workflow": {
+    "id": "AgentTeam-V7-Team",
+    "name": "AgentTeam-V7-Team",
+    "type": "task"
+  },
+  "inputs": [
+    {
+      "name": "team_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "task_packet_json",
+      "type": "json-string",
+      "required": true
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "title": "Start",
+      "config": {}
+    },
+    {
+      "id": "team_plan",
+      "type": "agent",
+      "title": "Team agent construction plan",
+      "config": {
+        "level": "team"
+      }
+    },
+    {
+      "id": "team_plan_review",
+      "type": "subworkflow",
+      "title": "Review team plan",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "reviewScope": "team",
+        "stage": "plan"
+      }
+    },
+    {
+      "id": "team_plan_gate",
+      "type": "code",
+      "title": "Validate team PlanStamp",
+      "config": {
+        "tokens": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "team_plan_branch",
+      "type": "branch",
+      "title": "Team plan disposition",
+      "config": {
+        "operand": "team_plan_gate.gate_token",
+        "conditions": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "team_plan_pass",
+      "type": "code",
+      "title": "Team plan approved",
+      "config": {
+        "stampRef": "team_plan_review.stamp_ref"
+      }
+    },
+    {
+      "id": "team_plan_retry",
+      "type": "loop",
+      "title": "Team plan rework",
+      "config": {
+        "maxIterations": "task.retryBudget",
+        "returnTo": "team_plan"
+      }
+    },
+    {
+      "id": "team_plan_blocked",
+      "type": "subworkflow",
+      "title": "Team plan adjudication",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "mode": "commander_adjudication"
+      }
+    },
+    {
+      "id": "team_plan_invalid",
+      "type": "end",
+      "title": "Fail closed",
+      "config": {}
+    },
+    {
+      "id": "team_execute",
+      "type": "agent",
+      "title": "Execute team responsibility",
+      "config": {
+        "level": "team"
+      }
+    },
+    {
+      "id": "team_record",
+      "type": "mcp",
+      "title": "Persist construction record",
+      "config": {
+        "tool": "submit_construction_record"
+      }
+    },
+    {
+      "id": "team_artifact",
+      "type": "agent",
+      "title": "Produce team artifact",
+      "config": {
+        "level": "team"
+      }
+    },
+    {
+      "id": "team_artifact_review",
+      "type": "subworkflow",
+      "title": "Review team artifact",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "reviewScope": "team",
+        "stage": "artifact"
+      }
+    },
+    {
+      "id": "team_artifact_gate",
+      "type": "code",
+      "title": "Validate team ArtifactStamp",
+      "config": {
+        "tokens": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "team_artifact_branch",
+      "type": "branch",
+      "title": "Team artifact disposition",
+      "config": {
+        "operand": "team_artifact_gate.gate_token",
+        "conditions": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "team_artifact_pass",
+      "type": "end",
+      "title": "Return stamped artifact",
+      "config": {}
+    },
+    {
+      "id": "team_artifact_retry",
+      "type": "loop",
+      "title": "Team artifact rework",
+      "config": {
+        "maxIterations": "task.retryBudget",
+        "returnTo": "team_execute"
+      }
+    },
+    {
+      "id": "team_artifact_blocked",
+      "type": "subworkflow",
+      "title": "Team artifact adjudication",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "mode": "commander_adjudication"
+      }
+    },
+    {
+      "id": "team_artifact_invalid",
+      "type": "end",
+      "title": "Fail closed",
+      "config": {}
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "team_plan"
+    },
+    {
+      "from": "team_plan",
+      "to": "team_plan_review"
+    },
+    {
+      "from": "team_plan_gate",
+      "to": "team_plan_branch"
+    },
+    {
+      "from": "team_plan_branch",
+      "to": "team_plan_pass",
+      "when": "__GATE_PASS__"
+    },
+    {
+      "from": "team_plan_branch",
+      "to": "team_plan_retry",
+      "when": "__GATE_RETRY__"
+    },
+    {
+      "from": "team_plan_branch",
+      "to": "team_plan_blocked",
+      "when": "__GATE_BLOCKED__"
+    },
+    {
+      "from": "team_plan_branch",
+      "to": "team_plan_invalid",
+      "when": "__GATE_INVALID__"
+    },
+    {
+      "from": "team_plan_pass",
+      "to": "team_execute"
+    },
+    {
+      "from": "team_plan_retry",
+      "to": "team_plan"
+    },
+    {
+      "from": "team_execute",
+      "to": "team_record"
+    },
+    {
+      "from": "team_record",
+      "to": "team_artifact"
+    },
+    {
+      "from": "team_artifact",
+      "to": "team_artifact_review"
+    },
+    {
+      "from": "team_artifact_gate",
+      "to": "team_artifact_branch"
+    },
+    {
+      "from": "team_artifact_branch",
+      "to": "team_artifact_pass",
+      "when": "__GATE_PASS__"
+    },
+    {
+      "from": "team_artifact_branch",
+      "to": "team_artifact_retry",
+      "when": "__GATE_RETRY__"
+    },
+    {
+      "from": "team_artifact_branch",
+      "to": "team_artifact_blocked",
+      "when": "__GATE_BLOCKED__"
+    },
+    {
+      "from": "team_artifact_branch",
+      "to": "team_artifact_invalid",
+      "when": "__GATE_INVALID__"
+    },
+    {
+      "from": "team_artifact_retry",
+      "to": "team_execute"
+    }
+  ]
+}

@@ -1,0 +1,343 @@
+{
+  "schemaVersion": "agentarts-workflow-dsl/v1",
+  "workflow": {
+    "id": "AgentTeam-V7-Integration-Control",
+    "name": "AgentTeam-V7-Integration-Control",
+    "type": "task"
+  },
+  "hierarchyLevel": "shared-control",
+  "inputs": [
+    {
+      "name": "scope",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "source_stamps_json",
+      "type": "json-string",
+      "required": true
+    },
+    {
+      "name": "contracts_json",
+      "type": "json-string",
+      "required": true
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "title": "Start integration",
+      "config": {}
+    },
+    {
+      "id": "source_graph_gate",
+      "type": "code",
+      "title": "Validate exact source evidence graph",
+      "config": {
+        "checks": [
+          "all_input_stamps_current",
+          "all_source_hashes_match",
+          "contract_closure_matches"
+        ]
+      }
+    },
+    {
+      "id": "integration_plan",
+      "type": "agent",
+      "title": "Integration operator plan",
+      "config": {
+        "departmentId": "integration",
+        "isProduction": false
+      }
+    },
+    {
+      "id": "integration_plan_review",
+      "type": "subworkflow",
+      "title": "Review integration plan",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "stage": "plan"
+      }
+    },
+    {
+      "id": "integration_plan_gate",
+      "type": "code",
+      "title": "Validate integration PlanStamp",
+      "config": {
+        "tokens": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "integration_plan_branch",
+      "type": "branch",
+      "title": "Integration plan disposition",
+      "config": {
+        "operand": "integration_plan_gate.gate_token",
+        "conditions": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "integration_plan_pass",
+      "type": "code",
+      "title": "Integration plan approved",
+      "config": {
+        "stampRef": "integration_plan_review.stamp_ref"
+      }
+    },
+    {
+      "id": "integration_plan_retry",
+      "type": "loop",
+      "title": "Integration plan rework",
+      "config": {
+        "maxIterations": "integrationRetryBudget",
+        "returnTo": "integration_plan"
+      }
+    },
+    {
+      "id": "integration_plan_blocked",
+      "type": "subworkflow",
+      "title": "Integration plan adjudication",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "mode": "commander_adjudication"
+      }
+    },
+    {
+      "id": "integration_plan_invalid",
+      "type": "end",
+      "title": "Fail closed",
+      "config": {}
+    },
+    {
+      "id": "merge_operation",
+      "type": "agent",
+      "title": "Semantic merge",
+      "config": {
+        "departmentId": "integration",
+        "producer": "integration_operator"
+      }
+    },
+    {
+      "id": "integration_artifact",
+      "type": "agent",
+      "title": "Produce integration artifact",
+      "config": {
+        "departmentId": "integration"
+      }
+    },
+    {
+      "id": "integration_record",
+      "type": "mcp",
+      "title": "Persist integration record",
+      "config": {
+        "tool": "record_integration"
+      }
+    },
+    {
+      "id": "integration_review",
+      "type": "subworkflow",
+      "title": "Review integration artifact",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "stage": "integration"
+      }
+    },
+    {
+      "id": "integration_gate",
+      "type": "code",
+      "title": "Validate IntegrationStamp",
+      "config": {
+        "tokens": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "integration_branch",
+      "type": "branch",
+      "title": "Integration artifact disposition",
+      "config": {
+        "operand": "integration_gate.gate_token",
+        "conditions": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "integration_pass",
+      "type": "end",
+      "title": "Return stamped integration",
+      "config": {}
+    },
+    {
+      "id": "integration_retry",
+      "type": "branch",
+      "title": "Route integration failure owner",
+      "config": {
+        "failureClasses": [
+          "merge_operation",
+          "source_content",
+          "source_contract"
+        ]
+      }
+    },
+    {
+      "id": "integrator_rework",
+      "type": "loop",
+      "title": "Integrator rework",
+      "config": {
+        "maxIterations": "integrationRetryBudget",
+        "returnTo": "merge_operation"
+      }
+    },
+    {
+      "id": "source_rework",
+      "type": "code",
+      "title": "Return to concrete source task",
+      "config": {
+        "outputs": [
+          "source_task_id",
+          "source_agent_id",
+          "attempt_increment"
+        ]
+      }
+    },
+    {
+      "id": "integration_blocked",
+      "type": "subworkflow",
+      "title": "Integration adjudication",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "mode": "commander_adjudication"
+      }
+    },
+    {
+      "id": "integration_invalid",
+      "type": "end",
+      "title": "Fail closed",
+      "config": {}
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "source_graph_gate"
+    },
+    {
+      "from": "source_graph_gate",
+      "to": "integration_plan"
+    },
+    {
+      "from": "integration_plan",
+      "to": "integration_plan_review"
+    },
+    {
+      "from": "integration_plan_gate",
+      "to": "integration_plan_branch"
+    },
+    {
+      "from": "integration_plan_branch",
+      "to": "integration_plan_pass",
+      "when": "__GATE_PASS__"
+    },
+    {
+      "from": "integration_plan_branch",
+      "to": "integration_plan_retry",
+      "when": "__GATE_RETRY__"
+    },
+    {
+      "from": "integration_plan_branch",
+      "to": "integration_plan_blocked",
+      "when": "__GATE_BLOCKED__"
+    },
+    {
+      "from": "integration_plan_branch",
+      "to": "integration_plan_invalid",
+      "when": "__GATE_INVALID__"
+    },
+    {
+      "from": "integration_plan_pass",
+      "to": "merge_operation"
+    },
+    {
+      "from": "integration_plan_retry",
+      "to": "integration_plan"
+    },
+    {
+      "from": "merge_operation",
+      "to": "integration_artifact"
+    },
+    {
+      "from": "integration_artifact",
+      "to": "integration_record"
+    },
+    {
+      "from": "integration_record",
+      "to": "integration_review"
+    },
+    {
+      "from": "integration_review",
+      "to": "integration_gate"
+    },
+    {
+      "from": "integration_gate",
+      "to": "integration_branch"
+    },
+    {
+      "from": "integration_branch",
+      "to": "integration_pass",
+      "when": "__GATE_PASS__"
+    },
+    {
+      "from": "integration_branch",
+      "to": "integration_retry",
+      "when": "__GATE_RETRY__"
+    },
+    {
+      "from": "integration_branch",
+      "to": "integration_blocked",
+      "when": "__GATE_BLOCKED__"
+    },
+    {
+      "from": "integration_branch",
+      "to": "integration_invalid",
+      "when": "__GATE_INVALID__"
+    },
+    {
+      "from": "integration_retry",
+      "to": "integrator_rework",
+      "when": "merge_operation"
+    },
+    {
+      "from": "integration_retry",
+      "to": "source_rework",
+      "when": "source_content"
+    },
+    {
+      "from": "integration_retry",
+      "to": "source_rework",
+      "when": "source_contract"
+    },
+    {
+      "from": "integrator_rework",
+      "to": "merge_operation"
+    }
+  ]
+}

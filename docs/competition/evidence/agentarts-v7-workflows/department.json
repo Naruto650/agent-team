@@ -1,0 +1,434 @@
+{
+  "schemaVersion": "agentarts-workflow-dsl/v1",
+  "workflow": {
+    "id": "AgentTeam-V7-Department",
+    "name": "AgentTeam-V7-Department",
+    "type": "task"
+  },
+  "inputs": [
+    {
+      "name": "department_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "task_packet_json",
+      "type": "json-string",
+      "required": true
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "type": "start",
+      "title": "Start",
+      "config": {}
+    },
+    {
+      "id": "department_plan",
+      "type": "agent",
+      "title": "Department agent plan",
+      "config": {
+        "level": "department"
+      }
+    },
+    {
+      "id": "department_plan_review",
+      "type": "subworkflow",
+      "title": "Review department plan",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "reviewScope": "department",
+        "stage": "plan"
+      }
+    },
+    {
+      "id": "department_plan_gate",
+      "type": "code",
+      "title": "Validate department PlanStamp",
+      "config": {
+        "tokens": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "department_plan_branch",
+      "type": "branch",
+      "title": "Department plan disposition",
+      "config": {
+        "operand": "department_plan_gate.gate_token",
+        "conditions": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "department_plan_pass",
+      "type": "code",
+      "title": "Department plan approved",
+      "config": {
+        "stampRef": "department_plan_review.stamp_ref"
+      }
+    },
+    {
+      "id": "department_plan_retry",
+      "type": "loop",
+      "title": "Department plan rework",
+      "config": {
+        "maxIterations": "task.retryBudget",
+        "returnTo": "department_plan"
+      }
+    },
+    {
+      "id": "department_plan_blocked",
+      "type": "subworkflow",
+      "title": "Department plan adjudication",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "mode": "commander_adjudication"
+      }
+    },
+    {
+      "id": "department_plan_invalid",
+      "type": "end",
+      "title": "Fail closed",
+      "config": {}
+    },
+    {
+      "id": "department_execute",
+      "type": "agent",
+      "title": "Execute department responsibility",
+      "config": {
+        "level": "department"
+      }
+    },
+    {
+      "id": "department_record",
+      "type": "mcp",
+      "title": "Persist department construction record",
+      "config": {
+        "tool": "submit_construction_record"
+      }
+    },
+    {
+      "id": "department_artifact",
+      "type": "agent",
+      "title": "Produce department delivery manifest",
+      "config": {
+        "level": "department"
+      }
+    },
+    {
+      "id": "department_artifact_review",
+      "type": "subworkflow",
+      "title": "Review department artifact",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "reviewScope": "department",
+        "stage": "artifact"
+      }
+    },
+    {
+      "id": "department_artifact_gate",
+      "type": "code",
+      "title": "Validate department ArtifactStamp",
+      "config": {
+        "tokens": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "department_artifact_branch",
+      "type": "branch",
+      "title": "Department artifact disposition",
+      "config": {
+        "operand": "department_artifact_gate.gate_token",
+        "conditions": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "department_artifact_pass",
+      "type": "code",
+      "title": "Department artifact approved",
+      "config": {
+        "stampRef": "department_artifact_review.stamp_ref"
+      }
+    },
+    {
+      "id": "department_artifact_retry",
+      "type": "loop",
+      "title": "Department artifact rework",
+      "config": {
+        "maxIterations": "task.retryBudget",
+        "returnTo": "department_execute"
+      }
+    },
+    {
+      "id": "department_artifact_blocked",
+      "type": "subworkflow",
+      "title": "Department artifact adjudication",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "mode": "commander_adjudication"
+      }
+    },
+    {
+      "id": "department_artifact_invalid",
+      "type": "end",
+      "title": "Fail closed",
+      "config": {}
+    },
+    {
+      "id": "team_dispatch",
+      "type": "parallel",
+      "title": "Dispatch active teams",
+      "config": {
+        "workflow": "AgentTeam-V7-Team",
+        "activeTeamsExpression": "input.activeTeams",
+        "inactiveOutput": "skipped"
+      }
+    },
+    {
+      "id": "team_join",
+      "type": "join",
+      "title": "Collect active teams",
+      "config": {
+        "requireAllActive": true,
+        "inactiveOutput": "skipped"
+      }
+    },
+    {
+      "id": "department_integration_plan",
+      "type": "subworkflow",
+      "title": "Department integration plan",
+      "config": {
+        "workflow": "AgentTeam-V7-Integration-Control",
+        "scope": "department",
+        "stage": "plan"
+      }
+    },
+    {
+      "id": "department_integration_execute",
+      "type": "subworkflow",
+      "title": "Department integration",
+      "config": {
+        "workflow": "AgentTeam-V7-Integration-Control",
+        "scope": "department",
+        "stage": "execute"
+      }
+    },
+    {
+      "id": "department_integration_review",
+      "type": "subworkflow",
+      "title": "Review department integration",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "reviewScope": "department_integration",
+        "stage": "integration"
+      }
+    },
+    {
+      "id": "department_integration_gate",
+      "type": "code",
+      "title": "Validate department IntegrationStamp",
+      "config": {
+        "tokens": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "department_integration_branch",
+      "type": "branch",
+      "title": "Department integration disposition",
+      "config": {
+        "operand": "department_integration_gate.gate_token",
+        "conditions": [
+          "__GATE_PASS__",
+          "__GATE_RETRY__",
+          "__GATE_BLOCKED__",
+          "__GATE_INVALID__"
+        ]
+      }
+    },
+    {
+      "id": "department_integration_pass",
+      "type": "end",
+      "title": "Return stamped department",
+      "config": {}
+    },
+    {
+      "id": "department_integration_retry",
+      "type": "loop",
+      "title": "Department integration rework",
+      "config": {
+        "maxIterations": "integrationRetryBudget",
+        "returnTo": "department_integration_plan"
+      }
+    },
+    {
+      "id": "department_integration_blocked",
+      "type": "subworkflow",
+      "title": "Department integration adjudication",
+      "config": {
+        "workflow": "AgentTeam-V7-Review-Control",
+        "mode": "commander_adjudication"
+      }
+    },
+    {
+      "id": "department_integration_invalid",
+      "type": "end",
+      "title": "Fail closed",
+      "config": {}
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "department_plan"
+    },
+    {
+      "from": "department_plan",
+      "to": "department_plan_review"
+    },
+    {
+      "from": "department_plan_gate",
+      "to": "department_plan_branch"
+    },
+    {
+      "from": "department_plan_branch",
+      "to": "department_plan_pass",
+      "when": "__GATE_PASS__"
+    },
+    {
+      "from": "department_plan_branch",
+      "to": "department_plan_retry",
+      "when": "__GATE_RETRY__"
+    },
+    {
+      "from": "department_plan_branch",
+      "to": "department_plan_blocked",
+      "when": "__GATE_BLOCKED__"
+    },
+    {
+      "from": "department_plan_branch",
+      "to": "department_plan_invalid",
+      "when": "__GATE_INVALID__"
+    },
+    {
+      "from": "department_plan_pass",
+      "to": "department_execute"
+    },
+    {
+      "from": "department_plan_retry",
+      "to": "department_plan"
+    },
+    {
+      "from": "department_execute",
+      "to": "department_record"
+    },
+    {
+      "from": "department_record",
+      "to": "department_artifact"
+    },
+    {
+      "from": "department_artifact",
+      "to": "department_artifact_review"
+    },
+    {
+      "from": "department_artifact_gate",
+      "to": "department_artifact_branch"
+    },
+    {
+      "from": "department_artifact_branch",
+      "to": "department_artifact_pass",
+      "when": "__GATE_PASS__"
+    },
+    {
+      "from": "department_artifact_branch",
+      "to": "department_artifact_retry",
+      "when": "__GATE_RETRY__"
+    },
+    {
+      "from": "department_artifact_branch",
+      "to": "department_artifact_blocked",
+      "when": "__GATE_BLOCKED__"
+    },
+    {
+      "from": "department_artifact_branch",
+      "to": "department_artifact_invalid",
+      "when": "__GATE_INVALID__"
+    },
+    {
+      "from": "department_artifact_pass",
+      "to": "team_dispatch"
+    },
+    {
+      "from": "department_artifact_retry",
+      "to": "department_execute"
+    },
+    {
+      "from": "team_dispatch",
+      "to": "team_join"
+    },
+    {
+      "from": "team_join",
+      "to": "department_integration_plan"
+    },
+    {
+      "from": "department_integration_plan",
+      "to": "department_integration_execute"
+    },
+    {
+      "from": "department_integration_execute",
+      "to": "department_integration_review"
+    },
+    {
+      "from": "department_integration_gate",
+      "to": "department_integration_branch"
+    },
+    {
+      "from": "department_integration_branch",
+      "to": "department_integration_pass",
+      "when": "__GATE_PASS__"
+    },
+    {
+      "from": "department_integration_branch",
+      "to": "department_integration_retry",
+      "when": "__GATE_RETRY__"
+    },
+    {
+      "from": "department_integration_branch",
+      "to": "department_integration_blocked",
+      "when": "__GATE_BLOCKED__"
+    },
+    {
+      "from": "department_integration_branch",
+      "to": "department_integration_invalid",
+      "when": "__GATE_INVALID__"
+    },
+    {
+      "from": "department_integration_retry",
+      "to": "department_integration_plan"
+    }
+  ]
+}
