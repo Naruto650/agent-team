@@ -13,6 +13,10 @@ The service defaults match that contract:
 - MCP path: `/mcp`
 - Transport: stateless Streamable HTTP
 - Project root: `AGENT_TEAM_PROJECT_ROOT`
+- V2 caller identity: `AGENT_TEAM_AGENT_ID`
+- V2 organization JSON: `AGENT_TEAM_V2_ORGANIZATION_PATH`
+- V2 governance plan JSON: `AGENT_TEAM_V2_GOVERNANCE_PLAN_PATH`
+- V2 HMAC key id/secret: `AGENT_TEAM_AUTHORITY_KEY_ID`, `AGENT_TEAM_AUTHORITY_SECRET`
 
 The service reuses the shared `.team/workflow.json` workflow state and appends evidence to `.team/evidence.jsonl`. It does not maintain a second workflow store. Malformed request bodies are rejected by a sanitizing Express error handler that returns a generic JSON-RPC parse error and does not log the request body.
 
@@ -30,33 +34,29 @@ The service reuses the shared `.team/workflow.json` workflow state and appends e
 
 ## V7 governance data to MCP/HTTP mapping
 
-The following table is the target V7 interface contract. The currently implemented server exposes only `get_task_packet`, `submit_handoff`, `record_evidence`, `check_write_scope` and `get_gate_status`; those tools do **not** implement V7 governance.
+The V2 governance tool surface is implemented and is enabled when the server is constructed with a `V2StateMcpService`. The caller identity is server configuration, not a tool argument: an Agent cannot claim another `agentId` by writing it into JSON.
 
-| Governance data | Required V7 MCP tool | HTTP fallback | Current implementation status |
-|---|---|---|---|
-| Project plan and department activation set | `get_project_governance_state` | `GET /v2/project/governance` | Missing |
-| Active/skipped department set | `get_active_departments` | `GET /v2/project/activation` | Missing; current gate status is legacy only |
-| TaskPacket with initial `attempt`, task budget and integration budget | `get_task_packet` | `GET /v2/tasks/{taskId}` | Name exists, but V7 fields and semantics are not implemented |
-| Construction plan | `submit_construction_plan` | `POST /v2/plans` | Missing |
-| Construction record | `submit_construction_record` | `POST /v2/records` | Missing |
-| Artifact | `submit_artifact` | `POST /v2/artifacts` | Missing |
-| Plan/artifact/integration review | `record_review` | `POST /v2/reviews` | Missing |
-| Stamp validation and revocation | `validate_stamp` | `POST /v2/stamps/validate` | Missing |
-| Department/project integration | `record_integration` | `POST /v2/integrations` | Missing |
-| Peer Hub publish/read/resolve | `publish_peer_message`, `read_peer_thread`, `resolve_peer_thread` | `POST/GET /v2/peer-hub/...` | Missing |
-| Escalation | `submit_escalation` | `POST /v2/escalations` | Missing |
-| Commander-only user decision | `request_user_decision`, `record_user_decision` | `POST /v2/user-decisions` | Missing |
-| Blocked adjudication | `adjudicate_blocked` | `POST /v2/tasks/{taskId}/adjudication` | Missing |
-| Evidence append | `record_evidence` | `POST /v2/evidence` | Existing evidence append only; no V7 gate enforcement |
-| Write-scope check | `check_write_scope` | `POST /v2/write-scope/check` | Existing helper only; no AgentArts identity binding |
-| V7 gate status | `get_gate_status` | `GET /v2/gates` | Existing response is legacy team/department/final gating, not V7 |
+| Governance data | V7 MCP tool | Status |
+|---|---|---|
+| Construction plan | `submit_construction_plan` | Implemented; producer identity and immutable store |
+| Construction record | `submit_construction_record` | Implemented; producer identity and immutable store |
+| Artifact | `submit_artifact` | Implemented; producer identity, JSON content and content hash |
+| Plan/artifact/integration review | `record_review` | Implemented; PASS requires the matching signed stamp |
+| Stamp validation and lifecycle | `validate_stamp` | Implemented; recomputes the loaded evidence chain |
+| Department/project integration | `record_integration` | Implemented; integrator identity and immutable store |
+| Peer Hub publish/read/resolve | `publish_peer_message`, `read_peer_thread`, `resolve_peer_thread` | Implemented; participant/commander visibility |
+| Escalation | `submit_escalation` | Implemented; source identity and hierarchy validation |
+| Commander-only user decision | `request_user_decision`, `record_user_decision` | Implemented; commander identity enforced server-side |
+| Blocked adjudication | `adjudicate_blocked` | Implemented; signed state token and gate receipt required |
+| Evidence append | `record_evidence` | Existing V1 evidence append |
+| Write-scope check | `check_write_scope` | Existing helper |
 
 Rules:
 
-- A V7 claim requires the listed governance operations to be backed by the deployed MCP/HTTP service and a real AgentArts invocation.
-- Do not treat `submit_handoff` as a construction record, artifact, review, stamp or integration.
-- Do not use a textual review result in a handoff as a substitute for `record_review` and `validate_stamp`.
-- The mapping documents the required contract; it is not evidence that these tools have already been implemented.
+- A V7 claim requires a real AgentArts invocation against a deployed MCP endpoint; local tests prove repository behavior only.
+- `submit_handoff` is not a construction record, artifact, review, stamp or integration.
+- A textual review result is not a PASS stamp.
+- The runtime identity is configured by `AGENT_TEAM_AGENT_ID`; tools never accept a caller-supplied actor ID.
 
 ## Local run
 

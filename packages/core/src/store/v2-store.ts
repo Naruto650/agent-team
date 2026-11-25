@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import {
   ArtifactSchema,
   ConstructionPlanSchema,
   ConstructionRecordSchema,
+  DecisionRecordSchema,
+  DecisionRequestSchema,
   EscalationSchema,
   IntegrationPlanSchema,
   IntegrationRecordV2Schema,
@@ -16,6 +18,8 @@ import type {
   Artifact,
   ConstructionPlan,
   ConstructionRecord,
+  DecisionRecord,
+  DecisionRequest,
   Escalation,
   IntegrationPlan,
   IntegrationRecordV2,
@@ -53,6 +57,8 @@ const EVIDENCE_DIRECTORIES = {
   integrations: 'integrations',
   communications: 'communications',
   escalations: 'escalations',
+  decisionRequests: 'decision-requests',
+  decisions: 'decisions',
 } as const;
 
 const WINDOWS_RESERVED_NAME = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
@@ -476,6 +482,60 @@ export class V2Store {
     );
   }
 
+  async writeDecisionRequest(request: DecisionRequest): Promise<DecisionRequest> {
+    return this.enqueueMutation(async () => {
+      const parsed = DecisionRequestSchema.parse(request);
+      const existing = await this.readDecisionRequest(parsed.decisionRequestId);
+      if (existing) {
+        if (canonicalJson(existing) === canonicalJson(parsed)) return existing;
+        throw new Error(`decision request ${parsed.decisionRequestId} already exists with different content`);
+      }
+      await this.writeJson(
+        EVIDENCE_DIRECTORIES.decisionRequests,
+        parsed.decisionRequestId,
+        parsed,
+        'decision request',
+      );
+      return parsed;
+    });
+  }
+
+  async readDecisionRequest(decisionRequestId: string): Promise<DecisionRequest | null> {
+    return this.readJson(
+      EVIDENCE_DIRECTORIES.decisionRequests,
+      decisionRequestId,
+      DecisionRequestSchema,
+      'decision request',
+    );
+  }
+
+  async writeDecisionRecord(record: DecisionRecord): Promise<DecisionRecord> {
+    return this.enqueueMutation(async () => {
+      const parsed = DecisionRecordSchema.parse(record);
+      const existing = await this.readDecisionRecord(parsed.decisionId);
+      if (existing) {
+        if (canonicalJson(existing) === canonicalJson(parsed)) return existing;
+        throw new Error(`decision record ${parsed.decisionId} already exists with different content`);
+      }
+      await this.writeJson(
+        EVIDENCE_DIRECTORIES.decisions,
+        parsed.decisionId,
+        parsed,
+        'decision',
+      );
+      return parsed;
+    });
+  }
+
+  async readDecisionRecord(decisionId: string): Promise<DecisionRecord | null> {
+    return this.readJson(
+      EVIDENCE_DIRECTORIES.decisions,
+      decisionId,
+      DecisionRecordSchema,
+      'decision',
+    );
+  }
+
   private enqueueMutation<T>(mutation: () => Promise<T>): Promise<T> {
     const result = this.mutationQueue.then(() => this.runWithFileLock(mutation));
     this.mutationQueue = result.then(
@@ -521,6 +581,61 @@ export class V2Store {
     } finally {
       await rm(lockDirectory, { recursive: true, force: true });
     }
+  }
+
+  async listPlans(): Promise<ConstructionPlan[]> {
+    return this.listJson(EVIDENCE_DIRECTORIES.plans, ConstructionPlanSchema, 'plan');
+  }
+
+  async listRecords(): Promise<ConstructionRecord[]> {
+    return this.listJson(EVIDENCE_DIRECTORIES.records, ConstructionRecordSchema, 'record');
+  }
+
+  async listArtifacts(): Promise<Artifact[]> {
+    return this.listJson(EVIDENCE_DIRECTORIES.artifacts, ArtifactSchema, 'artifact');
+  }
+
+  async listStamps(): Promise<Stamp[]> {
+    return this.listJson(EVIDENCE_DIRECTORIES.stamps, StampSchema, 'stamp');
+  }
+
+  async listReviews(): Promise<ReviewDecisionV2[]> {
+    return this.listJson(EVIDENCE_DIRECTORIES.reviews, ReviewDecisionV2Schema, 'review');
+  }
+
+  async listIntegrationPlans(): Promise<IntegrationPlan[]> {
+    return this.listJson(
+      EVIDENCE_DIRECTORIES.integrationPlans,
+      IntegrationPlanSchema,
+      'integration plan',
+    );
+  }
+
+  async listIntegrations(): Promise<IntegrationRecordV2[]> {
+    return this.listJson(
+      EVIDENCE_DIRECTORIES.integrations,
+      IntegrationRecordV2Schema,
+      'integration',
+    );
+  }
+
+  private async listJson<T>(directory: string, schema: Schema<T>, label: string): Promise<T[]> {
+    const directoryPath = resolve(this.v2Dir, directory);
+    assertContained(this.v2Dir, directoryPath);
+    let entries: string[];
+    try {
+      entries = await readdir(directoryPath);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+      throw error;
+    }
+    const values: T[] = [];
+    for (const entry of entries.filter((candidate) => candidate.endsWith('.json')).sort()) {
+      const identifier = entry.slice(0, -'.json'.length);
+      const value = await this.readJson(directory, identifier, schema, label);
+      if (value) values.push(value);
+    }
+    return values;
   }
 
   private recordPath(directory: string, identifier: string, label: string): string {
