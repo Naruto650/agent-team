@@ -11,10 +11,10 @@
 | 产品定位 | 基于华为云 AgentArts 的多智能体软件项目治理与可视化指挥平台 |
 | 仓库 | https://github.com/Naruto650/agent-team |
 | 分支 | `codex/agent-team-operating-model` |
-| 记录日期 | 2026-11-25 |
-| 记录时实施基线提交 | `04af9b6`（V6 提交前） |
-| 当前阶段 | 治理模型本地实现完成；AgentArts 18 节点多 Agent 工作流 V6 真实试运行成功，版本 `v20261125030544` 已提交；生产部署与生产 trace 待完成 |
-| 总体状态 | 🟢 本地治理闭环、确定性 Demo、AgentArts 控制台全链路以及真实角色并行均已验证；生产 trace 和 ARM64 MCP smoke 仍待完成 |
+| 记录日期 | 2026-11-26 |
+| 记录时实施基线提交 | `2755788`（AgentStudio 12 队资产与逐队双审试点） |
+| 当前阶段 | V7 Hardened Master 四部门真实运行成功；12 个队 AgentStudio 资产已创建并版本化；逐队双审试点的平台导入被 AgentArts 服务内部错误阻塞；生产部署与 trace 待完成 |
+| 总体状态 | 🟢 本地治理闭环、确定性 Demo、V7 四部门拓扑和 12 个 AgentStudio 队资产已验证；🟡 逐队双审平台运行、生产 trace 和 ARM64 MCP smoke 仍待完成 |
 
 ## 状态标记
 
@@ -34,9 +34,9 @@
 | Mission Control 监控台 | ✅ | 组织树、任务板、质量关卡、AgentArts 证据面板和事件流已用本地工作流数据验证 |
 | AgentArts adapter | ✅ | 配置、调用、重试、超时、错误处理和 trace 元数据已实现并有 mock 测试；真实端点调用未验证 |
 | CLI AgentArts 接入 | 🟡 | `agentarts check`、`--runner agentarts`、显式质量门和 metrics 已实现；未完成真实端点全链路调用 |
-| AgentArts 实际 Agent | 🟡 | 稳定基线 `v20261124234841` 与 V6 并行原型 `v20261125030544` 已归档；按 v2.0 组织的 V7 尚未实现 |
+| AgentArts 实际 Agent | 🟡 | V7 Hardened Master 已完成四部门拓扑真实运行；12 个队身份已创建为 AgentStudio 资产并提交版本，但当前工作流仍以 LLM 节点承载队身份，尚未通过原生 Agent API 调用 |
 | AgentArts MCP/Skill | 🟡 | 状态与证据 MCP 服务已本地实现并通过测试；ARM64 镜像未做 smoke，AgentArts 端绑定未完成 |
-| AgentArts 真实运行证据 | ✅ | 已归档稳定基线与 V6 的控制台调用链、结果、版本和 DSL；生产观测仅上报生产调用，因此仍无生产 trace ID |
+| AgentArts 真实运行证据 | ✅ | 已归档稳定基线、V6、Hardened Master 四部门调用的结果、调用链、版本和 DSL；V7 运行明确为 `execution_status=not_run`，生产观测仅上报生产调用，因此仍无生产 trace ID |
 | 比赛报名 | ✅ | 已提交脱敏报名证据；报名页已确认，个人联系方式与证件信息不在仓库中保留 |
 | 初赛材料 | 🟡 | 规则、架构、路线、运行手册、提交清单和 Demo 方案已完成；PPT、视频和作品材料未完成 |
 | 在线可视化 Demo | ⏳ | 中国总决赛阶段必需，当前仅有本地监控台 |
@@ -141,13 +141,24 @@
 - ✅ 完成新版 v2.0 主策划案，统一四业务部、两横切部、同级协作、唯一用户通道、哈希印章、施工方案与记录和 AgentArts 子工作流架构。
 - ✅ 清理已完成的旧 PRODUCT、旧 implementation plans 和旧 operating-model 文档，避免与新主策划案竞争定义。
 
+### 2026-11-26
+
+- ✅ 创建 12 个独立 AgentStudio 单智能体资产，覆盖美化、开发、质量、维护四部各三队；平台列表核验为 `单智能体 (12)`。
+- ✅ 12 个队资产均提交独立版本，部署开关全部取消；没有创建收费实例。
+- ✅ Hardened Master 完成真实四部门运行：`16.82min`，部门整合审查、项目整合审查和 Commander 最终审查全部 PASS，正常结束，`execution_status=not_run`。
+- ✅ 新增逐队双审本地强化试点：计划审查、机器 PlanStamp、执行、成品审查、机器 ArtifactStamp、每阶段一次有界返工、显式 blocked/invalid 终止。
+- 🚫 新工作流导入被 AgentArts 返回 `服务内部错误`：3 节点 Code 控制、17 节点 LLM-only 试点和改名的已知可用 10 节点 Team 工作流均失败，因此逐队双审尚未取得平台运行证据。
+- ✅ 全量测试 55 个文件、376 项通过；强制 TypeScript 构建通过。
 ## 当前验证结果
 
 | 检查项 | 结果 |
 |---|---|
-| `pnpm test` | ✅ 31 个测试文件，138 个测试通过（2026-11-24） |
+| `pnpm test` | ✅ 55 个测试文件，376 个测试通过（2026-11-26） |
 | `pnpm typecheck` | ✅ 通过 |
 | `pnpm build` | ✅ 通过 |
+| AgentArts V7 Hardened Master | ✅ 四部门并行、部门整合复审、项目整合复审、Commander 最终审查通过；`16.82min`，`execution_status=not_run` |
+| AgentStudio 队资产 | ✅ 12 个独立单智能体均提交版本，平台列表核验为 `单智能体 (12)`，未部署 |
+| 逐队双审试点 | 🟡 本地结构测试通过；平台导入被 `服务内部错误` 阻塞 |
 | `pnpm demo:competition` | ✅ 退出码 `0`，最后输出 `done`；仅证明确定性回归 Demo |
 | Mission Control `/health` | ✅ 返回 `{"status":"ok"}` |
 | Mission Control 页面 | ✅ 本地 Demo 已验证组织树、任务板、质量关卡、AgentArts 证据面板和事件时间线 |
@@ -179,15 +190,15 @@
 
 本地状态与证据 MCP 服务已实现并通过测试；当前机器没有 Docker，ARM64 镜像 smoke 尚未执行，AgentArts 端 MCP 绑定也尚未完成。
 
-### 3. AgentArts 多 Agent 拓扑增强
+### 3. AgentArts V7 多 Agent 拓扑与逐队审查
 
-状态：🟡 基础分流已验证，后续增强
+状态：🟡 四部门拓扑已通过，逐队审查受平台导入阻塞
 
-- ✅ 设计、前端、后端现在是三个独立 Agent 节点，并由需求分析节点真实并行扇出。
-- ✅ 测试 Agent 放在部门整合之后，能够消费开发产物。
-- ✅ 三轮审查各自有独立 PASS/FAIL 分支；失败路径连接到 `返工_1`、`返工_2`、`返工_3`。
-- 🟡 返工节点目前不会自动回环到原始责任 Agent，也没有自动限次；后续可用子工作流或循环节点增强。
-- ✅ V6 已真实跑通并提交版本，后续拓扑修改不得覆盖 `v20261124234841` 稳定回退基线。
+- ✅ Hardened Master 已真实运行并通过四部门并行、部门整合复审、项目整合复审和 Commander 最终审查。
+- ✅ 12 个队身份已创建并版本化为 AgentStudio 单智能体资产，没有创建收费实例。
+- ✅ 本地逐队双审试点包含计划审查、机器 PlanStamp、成品审查、机器 ArtifactStamp、有界返工和显式 blocked/invalid。
+- 🚫 新工作流导入对 3 节点 Code 控制、17 节点 LLM-only 试点和改名的 10 节点已知可用工作流均返回服务内部错误。
+- 🟡 Hardened Master 仍用 LLM 节点承载队身份；需要未来原生 Agent 节点、可导入桥接工作流或部署 API 连接器。
 
 ### 4. 比赛材料
 
@@ -202,6 +213,10 @@
 - [x] 修复 AgentArts 分支条件并保存全链路工作流版本。
 - [x] 完成 AgentArts 控制台 12 节点全链路真实试运行并归档调用链。
 - [x] 完成 18 节点多 Agent V6 真实试运行，验证三角色并行、三轮审查 PASS 分支和最终整合。
+- [x] 创建并版本化 12 个 AgentStudio 队资产，平台列表核验为 `单智能体 (12)`。
+- [x] 完成 V7 Hardened Master 四部门真实运行并归档。
+- [ ] 新工作流导入恢复后，导入并运行逐队双审试点。
+- [ ] 补齐原生 Agent 节点或桥接路径，使 12 个 AgentStudio 资产成为可执行调用。
 - [ ] 配置生产 Model API Key、部署运行时并获取生产 trace ID。
 - [ ] 在具备 Docker 的环境执行 ARM64 MCP 镜像 smoke 并记录结果。
 

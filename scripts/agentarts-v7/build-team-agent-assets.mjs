@@ -1,5 +1,5 @@
-import { createHash, randomUUID } from 'node:crypto';
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 const ROOT = resolve('docs/competition/evidence/agentarts-agentstudio');
@@ -33,7 +33,7 @@ const catalog = [
     departmentName: '美化部',
     assetName: 'AgentTeam-V7-Team-Visual-Design',
     responsibilities: ['品牌表达、图标、插画和动效方向', '组件视觉一致性与设计交付说明', '可供开发消费的视觉 token/contract'],
-    existingPlatformAgentId: 'faba560a-2ca1-46bf-9668-25121f8fc02a',
+    existingPlatformAgentId: null,
   },
   {
     id: 'development.frontend',
@@ -122,6 +122,21 @@ function sha256(value) {
   return createHash('sha256').update(value).digest('hex');
 }
 
+function canonical(value) {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.keys(value).sort().filter((key) => value[key] !== undefined).map((key) => [key, canonical(value[key])]));
+  }
+  return value;
+}
+
+function stableDraftId(teamId) {
+  const hex = sha256(`agentarts-v7-team-draft:${teamId}`).slice(0, 32).split('');
+  hex[12] = '5';
+  hex[16] = ((Number.parseInt(hex[16], 16) & 0x3) | 0x8).toString(16);
+  return `${hex.slice(0, 8).join('')}-${hex.slice(8, 12).join('')}-${hex.slice(12, 16).join('')}-${hex.slice(16, 20).join('')}-${hex.slice(20).join('')}`;
+}
+
 function promptFor(team) {
   return [
     `你是 ${team.assetName}，${team.departmentName}${team.displayName}，独立 Agent 身份 ${team.id}。`,
@@ -136,53 +151,82 @@ function promptFor(team) {
   ].join('\n');
 }
 
-async function generateTeam(team, templateLines) {
-  if (team.existingPlatformAgentId) {
-    const [agent, provider, model] = structuredClone(templateLines);
-    agent.dsl.name = team.assetName;
-    agent.dsl.description = `${team.departmentName}${team.displayName}：${team.responsibilities.join('；')}。`;
-    agent.dsl.instructions = promptFor(team);
-    agent.dsl.update_time = Date.now();
-    agent.resource_name = team.assetName;
-    agent.metadata.name = team.assetName;
-    agent.metadata.description = agent.dsl.description;
-    model.parents = [agent.dsl.agent_id];
-    const file = `agent_${team.assetName}.jsonl`;
-    await writeFile(resolve(TEAM_DIR, file), [agent, provider, model].map((line) => JSON.stringify(line)).join('\n') + '\n', 'utf8');
-    return { ...team, resourceId: agent.dsl.agent_id, file, importState: 'existing', promptHash: `sha256:${sha256(agent.dsl.instructions)}` };
-  }
-
-  const [agent, provider, model] = structuredClone(templateLines);
-  const resourceId = randomUUID();
+async function generateTeam(team, templateLines, prior, platformAgentIds) {
+  const lines = structuredClone(templateLines);
+  let [agent, provider, model] = lines;
+  const resourceId = stableDraftId(team.id);
   const description = `${team.departmentName}${team.displayName}：${team.responsibilities.join('；')}。`;
+  const instructions = promptFor(team);
+  const platformAgentId = prior?.platformAgentId ?? team.existingPlatformAgentId ?? null;
+  const importState = prior?.importState ?? (platformAgentId ? 'existing' : 'pending-import');
+
   agent.resource_id = resourceId;
   agent.resource_name = team.assetName;
   agent.dsl.agent_id = resourceId;
   agent.dsl.name = team.assetName;
   agent.dsl.description = description;
-  agent.dsl.instructions = promptFor(team);
-  agent.dsl.create_time = Date.now();
-  agent.dsl.update_time = Date.now();
-  agent.metadata = { ...agent.metadata, id: resourceId, name: team.assetName, description };
+  agent.dsl.instructions = instructions;
+  agent.dsl.create_time = prior?.draftCreatedAt ?? Date.now();
+  agent.dsl.update_time = prior?.draftUpdatedAt ?? agent.dsl.create_time;
+  agent.metadata = { ...agent.metadata, id: resourceId, agent_id: resourceId, trace_id: resourceId, name: team.assetName, description, instructions };
   model.parents = [resourceId];
+
+  // Never carry a platform Agent identity into a new draft. This also rewrites
+  // template-inherited dsl_path/ir_path values that embed the source identity.
+  const sanitize = (value) => {
+    const json = JSON.stringify(value);
+    const replaced = platformAgentIds.reduce((current, id) => current.split(id).join(resourceId), json);
+    return JSON.parse(replaced);
+  };
+  [agent, provider, model] = lines.map(sanitize);
+
   const file = `agent_${team.assetName}.jsonl`;
   await writeFile(resolve(TEAM_DIR, file), [agent, provider, model].map((line) => JSON.stringify(line)).join('\n') + '\n', 'utf8');
-  return { ...team, resourceId, file, importState: 'pending-import', promptHash: `sha256:${sha256(agent.dsl.instructions)}` };
+  return {
+    ...team,
+    resourceId,
+    file,
+    importState,
+    promptHash: `sha256:${sha256(agent.dsl.instructions)}`,
+    existingPlatformAgentId: platformAgentId,
+    platformAgentId: prior?.platformAgentId ?? null,
+    versionName: prior?.versionName ?? null,
+    versionId: prior?.versionId ?? null,
+    deploymentState: prior?.deploymentState ?? 'not_deployed',
+    verifiedAt: prior?.verifiedAt ?? null,
+    draftCreatedAt: agent.dsl.create_time,
+    draftUpdatedAt: agent.dsl.update_time,
+  };
 }
 
 async function main() {
   await mkdir(TEAM_DIR, { recursive: true });
   const templateLines = (await readFile(TEMPLATE, 'utf8')).trim().split(/\r?\n/).map((line) => JSON.parse(line));
   if (templateLines.length !== 3) throw new Error(`expected agent/provider/model JSONL, got ${templateLines.length} lines`);
+  let priorManifest = null;
+  let priorTeams = new Map();
+  try {
+    priorManifest = JSON.parse(await readFile(MANIFEST, 'utf8'));
+    priorTeams = new Map(priorManifest.teams.map((item) => [item.id, item]));
+  } catch {
+    // First generation has no prior platform registry.
+  }
+  const platformAgentIds = [...new Set([...priorTeams.values()].map((item) => item.platformAgentId).filter(Boolean))];
   const teams = [];
-  for (const team of catalog) teams.push(await generateTeam(team, templateLines));
-  const manifest = {
+  for (const team of catalog) teams.push(await generateTeam(team, templateLines, priorTeams.get(team.id), platformAgentIds));
+  const manifestWithoutTime = {
     schemaVersion: 'agentarts-v7-team-agent-manifest/v1',
-    generatedAt: new Date().toISOString(),
+    builderRevision: 'v2-clean-draft-identities',
     sourceTemplate: 'agent_AgentTeam-V7-Team-Visual-Design.jsonl',
     hierarchy: { levels: ['commander', 'department', 'team'], businessDepartments: ['beautification', 'development', 'quality', 'maintenance'] },
     truthBoundary: 'Importable AgentStudio assets. A team asset is platform-verified only after its platformAgentId and submitted version are recorded.',
     teams,
+  };
+  const priorComparable = priorManifest ? { ...priorManifest, generatedAt: undefined } : null;
+  const contentUnchanged = priorComparable && JSON.stringify(canonical(priorComparable)) === JSON.stringify(canonical(manifestWithoutTime));
+  const manifest = {
+    ...manifestWithoutTime,
+    generatedAt: contentUnchanged ? priorManifest.generatedAt : new Date().toISOString(),
   };
   await writeFile(MANIFEST, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
   console.log(JSON.stringify({ manifest: MANIFEST, teams: teams.length }, null, 2));

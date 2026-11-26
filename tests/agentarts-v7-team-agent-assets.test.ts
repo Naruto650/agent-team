@@ -27,9 +27,18 @@ interface TeamAsset {
   file: string;
   importState: string;
   promptHash: string;
+  draftCreatedAt: number;
+  draftUpdatedAt: number;
 }
 
-async function manifest(): Promise<{ teams: TeamAsset[]; truthBoundary: string }> {
+function stableDraftId(teamId: string): string {
+  const hex = createHash('sha256').update(`agentarts-v7-team-draft:${teamId}`).digest('hex').slice(0, 32).split('');
+  hex[12] = '5';
+  hex[16] = ((Number.parseInt(hex[16], 16) & 0x3) | 0x8).toString(16);
+  return `${hex.slice(0, 8).join('')}-${hex.slice(8, 12).join('')}-${hex.slice(12, 16).join('')}-${hex.slice(16, 20).join('')}-${hex.slice(20).join('')}`;
+}
+
+async function manifest(): Promise<{ teams: TeamAsset[]; truthBoundary: string; builderRevision: string; generatedAt: string }> {
   return JSON.parse(await readFile(join(process.cwd(), MANIFEST), 'utf8'));
 }
 
@@ -38,17 +47,23 @@ describe('AgentArts V7 AgentStudio team assets', () => {
     const data = await manifest();
     expect(data.teams.map((team) => team.id)).toEqual(EXPECTED_TEAM_IDS);
     expect(new Set(data.teams.map((team) => team.resourceId)).size).toBe(12);
+    for (const team of data.teams) expect(team.resourceId).toBe(stableDraftId(team.id));
     expect(new Set(data.teams.map((team) => team.assetName)).size).toBe(12);
     for (const department of ['beautification', 'development', 'quality', 'maintenance']) {
       expect(data.teams.filter((team) => team.department === department)).toHaveLength(3);
     }
     expect(data.truthBoundary).toContain('platform-verified only after');
+    expect(data.builderRevision).toBe('v2-clean-draft-identities');
+    expect(Number.isNaN(Date.parse(data.generatedAt))).toBe(false);
   });
 
   it('ships importable agent/provider/model JSONL with unique draft identities', async () => {
     const data = await manifest();
+    const platformAgentIds = data.teams.map((team) => team.platformAgentId).filter((id): id is string => Boolean(id));
     for (const team of data.teams) {
-      const lines = (await readFile(join(process.cwd(), ROOT, 'teams', team.file), 'utf8')).trim().split(/\r?\n/).map(JSON.parse);
+      const source = await readFile(join(process.cwd(), ROOT, 'teams', team.file), 'utf8');
+      const lines = source.trim().split(/\r?\n/).map(JSON.parse);
+      for (const platformAgentId of platformAgentIds) expect(source).not.toContain(platformAgentId);
       expect(lines).toHaveLength(3);
       const [agent, provider, model] = lines;
       expect(agent.resource_type).toBe('agent');
@@ -56,6 +71,12 @@ describe('AgentArts V7 AgentStudio team assets', () => {
       expect(agent.resource_name).toBe(team.assetName);
       expect(agent.dsl.agent_id).toBe(team.resourceId);
       expect(agent.dsl.name).toBe(team.assetName);
+      expect(agent.metadata.id).toBe(team.resourceId);
+      expect(agent.metadata.agent_id).toBe(team.resourceId);
+      expect(agent.metadata.trace_id).toBe(team.resourceId);
+      expect(agent.metadata.instructions).toBe(agent.dsl.instructions);
+      expect(agent.metadata.dsl_path).toContain(`/agent/dsl/${team.resourceId}/`);
+      expect(agent.metadata.ir_path).toContain(`/agent/ir/${team.resourceId}/`);
       expect(provider.resource_type).toBe('provider');
       expect(model.resource_type).toBe('model');
       expect(model.parents).toEqual([team.resourceId]);
@@ -88,12 +109,15 @@ describe('AgentArts V7 AgentStudio team assets', () => {
     expect(data.teams).toHaveLength(12);
     expect(data.teams.every((team) => team.importState === 'platform-verified')).toBe(true);
     expect(new Set(data.teams.map((team) => team.platformAgentId)).size).toBe(12);
+    expect(data.teams.some((team) => data.teams.some((other) => other.resourceId === team.platformAgentId))).toBe(false);
     expect(new Set(data.teams.map((team) => team.versionName)).size).toBe(12);
     for (const team of data.teams) {
       expect(team.platformAgentId).toMatch(/^[0-9a-f-]{36}$/);
       expect(team.existingPlatformAgentId).toBe(team.platformAgentId);
       expect(team.versionName).toMatch(/^v\d{14}$/);
       expect(team.deploymentState).toBe('not_deployed');
+      expect(team.draftCreatedAt).toBeTypeOf('number');
+      expect(team.draftUpdatedAt).toBeGreaterThanOrEqual(team.draftCreatedAt);
     }
   });
 });

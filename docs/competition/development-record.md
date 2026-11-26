@@ -6,10 +6,10 @@
 
 - 仓库：https://github.com/Naruto650/agent-team.git
 - 分支：codex/agent-team-operating-model
-- 记录生成时提交：`6c53a62148e18535b3259ba9a5ac3121e569e7c9`
-- 记录生成时短提交：`6c53a62`
+- 记录生成时提交：`2755788840471857360c2cd2f541b2704a838e6e`
+- 记录生成时短提交：`2755788`
 - 当前标签：无（提交后可添加比赛检查点标签）
-- 生成时间：2026-11-25 07:23:30 +08:00
+- 生成时间：2026-11-26 12:07:23 +08:00
 
 ## 记录规则
 
@@ -48,6 +48,15 @@
 - 已提交版本 `v20261125030544`；稳定回退基线 `v20261124234841` 保留。
 - 已归档 V6 成功截图、调用链、版本截图、运行摘要和 DSL。
 - 边界：返工不会自动回环到原责任 Agent，也没有自动限次；当前是控制台试运行，没有生产 trace ID。
+
+## 2026-11-26 AgentStudio 与 V7 四部门证据
+
+- 提交 `c803ba5`：Hardened Master 四部门拓扑真实运行成功，部门整合复审、项目整合复审和 Commander 最终审查均通过，`execution_status=not_run`。
+- 提交 `2755788`：创建并版本化 12 个 AgentStudio 单智能体队资产；平台列表核验为 `单智能体 (12)`，全部取消部署。
+- 新增逐队双审本地强化试点：计划审查、机器 PlanStamp、执行、成品审查、机器 ArtifactStamp、每阶段一次有界返工和显式 blocked/invalid。
+- 修正 AgentStudio 导入载荷：草稿 ID 按队身份确定性派生，清除模板继承的平台 Agent ID，并校验 `metadata.agent_id`、`trace_id`、`dsl_path`、`ir_path` 全部绑定本地草稿；连续两次生成哈希一致。
+- 新工作流导入返回 `服务内部错误`：3 节点 Code 控制、17 节点 LLM-only 试点和改名的已知可用 10 节点 Team 工作流均失败，因此逐队双审未取得平台运行证据。
+- 全量验证：55 个测试文件、376 项测试通过；强制 TypeScript 构建通过。
 
 <!-- END MANUAL HISTORY -->
 
@@ -133,6 +142,29 @@
 | `c699cfe` | 2026-11-25T03:34:47+08:00 | docs: archive multi-agent AgentArts V6 run |
 | `81a22bc` | 2026-11-25T05:57:19+08:00 | docs: rewrite planning baseline for AgentArts team model |
 | `6c53a62` | 2026-11-25T06:34:20+08:00 | docs: consolidate planning docs and refresh README |
+| `7c55a7c` | 2026-11-25T07:24:40+08:00 | docs: align V7 governance and evidence runbook |
+| `528f15f` | 2026-11-25T07:28:20+08:00 | docs: add V7 governance implementation plan |
+| `53a61da` | 2026-11-25T07:36:57+08:00 | feat: add V2 organization contracts |
+| `eda7dd4` | 2026-11-25T08:16:01+08:00 | fix: enforce on-demand organization activation |
+| `74fb30f` | 2026-11-25T08:21:28+08:00 | feat: add V2 artifact and stamp contracts |
+| `66cd998` | 2026-11-25T08:23:20+08:00 | feat: add V2 communication contracts |
+| `0f7bf90` | 2026-11-25T08:38:33+08:00 | feat: add V2 hash and communication policies |
+| `86b00e4` | 2026-11-25T08:51:00+08:00 | feat: add V2 gates and state machine |
+| `6582e6b` | 2026-11-25T09:06:41+08:00 | feat: add V2 evidence store and PeerHub |
+| `76d7020` | 2026-11-25T10:46:20+08:00 | fix: harden V2 evidence and governance gates |
+| `fbff825` | 2026-11-25T13:25:06+08:00 | fix: close V7 governance proof-chain bypasses |
+| `5e79d9d` | 2026-11-25T13:34:26+08:00 | feat: expose V2 governance tools through MCP |
+| `b63e7fc` | 2026-11-25T13:39:29+08:00 | feat: add V2 governance CLI commands |
+| `85e587e` | 2026-11-25T13:49:28+08:00 | feat: define AgentArts V7 contract and capability spike |
+| `663842b` | 2026-11-25T13:54:30+08:00 | feat: build AgentArts V7 runtime workflow artifacts |
+| `a19c627` | 2026-11-25T22:07:26+08:00 | docs: map V7 to AgentStudio AgentRun and AgentOps |
+| `202a6a4` | 2026-11-25T23:51:22+08:00 | feat: import four-department AgentArts workflows |
+| `c34e3f9` | 2026-11-26T00:58:24+08:00 | feat: build native master child-workflow topology |
+| `2cee3e7` | 2026-11-26T05:57:18+08:00 | feat: prove rate-safe four-department AgentArts run |
+| `322a1db` | 2026-11-26T07:05:23+08:00 | feat: enforce bounded review blocked path |
+| `20cb565` | 2026-11-26T10:28:01+08:00 | feat: advance structured quality review path |
+| `c803ba5` | 2026-11-26T10:59:01+08:00 | feat: complete hardened four-department AgentArts run |
+| `2755788` | 2026-11-26T12:04:38+08:00 | feat: add AgentStudio team assets and review pilot |
 
 ## 关联证据
 
