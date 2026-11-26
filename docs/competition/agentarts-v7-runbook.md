@@ -12,6 +12,19 @@ This runbook describes the target V7 demonstration on Huawei Cloud AgentArts. It
 - If the V7 workflow is not imported, deployed or invocable, stop and record the exact platform capability gap. Do not substitute the V6 or stable-baseline run.
 - Never present a workflow resource ID as a production trace ID.
 
+## 1.1 Bounded stage operating mode
+
+When a complete department workflow exceeds the AgentArts 15-minute stream limit, do **not** retry the same monolithic path indefinitely. Use [bounded stage execution](bounded-stage-execution.md):
+
+1. `team_plan_review` — plans plus independent review and PlanStamp.
+2. `team_execute_artifact_review` — records/artifacts plus independent review and ArtifactStamp.
+3. `department_integration_review` — integration output plus independent review and IntegrationStamp.
+4. `project_assembly_final_validation` — reviewed project integration, then Commander evidence validation.
+
+Each stage targets 720 seconds, has its own workflow invocation and persists a predecessor/next stage token. A successor cannot start from a screenshot or summary alone; it requires the sealed predecessor envelope and valid stamps. Platform timeouts are `failed_transport` or stage timeout, never PASS.
+
+The protocol is locally verified but a complete staged AgentArts run is still pending. Do not present the design as a completed production trace.
+
 ## 2. Non-negotiable V7 invariants
 
 - Exactly three hierarchy levels: Commander → Department → Team.

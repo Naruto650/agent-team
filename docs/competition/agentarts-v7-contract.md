@@ -22,6 +22,17 @@ All Code/review/integration branches use exactly one of these machine tokens:
 
 `DECISION:PASS`, natural-language approval and HTTP 200 are not valid substitutes for a gate token plus its evidence references.
 
+## 2.1 Bounded stage binding
+
+Every V7 stage carries a `stageId`, ordered `stageOrder`, predecessor token and next-stage token. A stage PASS is local to that stage and cannot be reused by a later stage.
+
+The executable local contract is:
+
+- `BoundedStageEnvelopeSchema` in `packages/shared/src/v2/bounded-stage.ts`;
+- `evaluateBoundedStageGate` in `packages/core/src/workflow/v2/bounded-stage.ts`.
+
+The gate rejects skipped predecessors, stale predecessor tokens, producer/reviewer overlap, a failure owner outside the producer set, oversized wall-clock budgets, stage-specific stamp omissions and transport failure marked as PASS. A platform timeout is `failed_transport` and fails closed; it is neither `blocked` nor PASS.
+
 ## 3. Mandatory evidence on PASS
 
 A `__GATE_PASS__` branch must bind:

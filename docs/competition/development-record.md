@@ -59,6 +59,15 @@
 - 新工作流导入返回 `服务内部错误`：3 节点 Code 控制、17 节点 LLM-only 试点、改名的已知可用 10 节点 Team 工作流，以及清理草稿身份后的 28 节点逐队双审试点均失败；2026-11-27 复测仍返回同一内部错误，证据截图 `2026-11-27-team-review-import-retry.png` 已归档，因此逐队双审未取得平台运行证据。
 - 全量验证：56 个测试文件、380 项测试通过；强制 TypeScript 构建通过。
 
+## 2026-11-27 分阶段执行协议
+
+- 复核平台 31 个工作流，确认没有 `AgentTeam-V7-Team-Native` 和独立 Integration 工作流；原始 10 节点 Team DSL 再次导入仍返回 `服务内部错误`，未创建资源。
+- 新增 `docs/competition/bounded-stage-execution.md`：定义计划审查、执行/成品审查、部门整合审查、项目整合/总指挥最终验证四个 720 秒阶段。
+- 新增机器可读清单 `docs/competition/evidence/bounded-stage-execution/manifest.json`，固定生产/审查分离、整合者不得自审、四类 gate token、阶段信封、返回原责任 Agent、`blocked` 与 `failed_transport` 语义。
+- 新增 `tests/agentarts-v7-bounded-stage-execution.test.ts`，8 项契约测试通过；该测试只验证本地协议和真实边界证据，不证明平台阶段已运行。
+- 新增 `BoundedStageEnvelopeSchema` 与 `evaluateBoundedStageGate`，并用 11 项核心测试覆盖前驱 token、生产/审查分离、原责任 Agent、预算耗尽、超时和阶段戳。
+- 当前结论：`protocol_implemented / local_gate_verified / platform_stage_run_pending`。
+- 全量验证：58 个测试文件、404 项测试通过；强制 TypeScript 构建通过；git diff --check 通过。
 <!-- END MANUAL HISTORY -->
 
 ## 提交历史

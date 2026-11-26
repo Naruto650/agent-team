@@ -49,6 +49,8 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [Twelve AgentStudio team assets](agentarts-agentstudio/agentstudio-12-team-assets.png)
 - [Team asset registry](agentarts-agentstudio/team-agent-manifest.json)
 - [AgentArts import boundary](2026-11-26-agentarts-import-boundary.md)
+- [Bounded stage execution contract](../bounded-stage-execution.md)
+- [Bounded stage manifest](bounded-stage-execution/manifest.json)
 - [Native multi-agent evidence](2026-11-26-agentarts-native-multiagent.md)
 - [Six native multi-agent applications](agentarts-native-multiagent/agentarts-6-native-multiagents.png)
 - [Commander routing detail](agentarts-native-multiagent/agentarts-commander-routing-detail.png)
@@ -61,5 +63,7 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [Native multi-agent registry](agentarts-native-multiagent/manifest.json)
 - [Cleaned 28-node import failure](agentarts-import-diagnostics/2026-11-26-team-review-import-reason.png)
 - [2026-11-27 import retry failure](agentarts-import-diagnostics/2026-11-27-team-review-import-retry.png)
+
+The bounded-stage protocol defines four checkpointed stages with independent review and 720-second targets. Its local contract is tested; a complete staged AgentArts run has not yet been executed.
 
 The Hardened Master run is a real AgentArts topology execution with `execution_status=not_run`. The twelve AgentStudio assets are real versioned assets, but they are not yet invoked as native Agent nodes by the master. Six native multi-agent applications store the formal Commander and route-probe topologies. A deterministic three-level route probe completed successfully in `46.59s` with `route_depth=3`, while the full department Fast workflow still hit the platform 15-minute stream limit. New workflow import remained unavailable during the 2026-11-26 evidence window.

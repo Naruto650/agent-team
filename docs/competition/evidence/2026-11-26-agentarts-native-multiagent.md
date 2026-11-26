@@ -94,6 +94,7 @@ This boundary is separate from the successful deterministic route probe.
 - Both the Fast serial and Native parallel department workflows exceed the 15-minute stream limit on this path.
 - A lightweight deterministic probe can complete successfully when its child completion action is `终止` rather than `继续`.
 - No deployment and no AgentOps trace export were performed.
+- Full department workflows exceed the 15-minute limit, so the formal fallback is [bounded stage execution](../bounded-stage-execution.md); its local envelope/gate is tested, but no complete staged platform run exists yet.
 
 ## Non-negotiable truth boundary
 

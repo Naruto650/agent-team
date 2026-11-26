@@ -1,0 +1,231 @@
+{
+  "schemaVersion": "agent-team-bounded-stage-manifest/v1",
+  "status": "protocol_implemented_local_gate_verified_platform_stage_run_pending",
+  "problem": "A complete department workflow exceeds the AgentArts 15-minute streaming limit, so project delivery must be checkpointed into independently reviewed bounded stages.",
+  "hierarchy": {
+    "levels": [
+      "commander",
+      "department",
+      "team"
+    ],
+    "businessDepartments": [
+      "beautification",
+      "development",
+      "quality",
+      "maintenance"
+    ],
+    "sharedCapabilities": [
+      "review",
+      "integration"
+    ],
+    "commanderOnlyUserFacing": true,
+    "sameLevelCommunicationAllowed": true,
+    "sameLevelApprovalAllowed": false
+  },
+  "runtime": {
+    "platformStreamLimitSeconds": 900,
+    "safeStageTargetSeconds": 720,
+    "safetyMarginSeconds": 180,
+    "advancement": "persisted_stage_token_chain",
+    "platformRunPerStage": true,
+    "singleMonolithicDepartmentRunRequired": false
+  },
+  "gateTokens": [
+    "__GATE_PASS__",
+    "__GATE_RETRY__",
+    "__GATE_BLOCKED__",
+    "__GATE_INVALID__"
+  ],
+  "separationOfDuties": {
+    "reviewerCannotEqualProducer": true,
+    "integrationCannotApproveOwnOutput": true,
+    "commanderCannotSubstituteReviewStamp": true,
+    "reviewStampRequiresMachineToken": true
+  },
+  "stages": [
+    {
+      "order": 1,
+      "id": "team_plan_review",
+      "scope": "team",
+      "producerLevel": "team",
+      "producer": "active_team_agent",
+      "review": "independent_review_capability_instance_per_team",
+      "requiredInputs": [
+        "task_packet",
+        "project_plan",
+        "team_scope"
+      ],
+      "requiredOutputs": [
+        "construction_plan",
+        "plan_review",
+        "PlanStamp",
+        "stage_gate_receipt"
+      ],
+      "requiredStampType": "PlanStamp",
+      "failureOwner": "original_producing_team_agent",
+      "maxWallClockSeconds": 720,
+      "retryBudget": 1,
+      "status": "contract_and_local_gate_verified_not_platform_run"
+    },
+    {
+      "order": 2,
+      "id": "team_execute_artifact_review",
+      "scope": "team",
+      "producerLevel": "team",
+      "producer": "active_team_agent",
+      "review": "independent_review_capability_instance_per_team",
+      "requiredInputs": [
+        "sealed_plan_stage",
+        "valid_PlanStamp",
+        "construction_record"
+      ],
+      "requiredOutputs": [
+        "artifact",
+        "artifact_review",
+        "ArtifactStamp",
+        "stage_gate_receipt"
+      ],
+      "requiredStampType": "ArtifactStamp",
+      "failureOwner": "original_producing_team_agent",
+      "maxWallClockSeconds": 720,
+      "retryBudget": 1,
+      "status": "contract_and_local_gate_verified_not_platform_run"
+    },
+    {
+      "order": 3,
+      "id": "department_integration_review",
+      "scope": "department",
+      "producerLevel": "department",
+      "producer": "department_integration_operator",
+      "review": "independent_review_capability_instance_for_department",
+      "requiredInputs": [
+        "all_active_team_artifact_stamps",
+        "current_source_hashes",
+        "department_integration_plan"
+      ],
+      "requiredOutputs": [
+        "department_integration_artifact",
+        "integration_review",
+        "IntegrationStamp",
+        "stage_gate_receipt"
+      ],
+      "requiredStampType": "IntegrationStamp",
+      "failureOwner": "department_integration_operator",
+      "maxWallClockSeconds": 720,
+      "retryBudget": 1,
+      "status": "contract_and_local_gate_verified_not_platform_run"
+    },
+    {
+      "order": 4,
+      "id": "project_assembly_final_validation",
+      "scope": "project",
+      "producerLevel": "commander",
+      "producer": "project_integration_operator",
+      "review": "independent_review_capability_then_commander_evidence_validation",
+      "requiredInputs": [
+        "all_active_department_IntegrationStamps",
+        "project_integration_plan",
+        "final_artifact_hashes"
+      ],
+      "requiredOutputs": [
+        "project_integration_artifact",
+        "project_integration_review",
+        "IntegrationStamp",
+        "commander_final_validation"
+      ],
+      "requiredStampType": "IntegrationStamp",
+      "failureOwner": "project_integration_operator",
+      "maxWallClockSeconds": 720,
+      "retryBudget": 1,
+      "status": "contract_and_local_gate_verified_not_platform_run"
+    }
+  ],
+  "stageEnvelopeRequiredFields": [
+    "workflowId",
+    "projectId",
+    "stageId",
+    "stageOrder",
+    "stageKind",
+    "scope",
+    "producerAgentIds",
+    "reviewerAgentIds",
+    "predecessorStageToken",
+    "inputHashes",
+    "planStampIds",
+    "artifactStampIds",
+    "integrationStampIds",
+    "gateToken",
+    "gateReceiptId",
+    "status",
+    "attempt",
+    "retryBudget",
+    "failureOwnerAgentId",
+    "maxWallClockSeconds",
+    "observedWallClockSeconds",
+    "platformRunRef",
+    "agentOpsTraceId",
+    "nextStageToken"
+  ],
+  "failureSemantics": {
+    "reviewFailure": "return_to_original_responsible_agent",
+    "budgetExhausted": "blocked_then_commander_review",
+    "platformTimeout": "failed_transport_or_stage_timeout_not_pass_and_not_blocked",
+    "invalidEvidence": "fail_closed_without_consuming_retry_budget",
+    "separateStates": [
+      "waiting_for_user",
+      "escalated",
+      "failed_transport",
+      "failed_validation",
+      "blocked"
+    ]
+  },
+  "evidence": {
+    "routeProbe": {
+      "status": "success",
+      "durationSeconds": 46.59,
+      "proof": "Commander -> Beautification multi-agent -> Native Route Probe",
+      "doesNotProve": "full staged delivery or per-team review",
+      "runRecord": "docs/competition/evidence/agentarts-native-multiagent/route-probe-run.json"
+    },
+    "fullDepartmentTimeouts": {
+      "fast": {
+        "workflow": "AgentTeam-V7-Beautification-Department-Fast",
+        "versionId": "1795640870767",
+        "status": "timed_out_at_15_minute_stream_limit"
+      },
+      "nativeParallel": {
+        "workflow": "AgentTeam-V7-Beautification-Department-Native",
+        "versionId": "1795622342950",
+        "status": "timed_out_at_15_minute_stream_limit",
+        "evidence": "docs/competition/evidence/agentarts-native-multiagent/agentarts-beautification-native-workflow-timeout.png"
+      }
+    },
+    "importBoundary": {
+      "status": "blocked_by_platform_internal_error",
+      "workflow": "AgentTeam-V7-Team-Native",
+      "source": "docs/competition/evidence/agentarts-native-import/AgentTeam-V7-Team-Native.jsonl",
+      "observed": "UI parsed 新增资源, submission returned 1个workflow导入失败 with 服务内部错误"
+    }
+  },
+  "verifiedFacts": [
+    "local governance supports plan review, artifact review, integration stamps and bounded rework",
+    "six native multi-agent applications are submitted without deployment",
+    "the deterministic three-level route probe succeeded in 46.59 seconds",
+    "complete Fast and Native department workflows exceeded the 15-minute platform limit"
+  ],
+  "notProven": [
+    "a complete bounded-stage project has run on AgentArts",
+    "per-team reviews have run through the twelve AgentStudio assets",
+    "production deployment exists",
+    "AgentOps trace exists",
+    "the delivery workflow executed real tests"
+  ],
+  "truthBoundary": "This manifest defines and locally verifies the bounded-stage protocol. It does not prove that any bounded stage completed on AgentArts, that the twelve team assets ran as native Agent API calls, that tests were executed, or that a production trace exists.",
+  "implementation": {
+    "envelopeSchema": "packages/shared/src/v2/bounded-stage.ts",
+    "localGate": "packages/core/src/workflow/v2/bounded-stage.ts",
+    "coreTests": "packages/core/test/bounded-stage.test.ts",
+    "manifestTests": "tests/agentarts-v7-bounded-stage-execution.test.ts",
+    "verificationScope": "structural_local_gate_only"
+  }
+}

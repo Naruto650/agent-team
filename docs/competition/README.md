@@ -7,6 +7,7 @@ This folder contains the competition-specific execution material for the 11th Hu
 - [Competition rules and execution policy](COMPETITION_RULES.md)
 - [Product plan v2.0](../策划案.md)
 - [AgentArts architecture](agentarts-architecture.md)
+- [Bounded stage execution](bounded-stage-execution.md)
 - [Workflow protocol](../protocol/workflow.md)
 - [Project progress](../PROGRESS.md)
 - [Development and commit record](development-record.md)
@@ -35,6 +36,7 @@ This folder contains the competition-specific execution material for the 11th Hu
 - Each active business department has integration plus Review Department re-review; the project has integration plus Review Department re-review.
 - The Commander final-validates stamps, evidence and the final delivery; the Commander does not replace Review Department re-review.
 - AgentArts is the runtime and orchestration platform. The Agent Team governance layer supplies contracts, stamps, records and evidence.
+- Complete department workflows exceed the AgentArts 15-minute limit; the formal fallback is four independently reviewed stages with 720-second targets and persisted stage tokens.
 
 ## Evidence matrix
 

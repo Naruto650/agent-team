@@ -77,6 +77,7 @@ AgentArts is the runtime and orchestration platform. Agent Team is the project g
 - AgentStudio foundation: all twelve team assets now exist as independent AgentStudio single agents, each has a submitted version, and the platform list is verified as `单智能体 (12)`. None was deployed.
 - Native multi-agent foundation: AgentArts now contains six submitted, non-deployed multi-agent applications: the formal Commander, one evidence-only Commander route-probe app, and four department controllers. A deterministic three-level route probe completed successfully in `46.59s`: Commander -> Beautification multi-agent -> Native Route Probe, with UI call-chain evidence and a final `route_depth=3` JSON. Both the full department Fast workflow and the parallel Native workflow exceed the 15-minute platform limit, and AgentOps trace remains pending. See [the native multi-agent evidence](docs/competition/evidence/2026-11-26-agentarts-native-multiagent.md).
 - Current platform boundary: new workflow DSL imports returned `服务内部错误` for a three-node Code control, a renamed known-good Team workflow, and the cleaned 28-node per-team review pilot. The pilot therefore remains local-only until import is restored; see [the import boundary](docs/competition/evidence/2026-11-26-agentarts-import-boundary.md).
+- Bounded execution: complete department workflows exceed the 15-minute AgentArts stream limit, so the project now has a formal four-stage protocol with plan/artifact/integration review, persisted stage tokens, 720-second stage targets and explicit `blocked`/`failed_transport` handling. The schema and local gate are implemented and tested; a complete staged AgentArts run remains pending. See [bounded stage execution](docs/competition/bounded-stage-execution.md).
 - Control-console runs are not production traces. Production trace claims require deployment and a real runtime invocation.
 
 ## Quick start
@@ -140,6 +141,7 @@ Never commit API keys, credentials, hidden reasoning or sensitive user data.
 - [AgentArts V7 workflow contract](docs/competition/agentarts-v7-contract.md)
 - [AgentArts V7 capability evidence](docs/competition/evidence/2026-11-25-agentarts-v7-spike.md)
 - [AgentArts V7 runtime artifact evidence](docs/competition/evidence/2026-11-25-agentarts-v7-runtime.md)
+- [Bounded stage execution protocol](docs/competition/bounded-stage-execution.md)
 - [AgentStudio / workflow import boundary](docs/competition/evidence/2026-11-26-agentarts-import-boundary.md)
 - [Historical stable baseline / V6 runbook](docs/competition/agentarts-demo-runbook.md) (legacy only)
 - [Workflow protocol](docs/protocol/workflow.md)

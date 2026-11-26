@@ -1,0 +1,207 @@
+# Bounded Stage Execution for AgentArts
+
+> Status: **protocol implemented and local gate verified; platform stage run not yet proven**. This document defines how Agent Team executes a complete project when a monolithic department workflow exceeds the AgentArts 15-minute streaming limit. It is not evidence that the staged path has already completed on AgentArts.
+
+## 1. Why this exists
+
+The full Beautification department workflow was tested twice on AgentArts:
+
+- Fast serial department workflow: `流式返回超时` at the platform limit;
+- Native parallel department workflow: `流式返回超时` at the platform limit.
+
+The successful three-level route probe completed in `46.59s`, but it only proves routing. It does not prove a complete department delivery.
+
+Therefore a production-style delivery must not be one all-or-nothing workflow. It must be divided into **bounded stages**, each of which is independently invoked, reviewed and persisted within the platform limit. Stage decomposition changes execution granularity, not the organization hierarchy:
+
+```text
+Commander
+  -> Department
+    -> Team
+```
+
+Review and Integration remain shared capabilities. They do not become a fourth hierarchy level.
+
+## 2. Canonical stage sequence
+
+For each active department, the department controller runs these bounded stages:
+
+| Order | Stage | Producer | Independent review | Required output |
+|---|---|---|---|---|
+| 1 | `team_plan_review` | Active team agents | Review capability, one review instance per team scope | Reviewed construction plans plus PlanStamp for every active team |
+| 2 | `team_execute_artifact_review` | Same team agents | Review capability, one review instance per team scope | Construction records, artifacts and ArtifactStamp for every active team |
+| 3 | `department_integration_review` | Department integration operator | Review capability with a different actor instance | Reviewed department integration artifact and IntegrationStamp |
+
+The Commander then performs one project-level bounded stage:
+
+| Order | Stage | Producer | Independent review | Required output |
+|---|---|---|---|---|
+| 4 | `project_assembly_final_validation` | Project integration operator | Review capability, then Commander evidence validation | Project integration reviewed before Commander final validation; final delivery package |
+
+The Commander is the only agent allowed to initiate a stage transition that resumes the project after a review failure or interruption. Only the Commander can communicate with the user.
+
+## 3. Stage envelope
+
+Every stage is persisted as one immutable envelope. A successor stage cannot start unless the predecessor envelope is sealed and its hashes still match.
+
+The executable local contract is BoundedStageEnvelopeSchema in packages/shared/src/v2/bounded-stage.ts; the structural local gate is valuateBoundedStageGate in packages/core/src/workflow/v2/bounded-stage.ts. The gate does not cryptographically verify platform stamps yet; production execution still requires the governance stamp/receipt verifier and a real AgentArts run.
+
+```json
+{
+  "schemaVersion": "agent-team-bounded-stage/v1",
+  "workflowId": "workflow-1",
+  "projectId": "project-1",
+  "stageId": "beautification:plan-review:attempt-1",
+  "stageOrder": 1,
+  "stageKind": "team_plan_review",
+  "scope": { "departmentId": "beautification", "teamIds": ["beautification.ui", "beautification.ux", "beautification.visual"] },
+  "producerAgentIds": ["beautification.ui"],
+  "reviewerAgentIds": ["review.beautification.ui.plan"],
+  "predecessorStageToken": null,
+  "inputHashes": [],
+  "planStampIds": [],
+  "artifactStampIds": [],
+  "integrationStampIds": [],
+  "gateToken": "__GATE_PASS__",
+  "gateReceiptId": "GR-stage-1",
+  "status": "sealed",
+  "attempt": 1,
+  "retryBudget": 1,
+  "failureOwnerAgentId": "beautification.ui",
+  "maxWallClockSeconds": 720,
+  "observedWallClockSeconds": null,
+  "platformRunRef": null,
+  "agentOpsTraceId": null,
+  "nextStageToken": "stage-token-2"
+}
+```
+
+Rules:
+
+- `reviewerAgentIds` must not intersect `producerAgentIds`.
+- `maxWallClockSeconds` must be strictly below the platform limit of 900 seconds. The competition target is 720 seconds, leaving a 180-second safety margin.
+- `observedWallClockSeconds` and `platformRunRef` must come from the real invocation record.
+- `agentOpsTraceId` remains `null` until a deployed AgentArts invocation produces one.
+- A stage cannot be reported as `sealed` without a valid review decision, stamp, GateReceipt and current state token.
+- Any change to a plan, record, criteria set or artifact invalidates its stamps and every downstream stage token.
+
+## 4. Gate semantics
+
+Every stage ends with exactly one machine token:
+
+| Token | Meaning | Required next action |
+|---|---|---|
+| `__GATE_PASS__` | Reviews, stamps, hashes and state token are current | Seal the stage and let the Commander authorize the next stage |
+| `__GATE_RETRY__` | Review failed within the current stage budget | Return to the original responsible agent and increment the correct attempt |
+| `__GATE_BLOCKED__` | The applicable retry budget is exhausted | Enter Commander review; only the Commander may adjudicate |
+| `__GATE_INVALID__` | Evidence is missing, stale, forged or malformed | Fail closed; do not consume retry budget and do not advance |
+
+A platform timeout is `failed_transport` or an explicit stage timeout result. It is not automatically `blocked`, and it must never be converted into PASS.
+
+## 5. Stage review matrix
+
+| Responsibility | Plan review | Artifact review | Integration review |
+|---|---|---|---|
+| Commander | Required for the project plan | Required for the final delivery package | Commander validates the reviewed project integration |
+| Active business department | Required | Required | Required for its department integration |
+| Active team | Required per team | Required per team | Consumes only stamped team artifacts |
+| Integration operator | Required for the integration plan | Required for the integration artifact | Cannot review or approve its own output |
+
+Review and Integration are instantiated per scope. A team's reviewer cannot review the same team's artifact as its producer. A department cannot self-approve its integration. The Commander cannot replace the missing Review Department stamp.
+
+## 6. Failure, retry and blocked behavior
+
+```text
+review FAIL
+  -> original responsible Agent
+  -> stage attempt + 1
+  -> regenerate plan/artifact and invalidate old stamps
+  -> independent review again
+```
+
+The Commander controls separate budgets:
+
+- team plan attempt budget;
+- team artifact attempt budget;
+- department integration attempt budget;
+- project integration/final-validation attempt budget.
+
+For the competition demo, each stage starts with one rework allowance. When the next attempt exceeds the budget:
+
+```text
+phase status = blocked
+  -> Commander review
+  -> resume | reduce scope | re-plan | replace owner | terminate
+```
+
+The following states remain separate:
+
+- `waiting_for_user`: Commander is waiting for the user; no other Agent may ask the user;
+- `escalated`: an unresolved issue has been raised upward;
+- `failed_transport`: platform or network delivery failed;
+- `failed_validation`: structural evidence validation failed;
+- `blocked`: a bounded review/rework budget was exhausted.
+
+## 7. AgentArts mapping
+
+The staged path is composed from versioned AgentArts workflows:
+
+- one reusable team-plan/review workflow;
+- one reusable team-execute/artifact-review workflow;
+- one department integration/review workflow;
+- one project assembly/final-validation workflow;
+- native multi-agent controllers that route to a department or stage without hiding the review path.
+
+The native multi-agent limit remains `Commander -> department multi-agent -> workflow`. A stage is selected and invoked as one bounded child workflow. The project is advanced by persisted stage tokens; the platform is not asked to keep one monolithic chain alive across all stages.
+
+The current platform boundary is material:
+
+- the workflow palette has no native single-Agent node;
+- new workflow imports currently return `服务内部错误`;
+- the 10-node Team component is not present in the 31-workflow platform list;
+- the twelve AgentStudio team assets are versioned but are not directly selectable as native workflow children;
+- a complete staged AgentArts run therefore remains pending.
+
+## 8. Evidence required per stage
+
+For each real stage run, archive:
+
+1. exact workflow name and submitted version;
+2. invocation/session reference and platform run reference;
+3. start, end and observed duration;
+4. call chain showing the producing agent and independent reviewer;
+5. final structured output and gate token;
+6. PlanStamp, ArtifactStamp or IntegrationStamp IDs;
+7. hashes of the plan, criteria, record and artifact;
+8. retry count and failure owner, if any;
+9. explicit statement of what was not executed, including tests and deployment.
+
+A screenshot alone is supporting evidence. It cannot turn a failed or absent run into a PASS.
+
+## 9. Current evidence boundary
+
+Verified today:
+
+- six native multi-agent applications are submitted and not deployed;
+- the native three-level route probe completed in `46.59s`;
+- the full Beautification Fast and Native department workflows both timed out at the 15-minute stream limit;
+- the original 10-node `AgentTeam-V7-Team-Native` import returned `服务内部错误`;
+- local governance tests cover producer/reviewer separation, stamp invalidation, bounded rework, blocked terminals and machine gate tokens.
+
+Not yet verified:
+
+- a real bounded-stage run on AgentArts;
+- per-team review execution through the twelve AgentStudio assets;
+- production deployment, production trace or AgentOps trace;
+- real tests executed by the delivery workflow.
+
+## 10. Acceptance criteria
+
+A bounded-stage project is accepted only when:
+
+- every active team, department and integration scope has the required plan and artifact reviews;
+- every department integration and the project integration have independent review stamps;
+- all stage envelopes form one unbroken token chain;
+- no stage exceeds its wall-clock budget;
+- no stage is `blocked`, `failed_transport`, `failed_validation` or `invalid` without a recorded Commander decision where applicable;
+- the final artifact hash matches the Commander's final validation and user acceptance;
+- the final record states `execution_status=not_run` unless tests were actually executed and archived.

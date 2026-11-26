@@ -8,6 +8,7 @@ This directory contains the active product baseline, competition documents, prot
 - [Project progress](PROGRESS.md)
 - [Competition rules and execution policy](competition/COMPETITION_RULES.md)
 - [AgentArts architecture](competition/agentarts-architecture.md)
+- [Bounded stage execution protocol](competition/bounded-stage-execution.md)
 - [Workflow protocol](protocol/workflow.md)
 - [Development and commit record](competition/development-record.md)
 - [Competition evidence](competition/evidence/README.md)
