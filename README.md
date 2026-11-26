@@ -73,7 +73,7 @@ AgentArts is the runtime and orchestration platform. Agent Team is the project g
 - Stable AgentArts baseline: `v20261124234841`, preserved for rollback.
 - Flat 18-node parallel prototype: `v20261125030544`, verifies parallel fan-out but does not match the final organization model.
 - V7 target: the full commander → four business departments + two cross-cutting departments → teams design in the canonical plan.
-- V7 native progress: four Fast department workflows, structured Quality output, department-integration review and a bounded project-integration blocked path have all been exercised on AgentArts. Commander final acceptance remains pending on project-integration evidence/interface resolution.
+- V7 native progress: the Hardened Master completed a real four-department AgentArts run with parallel child workflows, department integration review, project integration review and Commander final review all passing; tests remain `not_run` and production deployment/AgentOps trace remain pending.
 - Control-console runs are not production traces. Production trace claims require deployment and a real runtime invocation.
 
 ## Quick start

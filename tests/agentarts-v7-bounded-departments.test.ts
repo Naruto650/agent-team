@@ -187,3 +187,33 @@ describe('AgentArts V7 structured quality contract', () => {
     expect(node.configs.version_id).toBe(quality.versionId);
   });
 });
+describe('AgentArts V7 hardened master', () => {
+  it('keeps the successful project and Commander review path machine-verifiable', async () => {
+    const { workflow } = await readWorkflow(`${root}/AgentTeam-V7-Master-Review-Hardened-Native.jsonl`);
+    expect(workflow.resource_name).toBe('AgentTeam-V7-Master-Review-Hardened-Native');
+    expect(workflow.dsl.nodes.filter((node: any) => node.type === 'Workflow')).toHaveLength(4);
+    expect(workflow.dsl.edges).toContainEqual({ source: 'node_review_1', target: 'node_judge_1', exception_branch: false });
+    expect(workflow.dsl.edges).toContainEqual({ source: 'node_judge_1', target: 'node_project_integration', branch: 'if', exception_branch: false });
+    expect(workflow.dsl.edges).toContainEqual({ source: 'node_project_integration', target: 'node_review_2', exception_branch: false });
+    expect(workflow.dsl.edges).toContainEqual({ source: 'node_review_2', target: 'node_judge_2', exception_branch: false });
+    expect(workflow.dsl.edges).toContainEqual({ source: 'node_judge_2', target: 'node_review_3', branch: 'if', exception_branch: false });
+    expect(workflow.dsl.edges).toContainEqual({ source: 'node_judge_3', target: 'node_end', branch: 'if', exception_branch: false });
+    const project = workflow.dsl.nodes.find((node: any) => node.id === 'node_project_integration');
+    expect(project.configs.enable_thinking).toBe(true);
+    expect(project.configs.system_prompt).toContain('canonical_contracts');
+    expect(project.configs.system_prompt).toContain('execution_status');
+  });
+});
+describe('AgentArts V7 hardened master output contract', () => {
+  it('requires canonical evidence and execution disclosure through final review', async () => {
+    const { workflow } = await readWorkflow(`${root}/AgentTeam-V7-Master-Review-Hardened-Native.jsonl`);
+    expect(workflow.resource_name).toBe('AgentTeam-V7-Master-Review-Hardened-Native');
+    const project = workflow.dsl.nodes.find((node: any) => node.id === 'node_project_integration');
+    expect(project.configs.system_prompt).toContain('canonical_contracts');
+    expect(project.configs.system_prompt).toContain('execution_status');
+    expect(project.configs.system_prompt).toContain('not_run');
+    const finalReview = workflow.dsl.nodes.find((node: any) => node.id === 'node_review_3');
+    expect(finalReview.configs.system_prompt).toContain('DECISION:PASS');
+    expect(workflow.dsl.edges).toContainEqual({ source: 'node_judge_3', target: 'node_end', branch: 'if', exception_branch: false });
+  });
+});

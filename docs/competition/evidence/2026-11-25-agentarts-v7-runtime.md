@@ -2,9 +2,9 @@
 
 ## Status
 
-`platform-vertical-run-passed / four-department-native-imported / master-fast-run-completed / department-integration-review-passed / project-integration-blocked-after-rework / commander-final-review-pending`
+`platform-v7-four-department-topology-run-passed / department-integration-review-passed / project-integration-review-passed / commander-final-review-passed / tests-not-run / production-deployment-pending`
 
-The vertical workflow executed end-to-end in AgentArts and produced a real call chain and final output. This proves the workflow runtime path, not full V7 project acceptance. A newer Fast master run completed successfully through four parallel department child workflows, department integration, three routed review/rework stages and project integration. Its final review conclusion was not closed, so this is a routing/runtime proof rather than V7 acceptance. Dedicated AgentStudio identities, per-team dual review instances, V7 stamps and AgentOps trace remain pending.
+The vertical workflow executed end-to-end in AgentArts and produced a real call chain and final output. A newer Hardened Master run completed the full four-department topology: four Fast/Structured child workflows ran in parallel, department integration review passed, project integration review passed, Commander final review passed, and the workflow reached End successfully. This is a successful topology demonstration, not proof of real tests, deployment or production acceptance: `execution_status=not_run`. Dedicated AgentStudio identities, per-team review instances, V7 stamps and AgentOps trace remain pending.
 
 ## Four-department native workflow
 
@@ -220,6 +220,50 @@ Evidence:
 - `docs/competition/evidence/agentarts-runs/agentarts-v7-master-fast-reviews-20261126-1005/final-output.md`
 - `docs/competition/evidence/agentarts-runs/agentarts-v7-master-fast-reviews-20261126-1005/run-metadata.json`
 
+## Completed Hardened Master run
+
+- Workflow: `AgentTeam-V7-Master-Review-Hardened-Native`
+- Workflow resource ID: `dcc6bb84-f9e4-4c06-84c0-3b66227c7147`
+- Submitted version: `v20261126103110`
+- Version ID: `1795660287101`
+- Session ID: `agentarts-v7-master-hardened-20261126-1032`
+- Started: `2026-11-26 10:32:12`
+- Finished: `2026-11-26 10:49:01`
+- Platform duration: `16.82min`
+- Platform run status: success
+- Final review: Project Integration Review PASS, Commander Final Review PASS
+- Execution boundary: `execution_status=not_run`
+
+Call chain:
+
+| Node | Duration |
+|---|---:|
+| 开始 | 2.00 ms |
+| Commander_Plan | 1.39 min |
+| Quality_Department_Structured | 6.62 min |
+| Beautification_Department_Fast | 6.57 min |
+| Maintenance_Department_Fast | 6.78 min |
+| Development_Department_Fast | 6.88 min |
+| All_Departments_Integration | 6.07 min |
+| Department_Integration_Review | 6.38 s |
+| Plan_Gate | 1.00 ms |
+| Project_Integration | 1.97 min |
+| Project_Integration_Review | 10.68 s |
+| Department_Gate | 1.00 ms |
+| Commander_Final_Review | 13.35 s |
+| Commander_Gate | 1.00 ms |
+| 结束 | 3.00 ms |
+
+The final output is a structured project-integration JSON with four departments consumed, source evidence, canonical contracts, conflict resolutions, missing evidence and explicit `execution_status=not_run`.
+
+Evidence:
+
+- `docs/competition/evidence/agentarts-runs/agentarts-v7-master-hardened-20261126-1032/hardened-master-success.png`
+- `docs/competition/evidence/agentarts-runs/agentarts-v7-master-hardened-20261126-1032/hardened-master-call-chain.png`
+- `docs/competition/evidence/agentarts-runs/agentarts-v7-master-hardened-20261126-1032/call-chain.txt`
+- `docs/competition/evidence/agentarts-runs/agentarts-v7-master-hardened-20261126-1032/final-output.md`
+- `docs/competition/evidence/agentarts-runs/agentarts-v7-master-hardened-20261126-1032/run-metadata.json`
+
 ## Completed vertical run
 
 - Workflow: `AgentTeam-V7-Vertical-Native`
@@ -265,17 +309,16 @@ The final output honestly reported missing prototypes, components, API routes, t
 
 - `AgentTeam-V7-Vertical-Native` is an engine proof, not the final V7 organization. It originally had three parallel teams before department integration; Quality ran afterward. It must not be presented as four-department compliant.
 - `AgentTeam-V7-Four-Departments-Native` now has four parallel business-department nodes and is imported, but it has not yet been invoked as a complete four-department demo.
-- The Fast master proves four parallel child workflows and bounded internal team execution. The structured Quality + Fast-Reviews master proves department-integration review passes, while project-integration review can terminate in an explicit blocked state after bounded rework.
+- The Hardened Master proves four parallel department child workflows, department integration review, project integration review, Commander final review and normal End completion. It is a topology demonstration with `execution_status=not_run`, not a real code-test or deployment proof.
 - The twelve team nodes are not yet dedicated AgentStudio Agent assets with independent identities; their current runtime identity is the containing department workflow node.
 - The imported department workflows contain shared review/rework gates, but per-team plan/artifact dual review is not yet represented by dedicated review nodes for each team.
 - The AgentArts call chain is visible, but an AgentOps trace identifier has not yet been captured.
-- The Fast master version was submitted/published for the test run. Final project acceptance remains pending because the review chain did not close.
+- The Hardened Master version was submitted and completed successfully. Production deployment, real test execution and AgentOps trace evidence remain pending.
 
 ## What remains
 
-1. Build and import the shared Review and Integration control workflows.
-2. Make project integration resolve source evidence and interface conflicts so `Project_Integration_Review` can pass, then rerun the Fast-Reviews master to reach Commander final acceptance.
-3. Convert the twelve team nodes into dedicated AgentStudio Agent assets and add per-team plan/artifact review instances.
-4. Make each department perform its integration and integration re-review.
-5. Invoke the four-department or master graph and archive AgentOps trace evidence.
-6. Archive stamp, rework, blocked and construction-record evidence before claiming full V7 acceptance.
+1. Convert the twelve team nodes into dedicated AgentStudio Agent assets with independent identities.
+2. Add per-team plan/artifact review instances and verify V7 stamping.
+3. Execute real project tests or explicitly retain `tests=not_run` as a demo boundary.
+4. Capture and archive an AgentOps trace linked to the Hardened Master run.
+5. Deploy the submitted version and archive production/runtime evidence before claiming production acceptance.

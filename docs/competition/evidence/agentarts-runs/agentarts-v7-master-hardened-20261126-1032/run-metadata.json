@@ -1,0 +1,16 @@
+{
+  "workflowName": "AgentTeam-V7-Master-Review-Hardened-Native",
+  "workflowResourceId": "dcc6bb84-f9e4-4c06-84c0-3b66227c7147",
+  "workflowVersionName": "v20261126103110",
+  "workflowVersionId": "1795660287101",
+  "sessionId": "agentarts-v7-master-hardened-20261126-1032",
+  "status": "success",
+  "startedAt": "2026-11-26 10:32:12",
+  "finishedAt": "2026-11-26 10:49:01",
+  "duration": "16.82min",
+  "terminalState": "completed",
+  "projectIntegrationReview": "passed",
+  "commanderFinalReview": "passed",
+  "testsExecutionStatus": "not_run",
+  "evidenceBoundary": "topology demonstration; no real tests or deployment executed"
+}
