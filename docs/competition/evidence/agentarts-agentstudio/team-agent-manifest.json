@@ -1,0 +1,285 @@
+{
+  "schemaVersion": "agentarts-v7-team-agent-manifest/v1",
+  "generatedAt": "2026-11-26T03:11:29.258Z",
+  "sourceTemplate": "agent_AgentTeam-V7-Team-Visual-Design.jsonl",
+  "hierarchy": {
+    "levels": [
+      "commander",
+      "department",
+      "team"
+    ],
+    "businessDepartments": [
+      "beautification",
+      "development",
+      "quality",
+      "maintenance"
+    ]
+  },
+  "truthBoundary": "Importable AgentStudio assets. A team asset is platform-verified only after its platformAgentId and submitted version are recorded.",
+  "teams": [
+    {
+      "id": "beautification.ui",
+      "displayName": "UI队",
+      "department": "beautification",
+      "departmentName": "美化部",
+      "assetName": "AgentTeam-V7-Team-UI",
+      "responsibilities": [
+        "页面视觉层级、栅格、色彩、字体和组件规范",
+        "设计系统 token 与组件状态矩阵",
+        "视觉可访问性和响应式一致性检查"
+      ],
+      "existingPlatformAgentId": "2d0a24d1-4ccc-4450-83f2-1a2f5ff4940a",
+      "resourceId": "8e0a9663-29d2-45ae-903d-96df645927f3",
+      "file": "agent_AgentTeam-V7-Team-UI.jsonl",
+      "importState": "platform-verified",
+      "promptHash": "sha256:37cefd99f2741a44602711e746779779acf19fc4623b206fbee55a09ee0ded67",
+      "platformAgentId": "2d0a24d1-4ccc-4450-83f2-1a2f5ff4940a",
+      "versionName": "v20261126111954",
+      "versionId": null,
+      "deploymentState": "not_deployed",
+      "verifiedAt": "2026-11-26T03:29:04.083Z"
+    },
+    {
+      "id": "beautification.ux",
+      "displayName": "UX队",
+      "department": "beautification",
+      "departmentName": "美化部",
+      "assetName": "AgentTeam-V7-Team-UX",
+      "responsibilities": [
+        "信息架构、用户流程和交互原型",
+        "响应式、无障碍和文案结构",
+        "可用性风险与设计验收证据"
+      ],
+      "existingPlatformAgentId": "faba560a-2ca1-46bf-9668-25121f8fc02a",
+      "resourceId": "9fb04c09-21c7-4de4-af55-2b5bc9e0e7b2",
+      "file": "agent_AgentTeam-V7-Team-UX.jsonl",
+      "importState": "platform-verified",
+      "promptHash": "sha256:3e79c82f7861146fedbf213d809946b72ef1b9246f35d00b7d5d604f2331b2bf",
+      "platformAgentId": "faba560a-2ca1-46bf-9668-25121f8fc02a",
+      "versionName": "v20261126112841",
+      "versionId": null,
+      "deploymentState": "not_deployed",
+      "verifiedAt": "2026-11-26T03:29:04.083Z"
+    },
+    {
+      "id": "beautification.visual",
+      "displayName": "视觉队",
+      "department": "beautification",
+      "departmentName": "美化部",
+      "assetName": "AgentTeam-V7-Team-Visual-Design",
+      "responsibilities": [
+        "品牌表达、图标、插画和动效方向",
+        "组件视觉一致性与设计交付说明",
+        "可供开发消费的视觉 token/contract"
+      ],
+      "existingPlatformAgentId": "d5b67b58-1ee3-4dc0-9545-516b94f260d7",
+      "resourceId": "faba560a-2ca1-46bf-9668-25121f8fc02a",
+      "file": "agent_AgentTeam-V7-Team-Visual-Design.jsonl",
+      "importState": "platform-verified",
+      "promptHash": "sha256:2fee0db66e2c5729fca1c6758634ab8198145a526765a5808217cc912a544544",
+      "platformAgentId": "d5b67b58-1ee3-4dc0-9545-516b94f260d7",
+      "versionName": "v20261126112227",
+      "versionId": null,
+      "deploymentState": "not_deployed",
+      "verifiedAt": "2026-11-26T03:29:04.083Z"
+    },
+    {
+      "id": "development.frontend",
+      "displayName": "前端队",
+      "department": "development",
+      "departmentName": "开发部",
+      "assetName": "AgentTeam-V7-Team-Frontend",
+      "responsibilities": [
+        "页面结构、组件、路由、状态和交互实现",
+        "接口对接、错误态与加载态",
+        "前端构建与可验证交付证据"
+      ],
+      "existingPlatformAgentId": "e323db1d-13f3-4aa8-b749-77a4937a5db8",
+      "resourceId": "7905609d-3f3b-414f-abab-0ffaa5d39694",
+      "file": "agent_AgentTeam-V7-Team-Frontend.jsonl",
+      "importState": "platform-verified",
+      "promptHash": "sha256:a7e4879ca13d0884cd44e37de3c38065fe46a57676c1d6dd501bd0a5b384eb0c",
+      "platformAgentId": "e323db1d-13f3-4aa8-b749-77a4937a5db8",
+      "versionName": "v20261126112511",
+      "versionId": null,
+      "deploymentState": "not_deployed",
+      "verifiedAt": "2026-11-26T03:29:04.083Z"
+    },
+    {
+      "id": "development.backend",
+      "displayName": "后端队",
+      "department": "development",
+      "departmentName": "开发部",
+      "assetName": "AgentTeam-V7-Team-Backend",
+      "responsibilities": [
+        "API、业务逻辑、鉴权、权限和输入校验",
+        "异步任务、日志和错误契约",
+        "后端运行与接口验收证据"
+      ],
+      "existingPlatformAgentId": "fc42358f-8e49-4900-ad9b-52179b01c782",
+      "resourceId": "7ac0c290-9810-47af-a037-242ca8a528e6",
+      "file": "agent_AgentTeam-V7-Team-Backend.jsonl",
+      "importState": "platform-verified",
+      "promptHash": "sha256:f5ce93ba781872771f25ce53cab1627ad373931d7b02e903837137e5291dfa06",
+      "platformAgentId": "fc42358f-8e49-4900-ad9b-52179b01c782",
+      "versionName": "v20261126112539",
+      "versionId": null,
+      "deploymentState": "not_deployed",
+      "verifiedAt": "2026-11-26T03:25:46.252Z"
+    },
+    {
+      "id": "development.database",
+      "displayName": "数据库队",
+      "department": "development",
+      "departmentName": "开发部",
+      "assetName": "AgentTeam-V7-Team-Database",
+      "responsibilities": [
+        "表结构、关系、索引、数据迁移和数据约束",
+        "事务边界、一致性和回滚方案",
+        "数据模型契约与迁移验证证据"
+      ],
+      "existingPlatformAgentId": "af290e2a-516f-482c-8b95-ce60b9b28901",
+      "resourceId": "c4ee714e-4b2f-49cf-b32d-e562392ef96e",
+      "file": "agent_AgentTeam-V7-Team-Database.jsonl",
+      "importState": "platform-verified",
+      "promptHash": "sha256:5b635e275ed0aa5d6e2b1e905b44935da1cea0a7f4bc6403da12cb83e3476977",
+      "platformAgentId": "af290e2a-516f-482c-8b95-ce60b9b28901",
+      "versionName": "v20261126112552",
+      "versionId": null,
+      "deploymentState": "not_deployed",
+      "verifiedAt": "2026-11-26T03:25:59.065Z"
+    },
+    {
+      "id": "quality.test",
+      "displayName": "测试队",
+      "department": "quality",
+      "departmentName": "质量部",
+      "assetName": "AgentTeam-V7-Team-Test",
+      "responsibilities": [
+        "功能、边界、兼容性、接口和 E2E 测试设计",
+        "自动化脚本与测试数据",
+        "真实执行状态、覆盖范围和阻断项"
+      ],
+      "existingPlatformAgentId": "3c74ff84-47fa-4f1c-a9c3-295b90d9c75d",
+      "resourceId": "b68a9db2-31cc-4f60-aa00-68d447bfa354",
+      "file": "agent_AgentTeam-V7-Team-Test.jsonl",
+      "importState": "platform-verified",
+      "promptHash": "sha256:7a126c1bf20431f2f6bdd2d7f8d13ed5cd25cd0abece47b475177833ec81b138",
+      "platformAgentId": "3c74ff84-47fa-4f1c-a9c3-295b90d9c75d",
+      "versionName": "v20261126112605",
+      "versionId": null,
+      "deploymentState": "not_deployed",
+      "verifiedAt": "2026-11-26T03:26:12.372Z"
+    },
+    {
+      "id": "quality.optimization",
+      "displayName": "优化队",
+      "department": "quality",
+      "departmentName": "质量部",
+      "assetName": "AgentTeam-V7-Team-Optimization",
+      "responsibilities": [
+        "前端加载、包体积和后端查询优化",
+        "缓存、并发与性能指标",
+        "优化前后量化对比和回归风险"
+      ],
+      "existingPlatformAgentId": "56f2d8e8-43b1-4fd1-bbd8-9bbc97c010c4",
+      "resourceId": "5239172d-1109-43a2-bdfe-eef6731c6c9e",
+      "file": "agent_AgentTeam-V7-Team-Optimization.jsonl",
+      "importState": "platform-verified",
+      "promptHash": "sha256:09ec8622b68c120d91eb2a82f2c65e451edb66f56a4a0f327dcd4986f9295e91",
+      "platformAgentId": "56f2d8e8-43b1-4fd1-bbd8-9bbc97c010c4",
+      "versionName": "v20261126112618",
+      "versionId": null,
+      "deploymentState": "not_deployed",
+      "verifiedAt": "2026-11-26T03:26:25.829Z"
+    },
+    {
+      "id": "quality.security",
+      "displayName": "安全队",
+      "department": "quality",
+      "departmentName": "质量部",
+      "assetName": "AgentTeam-V7-Team-Security",
+      "responsibilities": [
+        "输入安全、鉴权、加密和限流检查",
+        "防注入、依赖漏洞与敏感信息审查",
+        "安全发现、利用条件和修复证据"
+      ],
+      "existingPlatformAgentId": "f4125cd5-6cf1-4572-aa8e-a5ed97ad4381",
+      "resourceId": "dd83c440-1297-45a1-a63e-08140e0723d3",
+      "file": "agent_AgentTeam-V7-Team-Security.jsonl",
+      "importState": "platform-verified",
+      "promptHash": "sha256:77925694f3d412fd57a8667e88f9a917295dbc1559a100eb19213f08a746d4e5",
+      "platformAgentId": "f4125cd5-6cf1-4572-aa8e-a5ed97ad4381",
+      "versionName": "v20261126112640",
+      "versionId": null,
+      "deploymentState": "not_deployed",
+      "verifiedAt": "2026-11-26T03:26:47.095Z"
+    },
+    {
+      "id": "maintenance.deployment",
+      "displayName": "部署队",
+      "department": "maintenance",
+      "departmentName": "维护部",
+      "assetName": "AgentTeam-V7-Team-Deployment",
+      "responsibilities": [
+        "构建、环境、域名、HTTPS、CDN 和发布",
+        "备份、回滚和发布前检查",
+        "部署清单、健康检查与发布记录"
+      ],
+      "existingPlatformAgentId": "b95d3468-0742-4f09-a4e1-712d94bb241f",
+      "resourceId": "2fa81aba-185f-4157-b67e-334a99a40646",
+      "file": "agent_AgentTeam-V7-Team-Deployment.jsonl",
+      "importState": "platform-verified",
+      "promptHash": "sha256:45af1e82cc33664de9255d7e97bbd03283ea22516c55efb673061db28ac4c66d",
+      "platformAgentId": "b95d3468-0742-4f09-a4e1-712d94bb241f",
+      "versionName": "v20261126112653",
+      "versionId": null,
+      "deploymentState": "not_deployed",
+      "verifiedAt": "2026-11-26T03:26:59.926Z"
+    },
+    {
+      "id": "maintenance.operations",
+      "displayName": "运维队",
+      "department": "maintenance",
+      "departmentName": "维护部",
+      "assetName": "AgentTeam-V7-Team-Operations",
+      "responsibilities": [
+        "日志、监控、告警和可用性",
+        "故障响应、恢复流程与运行手册",
+        "运行指标、事件记录和残余风险"
+      ],
+      "existingPlatformAgentId": "01b58382-3a4f-4356-9e64-3f44edf2d2a7",
+      "resourceId": "5469cb6d-7019-44ae-8dcc-c68615fa5111",
+      "file": "agent_AgentTeam-V7-Team-Operations.jsonl",
+      "importState": "platform-verified",
+      "promptHash": "sha256:8e4468aedd87d62994ea833973d0f9ce784e9337684b6961a8462c1b959a68ff",
+      "platformAgentId": "01b58382-3a4f-4356-9e64-3f44edf2d2a7",
+      "versionName": "v20261126112713",
+      "versionId": null,
+      "deploymentState": "not_deployed",
+      "verifiedAt": "2026-11-26T03:27:20.282Z"
+    },
+    {
+      "id": "maintenance.iteration",
+      "displayName": "迭代队",
+      "department": "maintenance",
+      "departmentName": "维护部",
+      "assetName": "AgentTeam-V7-Team-Iteration",
+      "responsibilities": [
+        "用户反馈、缺陷分类和版本节奏",
+        "后续迭代计划与优先级",
+        "变更影响、兼容性和回滚安排"
+      ],
+      "existingPlatformAgentId": "36ca2d5f-3dce-4416-a0a7-49eb2a404c85",
+      "resourceId": "a1944e1c-6c87-4531-b6a7-648a6e656000",
+      "file": "agent_AgentTeam-V7-Team-Iteration.jsonl",
+      "importState": "platform-verified",
+      "promptHash": "sha256:008ac9cb18e320e1a6b6fbd1e90d191fdf5cedb363d2b739b055d4f2a69172e0",
+      "platformAgentId": "36ca2d5f-3dce-4416-a0a7-49eb2a404c85",
+      "versionName": "v20261126112726",
+      "versionId": null,
+      "deploymentState": "not_deployed",
+      "verifiedAt": "2026-11-26T03:27:33.450Z"
+    }
+  ]
+}

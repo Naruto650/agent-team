@@ -41,3 +41,12 @@ The run is real AgentArts console execution evidence. It is not a production dep
 - [Run summary JSON](2026-11-25-agentarts-multi-agent-v6-run.json)
 
 This is a real AgentArts console execution. Design, frontend, and backend agents were dispatched in parallel and recorded identical 7.88-minute durations. The stable 12-node baseline remains available at version `v20261124234841`. This is still not a production invocation trace.
+
+## AgentArts V7 four-department and AgentStudio evidence
+
+- [Four-department Hardened Master run](2026-11-25-agentarts-v7-runtime.md)
+- [Twelve AgentStudio team assets](agentarts-agentstudio/agentstudio-12-team-assets.png)
+- [Team asset registry](agentarts-agentstudio/team-agent-manifest.json)
+- [AgentArts import boundary](2026-11-26-agentarts-import-boundary.md)
+
+The Hardened Master run is a real AgentArts topology execution with `execution_status=not_run`. The twelve AgentStudio assets are real versioned assets, but they are not yet invoked as native Agent nodes by the master. New workflow import was unavailable during the 2026-11-26 evidence window.

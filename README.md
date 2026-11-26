@@ -74,6 +74,8 @@ AgentArts is the runtime and orchestration platform. Agent Team is the project g
 - Flat 18-node parallel prototype: `v20261125030544`, verifies parallel fan-out but does not match the final organization model.
 - V7 target: the full commander → four business departments + two cross-cutting departments → teams design in the canonical plan.
 - V7 native progress: the Hardened Master completed a real four-department AgentArts run with parallel child workflows, department integration review, project integration review and Commander final review all passing; tests remain `not_run` and production deployment/AgentOps trace remain pending.
+- AgentStudio foundation: all twelve team assets now exist as independent AgentStudio single agents, each has a submitted version, and the platform list is verified as `单智能体 (12)`. None was deployed.
+- Current platform boundary: new workflow DSL imports returned `服务内部错误` for both a three-node Code control and a renamed known-good Team workflow. The per-team plan/artifact review pilot therefore remains local-only until import is restored; see [the import boundary](docs/competition/evidence/2026-11-26-agentarts-import-boundary.md).
 - Control-console runs are not production traces. Production trace claims require deployment and a real runtime invocation.
 
 ## Quick start
@@ -137,6 +139,7 @@ Never commit API keys, credentials, hidden reasoning or sensitive user data.
 - [AgentArts V7 workflow contract](docs/competition/agentarts-v7-contract.md)
 - [AgentArts V7 capability evidence](docs/competition/evidence/2026-11-25-agentarts-v7-spike.md)
 - [AgentArts V7 runtime artifact evidence](docs/competition/evidence/2026-11-25-agentarts-v7-runtime.md)
+- [AgentStudio / workflow import boundary](docs/competition/evidence/2026-11-26-agentarts-import-boundary.md)
 - [Historical stable baseline / V6 runbook](docs/competition/agentarts-demo-runbook.md) (legacy only)
 - [Workflow protocol](docs/protocol/workflow.md)
 - [Development and commit record](docs/competition/development-record.md)

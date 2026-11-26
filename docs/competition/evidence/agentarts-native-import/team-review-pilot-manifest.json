@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "agentarts-v7-team-review-pilot-manifest/v1",
+  "generatedAt": "2026-11-26T03:33:54.932Z",
+  "workflowName": "AgentTeam-V7-Team-Review-Pilot-Native",
+  "resourceId": "75b09c60-9b56-4e11-8ba8-1380711bd521",
+  "file": "AgentTeam-V7-Team-Review-Pilot-Native.jsonl",
+  "team": {
+    "id": "beautification.ui",
+    "displayName": "UI队",
+    "department": "beautification",
+    "departmentName": "美化部",
+    "assetName": "AgentTeam-V7-Team-UI",
+    "responsibilities": [
+      "页面视觉层级、栅格、色彩、字体和组件规范",
+      "设计系统 token 与组件状态矩阵",
+      "视觉可访问性和响应式一致性检查"
+    ],
+    "existingPlatformAgentId": "2d0a24d1-4ccc-4450-83f2-1a2f5ff4940a",
+    "resourceId": "8e0a9663-29d2-45ae-903d-96df645927f3",
+    "file": "agent_AgentTeam-V7-Team-UI.jsonl",
+    "importState": "platform-verified",
+    "promptHash": "sha256:37cefd99f2741a44602711e746779779acf19fc4623b206fbee55a09ee0ded67",
+    "platformAgentId": "2d0a24d1-4ccc-4450-83f2-1a2f5ff4940a",
+    "versionName": "v20261126111954",
+    "versionId": null,
+    "deploymentState": "not_deployed",
+    "verifiedAt": "2026-11-26T03:29:04.083Z"
+  },
+  "truthBoundary": "Local/importable workflow topology only until a real AgentArts version is submitted and invoked. LLM nodes carry the team identity; the platform palette has no native Agent node.",
+  "retryBudget": {
+    "plan": 1,
+    "artifact": 1
+  },
+  "terminalStates": [
+    "passed",
+    "blocked",
+    "invalid"
+  ]
+}

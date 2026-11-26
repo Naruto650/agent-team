@@ -72,7 +72,7 @@ The organization has these independent logical agent identities:
 - Review agents, shared as a capability but instantiated independently per review scope so a reviewer cannot review its own work;
 - Integration operators, shared as a capability but instantiated per department/project integration scope.
 
-They are created and versioned as AgentStudio assets. A workflow references them by stable `agentId`. AgentRun may execute many workflow/agent instances from the same asset; it should not require one permanently running process per team.
+The twelve team identities are now created and versioned as real AgentStudio single-agent assets, and the platform list is verified as `单智能体 (12)`. The current AgentArts workflow palette has no native single-Agent node, so the Hardened Master mirrors team identity through LLM prompts rather than invoking each asset through `agentId`. A future native Agent node, importable bridge or deployed API connector is required for direct asset invocation. AgentRun may execute many workflow/agent instances from the same asset; no permanently running process per team is required.
 
 AgentOps is the evidence and operations plane. It records the actual call chain and performance/quality metrics, but the deterministic PASS/RETRY/BLOCKED/INVALID decision still comes from the workflow Code gates and the governance service.
 
@@ -306,8 +306,9 @@ Mission Control reads these records and AgentArts trace metadata. It never issue
 
 - `v20261124234841` is the preserved stable 12-node baseline.
 - `v20261125030544` is a flat parallel prototype and is not the target organization.
-- Five V7 workflow artifacts are generated locally and topology-tested.
-- They have not yet been imported, submitted as a version or invoked as the complete V7 runtime.
-- The AgentArts console exposes the required node families; Code-node configuration was inspected, but end-to-end execution remains unverified.
+- Twelve team identities exist as versioned AgentStudio single-agent assets; none was deployed.
+- `AgentTeam-V7-Master-Review-Hardened-Native` completed a real four-department AgentArts run with department integration review, project integration review, Commander final review and normal End. The run is a topology demonstration with `execution_status=not_run`.
+- The Hardened Master executes teams through LLM workflow nodes. AgentArts currently exposes no native single-Agent node, so the versioned AgentStudio assets are not yet invoked through a native Agent API path.
+- A local Code-gated per-team review pilot is built and structurally tested, but new workflow import returned `服务内部错误` for the pilot, a three-node Code control and a renamed known-good workflow. The pilot is therefore `local-built / platform-import-blocked`.
 - Console test runs must not be described as production traces.
-- Production deployment and trace evidence remain future work.
+- Production deployment, real tests, AgentOps trace and native per-team Agent invocation remain future work.

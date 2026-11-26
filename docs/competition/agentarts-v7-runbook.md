@@ -61,7 +61,10 @@ Current native state, as of 2026-11-26:
 - `AgentTeam-V7-Master-Bounded-Review-Native` is imported, versioned as `v20261126064645`, and its real `13.02min` run ended in an explicit blocked terminal after one review failure and one rework. This proves the retry path is bounded.
 - `AgentTeam-V7-Master-Review-Hardened-Native` completed a real `16.82min` run in which Department Integration Review, Project Integration Review and Commander Final Review all passed, and the workflow reached End successfully.
 - The successful Hardened run is a topology demonstration: `execution_status=not_run`; real tests, production deployment and AgentOps trace remain pending.
-- The team nodes are not yet dedicated AgentStudio Agent assets, and per-team dual review remains required before a full V7 claim.
+- All twelve team AgentStudio assets were created, received submitted versions, and were confirmed in the platform list as `单智能体 (12)`; none was deployed.
+- New workflow import is currently blocked by an AgentArts service-internal error. A three-node Code control, a 17-node LLM-only review pilot and a renamed known-good 10-node Team workflow all failed with `服务内部错误`, so this cannot be attributed to a single pilot graph. See `evidence/2026-11-26-agentarts-import-boundary.md`.
+- The twelve team identities now exist as versioned AgentStudio Agent assets. However, the Hardened Master still executes team responsibility through LLM nodes inside department workflows; AgentArts currently has no native single-Agent node and new workflow imports are unavailable.
+- The local Code-gated per-team review pilot is built and structurally tested, but has not run on AgentArts. Per-team independent plan/artifact review and signed-stamp runtime evidence remain required before a full V7 claim.
 - Runtime evidence is recorded in [2026-11-25-agentarts-v7-runtime.md](evidence/2026-11-25-agentarts-v7-runtime.md).
 
 ## 3. Preconditions

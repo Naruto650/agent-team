@@ -2,9 +2,9 @@
 
 ## Status
 
-`platform-v7-four-department-topology-run-passed / department-integration-review-passed / project-integration-review-passed / commander-final-review-passed / tests-not-run / production-deployment-pending`
+`platform-v7-four-department-topology-run-passed / department-integration-review-passed / project-integration-review-passed / commander-final-review-passed / agentstudio-twelve-team-assets-versioned / team-review-platform-import-blocked / tests-not-run / production-deployment-pending`
 
-The vertical workflow executed end-to-end in AgentArts and produced a real call chain and final output. A newer Hardened Master run completed the full four-department topology: four Fast/Structured child workflows ran in parallel, department integration review passed, project integration review passed, Commander final review passed, and the workflow reached End successfully. This is a successful topology demonstration, not proof of real tests, deployment or production acceptance: `execution_status=not_run`. Dedicated AgentStudio identities, per-team review instances, V7 stamps and AgentOps trace remain pending.
+This is a successful topology demonstration, not proof of real tests, deployment or production acceptance: `execution_status=not_run`. Twelve dedicated AgentStudio team identities now exist with submitted versions, but per-team review instances, signed runtime stamps and AgentOps trace remain pending.
 
 ## Four-department native workflow
 
@@ -305,20 +305,59 @@ Archived evidence:
 
 The final output honestly reported missing prototypes, components, API routes, tests, acceptance reports, conflict fixes and construction evidence. All three review gates selected their FAIL/default branches, and each corresponding rework node executed. The workflow therefore proves branch routing but does not prove a passing delivery.
 
+## AgentStudio twelve-team assets
+
+Twelve team identities were created through the AgentStudio single-agent flow and each received a submitted version through the non-deployment path. The platform list was reloaded and confirmed as `单智能体 (12)`.
+
+| Team | Platform Agent ID | Submitted version |
+|---|---|---|
+| UI | `2d0a24d1-4ccc-4450-83f2-1a2f5ff4940a` | `v20261126111954` |
+| UX | `faba560a-2ca1-46bf-9668-25121f8fc02a` | `v20261126112841` |
+| Visual | `d5b67b58-1ee3-4dc0-9545-516b94f260d7` | `v20261126112227` |
+| Frontend | `e323db1d-13f3-4aa8-b749-77a4937a5db8` | `v20261126112511` |
+| Backend | `fc42358f-8e49-4900-ad9b-52179b01c782` | `v20261126112539` |
+| Database | `af290e2a-516f-482c-8b95-ce60b9b28901` | `v20261126112552` |
+| Test | `3c74ff84-47fa-4f1c-a9c3-295b90d9c75d` | `v20261126112605` |
+| Optimization | `56f2d8e8-43b1-4fd1-bbd8-9bbc97c010c4` | `v20261126112618` |
+| Security | `f4125cd5-6cf1-4572-aa8e-a5ed97ad4381` | `v20261126112640` |
+| Deployment | `b95d3468-0742-4f09-a4e1-712d94bb241f` | `v20261126112653` |
+| Operations | `01b58382-3a4f-4356-9e64-3f44edf2d2a7` | `v20261126112713` |
+| Iteration | `36ca2d5f-3dce-4416-a0a7-49eb2a404c85` | `v20261126112726` |
+
+Evidence:
+
+- Registry: `docs/competition/evidence/agentarts-agentstudio/team-agent-manifest.json`
+- Platform list screenshot: `docs/competition/evidence/agentarts-agentstudio/agentstudio-12-team-assets.png`
+- Importable per-team asset drafts: `docs/competition/evidence/agentarts-agentstudio/teams/`
+- Import boundary detail: `docs/competition/evidence/2026-11-26-agentarts-import-boundary.md`
+
+Important boundary: AgentStudio exposes no native single-Agent node in the workflow palette. The Hardened Master still carries team identity through LLM nodes; it does not invoke each AgentStudio asset through a native Agent API call.
+
+## Per-team review implementation and import boundary
+
+A local team-review pilot was built with plan review, machine-issued `PlanStamp`, execution, independent artifact review, machine-issued `ArtifactStamp`, one bounded rework per stage, explicit blocked/invalid terminals and `execution_status=not_run`.
+
+- Artifact: `docs/competition/evidence/agentarts-native-import/AgentTeam-V7-Team-Review-Pilot-Native.jsonl`
+- Builder: `scripts/agentarts-v7/build-team-review-pilot.mjs`
+- Test: `tests/agentarts-v7-team-review-pilot.test.ts`
+
+Platform import is currently unavailable: AgentArts parsed each file but returned `1个workflow导入失败` and reason `服务内部错误`. The same failure occurred for a three-node Code control, a 17-node LLM-only pilot and a renamed known-good 10-node Team workflow. Therefore the team-review pilot is `local-built / platform-import-blocked`, not runtime evidence.
+
 ## Truth boundary
 
 - `AgentTeam-V7-Vertical-Native` is an engine proof, not the final V7 organization. It originally had three parallel teams before department integration; Quality ran afterward. It must not be presented as four-department compliant.
 - `AgentTeam-V7-Four-Departments-Native` now has four parallel business-department nodes and is imported, but it has not yet been invoked as a complete four-department demo.
 - The Hardened Master proves four parallel department child workflows, department integration review, project integration review, Commander final review and normal End completion. It is a topology demonstration with `execution_status=not_run`, not a real code-test or deployment proof.
-- The twelve team nodes are not yet dedicated AgentStudio Agent assets with independent identities; their current runtime identity is the containing department workflow node.
+- Twelve versioned AgentStudio team assets now exist, but the Hardened Master's team responsibility is still represented by LLM workflow nodes, not native Agent API calls.
+- New workflow import was unavailable during this evidence window; a three-node Code control and a renamed known-good workflow both failed with the same service-internal error.
 - The imported department workflows contain shared review/rework gates, but per-team plan/artifact dual review is not yet represented by dedicated review nodes for each team.
 - The AgentArts call chain is visible, but an AgentOps trace identifier has not yet been captured.
 - The Hardened Master version was submitted and completed successfully. Production deployment, real test execution and AgentOps trace evidence remain pending.
 
 ## What remains
 
-1. Convert the twelve team nodes into dedicated AgentStudio Agent assets with independent identities.
-2. Add per-team plan/artifact review instances and verify V7 stamping.
+1. Bind the twelve existing AgentStudio team assets into an executable workflow path once AgentArts exposes a native Agent node, an importable bridge, or a deployed API connector.
+2. Import and run the local per-team review pilot when workflow import is restored; archive plan/artifact review and bounded blocked paths.
 3. Execute real project tests or explicitly retain `tests=not_run` as a demo boundary.
 4. Capture and archive an AgentOps trace linked to the Hardened Master run.
 5. Deploy the submitted version and archive production/runtime evidence before claiming production acceptance.
