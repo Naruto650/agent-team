@@ -1,13 +1,14 @@
 {
   "schemaVersion": "agentarts-v7-native-multiagent-manifest/v1",
-  "status": "created_versioned_not_deployed",
-  "truthBoundary": "Five native AgentArts multi-agent applications exist and have submitted versions. This proves the Commander -> department multi-agent -> department workflow topology is stored, and records a UI-observed Beautification classification option followed by a separate Beautification child timeout. It does not prove the exact invocation edge, every team AgentStudio asset is invoked natively, tests executed, deployment, AgentOps trace, or production acceptance.",
+  "status": "six_native_multiagent_apps_versioned_three_level_probe_success_full_department_run_timed_out",
+  "truthBoundary": "Six native AgentArts multi-agent applications exist and are submitted without deployment. The UI shows a successful deterministic three-level route probe: Commander Route Probe -> Beautification multi-agent -> Native Route Probe. This proves the probe path executes, but does not prove production delivery, real test execution, per-team review completion, the full department Fast workflow finishing within the 15-minute limit, or AgentOps trace export.",
   "platform": {
     "region": "cn-southwest-2",
-    "projectUser": "hw061537996",
-    "listCount": 5,
-    "listScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-5-native-multiagents.png",
-    "listScreenshotSha256": "sha256:524FA319BC457AAFE2E294A7C099C4D3DCC480B44D93FFD0DE6FB9FE1484F2A0"
+    "projectUser": "redacted-user",
+    "listCount": 6,
+    "listScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-6-native-multiagents.png",
+    "listScreenshotSha256": "sha256:BFB162160612C38EE20CB8349D2B5DCF7258855028CCB4E8662AC97FA413FB0E",
+    "redaction": "Cloud account identifier redacted with a black overlay on all archived screenshots in this directory."
   },
   "hierarchy": {
     "levels": [
@@ -63,14 +64,16 @@
         }
       ],
       "versionId": null,
-      "versionIdAvailability": "unavailable_from_list_and_editor_views"
+      "versionIdAvailability": "unavailable_from_list_and_editor_views",
+      "isPrimary": true,
+      "productionScope": "formal_product"
     },
     {
       "id": "beautification",
       "role": "department",
       "name": "AgentTeam-V7-Beautification-Native-MultiAgent",
       "resourceId": "ff3b957a-df25-416b-82a7-b95edafa46d8",
-      "versionName": "v20261126131936",
+      "versionName": null,
       "deploymentState": "not_deployed",
       "userFacing": false,
       "teamIdentities": [
@@ -87,9 +90,21 @@
           "versionId": "1795640870767",
           "isDefault": true,
           "versionName": "v20261126050729"
+        },
+        {
+          "id": "beautification-native-route-probe",
+          "type": "workflow",
+          "name": "AgentTeam-V7-Native-Route-Probe",
+          "resourceId": "49b36ad2-37ae-480d-8f67-6e34fef53d06",
+          "versionId": "1795702921433",
+          "versionName": null,
+          "isDefault": false,
+          "completionAction": "terminate"
         }
       ],
-      "versionId": "1795670459361"
+      "versionId": "1795703799307",
+      "versionNameAvailability": "unavailable_from_current_view",
+      "versionIdPrevious": "1795670459361"
     },
     {
       "id": "development",
@@ -165,6 +180,51 @@
         }
       ],
       "versionId": "1795670854909"
+    },
+    {
+      "id": "commander-route-probe",
+      "role": "probe-commander",
+      "name": "AgentTeam-V7-Commander-Route-Probe-MultiAgent",
+      "resourceId": "9b5878b2-0669-4ea3-960c-b08e7f3578bb",
+      "versionName": null,
+      "versionId": null,
+      "versionNameAvailability": "unavailable_from_current_view",
+      "versionIdAvailability": "unavailable_from_current_view",
+      "deploymentState": "not_deployed",
+      "userFacing": true,
+      "isPrimary": false,
+      "children": [
+        {
+          "id": "beautification",
+          "name": "AgentTeam-V7-Beautification-Native-MultiAgent",
+          "resourceId": "ff3b957a-df25-416b-82a7-b95edafa46d8",
+          "versionId": "1795703799307",
+          "versionName": null
+        },
+        {
+          "id": "development",
+          "name": "AgentTeam-V7-Development-Native-MultiAgent",
+          "resourceId": "7c80e5ad-206f-43f2-9f33-eac56f3b570c",
+          "versionId": "1795670623450",
+          "versionName": "v20261126132307"
+        },
+        {
+          "id": "quality",
+          "name": "AgentTeam-V7-Quality-Native-MultiAgent",
+          "resourceId": "89de877b-615e-4be3-ae86-4e1ee901df34",
+          "versionId": "1795670774096",
+          "versionName": "v20261126132546"
+        },
+        {
+          "id": "maintenance",
+          "name": "AgentTeam-V7-Maintenance-Native-MultiAgent",
+          "resourceId": "dd7ff284-d671-455d-a1ee-2100a57642ea",
+          "versionId": "1795670854909",
+          "versionName": "v20261126132708"
+        }
+      ],
+      "purpose": "evidence-only deterministic three-level route probe",
+      "productionScope": "evidence_only"
     }
   ],
   "platformConstraints": [
@@ -183,20 +243,106 @@
     "draftState": "The Beautification workflow draft temporarily made task_packet_json and session_id optional. The flags were restored after the timeout observation; no new workflow version was submitted for the temporary change."
   },
   "pending": [
-    "Complete an end-to-end native run within the AgentArts 15-minute stream limit, or create shorter bounded department probe workflows.",
-    "Persist AgentOps trace linked to the run/version.",
-    "Decide whether to deploy with explicit cost acceptance only after the non-deployed path is exhausted."
+    "Run the full department Fast workflow within the 15-minute stream limit or optimize it into bounded sub-runs.",
+    "Complete platform-side per-team plan/artifact review and signed-stamp evidence.",
+    "Persist an AgentOps trace linked to a run and version.",
+    "Do not deploy without explicit cost acceptance."
   ],
-  "listCapturedAt": "2026-11-26T13:29:35+08:00",
-  "manifestUpdatedAt": "2026-11-26T14:30:04.609+08:00",
+  "listCapturedAt": "2026-11-26T22:53:54+08:00",
+  "manifestUpdatedAt": "2026-11-27T00:35:14.637+08:00",
   "routingEvidence": {
     "level": "ui_observed_not_trace_exported",
     "commanderCallDetailScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-commander-routing-detail.png",
-    "commanderCallDetailScreenshotSha256": "sha256:1F00FA3E08AF53933649F3CF0FC7C20745943A4DB22F19D9C88565FA1F462A9C",
+    "commanderCallDetailScreenshotSha256": "sha256:15B9B1B10E29A1750897C8B860BB0552F2F8EC0E3CBF76C3B02F0D174268BA69",
     "beautificationTimeoutScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-beautification-child-routing-timeout.png",
-    "beautificationTimeoutScreenshotSha256": "sha256:019D51153931C9FD3633631BC5E9E60563B81A688780795CF5C912FCEEF4BAC5",
+    "beautificationTimeoutScreenshotSha256": "sha256:1CDB2015282E0113186161D34CD8A367DE5BEDEF8A5CCF659ECA5FD03EDC24AC",
     "visibleCommanderContext": "The Commander app title and debug history are visible; the call-detail view shows the Beautification Department Fast workflow as a classification option.",
     "visibleChildContext": "A separate Beautification child view shows the workflow run ending with 流式返回超时 and the 15-minute limit notice.",
     "boundary": "The platform UI does not expose an exported trace edge proving the exact Commander-to-Beautification call. Treat routing as UI-observed context, not as an AgentOps trace."
+  },
+  "routeProbeWorkflow": {
+    "name": "AgentTeam-V7-Native-Route-Probe",
+    "resourceId": "49b36ad2-37ae-480d-8f67-6e34fef53d06",
+    "versionId": "1795702921433",
+    "versionName": null,
+    "versionNameAvailability": "unavailable_from_current_view",
+    "deploymentState": "not_deployed",
+    "nodes": 3,
+    "graph": "Start -> LLM -> End",
+    "finalOutputContract": "single-line JSON with execution_status=not_run"
+  },
+  "routeProbeRun": {
+    "schemaVersion": "agentarts-v7-native-route-probe-run/v1",
+    "status": "success",
+    "startedAt": "2026-11-26T22:48:11+08:00",
+    "endedAt": "2026-11-26T22:48:58+08:00",
+    "durationSeconds": 46.59,
+    "app": {
+      "name": "AgentTeam-V7-Commander-Route-Probe-MultiAgent",
+      "resourceId": "9b5878b2-0669-4ea3-960c-b08e7f3578bb",
+      "versionName": null,
+      "versionId": null,
+      "deploymentState": "not_deployed",
+      "purpose": "evidence-only deterministic three-level route probe",
+      "productionScope": "evidence_only"
+    },
+    "routeProbeWorkflow": {
+      "name": "AgentTeam-V7-Native-Route-Probe",
+      "resourceId": "49b36ad2-37ae-480d-8f67-6e34fef53d06",
+      "versionId": "1795702921433",
+      "versionName": null
+    },
+    "query": "请执行原生三级路由探针：总指挥选择美化部多智能体，美化部选择 AgentTeam-V7-Native-Route-Probe，只返回探针最终 JSON。不执行真实测试、不部署。",
+    "callChain": [
+      {
+        "step": 1,
+        "component": "Commander route-probe multi-agent",
+        "observed": "platform run succeeded"
+      },
+      {
+        "step": 2,
+        "component": "Beautification native multi-agent",
+        "versionId": "1795703799307",
+        "observed": "intent classification returned 3"
+      },
+      {
+        "step": 3,
+        "component": "AgentTeam-V7-Native-Route-Probe",
+        "versionId": "1795702921433",
+        "latencySeconds": 24.76,
+        "observed": "green success in call chain"
+      }
+    ],
+    "finalOutput": {
+      "probe": "native-route",
+      "role": "department-child",
+      "execution_status": "not_run",
+      "plan_review": "not_executed",
+      "artifact_review": "not_executed",
+      "tests": "not_run",
+      "route_chain": "总指挥→美化部多智能体→AgentTeam-V7-Native-Route-Probe",
+      "route_depth": 3,
+      "route_status": "traced",
+      "deploy": "none"
+    },
+    "evidence": {
+      "resultScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-three-level-route-probe-result.png",
+      "resultScreenshotSha256": "sha256:62D88C517F09C510BB336E752832A2F157D96F9CC3998CB88E780AF2FC53055D",
+      "successScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-three-level-route-probe-success.png",
+      "successScreenshotSha256": "sha256:F7450AE3D0525809D0A019AFCAFAF61881929BA83EA75B1638221926599337EE",
+      "callChainScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-three-level-route-probe-call-chain.png",
+      "callChainScreenshotSha256": "sha256:27BEE86B4B7E4AE16012AE4D31BFBEDF093CE31D2884E865E9AF188B17ADE398"
+    },
+    "truthBoundary": "This proves a deterministic native three-level routing probe completed in the AgentArts UI without deployment. It does not prove production delivery, real test execution, per-team review completion, AgentOps trace export, or the full department Fast workflow completing within the platform limit.",
+    "departmentStageEvidence": {
+      "status": "success",
+      "durationSeconds": 26.91,
+      "intentResult": 3,
+      "successScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-beautification-native-route-probe-success.png",
+      "successScreenshotSha256": "sha256:9CA19B9D38636038E53B41E6FCC27FEED178DD728001BE38E0B64828CDC93C58",
+      "callChainScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-native-route-probe-call-chain.png",
+      "callChainScreenshotSha256": "sha256:44A7CE951F69E8956679054FCB4200DF1B95018CA823136214F6803375F5F32D"
+    },
+    "finalOutputMetricSource": "probe_contract_not_agentops_trace"
   }
 }

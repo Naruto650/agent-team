@@ -19,6 +19,7 @@ These screenshots were captured from the local Mission Control baseline on 2026-
 - AgentArts claims require a real endpoint, runtime ID or trace ID.
 - Mock tests and screenshots do not replace live AgentArts verification.
 - Do not store API keys, personal data or hidden reasoning in this folder.
+- Cloud account identifiers are replaced with `redacted-user` in text evidence and masked in archived screenshots.
 
 
 ## AgentArts live console run
@@ -49,10 +50,14 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [Team asset registry](agentarts-agentstudio/team-agent-manifest.json)
 - [AgentArts import boundary](2026-11-26-agentarts-import-boundary.md)
 - [Native multi-agent evidence](2026-11-26-agentarts-native-multiagent.md)
-- [Five native multi-agent applications](agentarts-native-multiagent/agentarts-5-native-multiagents.png)
+- [Six native multi-agent applications](agentarts-native-multiagent/agentarts-6-native-multiagents.png)
 - [Commander routing detail](agentarts-native-multiagent/agentarts-commander-routing-detail.png)
-- [Beautification child timeout](agentarts-native-multiagent/agentarts-beautification-child-routing-timeout.png)
+- [Beautification child timeout (full workflow)](agentarts-native-multiagent/agentarts-beautification-child-routing-timeout.png)
+- [Three-level route probe final JSON](agentarts-native-multiagent/agentarts-three-level-route-probe-result.png)
+- [Three-level route probe success](agentarts-native-multiagent/agentarts-three-level-route-probe-success.png)
+- [Three-level route probe call chain](agentarts-native-multiagent/agentarts-three-level-route-probe-call-chain.png)
+- [Route probe run record](agentarts-native-multiagent/route-probe-run.json)
 - [Native multi-agent registry](agentarts-native-multiagent/manifest.json)
 - [Cleaned 28-node import failure](agentarts-import-diagnostics/2026-11-26-team-review-import-reason.png)
 
-The Hardened Master run is a real AgentArts topology execution with `execution_status=not_run`. The twelve AgentStudio assets are real versioned assets, but they are not yet invoked as native Agent nodes by the master. Five native multi-agent applications now store the `Commander -> department multi-agent -> department workflow` topology. UI evidence shows the Commander call detail with Beautification Department Fast as a classification option; a Beautification child execution then hit the platform 15-minute stream limit. No trace edge was exported. New workflow import remained unavailable during the 2026-11-26 evidence window.
+The Hardened Master run is a real AgentArts topology execution with `execution_status=not_run`. The twelve AgentStudio assets are real versioned assets, but they are not yet invoked as native Agent nodes by the master. Six native multi-agent applications store the formal Commander and route-probe topologies. A deterministic three-level route probe completed successfully in `46.59s` with `route_depth=3`, while the full department Fast workflow still hit the platform 15-minute stream limit. New workflow import remained unavailable during the 2026-11-26 evidence window.

@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "agentarts-v7-native-route-probe-run/v1",
+  "status": "success",
+  "startedAt": "2026-11-26T22:48:11+08:00",
+  "endedAt": "2026-11-26T22:48:58+08:00",
+  "durationSeconds": 46.59,
+  "app": {
+    "name": "AgentTeam-V7-Commander-Route-Probe-MultiAgent",
+    "resourceId": "9b5878b2-0669-4ea3-960c-b08e7f3578bb",
+    "versionName": null,
+    "versionId": null,
+    "deploymentState": "not_deployed",
+    "purpose": "evidence-only deterministic three-level route probe",
+    "productionScope": "evidence_only"
+  },
+  "routeProbeWorkflow": {
+    "name": "AgentTeam-V7-Native-Route-Probe",
+    "resourceId": "49b36ad2-37ae-480d-8f67-6e34fef53d06",
+    "versionId": "1795702921433",
+    "versionName": null
+  },
+  "query": "请执行原生三级路由探针：总指挥选择美化部多智能体，美化部选择 AgentTeam-V7-Native-Route-Probe，只返回探针最终 JSON。不执行真实测试、不部署。",
+  "callChain": [
+    {
+      "step": 1,
+      "component": "Commander route-probe multi-agent",
+      "observed": "platform run succeeded"
+    },
+    {
+      "step": 2,
+      "component": "Beautification native multi-agent",
+      "versionId": "1795703799307",
+      "observed": "intent classification returned 3"
+    },
+    {
+      "step": 3,
+      "component": "AgentTeam-V7-Native-Route-Probe",
+      "versionId": "1795702921433",
+      "latencySeconds": 24.76,
+      "observed": "green success in call chain"
+    }
+  ],
+  "finalOutput": {
+    "probe": "native-route",
+    "role": "department-child",
+    "execution_status": "not_run",
+    "plan_review": "not_executed",
+    "artifact_review": "not_executed",
+    "tests": "not_run",
+    "route_chain": "总指挥→美化部多智能体→AgentTeam-V7-Native-Route-Probe",
+    "route_depth": 3,
+    "route_status": "traced",
+    "deploy": "none"
+  },
+  "evidence": {
+    "resultScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-three-level-route-probe-result.png",
+    "resultScreenshotSha256": "sha256:62D88C517F09C510BB336E752832A2F157D96F9CC3998CB88E780AF2FC53055D",
+    "successScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-three-level-route-probe-success.png",
+    "successScreenshotSha256": "sha256:F7450AE3D0525809D0A019AFCAFAF61881929BA83EA75B1638221926599337EE",
+    "callChainScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-three-level-route-probe-call-chain.png",
+    "callChainScreenshotSha256": "sha256:27BEE86B4B7E4AE16012AE4D31BFBEDF093CE31D2884E865E9AF188B17ADE398"
+  },
+  "truthBoundary": "This proves a deterministic native three-level routing probe completed in the AgentArts UI without deployment. It does not prove production delivery, real test execution, per-team review completion, AgentOps trace export, or the full department Fast workflow completing within the platform limit.",
+  "departmentStageEvidence": {
+    "status": "success",
+    "durationSeconds": 26.91,
+    "intentResult": 3,
+    "successScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-beautification-native-route-probe-success.png",
+    "successScreenshotSha256": "sha256:9CA19B9D38636038E53B41E6FCC27FEED178DD728001BE38E0B64828CDC93C58",
+    "callChainScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-native-route-probe-call-chain.png",
+    "callChainScreenshotSha256": "sha256:44A7CE951F69E8956679054FCB4200DF1B95018CA823136214F6803375F5F32D"
+  },
+  "screenshotRedaction": "Cloud account identifiers were redacted with black overlays in all archived screenshots.",
+  "finalOutputMetricSource": "probe_contract_not_agentops_trace"
+}
