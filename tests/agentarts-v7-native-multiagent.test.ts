@@ -61,6 +61,7 @@ interface NativeMultiAgentManifest {
     graph: string;
     finalOutputContract: string;
   };
+  parallelNativeDepartmentAttempt: { workflow: string; versionId: string; status: string; screenshot: string; screenshotSha256: string; providedInputs: { task_packet_json_present: boolean; session_id_present: boolean } };
   routeProbeRun: {
     status: string;
     startedAt: string;
@@ -104,7 +105,7 @@ async function fileSha256(relativePath: string): Promise<string> {
 describe('AgentArts V7 native multi-agent evidence', () => {
   it('records six submitted native apps without deployment', async () => {
     const data = await manifest();
-    expect(data.status).toBe('six_native_multiagent_apps_versioned_three_level_probe_success_full_department_run_timed_out');
+    expect(data.status).toBe('six_native_multiagent_apps_versioned_three_level_probe_success_full_department_fast_and_native_timed_out');
     expect(data.platform.listCount).toBe(6);
     expect(data.apps).toHaveLength(6);
     expect(data.apps.filter((app) => app.role === 'commander')).toHaveLength(1);
@@ -148,13 +149,23 @@ describe('AgentArts V7 native multi-agent evidence', () => {
   it('records the updated Beautification app and the terminal route probe child', async () => {
     const data = await manifest();
     const beautification = data.apps.find((app) => app.id === 'beautification');
-    expect(beautification?.versionId).toBe('1795703799307');
-    expect(beautification?.children).toHaveLength(2);
+    expect(beautification?.versionId).toBeNull();
+    expect(beautification?.versionIdPrevious).toBe('1795703799307');
+    expect(beautification?.children).toHaveLength(3);
+    expect(beautification?.children.some((child) => child.name === 'AgentTeam-V7-Beautification-Department-Native')).toBe(true);
     const probe = beautification?.children.find((child) => child.name === 'AgentTeam-V7-Native-Route-Probe');
     expect(probe).toBeDefined();
     expect(probe?.resourceId).toBe(data.routeProbeWorkflow.resourceId);
     expect(probe?.versionId).toBe(data.routeProbeWorkflow.versionId);
     expect(probe?.completionAction).toBe('terminate');
+  });
+
+  it('records the parallel native department timeout after supplied governance inputs', async () => {
+    const data = await manifest();
+    expect(data.parallelNativeDepartmentAttempt.status).toBe('timed_out_at_15_minute_stream_limit');
+    expect(data.parallelNativeDepartmentAttempt.versionId).toBe('1795622342950');
+    expect(data.parallelNativeDepartmentAttempt.providedInputs.task_packet_json_present).toBe(true);
+    expect(data.parallelNativeDepartmentAttempt.providedInputs.session_id_present).toBe(true);
   });
 
   it('records the successful three-level route probe and its final trace-shaped output', async () => {
@@ -186,6 +197,7 @@ describe('AgentArts V7 native multi-agent evidence', () => {
       [data.platform.listScreenshot, data.platform.listScreenshotSha256],
       [data.routingEvidence.commanderCallDetailScreenshot, data.routingEvidence.commanderCallDetailScreenshotSha256],
       [data.routingEvidence.beautificationTimeoutScreenshot, data.routingEvidence.beautificationTimeoutScreenshotSha256],
+      [data.parallelNativeDepartmentAttempt.screenshot, data.parallelNativeDepartmentAttempt.screenshotSha256],
       [data.routeProbeRun.evidence.resultScreenshot, data.routeProbeRun.evidence.resultScreenshotSha256],
       [data.routeProbeRun.evidence.successScreenshot, data.routeProbeRun.evidence.successScreenshotSha256],
       [data.routeProbeRun.evidence.callChainScreenshot, data.routeProbeRun.evidence.callChainScreenshotSha256],
@@ -216,7 +228,7 @@ describe('AgentArts V7 native multi-agent evidence', () => {
     expect(data.platformConstraints.join(' ')).toContain('not the submitted single-agent cards directly');
     expect(data.observedRouting.result).toBe('classification_option_observed_then_separate_child_timeout');
     expect(data.observedRouting.completionStatus).toBe('timed_out_at_15_minute_stream_limit');
-    expect(data.pending.join(' ')).toContain('15-minute stream limit');
+    expect(data.pending.join(' ')).toContain('within 15 minutes');
     expect(data.pending.join(' ')).toContain('AgentOps trace');
     expect(data.truthBoundary).toContain('does not prove');
     expect(data.routeProbeRun.truthBoundary).toContain('does not prove');

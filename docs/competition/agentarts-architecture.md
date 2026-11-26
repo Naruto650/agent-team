@@ -311,7 +311,7 @@ Mission Control reads these records and AgentArts trace metadata. It never issue
 - Twelve team identities exist as versioned AgentStudio single-agent assets; none was deployed.
 - Six native multi-agent applications exist and are versioned without deployment: one formal Commander, one evidence-only Commander route-probe app, and four department controllers.
 - The deterministic three-level route probe completed successfully in `46.59s`; call-chain UI evidence shows the Native Route Probe child and final output records `route_depth=3`, `route_status=traced`.
-- The full department Fast workflow still exceeds the 15-minute stream limit, so full-project delivery is not proven by the probe.
+- Both the Fast and Native full department workflows exceed the 15-minute stream limit, so full-project delivery is not proven by the probe.
 - Native multi-agent child selection supports workflow/multi-agent children, not the submitted single-agent team cards directly. The 12 team assets remain separate identities until a supported Agent API bridge exists.
 - `AgentTeam-V7-Master-Review-Hardened-Native` completed a real four-department AgentArts run with department integration review, project integration review, Commander final review and normal End. The run is a topology demonstration with `execution_status=not_run`.
 - The Hardened Master executes teams through LLM workflow nodes. AgentArts currently exposes no native single-Agent node, so the versioned AgentStudio assets are not yet invoked through a native Agent API path.

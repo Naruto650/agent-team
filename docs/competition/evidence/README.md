@@ -53,6 +53,7 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [Six native multi-agent applications](agentarts-native-multiagent/agentarts-6-native-multiagents.png)
 - [Commander routing detail](agentarts-native-multiagent/agentarts-commander-routing-detail.png)
 - [Beautification child timeout (full workflow)](agentarts-native-multiagent/agentarts-beautification-child-routing-timeout.png)
+- [Native parallel department timeout](agentarts-native-multiagent/agentarts-beautification-native-workflow-timeout.png)
 - [Three-level route probe final JSON](agentarts-native-multiagent/agentarts-three-level-route-probe-result.png)
 - [Three-level route probe success](agentarts-native-multiagent/agentarts-three-level-route-probe-success.png)
 - [Three-level route probe call chain](agentarts-native-multiagent/agentarts-three-level-route-probe-call-chain.png)

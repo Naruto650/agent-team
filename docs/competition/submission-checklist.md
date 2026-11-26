@@ -56,13 +56,13 @@
 - [ ] 12 个 AgentStudio 资产已通过原生 Agent 节点或桥接路径被工作流调用。
 - [x] 6 个原生多智能体应用已创建并提交版本：正式总指挥 1 个、证据用探针总指挥 1 个、部门 4 个；全部未部署。
 - [x] 三级确定性路由探针成功：总指挥 → 美化部多智能体 → Native Route Probe，`46.59s`，最终 `route_depth=3`。
-- [ ] 四部门完整 Fast 流程尚未在 15 分钟限制内完成；当前仍会超时。
+- [ ] 四部门完整 Fast/Native 流程尚未在 15 分钟限制内完成；两条路径都会超时。
 - [ ] AgentArts trace ID 已从真实运行持久化。
 - [ ] Mission Control 证据面板显示真实 AgentArts trace。
 - [x] `pnpm demo:competition` 可复现，退出码为 `0` 且以 `done` 结束。
 - [ ] metrics 命令输出已从提交所用真实运行保存。
 
-> 当前状态：Hardened Master 四部门拓扑真实运行成功；12 个 AgentStudio 队资产和 6 个原生多智能体应用已版本化。三级确定性路由探针成功运行 `46.59s`，但完整部门 Fast 流程仍触及 15 分钟流式上限。逐队双审本地试点完成，但新工作流导入仍被 AgentArts `服务内部错误` 阻塞。
+> 当前状态：Hardened Master 四部门拓扑真实运行成功；12 个 AgentStudio 队资产和 6 个原生多智能体应用已版本化。三级确定性路由探针成功运行 `46.59s`，但完整部门 Fast/Native 流程仍触及 15 分钟流式上限。逐队双审本地试点完成，但新工作流导入仍被 AgentArts `服务内部错误` 阻塞。
 
 ## 中国总决赛
 

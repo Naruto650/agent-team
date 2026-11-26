@@ -1,7 +1,7 @@
 {
   "schemaVersion": "agentarts-v7-native-multiagent-manifest/v1",
-  "status": "six_native_multiagent_apps_versioned_three_level_probe_success_full_department_run_timed_out",
-  "truthBoundary": "Six native AgentArts multi-agent applications exist and are submitted without deployment. The UI shows a successful deterministic three-level route probe: Commander Route Probe -> Beautification multi-agent -> Native Route Probe. This proves the probe path executes, but does not prove production delivery, real test execution, per-team review completion, the full department Fast workflow finishing within the 15-minute limit, or AgentOps trace export.",
+  "status": "six_native_multiagent_apps_versioned_three_level_probe_success_full_department_fast_and_native_timed_out",
+  "truthBoundary": "Six native AgentArts multi-agent applications exist and are submitted without deployment. A deterministic three-level route probe succeeds. Both the Fast serial department workflow and the Native parallel department workflow exceed the 15-minute platform limit. This does not prove production delivery, real test execution, per-team review completion, or AgentOps trace export.",
   "platform": {
     "region": "cn-southwest-2",
     "projectUser": "redacted-user",
@@ -100,11 +100,22 @@
           "versionName": null,
           "isDefault": false,
           "completionAction": "terminate"
+        },
+        {
+          "id": "beautification-department-native",
+          "type": "workflow",
+          "name": "AgentTeam-V7-Beautification-Department-Native",
+          "versionId": "1795622342950",
+          "versionName": null,
+          "isDefault": false,
+          "completionAction": "continue"
         }
       ],
-      "versionId": "1795703799307",
+      "versionId": null,
       "versionNameAvailability": "unavailable_from_current_view",
-      "versionIdPrevious": "1795670459361"
+      "versionIdPrevious": "1795703799307",
+      "versionIdAvailability": "changed_after_native_workflow_attachment_but_not_visible_in_current_view",
+      "versionIdPreviousHistory": "1795670459361"
     },
     {
       "id": "development",
@@ -243,13 +254,13 @@
     "draftState": "The Beautification workflow draft temporarily made task_packet_json and session_id optional. The flags were restored after the timeout observation; no new workflow version was submitted for the temporary change."
   },
   "pending": [
-    "Run the full department Fast workflow within the 15-minute stream limit or optimize it into bounded sub-runs.",
+    "Optimize both Fast and Native full department workflows into bounded sub-runs that fit within 15 minutes.",
     "Complete platform-side per-team plan/artifact review and signed-stamp evidence.",
     "Persist an AgentOps trace linked to a run and version.",
     "Do not deploy without explicit cost acceptance."
   ],
   "listCapturedAt": "2026-11-26T22:53:54+08:00",
-  "manifestUpdatedAt": "2026-11-27T00:35:14.637+08:00",
+  "manifestUpdatedAt": "2026-11-26T17:46:48.990Z",
   "routingEvidence": {
     "level": "ui_observed_not_trace_exported",
     "commanderCallDetailScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-commander-routing-detail.png",
@@ -344,5 +355,18 @@
       "callChainScreenshotSha256": "sha256:44A7CE951F69E8956679054FCB4200DF1B95018CA823136214F6803375F5F32D"
     },
     "finalOutputMetricSource": "probe_contract_not_agentops_trace"
+  },
+  "parallelNativeDepartmentAttempt": {
+    "workflow": "AgentTeam-V7-Beautification-Department-Native",
+    "versionId": "1795622342950",
+    "status": "timed_out_at_15_minute_stream_limit",
+    "query": "请调用 AgentTeam-V7-Beautification-Department-Native 子工作流，执行一次部门级交付联调：设计一个登录页视觉规范，输出三个队的交付、施工记录、部门整合和审查结论。所有未执行测试必须标记 execution_status=not_run。",
+    "providedInputs": {
+      "task_packet_json_present": true,
+      "session_id_present": true
+    },
+    "observed": "Three team agents execute in parallel, but the overall department workflow still returned 流式返回超时 at the platform limit.",
+    "screenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-beautification-native-workflow-timeout.png",
+    "screenshotSha256": "sha256:F5FBD2DB94DCDF1E5092BF07FE9D0DCF82299E9DBC137CBEF2EB478E32B66076"
   }
 }

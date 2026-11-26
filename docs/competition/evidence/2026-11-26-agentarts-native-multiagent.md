@@ -77,10 +77,12 @@ Department-only probe validation is also archived:
 
 ## Formal full workflow boundary
 
-The formal Commander still references the earlier Beautification app version. A full Beautification Department Fast run hit AgentArts' 15-minute stream limit and returned `流式返回超时`.
+The formal Commander still references the earlier Beautification app version. Both the Fast serial and Native parallel department workflows exceeded AgentArts' 15-minute stream limit and returned `流式返回超时`.
 
-- Commander routing context: `agentarts-commander-routing-detail.png`
-- Beautification timeout: `agentarts-beautification-child-routing-timeout.png`
+- Fast timeout: `agentarts-beautification-child-routing-timeout.png`
+- Native parallel timeout: `agentarts-beautification-native-workflow-timeout.png`
+- Native timeout SHA-256: `F5FBD2DB94DCDF1E5092BF07FE9D0DCF82299E9DBC137CBEF2EB478E32B66076`
+- The Native attempt received both `task_packet_json` and `session_id` before timing out.
 
 This boundary is separate from the successful deterministic route probe.
 
@@ -89,7 +91,7 @@ This boundary is separate from the successful deterministic route probe.
 - The workflow node palette has no native single-agent node.
 - Native multi-agent child selection supports **workflow** or **multi-agent** children; submitted single-agent team cards do not appear as direct children.
 - Native multi-agent nesting is limited to two levels: Commander → department multi-agent → department workflow.
-- The full department Fast workflow exceeds the 15-minute stream limit on this path.
+- Both the Fast serial and Native parallel department workflows exceed the 15-minute stream limit on this path.
 - A lightweight deterministic probe can complete successfully when its child completion action is `终止` rather than `继续`.
 - No deployment and no AgentOps trace export were performed.
 
