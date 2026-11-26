@@ -33,9 +33,20 @@ New workflow imports were unavailable during the evidence window. The UI parsed 
 
 1. a three-node Start → Code → End control;
 2. a 17-node LLM-only bounded review pilot;
-3. a renamed copy of the previously proven 10-node Team workflow.
+3. a renamed copy of the previously proven 10-node Team workflow;
+4. the cleaned 28-node/33-edge `AgentTeam-V7-Team-Review-Pilot-Native`, retried at 2026-11-26 13:06 +08:00.
 
-The failure therefore cannot be attributed to the project graph alone. The control artifacts are retained in `docs/competition/evidence/agentarts-import-diagnostics/`.
+The failure therefore cannot be attributed to the project graph or inherited draft identities alone. The control artifacts are retained in `docs/competition/evidence/agentarts-import-diagnostics/`.
+
+### Identity-cleanup retry
+
+- File: `docs/competition/evidence/agentarts-native-import/AgentTeam-V7-Team-Review-Pilot-Native.jsonl`
+- File SHA-256: `99C9325456AD2696B84C63B3025D4273E7C18A5A061620CAE4BCFD44C9D02D39`
+- UI result: parsed as `新增资源`, then `1个workflow导入失败` with `服务内部错误。`
+- Workflow list remained `工作流 (30)`; no new workflow card was created.
+- Screenshot: `docs/competition/evidence/agentarts-import-diagnostics/2026-11-26-team-review-import-reason.png`
+- Screenshot SHA-256: `CA54A558AD5685723C2701968BC4BB1E2C0A5AD94EC9929659D21D0E0811B0CC`
+- Boundary: this retry does not prove the graph is invalid; it proves the platform's new-workflow import path still returned an internal error after the draft identities were cleaned.
 
 ## Current review implementation boundary
 

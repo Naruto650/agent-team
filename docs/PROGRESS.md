@@ -12,9 +12,9 @@
 | 仓库 | https://github.com/Naruto650/agent-team |
 | 分支 | `codex/agent-team-operating-model` |
 | 记录日期 | 2026-11-26 |
-| 记录时实施基线提交 | `2755788`（AgentStudio 12 队资产与逐队双审试点） |
-| 当前阶段 | V7 Hardened Master 四部门真实运行成功；12 个队 AgentStudio 资产已创建并版本化；逐队双审试点的平台导入被 AgentArts 服务内部错误阻塞；生产部署与 trace 待完成 |
-| 总体状态 | 🟢 本地治理闭环、确定性 Demo、V7 四部门拓扑和 12 个 AgentStudio 队资产已验证；🟡 逐队双审平台运行、生产 trace 和 ARM64 MCP smoke 仍待完成 |
+| 记录时实施基线提交 | `18f2f85`（AgentStudio 导入载荷与证据边界加固） |
+| 当前阶段 | V7 Hardened Master 四部门真实运行成功；12 个队 AgentStudio 资产和 5 个原生多智能体应用已创建并版本化；总指挥调用详情显示美化部分类，美化部子执行触及 AgentArts 15 分钟流式上限；路由仅为 UI 观察、未导出 trace 边；生产部署与 trace 待完成 |
+| 总体状态 | 🟢 本地治理闭环、确定性 Demo、V7 四部门拓扑、12 个队单智能体资产和 5 个原生多智能体应用已验证；🟡 完整逐队双审平台运行、四部门端到端原生调度、生产 trace 和 ARM64 MCP smoke 仍待完成 |
 
 ## 状态标记
 
@@ -34,7 +34,7 @@
 | Mission Control 监控台 | ✅ | 组织树、任务板、质量关卡、AgentArts 证据面板和事件流已用本地工作流数据验证 |
 | AgentArts adapter | ✅ | 配置、调用、重试、超时、错误处理和 trace 元数据已实现并有 mock 测试；真实端点调用未验证 |
 | CLI AgentArts 接入 | 🟡 | `agentarts check`、`--runner agentarts`、显式质量门和 metrics 已实现；未完成真实端点全链路调用 |
-| AgentArts 实际 Agent | 🟡 | V7 Hardened Master 已完成四部门拓扑真实运行；12 个队身份已创建为 AgentStudio 资产并提交版本，但当前工作流仍以 LLM 节点承载队身份，尚未通过原生 Agent API 调用 |
+| AgentArts 实际 Agent | 🟡 | V7 Hardened Master 已完成四部门拓扑真实运行；12 个队身份已创建为 AgentStudio 单智能体资产；另有 5 个原生多智能体应用（总指挥 + 四部门）已提交版本，UI 调用详情观察到美化部分类且子执行超时，但未导出 trace 边，12 个单智能体仍不是原生多智能体的直接子项 |
 | AgentArts MCP/Skill | 🟡 | 状态与证据 MCP 服务已本地实现并通过测试；ARM64 镜像未做 smoke，AgentArts 端绑定未完成 |
 | AgentArts 真实运行证据 | ✅ | 已归档稳定基线、V6、Hardened Master 四部门调用的结果、调用链、版本和 DSL；V7 运行明确为 `execution_status=not_run`，生产观测仅上报生产调用，因此仍无生产 trace ID |
 | 比赛报名 | ✅ | 已提交脱敏报名证据；报名页已确认，个人联系方式与证件信息不在仓库中保留 |
@@ -147,17 +147,21 @@
 - ✅ 12 个队资产均提交独立版本，部署开关全部取消；没有创建收费实例。
 - ✅ Hardened Master 完成真实四部门运行：`16.82min`，部门整合审查、项目整合审查和 Commander 最终审查全部 PASS，正常结束，`execution_status=not_run`。
 - ✅ 新增逐队双审本地强化试点：计划审查、机器 PlanStamp、执行、成品审查、机器 ArtifactStamp、每阶段一次有界返工、显式 blocked/invalid 终止。
-- 🚫 新工作流导入被 AgentArts 返回 `服务内部错误`：3 节点 Code 控制、17 节点 LLM-only 试点和改名的已知可用 10 节点 Team 工作流均失败，因此逐队双审尚未取得平台运行证据。
-- ✅ 全量测试 55 个文件、376 项通过；强制 TypeScript 构建通过。
+- 🚫 新工作流导入被 AgentArts 返回 `服务内部错误`：3 节点 Code 控制、17 节点 LLM-only 试点、改名的已知可用 10 节点 Team 工作流，以及清理草稿身份后的 28 节点逐队双审试点均失败；截图与哈希已归档，因此逐队双审尚未取得平台运行证据。
+- ✅ 创建 5 个原生 AgentArts 多智能体应用：总指挥、美化部、开发部、质量部、维护部；全部提交版本且未部署，列表核验为 `多智能体 (5)`。
+- ✅ 原生结构验证为 `总指挥多智能体 → 四个部门多智能体 → 部门工作流`；总指挥提示词首次未保存导致未识别意图，修正并验证持久化后，UI 调用详情出现美化部分类，子执行进入美化部上下文。
+- 🟡 美化部子工作流最初要求 `task_packet_json` 和 `session_id`；后续运行进入子智能体执行后触及 AgentArts 15 分钟流式上限并返回 `流式返回超时`。端到端运行尚未闭合，不能据此声称四部门完整交付。
+- ✅ 全量测试 56 个文件、381 项通过；强制 TypeScript 构建通过。
 ## 当前验证结果
 
 | 检查项 | 结果 |
 |---|---|
-| `pnpm test` | ✅ 55 个测试文件，376 个测试通过（2026-11-26） |
+| `pnpm test` | ✅ 56 个测试文件，381 个测试通过（2026-11-26） |
 | `pnpm typecheck` | ✅ 通过 |
 | `pnpm build` | ✅ 通过 |
 | AgentArts V7 Hardened Master | ✅ 四部门并行、部门整合复审、项目整合复审、Commander 最终审查通过；`16.82min`，`execution_status=not_run` |
 | AgentStudio 队资产 | ✅ 12 个独立单智能体均提交版本，平台列表核验为 `单智能体 (12)`，未部署 |
+| AgentArts 原生多智能体 | 🟡 5 个应用已提交版本并形成三级拓扑；UI 观察到美化部分类且子执行触及 15 分钟上限；未导出 trace 边，端到端完成仍待闭合 |
 | 逐队双审试点 | 🟡 本地结构测试通过；平台导入被 `服务内部错误` 阻塞 |
 | `pnpm demo:competition` | ✅ 退出码 `0`，最后输出 `done`；仅证明确定性回归 Demo |
 | Mission Control `/health` | ✅ 返回 `{"status":"ok"}` |

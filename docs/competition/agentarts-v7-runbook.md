@@ -62,7 +62,11 @@ Current native state, as of 2026-11-26:
 - `AgentTeam-V7-Master-Review-Hardened-Native` completed a real `16.82min` run in which Department Integration Review, Project Integration Review and Commander Final Review all passed, and the workflow reached End successfully.
 - The successful Hardened run is a topology demonstration: `execution_status=not_run`; real tests, production deployment and AgentOps trace remain pending.
 - All twelve team AgentStudio assets were created, received submitted versions, and were confirmed in the platform list as `单智能体 (12)`; none was deployed.
-- New workflow import is currently blocked by an AgentArts service-internal error. A three-node Code control, a 17-node LLM-only review pilot and a renamed known-good 10-node Team workflow all failed with `服务内部错误`, so this cannot be attributed to a single pilot graph. See `evidence/2026-11-26-agentarts-import-boundary.md`.
+- Five native multi-agent applications were created and submitted without deployment: one Commander and four department controllers. The platform list shows `多智能体 (5)`.
+- The native topology is `Commander -> four department multi-agents -> department Fast workflows`. UI evidence shows the Commander call detail with the Beautification Department Fast workflow as a classification option; no trace edge was exported.
+- The Beautification child initially requested `task_packet_json` and `session_id`; a later child execution hit AgentArts' 15-minute stream limit with `流式返回超时`. End-to-end native completion and AgentOps trace remain pending.
+- Native multi-agent children are workflow or multi-agent applications; the submitted single-agent team cards are not directly selectable as children.
+- New workflow import is currently blocked by an AgentArts service-internal error. A three-node Code control, a 17-node LLM-only review pilot, a renamed known-good 10-node Team workflow and the cleaned 28-node per-team review pilot all failed with `服务内部错误`, so this cannot be attributed to a single pilot graph. See `evidence/2026-11-26-agentarts-import-boundary.md`.
 - The twelve team identities now exist as versioned AgentStudio Agent assets. However, the Hardened Master still executes team responsibility through LLM nodes inside department workflows; AgentArts currently has no native single-Agent node and new workflow imports are unavailable.
 - The local Code-gated per-team review pilot is built and structurally tested, but has not run on AgentArts. Per-team independent plan/artifact review and signed-stamp runtime evidence remain required before a full V7 claim.
 - Runtime evidence is recorded in [2026-11-25-agentarts-v7-runtime.md](evidence/2026-11-25-agentarts-v7-runtime.md).
@@ -262,6 +266,8 @@ Use an evidence note that states exactly what was invoked, which version ran, wh
 ## 7. Official references
 
 - Workflow API invocation: <https://support.huaweicloud.com/usermanual-agentarts0/agentarts_05_0055.html>
+- Agent API `runAgent`: <https://support.huaweicloud.com/api-agentarts0/runAgent.html>
+- Native multi-agent creation: <https://support.huaweicloud.com/usermanual-agentarts0/agentarts_05_0097.html>
 - Workflow orchestration logic: <https://support.huaweicloud.com/usermanual-agentarts0/agentarts_05_0046.html>
 - Observability API and trace query: <https://support.huaweicloud.com/api-agentarts/agentarts_07_0037.html>
 - MCP Server image deployment: <https://support.huaweicloud.com/highcode-agentarts/agentarts_10_080.html>

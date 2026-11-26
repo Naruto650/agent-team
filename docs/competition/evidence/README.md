@@ -48,5 +48,11 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [Twelve AgentStudio team assets](agentarts-agentstudio/agentstudio-12-team-assets.png)
 - [Team asset registry](agentarts-agentstudio/team-agent-manifest.json)
 - [AgentArts import boundary](2026-11-26-agentarts-import-boundary.md)
+- [Native multi-agent evidence](2026-11-26-agentarts-native-multiagent.md)
+- [Five native multi-agent applications](agentarts-native-multiagent/agentarts-5-native-multiagents.png)
+- [Commander routing detail](agentarts-native-multiagent/agentarts-commander-routing-detail.png)
+- [Beautification child timeout](agentarts-native-multiagent/agentarts-beautification-child-routing-timeout.png)
+- [Native multi-agent registry](agentarts-native-multiagent/manifest.json)
+- [Cleaned 28-node import failure](agentarts-import-diagnostics/2026-11-26-team-review-import-reason.png)
 
-The Hardened Master run is a real AgentArts topology execution with `execution_status=not_run`. The twelve AgentStudio assets are real versioned assets, but they are not yet invoked as native Agent nodes by the master. New workflow import was unavailable during the 2026-11-26 evidence window.
+The Hardened Master run is a real AgentArts topology execution with `execution_status=not_run`. The twelve AgentStudio assets are real versioned assets, but they are not yet invoked as native Agent nodes by the master. Five native multi-agent applications now store the `Commander -> department multi-agent -> department workflow` topology. UI evidence shows the Commander call detail with Beautification Department Fast as a classification option; a Beautification child execution then hit the platform 15-minute stream limit. No trace edge was exported. New workflow import remained unavailable during the 2026-11-26 evidence window.

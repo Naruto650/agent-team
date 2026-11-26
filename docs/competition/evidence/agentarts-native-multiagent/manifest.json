@@ -1,0 +1,202 @@
+{
+  "schemaVersion": "agentarts-v7-native-multiagent-manifest/v1",
+  "status": "created_versioned_not_deployed",
+  "truthBoundary": "Five native AgentArts multi-agent applications exist and have submitted versions. This proves the Commander -> department multi-agent -> department workflow topology is stored, and records a UI-observed Beautification classification option followed by a separate Beautification child timeout. It does not prove the exact invocation edge, every team AgentStudio asset is invoked natively, tests executed, deployment, AgentOps trace, or production acceptance.",
+  "platform": {
+    "region": "cn-southwest-2",
+    "projectUser": "hw061537996",
+    "listCount": 5,
+    "listScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-5-native-multiagents.png",
+    "listScreenshotSha256": "sha256:524FA319BC457AAFE2E294A7C099C4D3DCC480B44D93FFD0DE6FB9FE1484F2A0"
+  },
+  "hierarchy": {
+    "levels": [
+      "commander",
+      "department",
+      "team"
+    ],
+    "nativeNestedMultiAgentDepth": 2,
+    "businessDepartments": [
+      "beautification",
+      "development",
+      "quality",
+      "maintenance"
+    ]
+  },
+  "apps": [
+    {
+      "id": "commander",
+      "role": "commander",
+      "name": "AgentTeam-V7-Commander-Native-MultiAgent",
+      "resourceId": "d798e04a-83d1-4d91-ae24-bc4df49f8406",
+      "versionName": "v20261126133924",
+      "deploymentState": "not_deployed",
+      "userFacing": true,
+      "children": [
+        {
+          "id": "development",
+          "name": "AgentTeam-V7-Development-Native-MultiAgent",
+          "resourceId": "7c80e5ad-206f-43f2-9f33-eac56f3b570c",
+          "versionId": "1795670623450",
+          "versionName": "v20261126132307"
+        },
+        {
+          "id": "quality",
+          "name": "AgentTeam-V7-Quality-Native-MultiAgent",
+          "resourceId": "89de877b-615e-4be3-ae86-4e1ee901df34",
+          "versionId": "1795670774096",
+          "versionName": "v20261126132546"
+        },
+        {
+          "id": "maintenance",
+          "name": "AgentTeam-V7-Maintenance-Native-MultiAgent",
+          "resourceId": "dd7ff284-d671-455d-a1ee-2100a57642ea",
+          "versionId": "1795670854909",
+          "versionName": "v20261126132708"
+        },
+        {
+          "id": "beautification",
+          "name": "AgentTeam-V7-Beautification-Native-MultiAgent",
+          "resourceId": "ff3b957a-df25-416b-82a7-b95edafa46d8",
+          "versionId": "1795670459361",
+          "versionName": "v20261126131936"
+        }
+      ],
+      "versionId": null,
+      "versionIdAvailability": "unavailable_from_list_and_editor_views"
+    },
+    {
+      "id": "beautification",
+      "role": "department",
+      "name": "AgentTeam-V7-Beautification-Native-MultiAgent",
+      "resourceId": "ff3b957a-df25-416b-82a7-b95edafa46d8",
+      "versionName": "v20261126131936",
+      "deploymentState": "not_deployed",
+      "userFacing": false,
+      "teamIdentities": [
+        "beautification.ui",
+        "beautification.ux",
+        "beautification.visual"
+      ],
+      "children": [
+        {
+          "id": "beautification-department-fast",
+          "type": "workflow",
+          "name": "AgentTeam-V7-Beautification-Department-Fast",
+          "resourceId": "01862fad-ae36-4fa4-825c-be2fe48e32b4",
+          "versionId": "1795640870767",
+          "isDefault": true,
+          "versionName": "v20261126050729"
+        }
+      ],
+      "versionId": "1795670459361"
+    },
+    {
+      "id": "development",
+      "role": "department",
+      "name": "AgentTeam-V7-Development-Native-MultiAgent",
+      "resourceId": "7c80e5ad-206f-43f2-9f33-eac56f3b570c",
+      "versionName": "v20261126132307",
+      "deploymentState": "not_deployed",
+      "userFacing": false,
+      "teamIdentities": [
+        "development.frontend",
+        "development.backend",
+        "development.database"
+      ],
+      "children": [
+        {
+          "id": "development-department-fast",
+          "type": "workflow",
+          "name": "AgentTeam-V7-Development-Department-Fast",
+          "versionId": "1795640957650",
+          "resourceId": "d0b4c05a-567a-4c37-8baa-8da3d1913201",
+          "versionName": "v20261126050855"
+        }
+      ],
+      "versionId": "1795670623450"
+    },
+    {
+      "id": "quality",
+      "role": "department",
+      "name": "AgentTeam-V7-Quality-Native-MultiAgent",
+      "resourceId": "89de877b-615e-4be3-ae86-4e1ee901df34",
+      "versionName": "v20261126132546",
+      "deploymentState": "not_deployed",
+      "userFacing": false,
+      "teamIdentities": [
+        "quality.test",
+        "quality.optimization",
+        "quality.security"
+      ],
+      "children": [
+        {
+          "id": "quality-department-fast",
+          "type": "workflow",
+          "name": "AgentTeam-V7-Quality-Department-Fast",
+          "versionId": "1795641022917",
+          "resourceId": "a9f4ad05-f2d0-48d9-b1fa-ebca2baf0a13",
+          "versionName": "v20261126051001"
+        }
+      ],
+      "versionId": "1795670774096"
+    },
+    {
+      "id": "maintenance",
+      "role": "department",
+      "name": "AgentTeam-V7-Maintenance-Native-MultiAgent",
+      "resourceId": "dd7ff284-d671-455d-a1ee-2100a57642ea",
+      "versionName": "v20261126132708",
+      "deploymentState": "not_deployed",
+      "userFacing": false,
+      "teamIdentities": [
+        "maintenance.deployment",
+        "maintenance.operations",
+        "maintenance.iteration"
+      ],
+      "children": [
+        {
+          "id": "maintenance-department-fast",
+          "type": "workflow",
+          "name": "AgentTeam-V7-Maintenance-Department-Fast",
+          "versionId": "1795641084060",
+          "resourceId": "bbc7f851-6309-435d-8f16-a971485865a2",
+          "versionName": "v20261126051102"
+        }
+      ],
+      "versionId": "1795670854909"
+    }
+  ],
+  "platformConstraints": [
+    "The workflow node palette has no native single-agent node.",
+    "Native multi-agent child selection supports workflow or multi-agent child applications, not the submitted single-agent cards directly.",
+    "Nested multi-agent depth is limited to two levels; the project uses Commander -> department multi-agent -> department workflow.",
+    "The twelve AgentStudio single-agent team identities remain versioned but are not invoked natively by this topology."
+  ],
+  "observedRouting": {
+    "query": "请调用美化部子智能体，做一次不执行真实测试的施工方案和审查状态联调，返回 execution_status=not_run。",
+    "result": "classification_option_observed_then_separate_child_timeout",
+    "observedFollowUp": "The Commander call-detail view listed Beautification Department Fast as a classification option. A separate Beautification child execution later ended with the 15-minute stream timeout.",
+    "completionStatus": "timed_out_at_15_minute_stream_limit",
+    "evidenceScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-beautification-child-routing-timeout.png",
+    "evidenceScreenshotSha256": "sha256:019D51153931C9FD3633631BC5E9E60563B81A688780795CF5C912FCEEF4BAC5",
+    "draftState": "The Beautification workflow draft temporarily made task_packet_json and session_id optional. The flags were restored after the timeout observation; no new workflow version was submitted for the temporary change."
+  },
+  "pending": [
+    "Complete an end-to-end native run within the AgentArts 15-minute stream limit, or create shorter bounded department probe workflows.",
+    "Persist AgentOps trace linked to the run/version.",
+    "Decide whether to deploy with explicit cost acceptance only after the non-deployed path is exhausted."
+  ],
+  "listCapturedAt": "2026-11-26T13:29:35+08:00",
+  "manifestUpdatedAt": "2026-11-26T14:30:04.609+08:00",
+  "routingEvidence": {
+    "level": "ui_observed_not_trace_exported",
+    "commanderCallDetailScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-commander-routing-detail.png",
+    "commanderCallDetailScreenshotSha256": "sha256:1F00FA3E08AF53933649F3CF0FC7C20745943A4DB22F19D9C88565FA1F462A9C",
+    "beautificationTimeoutScreenshot": "docs/competition/evidence/agentarts-native-multiagent/agentarts-beautification-child-routing-timeout.png",
+    "beautificationTimeoutScreenshotSha256": "sha256:019D51153931C9FD3633631BC5E9E60563B81A688780795CF5C912FCEEF4BAC5",
+    "visibleCommanderContext": "The Commander app title and debug history are visible; the call-detail view shows the Beautification Department Fast workflow as a classification option.",
+    "visibleChildContext": "A separate Beautification child view shows the workflow run ending with 流式返回超时 and the 15-minute limit notice.",
+    "boundary": "The platform UI does not expose an exported trace edge proving the exact Commander-to-Beautification call. Treat routing as UI-observed context, not as an AgentOps trace."
+  }
+}
