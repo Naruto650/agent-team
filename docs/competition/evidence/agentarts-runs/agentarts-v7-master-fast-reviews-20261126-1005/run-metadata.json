@@ -1,0 +1,15 @@
+{
+  "workflowName": "AgentTeam-V7-Master-Bounded-Review-FastReviews-Native",
+  "workflowResourceId": "e0eced9f-dff7-491d-818f-e84518bc65c8",
+  "workflowVersionName": "v20261126100449",
+  "workflowVersionId": "1795658706023",
+  "sessionId": "agentarts-v7-master-fast-reviews-20261126-1005",
+  "status": "success",
+  "startedAt": "2026-11-26 10:05:49",
+  "finishedAt": "2026-11-26 10:20:14",
+  "duration": "14.42min",
+  "terminalState": "blocked",
+  "terminalReason": "project_integration_review_failed_after_rework",
+  "departmentIntegrationReview": "passed",
+  "projectIntegrationReview": "failed_after_rework"
+}

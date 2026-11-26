@@ -59,7 +59,8 @@ Current native state, as of 2026-11-26:
 - `AgentTeam-V7-Master-Fast-Native` is imported and its `v20261126051251` run completed successfully in 26.94 minutes through four parallel department child workflows, department integration, three routed review/rework chains and project integration.
 - The Fast run's final review chain did not close: `test_result` was invalid/missing and tests were not executed.
 - `AgentTeam-V7-Master-Bounded-Review-Native` is imported, versioned as `v20261126064645`, and its real `13.02min` run ended in an explicit blocked terminal after one review failure and one rework. This proves the retry path is bounded.
-- The Quality child output still must be fixed so a successful final review path can pass.
+- `AgentTeam-V7-Master-Bounded-Review-FastReviews-Native` passed `Department_Integration_Review` with structured Quality output, then terminated blocked at `Project_Integration_Review` after its rework limit (14.42 min).
+- Project integration must resolve source evidence and interface conflicts before Commander final acceptance can pass.
 - The team nodes are not yet dedicated AgentStudio Agent assets, and per-team dual review remains required before a full V7 claim.
 - Runtime evidence is recorded in [2026-11-25-agentarts-v7-runtime.md](evidence/2026-11-25-agentarts-v7-runtime.md).
 

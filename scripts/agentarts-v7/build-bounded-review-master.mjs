@@ -5,7 +5,8 @@ import { resolve } from 'node:path';
 const ROOT = resolve('docs/competition/evidence/agentarts-native-import');
 const INPUT = resolve(ROOT, 'AgentTeam-V7-Master-Final-Native.jsonl');
 const CODE_SCHEMA = resolve(ROOT, 'code-node-schema.json');
-const OUTPUT_NAME = 'AgentTeam-V7-Master-Bounded-Review-Native';
+const QUALITY_OVERRIDE = process.argv[2];
+const OUTPUT_NAME = process.argv[3] ?? 'AgentTeam-V7-Master-Bounded-Review-Native';
 const OUTPUT = resolve(ROOT, `${OUTPUT_NAME}.jsonl`);
 
 function clone(value) { return structuredClone(value); }
@@ -41,6 +42,26 @@ workflow.metadata = {
   test_status: 0,
 };
 model.parents = [resourceId];
+
+if (QUALITY_OVERRIDE) {
+  const quality = JSON.parse(await readFile(resolve(QUALITY_OVERRIDE), 'utf8'));
+  const qualityNode = workflow.dsl.nodes.find((node) => node.type === 'Workflow' && node.configs?.name?.includes('Quality'));
+  if (!qualityNode) throw new Error('Quality child workflow node was not found');
+  qualityNode.name = quality.name;
+  qualityNode.configs = {
+    ...qualityNode.configs,
+    original_info: {
+      name: quality.name,
+      name_en: quality.name,
+      description: qualityNode.configs.original_info?.description ?? quality.name,
+    },
+    name: quality.name,
+    id: quality.resourceId,
+    version_name: quality.versionName,
+    version_id: quality.versionId,
+    type: 'task',
+  };
+}
 
 function blockedCode(id, name, reason) {
   const node = clone(codeTemplate);
@@ -80,6 +101,15 @@ byIdForValidation.node_review_2.inputs = (byIdForValidation.node_review_2.inputs
 byIdForValidation.node_review_2.configs.template_content = 'project_integration_result：{{project_integration_result}}\n\nreview_1：{{review_1}}';
 byIdForValidation.node_review_3.inputs = (byIdForValidation.node_review_3.inputs ?? []).filter((input) => input.name !== 'rework_2_result');
 byIdForValidation.node_review_3.configs.template_content = 'project_integration_result：{{project_integration_result}}\n\nreview_2：{{review_2}}';
+
+for (const node of workflow.dsl.nodes) {
+  if (node.type !== 'LLM' || !node.configs) continue;
+  if (!/Review|Rework/.test(node.name)) continue;
+  node.configs.enable_thinking = false;
+  node.configs.max_tokens = 500;
+  node.configs.temperature = 0.1;
+  node.configs.system_prompt = `${node.configs.system_prompt ?? ''}\n\n审查/返工节点必须直接给结论，不展示推理过程，不复述输入。`;
+}
 
 const endTemplate = workflow.dsl.nodes.find((node) => node.type === 'End');
 const newNodes = [

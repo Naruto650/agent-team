@@ -166,3 +166,24 @@ describe('AgentArts V7 bounded-review master', () => {
     expect(workflow.dsl.edges).not.toContainEqual({ source: 'node_rework_3', target: 'node_project_integration', exception_branch: false });
   });
 });
+describe('AgentArts V7 structured quality contract', () => {
+  it('forces the Quality child final output into the review JSON contract', async () => {
+    const { workflow } = await readWorkflow(`${root}/AgentTeam-V7-Quality-Department-Structured.jsonl`);
+    const integration = workflow.dsl.nodes.find((node: any) => node.id === 'node_project_integration');
+    expect(integration.configs.system_prompt).toContain('"role": "test"');
+    expect(integration.configs.system_prompt).toContain('"execution_status": "not_run|completed|failed"');
+    expect(integration.configs.system_prompt).toContain('不得声称测试已通过');
+    expect(integration.configs.enable_thinking).toBe(false);
+  });
+
+  it('binds the structured Quality version into the bounded-review master', async () => {
+    const quality = await readJson<{ resourceId: string; versionName: string; versionId: string }>(
+      `${root}/quality-structured-version.json`,
+    );
+    const { workflow } = await readWorkflow(`${root}/AgentTeam-V7-Master-Bounded-Review-FastReviews-Native.jsonl`);
+    const node = workflow.dsl.nodes.find((candidate: any) => candidate.type === 'Workflow' && candidate.configs.id === quality.resourceId);
+    expect(node).toBeTruthy();
+    expect(node.configs.version_name).toBe(quality.versionName);
+    expect(node.configs.version_id).toBe(quality.versionId);
+  });
+});
