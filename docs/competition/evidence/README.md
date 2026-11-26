@@ -59,5 +59,6 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [Route probe run record](agentarts-native-multiagent/route-probe-run.json)
 - [Native multi-agent registry](agentarts-native-multiagent/manifest.json)
 - [Cleaned 28-node import failure](agentarts-import-diagnostics/2026-11-26-team-review-import-reason.png)
+- [2026-11-27 import retry failure](agentarts-import-diagnostics/2026-11-27-team-review-import-retry.png)
 
 The Hardened Master run is a real AgentArts topology execution with `execution_status=not_run`. The twelve AgentStudio assets are real versioned assets, but they are not yet invoked as native Agent nodes by the master. Six native multi-agent applications store the formal Commander and route-probe topologies. A deterministic three-level route probe completed successfully in `46.59s` with `route_depth=3`, while the full department Fast workflow still hit the platform 15-minute stream limit. New workflow import remained unavailable during the 2026-11-26 evidence window.

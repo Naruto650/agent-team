@@ -48,6 +48,15 @@ The failure therefore cannot be attributed to the project graph or inherited dra
 - Screenshot SHA-256: `CA54A558AD5685723C2701968BC4BB1E2C0A5AD94EC9929659D21D0E0811B0CC`
 - Boundary: this retry does not prove the graph is invalid; it proves the platform's new-workflow import path still returned an internal error after the draft identities were cleaned.
 
+### 2026-11-27 retry
+
+- Re-uploaded the same 28-node/33-edge `AgentTeam-V7-Team-Review-Pilot-Native` workflow after the native route-probe work.
+- The UI parsed the file as `新增资源`; submission again returned `1个workflow导入失败` and `服务内部错误。`
+- No workflow was created.
+- Screenshot: `docs/competition/evidence/agentarts-import-diagnostics/2026-11-27-team-review-import-retry.png`
+- Screenshot SHA-256: `41C98162295E39081A5933CFC9D2E539C60A02FB8D75DD10FDDCDFF4D89D0FE2`
+- Cloud account identifiers in the screenshot are redacted.
+
 ## Current review implementation boundary
 
 - The local `AgentTeam-V7-Team-Review-Pilot-Native` contains plan review, machine-issued PlanStamp, independent artifact review, machine-issued ArtifactStamp, one bounded rework per stage, explicit blocked/invalid terminals and `execution_status=not_run`.

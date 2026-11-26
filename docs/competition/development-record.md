@@ -56,7 +56,7 @@
 - 新增逐队双审本地强化试点：计划审查、机器 PlanStamp、执行、成品审查、机器 ArtifactStamp、每阶段一次有界返工和显式 blocked/invalid。
 - 修正 AgentStudio 导入载荷：草稿 ID 按队身份确定性派生，清除模板继承的平台 Agent ID，并校验 `metadata.agent_id`、`trace_id`、`dsl_path`、`ir_path` 全部绑定本地草稿；连续两次生成哈希一致。
 - 创建并提交 6 个原生 AgentArts 多智能体应用：正式总指挥、证据用探针总指挥、美化部、开发部、质量部、维护部；全部关闭部署。新增 `Native Route Probe` 子工作流并修复终止语义后，三级路由探针成功运行 `46.59s`，最终输出 `route_depth=3`、`route_status=traced`；完整部门 Fast 流程仍触及 15 分钟上限。
-- 新工作流导入返回 `服务内部错误`：3 节点 Code 控制、17 节点 LLM-only 试点、改名的已知可用 10 节点 Team 工作流，以及清理草稿身份后的 28 节点逐队双审试点均失败；证据截图 `2026-11-26-team-review-import-reason.png` 已归档，因此逐队双审未取得平台运行证据。
+- 新工作流导入返回 `服务内部错误`：3 节点 Code 控制、17 节点 LLM-only 试点、改名的已知可用 10 节点 Team 工作流，以及清理草稿身份后的 28 节点逐队双审试点均失败；2026-11-27 复测仍返回同一内部错误，证据截图 `2026-11-27-team-review-import-retry.png` 已归档，因此逐队双审未取得平台运行证据。
 - 全量验证：56 个测试文件、380 项测试通过；强制 TypeScript 构建通过。
 
 <!-- END MANUAL HISTORY -->
