@@ -1,6 +1,6 @@
 # Bounded Stage Execution for AgentArts
 
-> Status: **protocol implemented and local gate verified; platform stage run not yet proven**. This document defines how Agent Team executes a complete project when a monolithic department workflow exceeds the AgentArts 15-minute streaming limit. It is not evidence that the staged path has already completed on AgentArts.
+> Status: **protocol implemented, local gate verified, and a six-node bounded pilot completed on AgentArts in 4.08 minutes**. The pilot demonstrates plan, plan review, execute, artifact review, department integration and integration review. It does not yet include the fourth project-assembly/final-validation stage, a complete four-department delivery, production deployment or AgentOps trace.
 
 ## 1. Why this exists
 
@@ -185,11 +185,15 @@ Verified today:
 - the native three-level route probe completed in `46.59s`;
 - the full Beautification Fast and Native department workflows both timed out at the 15-minute stream limit;
 - the original 10-node `AgentTeam-V7-Team-Native` import returned `服务内部错误`;
+- the real `AgentTeam-V7-Bounded-Stage-Pilot-Native` console run completed successfully in `4.08min` at version `v20261128232207`;
+- the call chain was `开始 → plan → plan review → execute → artifact review → department integration → integration review → 结束`;
+- final output was `__GATE_PASS__` with `integration_stamp_id=IS-DEMO-1`, `criteria_all_passed=true` and `execution_status=not_run`;
 - local governance tests cover producer/reviewer separation, stamp invalidation, bounded rework, blocked terminals and machine gate tokens.
 
 Not yet verified:
 
-- a real bounded-stage run on AgentArts;
+- a complete four-department bounded-stage project on AgentArts;
+- the fourth project-assembly/final-validation stage on AgentArts;
 - per-team review execution through the twelve AgentStudio assets;
 - production deployment, production trace or AgentOps trace;
 - real tests executed by the delivery workflow.

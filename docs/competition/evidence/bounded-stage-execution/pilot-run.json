@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "agentarts-bounded-stage-pilot-run/v1",
+  "status": "success",
+  "workflow": {
+    "name": "AgentTeam-V7-Bounded-Stage-Pilot-Native",
+    "resourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+    "versionName": "v20261128232207",
+    "type": "task",
+    "deploymentState": "not_deployed"
+  },
+  "run": {
+    "startedAt": "2026-11-28T23:16:18+08:00",
+    "endedAt": "2026-11-28T23:20:23+08:00",
+    "durationSeconds": 245,
+    "uiDuration": "4.08min",
+    "platformStatus": "成功",
+    "runMode": "console_test_run"
+  },
+  "query": "为一个登录页制定视觉规范。必须顺次完成计划、计划审查、执行、成品审查、部门整合和整合审查。不得声称测试或部署已执行，所有结果标记 execution_status=not_run。",
+  "nodes": [
+    {
+      "order": 1,
+      "nodeId": "node_1795717634423",
+      "displayName": "大模型_2",
+      "role": "team_plan",
+      "latency": "26.88s",
+      "status": "success"
+    },
+    {
+      "order": 2,
+      "nodeId": "node_1795717644785",
+      "displayName": "大模型_3",
+      "role": "independent_plan_review",
+      "latency": "29.67s",
+      "status": "success"
+    },
+    {
+      "order": 3,
+      "nodeId": "node_1795717466219",
+      "displayName": "大模型_1",
+      "role": "team_execute",
+      "latency": "1.07min",
+      "status": "success"
+    },
+    {
+      "order": 4,
+      "nodeId": "node_1795717645140",
+      "displayName": "大模型_4",
+      "role": "independent_artifact_review",
+      "latency": "31.86s",
+      "status": "success"
+    },
+    {
+      "order": 5,
+      "nodeId": "node_llm",
+      "displayName": "大模型",
+      "role": "department_integration",
+      "latency": "1.14min",
+      "status": "success"
+    },
+    {
+      "order": 6,
+      "nodeId": "node_1795717656550",
+      "displayName": "大模型_5",
+      "role": "independent_integration_review",
+      "latency": "23.80s",
+      "status": "success"
+    },
+    {
+      "order": 7,
+      "nodeId": "node_end",
+      "displayName": "结束",
+      "role": "end",
+      "latency": "28.00ms",
+      "status": "success"
+    }
+  ],
+  "stageFamiliesDemonstrated": [
+    "team_plan_review",
+    "team_execute_artifact_review",
+    "department_integration_review"
+  ],
+  "stageFamiliesNotDemonstrated": [
+    "project_assembly_final_validation"
+  ],
+  "finalOutput": {
+    "stage": "department_integration_review",
+    "decision": "__GATE_PASS__",
+    "reviewer_id": "review.beautification.integration",
+    "integration_stamp_id": "IS-DEMO-1",
+    "criteria_all_passed": true,
+    "reasons": [
+      "input_stamp_id AS-DEMO-1 present",
+      "source_hashes for plan/construction_record/artifact_review_stamp all present",
+      "integration_artifact gate_decision consistent with all_criteria_passed=true",
+      "6 verified dimensions and 6 construction steps confirmed",
+      "unresolved_risks R1(tests_not_executed) and R2(deploy_not_executed) acknowledged at info severity — no false claims of test/deploy execution",
+      "execution_status='not_run' consistent with risk disclosures"
+    ],
+    "execution_status": "not_run"
+  },
+  "evidence": {
+    "resultScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-bounded-stage-pilot-result.png",
+    "resultScreenshotSha256": "sha256:FB2DAEFD6F3DED672AF5912913C6035B9675BE8C702EEF1DA2A307B288566A6D",
+    "successScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-bounded-stage-pilot-success.png",
+    "successScreenshotSha256": "sha256:8BBA905E383DAE822B5B2ACB6CC8F4F5A7E0FAC4EE68C333BD8C34AA2CC2191F",
+    "callChainScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-bounded-stage-pilot-call-chain.png",
+    "callChainScreenshotSha256": "sha256:8292B707C822B180DEE3FE45879F14D7A32E55BCEF58BA68C04459F69C3EFD4E",
+    "versionSubmittedScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-bounded-stage-pilot-version-submitted.png",
+    "versionSubmittedScreenshotSha256": "sha256:3422351E52B8016571969AF94299084B314B948B226CF9BABA34405007377029"
+  },
+  "truthBoundary": "This is a real AgentArts console test run of one six-node bounded governance pilot. It proves the ordered stage chain can complete within the 15-minute stream limit in 4.08 minutes. It does not prove production deployment, AgentOps trace export, real test execution, the fourth project-assembly stage, a complete four-department delivery, or direct invocation of the twelve AgentStudio assets. The six LLM nodes carry role identities; they are not separate AgentStudio Agent API calls."
+}

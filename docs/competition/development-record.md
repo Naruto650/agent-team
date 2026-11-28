@@ -68,6 +68,14 @@
 - 新增 `BoundedStageEnvelopeSchema` 与 `evaluateBoundedStageGate`，并用 11 项核心测试覆盖前驱 token、生产/审查分离、原责任 Agent、预算耗尽、超时和阶段戳。
 - 当前结论：`protocol_implemented / local_gate_verified / platform_stage_run_pending`。
 - 全量验证：58 个测试文件、404 项测试通过；强制 TypeScript 构建通过；git diff --check 通过。
+## 2026-11-28 Bounded-Stage AgentArts 试运行
+
+- 在 AgentArts 完成 `AgentTeam-V7-Bounded-Stage-Pilot-Native` 真实控制台试运行，工作流资源 ID `4d4f2317-5485-4d89-8216-4f5cd279ddad`，提交版本 `v20261128232207`，未部署。
+- 六个 LLM 节点按真实上游 raw_output 串联：计划 `26.88s`、计划审查 `29.67s`、执行 `1.07min`、成品审查 `31.86s`、部门整合 `1.14min`、整合审查 `23.80s`；总耗时 `4.08min`。
+- 最终输出为 `__GATE_PASS__`，包含 `integration_stamp_id=IS-DEMO-1`、`criteria_all_passed=true` 和 `execution_status=not_run`；未声称真实测试或部署。
+- 归档结果、成功页、调用链、版本提交截图和机器可读 `pilot-run.json`；所有截图已脱敏。
+- 边界：该试点证明单队六节点分阶段链路可在 15 分钟内完成，不证明完整四部门交付、第四阶段项目整合、12 个 AgentStudio 资产的直接 Agent API 调用、真实测试或生产 trace。
+- 全量验证：58 个测试文件、405 项测试通过；强制 TypeScript 构建通过。
 <!-- END MANUAL HISTORY -->
 
 ## 提交历史

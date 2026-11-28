@@ -23,7 +23,7 @@ When a complete department workflow exceeds the AgentArts 15-minute stream limit
 
 Each stage targets 720 seconds, has its own workflow invocation and persists a predecessor/next stage token. A successor cannot start from a screenshot or summary alone; it requires the sealed predecessor envelope and valid stamps. Platform timeouts are `failed_transport` or stage timeout, never PASS.
 
-The protocol is locally verified but a complete staged AgentArts run is still pending. Do not present the design as a completed production trace.
+A six-node single-team pilot completed in AgentArts in `4.08min` at version `v20261128232207`, ending with `__GATE_PASS__` and `execution_status=not_run`. The fourth project-assembly stage, a complete four-department staged run and production trace remain pending. Do not present the pilot as a completed production trace.
 
 ## 2. Non-negotiable V7 invariants
 

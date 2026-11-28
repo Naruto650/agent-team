@@ -51,6 +51,11 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [AgentArts import boundary](2026-11-26-agentarts-import-boundary.md)
 - [Bounded stage execution contract](../bounded-stage-execution.md)
 - [Bounded stage manifest](bounded-stage-execution/manifest.json)
+- [Bounded stage pilot evidence note](2026-11-28-bounded-stage-pilot.md)
+- [Bounded stage pilot run](bounded-stage-execution/pilot-run.json)
+- [Bounded stage pilot success](bounded-stage-execution/agentarts-bounded-stage-pilot-success.png)
+- [Bounded stage pilot call chain](bounded-stage-execution/agentarts-bounded-stage-pilot-call-chain.png)
+- [Bounded stage pilot version](bounded-stage-execution/agentarts-bounded-stage-pilot-version-submitted.png)
 - [Native multi-agent evidence](2026-11-26-agentarts-native-multiagent.md)
 - [Six native multi-agent applications](agentarts-native-multiagent/agentarts-6-native-multiagents.png)
 - [Commander routing detail](agentarts-native-multiagent/agentarts-commander-routing-detail.png)
@@ -64,6 +69,6 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [Cleaned 28-node import failure](agentarts-import-diagnostics/2026-11-26-team-review-import-reason.png)
 - [2026-11-27 import retry failure](agentarts-import-diagnostics/2026-11-27-team-review-import-retry.png)
 
-The bounded-stage protocol defines four checkpointed stages with independent review and 720-second targets. Its local contract is tested; a complete staged AgentArts run has not yet been executed.
+The bounded-stage protocol defines four checkpointed stages with independent review and 720-second targets. A real six-node AgentArts pilot completed in `4.08min` with `__GATE_PASS__` and `execution_status=not_run`; the complete four-department staged path and fourth project-assembly stage remain pending.
 
 The Hardened Master run is a real AgentArts topology execution with `execution_status=not_run`. The twelve AgentStudio assets are real versioned assets, but they are not yet invoked as native Agent nodes by the master. Six native multi-agent applications store the formal Commander and route-probe topologies. A deterministic three-level route probe completed successfully in `46.59s` with `route_depth=3`, while the full department Fast workflow still hit the platform 15-minute stream limit. New workflow import remained unavailable during the 2026-11-26 evidence window.

@@ -11,10 +11,10 @@
 | 产品定位 | 基于华为云 AgentArts 的多智能体软件项目治理与可视化指挥平台 |
 | 仓库 | https://github.com/Naruto650/agent-team |
 | 分支 | `codex/agent-team-operating-model` |
-| 记录日期 | 2026-11-27 |
-| 记录时实施基线提交 | `60e92e3`（完整部门 Fast/Native 超时边界） |
-| 当前阶段 | V7 四部门拓扑与三级路由探针已验证；12 个 AgentStudio 队资产、6 个原生多智能体应用已版本化；完整部门 Fast/Native 触及 15 分钟上限后，已定义并本地验证四阶段 bounded execution 协议；真实平台阶段运行、生产部署与 trace 待完成 |
-| 总体状态 | 🟢 本地治理闭环、V7 四部门拓扑、三级路由探针和 bounded-stage 本地契约已验证；🟡 真实分阶段平台运行、逐队双审平台运行、生产 trace 和 ARM64 MCP smoke 仍待完成 |
+| 记录日期 | 2026-11-28 |
+| 记录时实施基线提交 | `04fefa2`（bounded-stage 阶段信封与本地门禁） |
+| 当前阶段 | V7 四部门拓扑、三级路由探针和六节点 bounded-stage AgentArts 试运行已验证（`4.08min`、`__GATE_PASS__`、`execution_status=not_run`）；完整四部门分阶段交付、第四阶段项目整合、逐队平台审查、生产部署与 trace 待完成 |
+| 总体状态 | 🟢 本地治理闭环、V7 四部门拓扑、三级路由探针、bounded-stage 代码门禁和单队六阶段平台试运行已验证；🟡 完整四部门分阶段交付、逐队双审平台运行、生产 trace 和 ARM64 MCP smoke 仍待完成 |
 
 ## 状态标记
 
@@ -159,13 +159,19 @@
 - ✅ 新增正式 bounded-stage execution 协议：`team_plan_review`、`team_execute_artifact_review`、`department_integration_review`、`project_assembly_final_validation` 四阶段，每阶段目标 720 秒并保留 180 秒安全边际。
 - ✅ 阶段协议强制以下不变量：生产者和审查者分离、整合者不能批准自己的输出、总指挥不能替代审查戳、阶段依赖持久化 token、审查失败回原责任 Agent、预算耗尽进入 `blocked`、平台超时映射为 `failed_transport` 而不是 PASS。
 - ✅ 新增 `BoundedStageEnvelopeSchema` 和 `evaluateBoundedStageGate`，在代码层拒绝跳阶段、旧前驱 token、生产/审查重叠、错误责任 Agent、阶段预算耗尽、缺失阶段戳和把平台超时提升为 PASS。
-- ✅ 新增机器可读阶段清单与 20 项阶段/清单测试，验证阶段顺序、审查/整合分离、四类 gate token、阶段信封字段、局部 gate、超时/探测证据边界。
+- ✅ 新增机器可读阶段清单与 21 项阶段/清单测试，验证阶段顺序、审查/整合分离、四类 gate token、阶段信封字段、局部 gate、超时/探测证据边界。
 - 🟡 当前状态是 `protocol_implemented / local_gate_verified / platform_stage_run_pending`；尚未声称任何完整分阶段项目已在 AgentArts 真实完成。
+### 2026-11-28
+
+- ✅ 在 AgentArts 完成 `AgentTeam-V7-Bounded-Stage-Pilot-Native` 真实控制台试运行：计划 `26.88s`、计划审查 `29.67s`、执行 `1.07min`、成品审查 `31.86s`、部门整合 `1.14min`、整合审查 `23.80s`，总计 `4.08min`。
+- ✅ 六个 LLM 节点按真实上游输出串联，最终输出为 `__GATE_PASS__`，包含 `integration_stamp_id=IS-DEMO-1`、`criteria_all_passed=true`、`execution_status=not_run`。
+- ✅ 工作流已提交版本 `v20261128232207`，未部署；运行结果、成功页、调用链和版本提交截图已脱敏归档。
+- ✅ 该真实结果证明单队六节点分阶段链路能在 15 分钟限制内完成；不证明完整四部门交付、第四阶段项目整合、12 个 AgentStudio 资产的直接 Agent API 调用、真实测试、生产部署或 AgentOps trace。
 ## 当前验证结果
 
 | 检查项 | 结果 |
 |---|---|
-| `pnpm test` | ✅ 58 个测试文件，404 个测试通过（2026-11-27） |
+| `pnpm test` | ✅ 58 个测试文件，405 个测试通过（2026-11-28） |
 | `pnpm typecheck` | ✅ 通过 |
 | `pnpm build` | ✅ 通过 |
 | AgentArts V7 Hardened Master | ✅ 四部门并行、部门整合复审、项目整合复审、Commander 最终审查通过；`16.82min`，`execution_status=not_run` |
@@ -173,7 +179,7 @@
 | AgentArts 原生多智能体 | 🟡 6 个应用已提交版本；三级确定性路由探针 `46.59s` 成功；完整部门 Fast/Native 流程仍触及 15 分钟上限，AgentOps trace 待归档 |
 | 逐队双审试点 | 🟡 本地结构测试通过；平台导入被 `服务内部错误` 阻塞 |
 | 分阶段执行协议 | ✅ BoundedStageEnvelopeSchema 与局部 valuateBoundedStageGate 完成，10 项核心门禁测试通过 |
-| 分阶段平台运行 | 🟡 尚未在 AgentArts 完成真实四阶段运行 |
+| 分阶段平台运行 | ✅ 六节点单队试点 `4.08min`，`__GATE_PASS__`，版本 `v20261128232207`，未部署 |`r`n| 完整四部门分阶段运行 | 🟡 尚未完成 |
 | `pnpm demo:competition` | ✅ 退出码 `0`，最后输出 `done`；仅证明确定性回归 Demo |
 | Mission Control `/health` | ✅ 返回 `{"status":"ok"}` |
 | Mission Control 页面 | ✅ 本地 Demo 已验证组织树、任务板、质量关卡、AgentArts 证据面板和事件时间线 |

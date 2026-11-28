@@ -58,14 +58,15 @@
 - [x] 三级确定性路由探针成功：总指挥 → 美化部多智能体 → Native Route Probe，`46.59s`，最终 `route_depth=3`。
 - [ ] 四部门完整 Fast/Native 流程尚未在 15 分钟限制内完成；两条路径都会超时。
 - [x] 已定义分阶段执行协议：计划审查、执行审查、部门整合审查、项目整合/总指挥最终验证；每阶段目标 720 秒。
-- [ ] 分阶段协议尚未在 AgentArts 上完成一次真实的四阶段运行。
+- [x] 已完成一次真实的六节点 bounded-stage AgentArts 试运行：`4.08min`、`__GATE_PASS__`、`execution_status=not_run`，版本 `v20261128232207`。
+- [ ] 完整四部门分阶段运行和第四阶段项目整合/最终验证仍未完成。
 - [ ] 已归档每个真实阶段的版本、调用链、阶段令牌、审查戳和最终产物哈希。
 - [ ] AgentArts trace ID 已从真实运行持久化。
 - [ ] Mission Control 证据面板显示真实 AgentArts trace。
 - [x] `pnpm demo:competition` 可复现，退出码为 `0` 且以 `done` 结束。
 - [ ] metrics 命令输出已从提交所用真实运行保存。
 
-> 当前状态：Hardened Master 四部门拓扑真实运行成功；12 个 AgentStudio 队资产和 6 个原生多智能体应用已版本化。三级确定性路由探针成功运行 `46.59s`，但完整部门 Fast/Native 流程仍触及 15 分钟流式上限。分阶段执行协议已完成本地代码门禁验证；真实平台阶段运行、逐队双审平台运行、生产 trace 仍待完成。
+> 当前状态：Hardened Master 四部门拓扑和三级路由探针已验证；六节点单队 bounded-stage 试点在 AgentArts 以 `4.08min` 成功完成并提交版本 `v20261128232207`（未部署）。完整四部门分阶段交付、第四阶段项目整合、逐队双审平台运行和生产 trace 仍待完成。
 
 ## 中国总决赛
 
