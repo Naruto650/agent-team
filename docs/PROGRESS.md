@@ -43,6 +43,7 @@
 | 多语言 README | ✅ | 英文、简体中文、繁体中文、日语、韩语、西班牙语、法语、德语、葡萄牙语、俄语、阿拉伯语 |
 | 仓库整理 | ✅ | 文档分区、历史归档、临时文件外移、证据目录 |
 | 完整提交记录 | ✅ | GitHub 历史、开发记录和比赛检查点标签已保存 |
+| 施工记录 | ✅ | 已建立 docs/competition/construction-record.md，记录时间线、关键决策、真实边界和 8 步后续计划 |
 
 ## 已完成工作
 
@@ -171,15 +172,16 @@
 
 | 检查项 | 结果 |
 |---|---|
-| `pnpm test` | ✅ 58 个测试文件，405 个测试通过（2026-11-28） |
+| `pnpm test` | ✅ 58 个测试文件，406 个测试通过（2026-11-28） |
 | `pnpm typecheck` | ✅ 通过 |
 | `pnpm build` | ✅ 通过 |
 | AgentArts V7 Hardened Master | ✅ 四部门并行、部门整合复审、项目整合复审、Commander 最终审查通过；`16.82min`，`execution_status=not_run` |
 | AgentStudio 队资产 | ✅ 12 个独立单智能体均提交版本，平台列表核验为 `单智能体 (12)`，未部署 |
 | AgentArts 原生多智能体 | 🟡 6 个应用已提交版本；三级确定性路由探针 `46.59s` 成功；完整部门 Fast/Native 流程仍触及 15 分钟上限，AgentOps trace 待归档 |
 | 逐队双审试点 | 🟡 本地结构测试通过；平台导入被 `服务内部错误` 阻塞 |
-| 分阶段执行协议 | ✅ BoundedStageEnvelopeSchema 与局部 valuateBoundedStageGate 完成，10 项核心门禁测试通过 |
-| 分阶段平台运行 | ✅ 六节点单队试点 `4.08min`，`__GATE_PASS__`，版本 `v20261128232207`，未部署 |`r`n| 完整四部门分阶段运行 | 🟡 尚未完成 |
+| 分阶段执行协议 | ✅ `BoundedStageEnvelopeSchema` 与 `evaluateBoundedStageGate` 完成，11 项核心门禁测试通过 |
+| 分阶段平台运行 | ✅ 六节点单队试点 `4.08min`，`__GATE_PASS__`，版本 `v20261128232207`，未部署 |
+| 完整四部门分阶段运行 | 🟡 尚未完成 |
 | `pnpm demo:competition` | ✅ 退出码 `0`，最后输出 `done`；仅证明确定性回归 Demo |
 | Mission Control `/health` | ✅ 返回 `{"status":"ok"}` |
 | Mission Control 页面 | ✅ 本地 Demo 已验证组织树、任务板、质量关卡、AgentArts 证据面板和事件时间线 |

@@ -43,7 +43,7 @@ The Commander is the only agent allowed to initiate a stage transition that resu
 
 Every stage is persisted as one immutable envelope. A successor stage cannot start unless the predecessor envelope is sealed and its hashes still match.
 
-The executable local contract is BoundedStageEnvelopeSchema in packages/shared/src/v2/bounded-stage.ts; the structural local gate is valuateBoundedStageGate in packages/core/src/workflow/v2/bounded-stage.ts. The gate does not cryptographically verify platform stamps yet; production execution still requires the governance stamp/receipt verifier and a real AgentArts run.
+The executable local contract is `BoundedStageEnvelopeSchema` in `packages/shared/src/v2/bounded-stage.ts`; the structural local gate is `evaluateBoundedStageGate` in `packages/core/src/workflow/v2/bounded-stage.ts`. The gate does not cryptographically verify platform stamps yet; production execution still requires the governance stamp/receipt verifier and a real AgentArts run.
 
 ```json
 {

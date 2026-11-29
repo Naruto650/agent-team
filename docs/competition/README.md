@@ -11,6 +11,7 @@ This folder contains the competition-specific execution material for the 11th Hu
 - [Workflow protocol](../protocol/workflow.md)
 - [Project progress](../PROGRESS.md)
 - [Development and commit record](development-record.md)
+- [Construction record](construction-record.md)
 - [Competition evidence](evidence/README.md)
 
 ## Competition workspace

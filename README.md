@@ -146,6 +146,7 @@ Never commit API keys, credentials, hidden reasoning or sensitive user data.
 - [Historical stable baseline / V6 runbook](docs/competition/agentarts-demo-runbook.md) (legacy only)
 - [Workflow protocol](docs/protocol/workflow.md)
 - [Development and commit record](docs/competition/development-record.md)
+- [Construction record](docs/competition/construction-record.md)
 - [Competition evidence](docs/competition/evidence/README.md)
 - [Submission checklist](docs/competition/submission-checklist.md)
 

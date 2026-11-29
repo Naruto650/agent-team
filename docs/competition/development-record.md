@@ -75,7 +75,13 @@
 - 最终输出为 `__GATE_PASS__`，包含 `integration_stamp_id=IS-DEMO-1`、`criteria_all_passed=true` 和 `execution_status=not_run`；未声称真实测试或部署。
 - 归档结果、成功页、调用链、版本提交截图和机器可读 `pilot-run.json`；所有截图已脱敏。
 - 边界：该试点证明单队六节点分阶段链路可在 15 分钟内完成，不证明完整四部门交付、第四阶段项目整合、12 个 AgentStudio 资产的直接 Agent API 调用、真实测试或生产 trace。
-- 全量验证：58 个测试文件、405 项测试通过；强制 TypeScript 构建通过。
+- 全量验证：58 个测试文件、406 项测试通过；强制 TypeScript 构建通过。
+## 2026-11-29 施工记录整理
+
+- 新增 `docs/competition/construction-record.md`，集中记录从本地治理 MVP 到 bounded-stage 平台试运行的施工时间线、关键决策、真实边界和下一步验收标准。
+- 修复 `docs/PROGRESS.md` 中 `BoundedStageEnvelopeSchema`、`evaluateBoundedStageGate` 和分阶段验证表格的格式损坏。
+- 下一步首要任务明确为：补齐第四阶段 `project_assembly_final_validation`，闭合单队完整四阶段链路。
+- 施工记录明确区分“已证明能力”和“未证明能力”，不以本地测试、截图或角色化 LLM 节点替代生产 trace、真实 Agent API 调用和真实测试。
 <!-- END MANUAL HISTORY -->
 
 ## 提交历史
@@ -191,4 +197,5 @@
 - [参赛材料清单](submission-checklist.md)
 - [Demo 与效果评估](demo-and-evaluation.md)
 - [AgentArts 技术架构](agentarts-architecture.md)
+- [施工记录](construction-record.md)
 - [主策划案](../策划案.md)

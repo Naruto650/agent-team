@@ -11,6 +11,7 @@ This directory contains the active product baseline, competition documents, prot
 - [Bounded stage execution protocol](competition/bounded-stage-execution.md)
 - [Workflow protocol](protocol/workflow.md)
 - [Development and commit record](competition/development-record.md)
+- [Construction record](competition/construction-record.md)
 - [Competition evidence](competition/evidence/README.md)
 
 ## Competition workspace
