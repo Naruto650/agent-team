@@ -1,6 +1,6 @@
 {
   "schemaVersion": "agent-team-bounded-stage-manifest/v1",
-  "status": "four_stage_single_team_pilot_success_platform_verified_no_trace",
+  "status": "four_stage_single_department_three_team_pilot_success_platform_verified_no_trace",
   "problem": "A complete department workflow exceeds the AgentArts 15-minute streaming limit, so project delivery must be checkpointed into independently reviewed bounded stages.",
   "hierarchy": {
     "levels": [
@@ -65,7 +65,7 @@
       "failureOwner": "original_producing_team_agent",
       "maxWallClockSeconds": 720,
       "retryBudget": 1,
-      "status": "representative_single_team_pilot_verified_not_full_scope"
+      "status": "representative_single_department_three_team_pilot_verified_not_full_scope"
     },
     {
       "order": 2,
@@ -89,7 +89,7 @@
       "failureOwner": "original_producing_team_agent",
       "maxWallClockSeconds": 720,
       "retryBudget": 1,
-      "status": "representative_single_team_pilot_verified_not_full_scope"
+      "status": "representative_single_department_three_team_pilot_verified_not_full_scope"
     },
     {
       "order": 3,
@@ -113,7 +113,7 @@
       "failureOwner": "department_integration_operator",
       "maxWallClockSeconds": 720,
       "retryBudget": 1,
-      "status": "representative_single_team_pilot_verified_not_full_scope"
+      "status": "representative_single_department_three_team_pilot_verified_not_full_scope"
     },
     {
       "order": 4,
@@ -137,7 +137,7 @@
       "failureOwner": "project_integration_operator",
       "maxWallClockSeconds": 720,
       "retryBudget": 1,
-      "status": "representative_single_team_pilot_verified_not_full_scope"
+      "status": "representative_single_department_three_team_pilot_verified_not_full_scope"
     }
   ],
   "stageEnvelopeRequiredFields": [
@@ -207,7 +207,8 @@
       "observed": "UI parsed 新增资源, submission returned 1个workflow导入失败 with 服务内部错误"
     },
     "pilotRun": "docs/competition/evidence/bounded-stage-execution/pilot-run.json",
-    "projectStageRun": "docs/competition/evidence/bounded-stage-execution/stage4-project-assembly-run.json"
+    "projectStageRun": "docs/competition/evidence/bounded-stage-execution/stage4-project-assembly-run.json",
+    "beautificationThreeTeamRun": "docs/competition/evidence/bounded-stage-execution/beautification-three-team-run.json"
   },
   "verifiedFacts": [
     "local governance supports plan review, artifact review, integration stamps and bounded rework",
@@ -215,7 +216,8 @@
     "the deterministic three-level route probe succeeded in 46.59 seconds",
     "the six-node bounded-stage governance pilot completed on AgentArts in 4.08 minutes through plan, plan review, execute, artifact review, department integration and integration review",
     "the eleven-node single-team four-stage pilot completed on AgentArts in 7.31 minutes through project integration, independent project integration review and Commander final validation",
-    "the fourth project-assembly/final-validation stage has representative platform evidence in the single-team pilot",
+    "the fourth project-assembly/final-validation stage has representative platform evidence in the single-team and single-department three-team pilots",
+    "the nineteen-node Beautification UI/UX/Visual three-team pilot completed on AgentArts in 4.26 minutes through department integration/review, project integration/review and Commander final validation",
     "complete Fast and Native department workflows still exceeded the 15-minute platform limit"
   ],
   "notProven": [
@@ -227,7 +229,7 @@
     "the four-stage chain has run across all four business departments and all teams",
     "the twelve AgentStudio assets were invoked as native independent Agent API nodes"
   ],
-  "truthBoundary": "This manifest defines and locally verifies the bounded-stage protocol, records one real six-node AgentArts console pilot that completed in 4.08 minutes, and records one real eleven-node single-team pilot that completed all four stage families in 7.31 minutes, including project integration, independent project integration review and Commander final validation. The pilots do not prove a complete four-department project, per-team execution through all twelve AgentStudio assets, production deployment, AgentOps trace export, or real test execution.",
+  "truthBoundary": "This manifest defines and locally verifies the bounded-stage protocol, records real six-node and eleven-node single-team pilots, and records a real nineteen-node single-department UI/UX/Visual pilot that completed in 4.26 minutes. The pilots do not prove a complete four-department project, per-team execution through all twelve AgentStudio assets, deterministic Code-node stamp validation, production deployment, AgentOps trace export, or real test execution.",
   "implementation": {
     "envelopeSchema": "packages/shared/src/v2/bounded-stage.ts",
     "localGate": "packages/core/src/workflow/v2/bounded-stage.ts",
@@ -507,5 +509,73 @@
     ],
     "notDemonstratedStageFamilies": [],
     "truthBoundary": "This is a real AgentArts console test run of one bounded single-team pilot. It proves that the four stage families can execute in one reviewed chain, including project integration, independent project integration review and Commander final validation, within the 15-minute stream limit. It does not prove a complete four-department delivery, direct invocation of the twelve AgentStudio assets, real business tests, production deployment, AgentOps trace export or production readiness. The final result remains execution_status=not_run."
+  },
+  "platformBeautificationThreeTeamRun": {
+    "workflow": {
+      "name": "AgentTeam-V7-Bounded-Stage-Pilot-Native",
+      "resourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+      "versionName": "v20261201-beautification-three-team-stage",
+      "versionId": "1796096405589",
+      "publishedAt": "2026-12-01T11:40:05+08:00",
+      "type": "task",
+      "publishStatus": "published",
+      "deploymentState": "not_deployed"
+    },
+    "run": {
+      "startedAt": "2026-12-01T11:33:23+08:00",
+      "endedAt": "2026-12-01T11:37:39+08:00",
+      "durationSeconds": 256,
+      "uiDuration": "4.26min",
+      "platformStatus": "成功",
+      "runMode": "console_test_run"
+    },
+    "topology": {
+      "nodeCount": 19,
+      "edgeCount": 20,
+      "llmRoleNodeCount": 17,
+      "teamCount": 3,
+      "integrationInputs": [
+        "UI_ArtifactReview",
+        "UX_ArtifactReview",
+        "Visual_ArtifactReview"
+      ]
+    },
+    "finalOutput": {
+      "stage": "commander_final_validation",
+      "commander_id": "commander",
+      "decision": "__GATE_PASS__",
+      "reviewed_project_integration_stamp_id": "PIS-DEMO-1",
+      "final_artifact_hash": "not_provided",
+      "topology_validation": "passed",
+      "runtime_validation": "not_run",
+      "verification_backlog": [
+        "runtime_validation_ui_components",
+        "runtime_validation_ux_flows",
+        "runtime_validation_visual_assets",
+        "runtime_validation_integration"
+      ],
+      "unresolved_risks": [],
+      "execution_status": "not_run"
+    },
+    "pilotScope": {
+      "departmentCount": 1,
+      "teamCount": 3,
+      "teamScope": ["beautification.ui", "beautification.ux", "beautification.visual"],
+      "isCompleteFourDepartmentProject": false,
+      "usesDirectAgentStudioAssetCalls": false
+    },
+    "evidence": {
+      "runRecord": "docs/competition/evidence/bounded-stage-execution/beautification-three-team-run.json",
+      "successScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-beautification-three-team-success.png",
+      "successScreenshotSha256": "sha256:05A732851DC6944837AD7F6E9822A4E9CBB6FDA62A87502802C1791B93E2712C",
+      "callChainScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-beautification-three-team-call-chain.png",
+      "callChainScreenshotSha256": "sha256:B92E3E36E4E35858C685C6BAE09B6651E8F13EB5AA4353FAC29A91E87BC0F9B3",
+      "versionSubmittedScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-beautification-three-team-version-submitted.png",
+      "versionSubmittedScreenshotSha256": "sha256:001166CE7209294C95C9CBAD1BE6791093022A2E03DC7258EC539AF62B9D0E21",
+      "finalOutputScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-beautification-three-team-final-output.png",
+      "topologyScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-beautification-three-team-topology-verified.png",
+      "workflowDetails": "docs/competition/evidence/bounded-stage-execution/beautification-three-team-workflow-details.json"
+    },
+    "truthBoundary": "This is a real AgentArts console test run of the Beautification department's UI, UX and Visual LLM workflow lanes. It proves three independently configured plan/review/execute/artifact-review lanes join department integration and proceed through project integration, independent project review and Commander final validation in 4.26 minutes. It does not prove a complete four-department delivery, direct invocation of the twelve AgentStudio assets, deterministic Code-node stamp validation, real business tests, production deployment or AgentOps trace. The final artifact hash is not_provided and runtime_validation=not_run."
   }
 }

@@ -1,0 +1,1257 @@
+{
+  "comments": [],
+  "configs": {
+    "content_review": {
+      "enabled": true,
+      "filter": {
+        "keywords": ""
+      },
+      "replace": [],
+      "reply": []
+    },
+    "default_model": {
+      "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+      "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+      "model_name": "glm.5.2-arkts-spark",
+      "model_type": "LLM",
+      "openai": "maasv2"
+    },
+    "default_model_switch": false,
+    "safety_barrier": false,
+    "voice_interaction": {
+      "domain": "common",
+      "language": "chinese",
+      "timbre": "huaxiaohe"
+    }
+  },
+  "description": "Single-department bounded stage for beautification: three teams with separate plan/artifact reviews, department integration and independent integration review. execution_status=not_run; not deployed.",
+  "edges": [
+    {
+      "source": "node_start",
+      "target": "node_1795717634423",
+      "exception_branch": false
+    },
+    {
+      "source": "node_1795717634423",
+      "target": "node_1795717644785",
+      "exception_branch": false
+    },
+    {
+      "source": "node_1795717644785",
+      "target": "node_1795717466219",
+      "exception_branch": false
+    },
+    {
+      "source": "node_1795717466219",
+      "target": "node_1795717645140",
+      "exception_branch": false
+    },
+    {
+      "source": "node_1795717645140",
+      "target": "node_llm",
+      "exception_branch": false
+    },
+    {
+      "source": "node_start",
+      "target": "node_1796059200001",
+      "exception_branch": false
+    },
+    {
+      "source": "node_1796059200001",
+      "target": "node_1796059200002",
+      "exception_branch": false
+    },
+    {
+      "source": "node_1796059200002",
+      "target": "node_1796059200003",
+      "exception_branch": false
+    },
+    {
+      "source": "node_1796059200003",
+      "target": "node_1796059200004",
+      "exception_branch": false
+    },
+    {
+      "source": "node_1796059200004",
+      "target": "node_llm",
+      "exception_branch": false
+    },
+    {
+      "source": "node_start",
+      "target": "node_1796059200005",
+      "exception_branch": false
+    },
+    {
+      "source": "node_1796059200005",
+      "target": "node_1796059200006",
+      "exception_branch": false
+    },
+    {
+      "source": "node_1796059200006",
+      "target": "node_1796059200007",
+      "exception_branch": false
+    },
+    {
+      "source": "node_1796059200007",
+      "target": "node_1796059200008",
+      "exception_branch": false
+    },
+    {
+      "source": "node_1796059200008",
+      "target": "node_llm",
+      "exception_branch": false
+    },
+    {
+      "source": "node_llm",
+      "target": "node_1795717656550",
+      "exception_branch": false
+    },
+    {
+      "source": "node_1795717656550",
+      "target": "node_end",
+      "exception_branch": false
+    }
+  ],
+  "id": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "layouts": {
+    "node_start": {
+      "x": -300,
+      "y": 320
+    },
+    "node_1795717634423": {
+      "x": 0,
+      "y": -220
+    },
+    "node_1795717644785": {
+      "x": 420,
+      "y": -220
+    },
+    "node_1795717466219": {
+      "x": 840,
+      "y": -220
+    },
+    "node_1795717645140": {
+      "x": 1260,
+      "y": -220
+    },
+    "node_1796059200001": {
+      "x": 0,
+      "y": 0
+    },
+    "node_1796059200002": {
+      "x": 420,
+      "y": 0
+    },
+    "node_1796059200003": {
+      "x": 840,
+      "y": 0
+    },
+    "node_1796059200004": {
+      "x": 1260,
+      "y": 0
+    },
+    "node_1796059200005": {
+      "x": 0,
+      "y": 220
+    },
+    "node_1796059200006": {
+      "x": 420,
+      "y": 220
+    },
+    "node_1796059200007": {
+      "x": 840,
+      "y": 220
+    },
+    "node_1796059200008": {
+      "x": 1260,
+      "y": 220
+    },
+    "node_llm": {
+      "x": 1850,
+      "y": 220
+    },
+    "node_1795717656550": {
+      "x": 2280,
+      "y": 220
+    },
+    "node_end": {
+      "x": 2710,
+      "y": 220
+    }
+  },
+  "name": "AgentTeam-V7-Bounded-Department-Beautification-Stage-Native",
+  "nodes": [
+    {
+      "id": "node_start",
+      "name": "开始",
+      "outputs": [
+        {
+          "description": "用户输入",
+          "field_type": "input",
+          "name": "query",
+          "reflection": false,
+          "required": false,
+          "source": "system",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "用户输入",
+            "type": "literal"
+          }
+        },
+        {
+          "description": "系统变量",
+          "field_type": "object",
+          "name": "sys",
+          "reflection": false,
+          "required": true,
+          "schema": [
+            {
+              "description": "会话历史消息",
+              "name": "conversation_history",
+              "required": true,
+              "schema": {
+                "name": "",
+                "schema": [
+                  {
+                    "description": "角色",
+                    "name": "role",
+                    "required": true,
+                    "source": "system",
+                    "type": "string",
+                    "value": {
+                      "content": "",
+                      "hint": "角色",
+                      "type": "literal"
+                    }
+                  },
+                  {
+                    "description": "消息内容",
+                    "name": "content",
+                    "required": true,
+                    "source": "system",
+                    "type": "string",
+                    "value": {
+                      "content": "",
+                      "hint": "消息内容",
+                      "type": "literal"
+                    }
+                  }
+                ],
+                "type": "object"
+              },
+              "source": "system",
+              "type": "array",
+              "value": {
+                "content": [],
+                "hint": "会话历史消息",
+                "type": "literal"
+              }
+            },
+            {
+              "description": "当前系统时间",
+              "field_type": "input",
+              "name": "current_time",
+              "required": true,
+              "source": "system",
+              "type": "string",
+              "value": {
+                "content": "",
+                "hint": "当前系统时间",
+                "type": "literal"
+              }
+            },
+            {
+              "description": "使用该工作流的唯一标识",
+              "field_type": "input",
+              "name": "user_id",
+              "required": true,
+              "source": "system",
+              "type": "string",
+              "value": {
+                "content": "",
+                "hint": "用户唯一标识",
+                "type": "literal"
+              }
+            },
+            {
+              "description": "工作流对话id",
+              "field_type": "input",
+              "name": "conversation_id",
+              "required": true,
+              "source": "system",
+              "type": "string",
+              "value": {
+                "content": "",
+                "hint": "工作流对话id",
+                "type": "literal"
+              }
+            },
+            {
+              "description": "会话轮次",
+              "field_type": "input",
+              "name": "dialogue_count",
+              "required": true,
+              "source": "system",
+              "type": "integer",
+              "value": {
+                "content": "",
+                "hint": "会话轮次",
+                "type": "literal"
+              }
+            }
+          ],
+          "source": "system",
+          "type": "object",
+          "value": {
+            "content": {},
+            "hint": "系统变量",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "Start"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 1200,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是 AgentTeam-V7 美化部 UI 队的 Plan Agent，team_id=beautification.ui。根据 query 制定登录页 页面结构、组件布局、可访问性与响应式规则 方案，不得执行测试或部署。只输出一行紧凑 JSON：stage='team_plan_review'、team_id='beautification.ui'、agent_id='beautification.ui'、construction_plan（步骤与可验证验收标准）、criteria_hash_demo、attempt=1、status='ready_for_plan_review'、execution_status='not_run'。不得输出 Markdown、解释或代码围栏。\n输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_1795717634423",
+      "inputs": [
+        {
+          "description": "{{query}}",
+          "name": "query",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": {
+              "ref_node_id": "node_start",
+              "ref_var_name": "query",
+              "source": "system"
+            },
+            "hint": "",
+            "type": "ref"
+          }
+        }
+      ],
+      "name": "UI_Plan",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 1200,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是独立 Review Agent，审查 beautification.ui 队的施工方案，不得参与生产。query 是 Plan Agent 输出。检查施工步骤、验收标准、哈希标记、是否存在虚假测试/部署声明。只输出一行紧凑 JSON：stage='team_plan_review'、decision='__GATE_PASS__' 或 '__GATE_RETRY__'、team_id='beautification.ui'、reviewer_id='review.team.beautification.ui.plan'、plan_stamp_id='PS-UI-DEMO-1'、criteria_all_passed、reasons、execution_status='not_run'。\n输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_1795717644785",
+      "inputs": [
+        {
+          "description": "",
+          "name": "query",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": {
+              "ref_node_id": "node_1795717634423",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            },
+            "hint": "",
+            "type": "ref"
+          }
+        }
+      ],
+      "name": "UI_PlanReview",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 3000,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是 beautification.ui 的 Execute Agent。query 是计划审查结果。请产出登录页 页面结构、组件布局、可访问性与响应式规则 的施工记录与设计制品，只输出一行紧凑 JSON：stage='team_execute_artifact_review'、team_id='beautification.ui'、agent_id='beautification.ui'、plan_stamp_id='PS-UI-DEMO-1'、construction_record（步骤、实际完成内容、偏差）、artifact（该队职责范围的完整制品）、artifact_hash_demo、execution_status='not_run'、tests='not_run'、deploy='none'。不得声称真实测试或部署。\n输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_1795717466219",
+      "inputs": [
+        {
+          "description": "",
+          "name": "query",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": {
+              "ref_node_id": "node_1795717644785",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            },
+            "hint": "",
+            "type": "ref"
+          }
+        }
+      ],
+      "name": "UI_Execute",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 1600,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是独立 Review Agent，审查 beautification.ui 队的施工记录与制品，不得参与生产。query 是 Execute Agent 输出。检查施工记录是否对应计划、制品是否满足本队职责、PlanStamp 是否有效、是否错误声称测试或部署。只输出一行紧凑 JSON：stage='team_execute_artifact_review'、decision='__GATE_PASS__' 或 '__GATE_RETRY__'、team_id='beautification.ui'、reviewer_id='review.team.beautification.ui.artifact'、plan_stamp_id='PS-UI-DEMO-1'、artifact_stamp_id='AS-UI-DEMO-1'、criteria_all_passed、reasons、execution_status='not_run'。\n输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_1795717645140",
+      "inputs": [
+        {
+          "description": "",
+          "name": "query",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": {
+              "ref_node_id": "node_1795717466219",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            },
+            "hint": "",
+            "type": "ref"
+          }
+        }
+      ],
+      "name": "UI_ArtifactReview",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 1200,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是 AgentTeam-V7 美化部 UX 队的 Plan Agent，team_id=beautification.ux。根据 query 制定登录页 信息架构、任务流、可用性、错误状态与无障碍交互 方案，不得执行测试或部署。只输出一行紧凑 JSON：stage='team_plan_review'、team_id='beautification.ux'、agent_id='beautification.ux'、construction_plan（步骤与可验证验收标准）、criteria_hash_demo、attempt=1、status='ready_for_plan_review'、execution_status='not_run'。不得输出 Markdown、解释或代码围栏。\n输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_1796059200001",
+      "inputs": [
+        {
+          "description": "{{query}}",
+          "name": "query",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": {
+              "ref_node_id": "node_start",
+              "ref_var_name": "query",
+              "source": "system"
+            },
+            "hint": "",
+            "type": "ref"
+          }
+        }
+      ],
+      "name": "UX_Plan",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 1200,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是独立 Review Agent，审查 beautification.ux 队的施工方案，不得参与生产。query 是 Plan Agent 输出。检查施工步骤、验收标准、哈希标记、是否存在虚假测试/部署声明。只输出一行紧凑 JSON：stage='team_plan_review'、decision='__GATE_PASS__' 或 '__GATE_RETRY__'、team_id='beautification.ux'、reviewer_id='review.team.beautification.ux.plan'、plan_stamp_id='PS-UX-DEMO-1'、criteria_all_passed、reasons、execution_status='not_run'。\n输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_1796059200002",
+      "inputs": [
+        {
+          "description": "",
+          "name": "query",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": {
+              "ref_node_id": "node_1796059200001",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            },
+            "hint": "",
+            "type": "ref"
+          }
+        }
+      ],
+      "name": "UX_PlanReview",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 3000,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是 beautification.ux 的 Execute Agent。query 是计划审查结果。请产出登录页 信息架构、任务流、可用性、错误状态与无障碍交互 的施工记录与设计制品，只输出一行紧凑 JSON：stage='team_execute_artifact_review'、team_id='beautification.ux'、agent_id='beautification.ux'、plan_stamp_id='PS-UX-DEMO-1'、construction_record（步骤、实际完成内容、偏差）、artifact（该队职责范围的完整制品）、artifact_hash_demo、execution_status='not_run'、tests='not_run'、deploy='none'。不得声称真实测试或部署。\n输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_1796059200003",
+      "inputs": [
+        {
+          "description": "",
+          "name": "query",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": {
+              "ref_node_id": "node_1796059200002",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            },
+            "hint": "",
+            "type": "ref"
+          }
+        }
+      ],
+      "name": "UX_Execute",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 1600,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是独立 Review Agent，审查 beautification.ux 队的施工记录与制品，不得参与生产。query 是 Execute Agent 输出。检查施工记录是否对应计划、制品是否满足本队职责、PlanStamp 是否有效、是否错误声称测试或部署。只输出一行紧凑 JSON：stage='team_execute_artifact_review'、decision='__GATE_PASS__' 或 '__GATE_RETRY__'、team_id='beautification.ux'、reviewer_id='review.team.beautification.ux.artifact'、plan_stamp_id='PS-UX-DEMO-1'、artifact_stamp_id='AS-UX-DEMO-1'、criteria_all_passed、reasons、execution_status='not_run'。\n输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_1796059200004",
+      "inputs": [
+        {
+          "description": "",
+          "name": "query",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": {
+              "ref_node_id": "node_1796059200003",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            },
+            "hint": "",
+            "type": "ref"
+          }
+        }
+      ],
+      "name": "UX_ArtifactReview",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 1200,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是 AgentTeam-V7 美化部 Visual 队的 Plan Agent，team_id=beautification.visual。根据 query 制定登录页 视觉语言、色彩、排版、图形、层次与动效 方案，不得执行测试或部署。只输出一行紧凑 JSON：stage='team_plan_review'、team_id='beautification.visual'、agent_id='beautification.visual'、construction_plan（步骤与可验证验收标准）、criteria_hash_demo、attempt=1、status='ready_for_plan_review'、execution_status='not_run'。不得输出 Markdown、解释或代码围栏。\n输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_1796059200005",
+      "inputs": [
+        {
+          "description": "{{query}}",
+          "name": "query",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": {
+              "ref_node_id": "node_start",
+              "ref_var_name": "query",
+              "source": "system"
+            },
+            "hint": "",
+            "type": "ref"
+          }
+        }
+      ],
+      "name": "Visual_Plan",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 1200,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是独立 Review Agent，审查 beautification.visual 队的施工方案，不得参与生产。query 是 Plan Agent 输出。检查施工步骤、验收标准、哈希标记、是否存在虚假测试/部署声明。只输出一行紧凑 JSON：stage='team_plan_review'、decision='__GATE_PASS__' 或 '__GATE_RETRY__'、team_id='beautification.visual'、reviewer_id='review.team.beautification.visual.plan'、plan_stamp_id='PS-VISUAL-DEMO-1'、criteria_all_passed、reasons、execution_status='not_run'。\n输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_1796059200006",
+      "inputs": [
+        {
+          "description": "",
+          "name": "query",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": {
+              "ref_node_id": "node_1796059200005",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            },
+            "hint": "",
+            "type": "ref"
+          }
+        }
+      ],
+      "name": "Visual_PlanReview",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 3000,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是 beautification.visual 的 Execute Agent。query 是计划审查结果。请产出登录页 视觉语言、色彩、排版、图形、层次与动效 的施工记录与设计制品，只输出一行紧凑 JSON：stage='team_execute_artifact_review'、team_id='beautification.visual'、agent_id='beautification.visual'、plan_stamp_id='PS-VISUAL-DEMO-1'、construction_record（步骤、实际完成内容、偏差）、artifact（该队职责范围的完整制品）、artifact_hash_demo、execution_status='not_run'、tests='not_run'、deploy='none'。不得声称真实测试或部署。\n输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_1796059200007",
+      "inputs": [
+        {
+          "description": "",
+          "name": "query",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": {
+              "ref_node_id": "node_1796059200006",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            },
+            "hint": "",
+            "type": "ref"
+          }
+        }
+      ],
+      "name": "Visual_Execute",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 1600,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是独立 Review Agent，审查 beautification.visual 队的施工记录与制品，不得参与生产。query 是 Execute Agent 输出。检查施工记录是否对应计划、制品是否满足本队职责、PlanStamp 是否有效、是否错误声称测试或部署。只输出一行紧凑 JSON：stage='team_execute_artifact_review'、decision='__GATE_PASS__' 或 '__GATE_RETRY__'、team_id='beautification.visual'、reviewer_id='review.team.beautification.visual.artifact'、plan_stamp_id='PS-VISUAL-DEMO-1'、artifact_stamp_id='AS-VISUAL-DEMO-1'、criteria_all_passed、reasons、execution_status='not_run'。\n输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_1796059200008",
+      "inputs": [
+        {
+          "description": "",
+          "name": "query",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": {
+              "ref_node_id": "node_1796059200007",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            },
+            "hint": "",
+            "type": "ref"
+          }
+        }
+      ],
+      "name": "Visual_ArtifactReview",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "frequency_penalty": 0,
+        "history_size": 20,
+        "max_tokens": 2600,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "temperature": 0.1,
+        "template_content": "{{query}}\n\nUX:\n{{ux_result}}\n\nVISUAL:\n{{visual_result}}",
+        "top_p": 0.1,
+        "vision": [],
+        "isDefaultName": false,
+        "system_prompt": "你是 beautification 部门的 Department Integration Agent，不负责审查自己的输出。query、ux_result、visual_result 分别是 UI、UX、Visual 三队成品审查 JSON。只聚合三个 decision 均为 __GATE_PASS__ 且审查戳完整的队结果：UI=PS-UI-DEMO-1/AS-UI-DEMO-1，UX=PS-UX-DEMO-1/AS-UX-DEMO-1，Visual=PS-VISUAL-DEMO-1/AS-VISUAL-DEMO-1。\n\n必须执行跨队契约闭合，而不只是罗列风险。canonical 规则：Visual 的 DesignToken 与断点定义是响应式视觉契约基准；UX 的无障碍意图是交互验收基准；UI 的具体组件行为是其实现事实来源。UI 的 step2 内边距微调及 step4 新增 <480px 断点应映射到 canonical 断点/令牌，标记 resolved_by_contract，不得再次列为未决风险。没有真实哈希时必须写 hash_status=not_provided，禁止编造哈希。设计级已闭合不等于运行验证；所有 runtime_validation 必须写 not_run。\n\n只输出一行紧凑 JSON，字段必须包含：stage='department_integration'、integrator_id='integration.beautification'、department_id='beautification'、candidate_decision='__GATE_PASS__'、input_reviews（三队的 decision、plan_stamp_id、artifact_stamp_id）、source_hash_status、integration_artifact（三项均为 present）、consistency_checks（每项含 interface、status='resolved_by_contract'、canonical_source、resolution、runtime_validation='not_run'）、resolved_conflicts、verification_backlog、unresolved_risks（全部设计级冲突闭合后必须为空数组）、execution_status='not_run'。不得输出 Markdown 或解释。\n输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。"
+      },
+      "id": "node_llm",
+      "inputs": [
+        {
+          "description": "UI 队成品审查结果",
+          "name": "query",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": {
+              "ref_node_id": "node_1795717645140",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            },
+            "type": "ref"
+          }
+        },
+        {
+          "description": "UX 队成品审查结果",
+          "name": "ux_result",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": {
+              "ref_node_id": "node_1796059200004",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            },
+            "type": "ref"
+          }
+        },
+        {
+          "description": "Visual 队成品审查结果",
+          "name": "visual_result",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": {
+              "ref_node_id": "node_1796059200008",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            },
+            "type": "ref"
+          }
+        }
+      ],
+      "name": "Beautification_Integration",
+      "outputs": [
+        {
+          "description": "该节点原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "max_tokens": 1800,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": [],
+        "isDefaultName": false,
+        "system_prompt": "你是独立 Integration Review Agent review.beautification.integration，不参与生产或修复。query 是 beautification 部门整合 JSON。只有三队 input_reviews 全部 PASS、各队 plan/artifact 戳完整、consistency_checks 已闭合、execution_status='not_run' 时才 PASS。只输出紧凑 JSON：stage='department_integration_review', department_id='beautification', decision='__GATE_PASS__'或'__GATE_RETRY__', reviewer_id='review.beautification.integration', integration_stamp_id='IS-BEAUTIFICATION-DEMO-1', input_plan_stamp_ids, input_artifact_stamp_ids, criteria_all_passed, reasons, verification_backlog, unresolved_risks, execution_status='not_run'。输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。"
+      },
+      "id": "node_1795717656550",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "部门整合 JSON",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_llm",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        }
+      ],
+      "name": "Beautification_IntegrationReview",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": true,
+        "isStructMessage": false,
+        "is_stream_out": true,
+        "response_mode": "directResponse",
+        "response_template": "{{result}}",
+        "struct_output_template": "{\n  \"answer\": \"{{_NODE_OUTPUT}}\"\n}"
+      },
+      "id": "node_end",
+      "inputs": [
+        {
+          "description": "最终输出",
+          "name": "result",
+          "reflection": false,
+          "required": false,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_1795717656550",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        }
+      ],
+      "name": "结束-部门审查",
+      "outputs": [
+        {
+          "description": "最终输出",
+          "name": "response_content",
+          "reflection": false,
+          "required": true,
+          "source": "system",
+          "type": "string",
+          "value": {
+            "type": "generated"
+          }
+        }
+      ],
+      "type": "End"
+    }
+  ]
+}

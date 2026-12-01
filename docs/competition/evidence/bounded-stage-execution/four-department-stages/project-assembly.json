@@ -1,0 +1,512 @@
+{
+  "comments": [],
+  "configs": {
+    "content_review": {
+      "enabled": true,
+      "filter": {
+        "keywords": ""
+      },
+      "replace": [],
+      "reply": []
+    },
+    "default_model": {
+      "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+      "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+      "model_name": "glm.5.2-arkts-spark",
+      "model_type": "LLM",
+      "openai": "maasv2"
+    },
+    "default_model_switch": false,
+    "safety_barrier": false,
+    "voice_interaction": {
+      "domain": "common",
+      "language": "chinese",
+      "timbre": "huaxiaohe"
+    }
+  },
+  "description": "Project assembly run for four department review JSONs: deterministic Code validation, project integration, independent project integration review and Commander final validation. execution_status=not_run; not deployed.",
+  "edges": [
+    {
+      "source": "node_start",
+      "target": "node_1796099954218",
+      "exception_branch": false
+    },
+    {
+      "source": "node_1796099954218",
+      "target": "node_stage4_project_integration",
+      "exception_branch": false
+    },
+    {
+      "source": "node_stage4_project_integration",
+      "target": "node_stage4_project_review",
+      "exception_branch": false
+    },
+    {
+      "source": "node_stage4_project_review",
+      "target": "node_stage4_commander",
+      "exception_branch": false
+    },
+    {
+      "source": "node_stage4_commander",
+      "target": "node_end",
+      "exception_branch": false
+    }
+  ],
+  "id": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "layouts": {
+    "node_start": {
+      "x": -300,
+      "y": 200
+    },
+    "node_1796099954218": {
+      "x": 200,
+      "y": 200
+    },
+    "node_stage4_project_integration": {
+      "x": 700,
+      "y": 200
+    },
+    "node_stage4_project_review": {
+      "x": 1200,
+      "y": 200
+    },
+    "node_stage4_commander": {
+      "x": 1700,
+      "y": 200
+    },
+    "node_end": {
+      "x": 2200,
+      "y": 200
+    }
+  },
+  "name": "AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native",
+  "nodes": [
+    {
+      "id": "node_start",
+      "name": "开始",
+      "outputs": [
+        {
+          "description": "用户输入",
+          "field_type": "input",
+          "name": "query",
+          "reflection": false,
+          "required": false,
+          "source": "system",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "用户输入",
+            "type": "literal"
+          }
+        },
+        {
+          "description": "系统变量",
+          "field_type": "object",
+          "name": "sys",
+          "reflection": false,
+          "required": true,
+          "schema": [
+            {
+              "description": "会话历史消息",
+              "name": "conversation_history",
+              "required": true,
+              "schema": {
+                "name": "",
+                "schema": [
+                  {
+                    "description": "角色",
+                    "name": "role",
+                    "required": true,
+                    "source": "system",
+                    "type": "string",
+                    "value": {
+                      "content": "",
+                      "hint": "角色",
+                      "type": "literal"
+                    }
+                  },
+                  {
+                    "description": "消息内容",
+                    "name": "content",
+                    "required": true,
+                    "source": "system",
+                    "type": "string",
+                    "value": {
+                      "content": "",
+                      "hint": "消息内容",
+                      "type": "literal"
+                    }
+                  }
+                ],
+                "type": "object"
+              },
+              "source": "system",
+              "type": "array",
+              "value": {
+                "content": [],
+                "hint": "会话历史消息",
+                "type": "literal"
+              }
+            },
+            {
+              "description": "当前系统时间",
+              "field_type": "input",
+              "name": "current_time",
+              "required": true,
+              "source": "system",
+              "type": "string",
+              "value": {
+                "content": "",
+                "hint": "当前系统时间",
+                "type": "literal"
+              }
+            },
+            {
+              "description": "使用该工作流的唯一标识",
+              "field_type": "input",
+              "name": "user_id",
+              "required": true,
+              "source": "system",
+              "type": "string",
+              "value": {
+                "content": "",
+                "hint": "用户唯一标识",
+                "type": "literal"
+              }
+            },
+            {
+              "description": "工作流对话id",
+              "field_type": "input",
+              "name": "conversation_id",
+              "required": true,
+              "source": "system",
+              "type": "string",
+              "value": {
+                "content": "",
+                "hint": "工作流对话id",
+                "type": "literal"
+              }
+            },
+            {
+              "description": "会话轮次",
+              "field_type": "input",
+              "name": "dialogue_count",
+              "required": true,
+              "source": "system",
+              "type": "integer",
+              "value": {
+                "content": "",
+                "hint": "会话轮次",
+                "type": "literal"
+              }
+            }
+          ],
+          "source": "system",
+          "type": "object",
+          "value": {
+            "content": {},
+            "hint": "系统变量",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "Start"
+    },
+    {
+      "id": "node_1796099954218",
+      "name": "Project_Department_Evidence_Gate",
+      "type": "Code",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "包含 beautification/development/quality/maintenance 四个部门审查 JSON 的对象",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_start",
+              "ref_var_name": "query",
+              "source": "system"
+            }
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gate_token",
+          "type": "string",
+          "description": "确定性部门齐全性门禁 token",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "generated",
+            "default": "",
+            "hint": ""
+          }
+        },
+        {
+          "name": "validated_inputs",
+          "type": "string",
+          "description": "通过校验的四部门原始审查 JSON",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "generated",
+            "default": "",
+            "hint": ""
+          }
+        },
+        {
+          "name": "diagnostics",
+          "type": "string",
+          "description": "缺部门、错误戳或无效证据说明",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "generated",
+            "default": "",
+            "hint": ""
+          }
+        }
+      ],
+      "configs": {
+        "code": "import json\n\n\ndef parse_payload(value):\n    if isinstance(value, dict):\n        return value\n    if not isinstance(value, str) or not value.strip():\n        raise ValueError('empty input')\n    text = value.strip()\n    if text.startswith('```'):\n        lines = text.splitlines()\n        if lines and lines[-1].strip() == '```':\n            lines = lines[1:-1]\n        else:\n            lines = lines[1:]\n        text = '\\n'.join(lines).strip()\n    start = text.find('{')\n    if start < 0:\n        raise ValueError('json object not found')\n    item, _ = json.JSONDecoder().raw_decode(text[start:])\n    if not isinstance(item, dict):\n        raise ValueError('json root must be object')\n    return item\n\n\ndef main(args: dict) -> dict:\n    payload = parse_payload(args.get('query'))\n    expected = {\n        'beautification': 'IS-BEAUTIFICATION-DEMO-1',\n        'development': 'IS-DEVELOPMENT-DEMO-1',\n        'quality': 'IS-QUALITY-DEMO-1',\n        'maintenance': 'IS-MAINTENANCE-DEMO-1',\n    }\n    validated = {}\n    errors = []\n    for department, stamp in expected.items():\n        raw = payload.get(department)\n        if not isinstance(raw, (str, dict)) or not raw:\n            errors.append('missing:' + department)\n            continue\n        try:\n            item = parse_payload(raw)\n        except Exception:\n            errors.append('invalid_json:' + department)\n            continue\n        if item.get('stage') != 'department_integration_review':\n            errors.append('wrong_stage:' + department)\n        if item.get('department_id') != department:\n            errors.append('wrong_department:' + department)\n        if item.get('reviewer_id') != 'review.' + department + '.integration':\n            errors.append('wrong_reviewer:' + department)\n        if item.get('decision') != '__GATE_PASS__' or item.get('criteria_all_passed') is not True:\n            errors.append('not_passed:' + department)\n        if item.get('integration_stamp_id') != stamp:\n            errors.append('wrong_stamp:' + department)\n        if not isinstance(item.get('input_plan_stamp_ids'), list) or len(item.get('input_plan_stamp_ids')) < 3:\n            errors.append('missing_plan_stamps:' + department)\n        if not isinstance(item.get('input_artifact_stamp_ids'), list) or len(item.get('input_artifact_stamp_ids')) < 3:\n            errors.append('missing_artifact_stamps:' + department)\n        if item.get('execution_status') != 'not_run':\n            errors.append('unexpected_execution:' + department)\n        validated[department] = item\n    return {\n        'gate_token': '__GATE_PASS__' if not errors else '__GATE_INVALID__',\n        'validated_inputs': json.dumps(validated, ensure_ascii=False) if not errors else '{}',\n        'diagnostics': json.dumps(errors, ensure_ascii=False),\n    }\n",
+        "isDefaultName": false,
+        "exec_env": "local"
+      }
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "max_tokens": 2600,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "temperature": 0.1,
+        "template_content": "{{validated_inputs}}",
+        "top_p": 0.1,
+        "vision": [],
+        "isDefaultName": false,
+        "system_prompt": "你是 Integration Department 的项目整合操作员。输入是 Code 节点已验证的四部门审查 JSON。保留每部 decision、reviewer_id、integration_stamp_id、verification_backlog 和 unresolved_risks。缺任一部门或 Code 未通过时不得生成项目交付。只输出紧凑 JSON：stage='project_assembly_final_validation', integrator_id='integration.project', department_inputs={beautification,development,quality,maintenance}, project_artifact={status:'ready_for_project_review',stamp_id:'PI-FOUR-DEPT-DEMO-1'}, artifact_hash='not_provided', verification_backlog, unresolved_risks, execution_status='not_run'。\n输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。"
+      },
+      "id": "node_stage4_project_integration",
+      "inputs": [
+        {
+          "name": "validated_inputs",
+          "type": "string",
+          "description": "Code 已验证四部门审查 JSON",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_1796099954218",
+              "ref_var_name": "validated_inputs",
+              "source": "user"
+            }
+          }
+        }
+      ],
+      "name": "Four_Department_Project_Integration",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "max_tokens": 1800,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": [],
+        "isDefaultName": false,
+        "system_prompt": "你是独立 Project Integration Review Agent review.project.integration，不生产或修复。只验证 Code 已提供的四部门部门级 PASS 及 IntegrationStamp：IS-BEAUTIFICATION-DEMO-1、IS-DEVELOPMENT-DEMO-1、IS-QUALITY-DEMO-1、IS-MAINTENANCE-DEMO-1。只输出紧凑 JSON：stage='project_assembly_final_validation', decision='__GATE_PASS__'或'__GATE_RETRY__', reviewer_id='review.project.integration', project_integration_stamp_id='PIS-FOUR-DEPT-DEMO-1', input_project_artifact_stamp_id='PI-FOUR-DEPT-DEMO-1', department_inputs, criteria_all_passed, reasons, verification_backlog, unresolved_risks, execution_status='not_run'。\n输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。"
+      },
+      "id": "node_stage4_project_review",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "四部门项目整合 JSON",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_stage4_project_integration",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        }
+      ],
+      "name": "Four_Department_Project_IntegrationReview",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "max_tokens": 1800,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": [],
+        "isDefaultName": false,
+        "system_prompt": "你是唯一可面向用户的 Commander。只验证独立项目整合审查；不得补签缺失印章或声称真实测试、部署或 AgentOps trace。必须存在四部门部门级 PASS 和各自 IntegrationStamp。只输出紧凑 JSON：stage='commander_final_validation', commander_id='commander', decision='__GATE_PASS__'或'__GATE_BLOCKED__', reviewed_project_integration_stamp_id='PIS-FOUR-DEPT-DEMO-1', validated_departments=['beautification','development','quality','maintenance'], final_artifact_hash='not_provided', topology_validation='passed', runtime_validation='not_run', verification_backlog, unresolved_risks, execution_status='not_run'。\n输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。"
+      },
+      "id": "node_stage4_commander",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "独立项目整合审查 JSON",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_stage4_project_review",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        }
+      ],
+      "name": "Four_Department_Commander_FinalValidation",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": true,
+        "isStructMessage": false,
+        "is_stream_out": true,
+        "response_mode": "directResponse",
+        "response_template": "{{result}}",
+        "struct_output_template": "{\n  \"answer\": \"{{_NODE_OUTPUT}}\"\n}"
+      },
+      "id": "node_end",
+      "inputs": [
+        {
+          "description": "最终输出",
+          "name": "result",
+          "reflection": false,
+          "required": false,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_stage4_commander",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        }
+      ],
+      "name": "结束",
+      "outputs": [
+        {
+          "description": "最终输出",
+          "name": "response_content",
+          "reflection": false,
+          "required": true,
+          "source": "system",
+          "type": "string",
+          "value": {
+            "type": "generated"
+          }
+        }
+      ],
+      "type": "End"
+    }
+  ]
+}

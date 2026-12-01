@@ -61,6 +61,19 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [Project-stage success and final output](bounded-stage-execution/agentarts-stage4-project-stage-success.png)
 - [Eleven-node project-stage call chain](bounded-stage-execution/agentarts-stage4-project-stage-call-chain.png)
 - [Project-stage published version](bounded-stage-execution/agentarts-stage4-project-stage-version-submitted.png)
+- [Beautification three-team evidence note](2026-12-01-beautification-three-team-stage.md)
+- [Beautification three-team run record](bounded-stage-execution/beautification-three-team-run.json)
+- [Three-team success and final output](bounded-stage-execution/agentarts-beautification-three-team-success.png)
+- [Three-team call chain](bounded-stage-execution/agentarts-beautification-three-team-call-chain.png)
+- [Three-team published version](bounded-stage-execution/agentarts-beautification-three-team-version-submitted.png)
+- [Four-department blocked pilot note](2026-12-01-four-department-blocked-pilot.md)
+- [Four-department blocked run record](bounded-stage-execution/four-department-stage-blocked-run.json)
+- [Four-department call chain](bounded-stage-execution/agentarts-four-department-call-chain.png)
+- [Four-department topology](bounded-stage-execution/agentarts-four-department-topology.png)
+- [Four-department blocked final output](bounded-stage-execution/agentarts-four-department-blocked-final.png)
+- [Four-department platform abort record](bounded-stage-execution/four-department-platform-abort-run.json)
+- [Four-department platform abort screenshot](bounded-stage-execution/agentarts-four-department-timeout.png)
+- [Split department and project stage drafts](bounded-stage-execution/four-department-stages/manifest.json)
 - [Native multi-agent evidence](2026-11-26-agentarts-native-multiagent.md)
 - [Six native multi-agent applications](agentarts-native-multiagent/agentarts-6-native-multiagents.png)
 - [Commander routing detail](agentarts-native-multiagent/agentarts-commander-routing-detail.png)
@@ -74,6 +87,6 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [Cleaned 28-node import failure](agentarts-import-diagnostics/2026-11-26-team-review-import-reason.png)
 - [2026-11-27 import retry failure](agentarts-import-diagnostics/2026-11-27-team-review-import-retry.png)
 
-The bounded-stage protocol defines four checkpointed stages with independent review and 720-second targets. A real six-node AgentArts pilot completed the first three stage families in `4.08min`. A later eleven-node single-team pilot completed all four stage families in `7.31min`, including project integration, independent project integration review and Commander final validation, with `__GATE_PASS__`, project review stamp `PIS-DEMO-1` and `execution_status=not_run`. The complete four-department staged path and direct AgentStudio asset invocation remain pending.
+The bounded-stage protocol defines four checkpointed stages with independent review and 720-second targets. Real AgentArts pilots cover a six-node single-team run in `4.08min`, an eleven-node single-team four-stage run in `7.31min`, and a nineteen-node Beautification UI/UX/Visual three-team run in `4.26min`. The last run passed department/project integration reviews and Commander final validation, with `__GATE_PASS__` and `PIS-DEMO-1`. The complete four-department staged path, deterministic Code-node stamp verification, direct AgentStudio asset invocation, real runtime validation and production trace remain pending.
 
 The Hardened Master run is a real AgentArts topology execution with `execution_status=not_run`. The twelve AgentStudio assets are real versioned assets, but they are not yet invoked as native Agent nodes by the master. Six native multi-agent applications store the formal Commander and route-probe topologies. A deterministic three-level route probe completed successfully in `46.59s` with `route_depth=3`, while the full department Fast workflow still hit the platform 15-minute stream limit. New workflow import remained unavailable during the 2026-11-26 evidence window.

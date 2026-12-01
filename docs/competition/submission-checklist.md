@@ -60,14 +60,20 @@
 - [x] 已定义分阶段执行协议：计划审查、执行审查、部门整合审查、项目整合/总指挥最终验证；每阶段目标 720 秒。
 - [x] 已完成一次真实的六节点 bounded-stage AgentArts 试运行：`4.08min`、`__GATE_PASS__`、`execution_status=not_run`，版本 `v20261128232207`。
 - [x] 已完成一次真实的十一节点单队四阶段 AgentArts 试运行：`7.31min`、`__GATE_PASS__`、项目整合审查戳 `PIS-DEMO-1`、`execution_status=not_run`，版本 `v20261201-bounded-stage4-project-stage`，未部署。
-- [ ] 完整四部门分阶段运行仍未完成；当前项目整合/最终验证证据仅覆盖单队、单部门试点。
+- [x] 已完成一次真实的十九节点美化部三队分阶段 AgentArts 试运行：`4.26min`、17 个 LLM 角色节点成功、`__GATE_PASS__`、`PIS-DEMO-1`，版本 `v20261201-beautification-three-team-stage`，未部署。
+- [ ] 完整四部门分阶段运行仍未完成；当前分阶段项目整合/最终验证证据仅覆盖单队和单部门三队试点。
+- [ ] 三队平台审查仍为 LLM 角色节点，确定性 Code 印章校验与 12 个 AgentStudio 资产直接调用尚未验证。
+- [x] 四部门 Code 门禁已真实拒绝四个非法部门输入并输出 `__GATE_BLOCKED__`，未伪造 PASS。
+- [ ] 四部门正向 PASS 路径尚未完成；修复 JSON 输出与 token 截断后仍需重跑。
+- [x] 单体四部门串行图在 `15.10min` 被平台终止，已归档，不当作 timeout PASS。
+- [x] 已构建四个 16 节点部门阶段流和 6 节点项目装配流，下一步按部门分次执行。
 - [ ] 已归档每个真实阶段的版本、调用链、阶段令牌、审查戳和最终产物哈希。
 - [ ] AgentArts trace ID 已从真实运行持久化。
 - [ ] Mission Control 证据面板显示真实 AgentArts trace。
 - [x] `pnpm demo:competition` 可复现，退出码为 `0` 且以 `done` 结束。
 - [ ] metrics 命令输出已从提交所用真实运行保存。
 
-> 当前状态：Hardened Master 四部门拓扑和三级路由探针已验证；六节点三阶段试点以 `4.08min` 成功完成，十一节点单队四阶段试点随后以 `7.31min` 完成项目整合、独立项目整合审查和总指挥最终验证，版本 `v20261201-bounded-stage4-project-stage` 已发布但未部署。完整四部门分阶段交付、逐队双审平台运行和生产 trace 仍待完成。
+> 当前状态：Hardened Master 四部门拓扑和三级路由探针已验证；分阶段试点已从单队推进到美化部 UI、UX、视觉三队。最新三队版本 `v20261201-beautification-three-team-stage` 以 `4.26min` 完成部门/项目整合审查和总指挥最终验证，已发布但未部署。完整四部门分阶段交付、12 个 AgentStudio 资产直接调用、确定性平台印章校验、真实业务测试和生产 trace 仍待完成。
 
 ## 中国总决赛
 

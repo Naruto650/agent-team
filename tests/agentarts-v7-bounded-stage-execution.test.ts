@@ -54,6 +54,8 @@ interface BoundedStageManifest {
     };
     importBoundary: { status: string; workflow: string; observed: string };
     pilotRun: string;
+    projectStageRun: string;
+    beautificationThreeTeamRun: string;
   };
   platformPilotRun: {
     workflow: { name: string; resourceId: string; versionName: string; type: string; deploymentState: string };
@@ -127,6 +129,50 @@ interface BoundedStageManifest {
     notDemonstratedStageFamilies: string[];
     truthBoundary: string;
   };
+  platformBeautificationThreeTeamRun: {
+    workflow: {
+      name: string;
+      resourceId: string;
+      versionName: string;
+      versionId: string;
+      publishedAt: string;
+      publishStatus: string;
+      deploymentState: string;
+    };
+    run: {
+      startedAt: string;
+      endedAt: string;
+      durationSeconds: number;
+      uiDuration: string;
+      platformStatus: string;
+      runMode: string;
+    };
+    topology: {
+      nodeCount: number;
+      edgeCount: number;
+      llmRoleNodeCount: number;
+      teamCount: number;
+      integrationInputs: string[];
+    };
+    finalOutput: {
+      stage: string;
+      decision: string;
+      reviewed_project_integration_stamp_id: string;
+      topology_validation: string;
+      runtime_validation: string;
+      final_artifact_hash: string;
+      execution_status: string;
+    };
+    pilotScope: {
+      departmentCount: number;
+      teamCount: number;
+      teamScope: string[];
+      isCompleteFourDepartmentProject: boolean;
+      usesDirectAgentStudioAssetCalls: boolean;
+    };
+    evidence: Record<string, string>;
+    truthBoundary: string;
+  };
   verifiedFacts: string[];
   notProven: string[];
   implementation: {
@@ -198,7 +244,7 @@ describe('AgentArts bounded stage execution contract', () => {
       expect(stage.review.toLowerCase()).toContain('independent');
       expect(/agent|operator/.test(stage.failureOwner)).toBe(true);
       expect(stage.retryBudget).toBe(1);
-      expect(stage.status).toBe('representative_single_team_pilot_verified_not_full_scope');
+      expect(stage.status).toBe('representative_single_department_three_team_pilot_verified_not_full_scope');
     }
     expect(data.stages[2]?.failureOwner).toBe('department_integration_operator');
     expect(data.stages[3]?.failureOwner).toBe('project_integration_operator');
@@ -417,7 +463,7 @@ describe('AgentArts bounded stage execution contract', () => {
   it('keeps the platform pilot separate from production and remaining stage acceptance', async () => {
     const data = await manifest();
     expect(data.status).toBe(
-      'four_stage_single_team_pilot_success_platform_verified_no_trace',
+      'four_stage_single_department_three_team_pilot_success_platform_verified_no_trace',
     );
     expect(data.truthBoundary).toContain('do not prove');
     expect(data.notProven).toContain('a complete four-department bounded-stage project has run on AgentArts');
@@ -428,7 +474,114 @@ describe('AgentArts bounded stage execution contract', () => {
       'the fourth project-assembly/final-validation stage has run on AgentArts',
     );
     for (const stage of data.stages) {
-      expect(stage.status).toBe('representative_single_team_pilot_verified_not_full_scope');
+      expect(stage.status).toBe('representative_single_department_three_team_pilot_verified_not_full_scope');
+    }
+  });
+
+  it('verifies the three-team AgentArts pilot and preserves its evidence boundary', async () => {
+    const data = await manifest();
+    const pilot = data.platformBeautificationThreeTeamRun;
+    expect(pilot.workflow.versionName).toBe('v20261201-beautification-three-team-stage');
+    expect(pilot.workflow.versionId).toBe('1796096405589');
+    expect(pilot.workflow.deploymentState).toBe('not_deployed');
+    expect(pilot.run).toMatchObject({
+      startedAt: '2026-12-01T11:33:23+08:00',
+      endedAt: '2026-12-01T11:37:39+08:00',
+      durationSeconds: 256,
+      uiDuration: '4.26min',
+      platformStatus: '成功',
+      runMode: 'console_test_run',
+    });
+    expect(pilot.topology).toEqual({
+      nodeCount: 19,
+      edgeCount: 20,
+      llmRoleNodeCount: 17,
+      teamCount: 3,
+      integrationInputs: [
+        'UI_ArtifactReview',
+        'UX_ArtifactReview',
+        'Visual_ArtifactReview',
+      ],
+    });
+    expect(pilot.finalOutput).toMatchObject({
+      stage: 'commander_final_validation',
+      decision: '__GATE_PASS__',
+      reviewed_project_integration_stamp_id: 'PIS-DEMO-1',
+      topology_validation: 'passed',
+      runtime_validation: 'not_run',
+      final_artifact_hash: 'not_provided',
+      execution_status: 'not_run',
+    });
+    expect(pilot.pilotScope).toEqual({
+      departmentCount: 1,
+      teamCount: 3,
+      teamScope: ['beautification.ui', 'beautification.ux', 'beautification.visual'],
+      isCompleteFourDepartmentProject: false,
+      usesDirectAgentStudioAssetCalls: false,
+    });
+    expect(pilot.truthBoundary).toContain('does not prove a complete four-department delivery');
+    expect(pilot.truthBoundary).toContain('runtime_validation=not_run');
+
+    const workflow = JSON.parse(
+      await readFile(
+        join(
+          process.cwd(),
+          'docs/competition/evidence/bounded-stage-execution/beautification-three-team-workflow-details.json',
+        ),
+        'utf8',
+      ),
+    ) as {
+      nodes: Array<{ id: string; name: string; type: string }>;
+      edges: Array<{ source: string; target: string }>;
+    };
+    const nodeByName = new Map(workflow.nodes.map((node) => [node.name, node]));
+    expect(workflow.nodes).toHaveLength(19);
+    expect(workflow.edges).toHaveLength(20);
+    expect(workflow.nodes.filter((node) => node.type === 'LLM')).toHaveLength(17);
+    for (const team of ['UI', 'UX', 'Visual']) {
+      const lane = ['Plan', 'PlanReview', 'Execute', 'ArtifactReview'].map(
+        (suffix) => nodeByName.get(`${team}_${suffix}`)?.id,
+      );
+      expect(lane.every(Boolean)).toBe(true);
+      for (let index = 0; index < lane.length - 1; index += 1) {
+        expect(workflow.edges).toContainEqual({
+          source: lane[index],
+          target: lane[index + 1],
+          exception_branch: false,
+        });
+      }
+      expect(workflow.edges).toContainEqual({
+        source: lane[3],
+        target: nodeByName.get('Beautification_Integration')?.id,
+        exception_branch: false,
+      });
+    }
+
+    const runRecord = JSON.parse(
+      await readFile(join(process.cwd(), data.evidence.beautificationThreeTeamRun), 'utf8'),
+    );
+    expect(runRecord.workflow).toEqual(pilot.workflow);
+    expect(runRecord.run).toEqual(pilot.run);
+    expect(runRecord.topology).toMatchObject(pilot.topology);
+    expect(runRecord.topology.lanes).toHaveLength(3);
+    expect(runRecord.topology.downstreamNodes).toEqual([
+      'Beautification_Integration',
+      'Beautification_IntegrationReview',
+      'Project_Integration',
+      'Project_IntegrationReview',
+      'Commander_FinalValidation',
+    ]);
+    expect(runRecord.finalOutput).toEqual(pilot.finalOutput);
+    expect(runRecord.allLlmNodesSucceeded).toBe(true);
+    expect(runRecord.evidenceScope.teamPlanReview).toContain('not_archived');
+    expect(runRecord.evidenceScope.individualPlanStamps).toContain('not_separately_exported');
+    for (const [pathKey, hashKey] of [
+      ['successScreenshot', 'successScreenshotSha256'],
+      ['callChainScreenshot', 'callChainScreenshotSha256'],
+      ['versionSubmittedScreenshot', 'versionSubmittedScreenshotSha256'],
+    ] as const) {
+      await expect(stat(join(process.cwd(), pilot.evidence[pathKey]))).resolves.toBeDefined();
+      expect(`sha256:${await sha256(pilot.evidence[pathKey])}`).toBe(pilot.evidence[hashKey]);
     }
   });
 

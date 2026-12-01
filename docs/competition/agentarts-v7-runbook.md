@@ -23,7 +23,7 @@ When a complete department workflow exceeds the AgentArts 15-minute stream limit
 
 Each stage targets 720 seconds, has its own workflow invocation and persists a predecessor/next stage token. A successor cannot start from a screenshot or summary alone; it requires the sealed predecessor envelope and valid stamps. Platform timeouts are `failed_transport` or stage timeout, never PASS.
 
-A six-node single-team pilot completed the first three stage families in `4.08min` at version `v20261128232207`. An eleven-node single-team pilot then completed all four stage families in `7.31min`, including project integration, independent project integration review and Commander final validation, and was published as `v20261201-bounded-stage4-project-stage` without deployment. The complete four-department staged run and production trace remain pending. Do not present either pilot as a completed production trace.
+A six-node single-team pilot completed the first three stage families in `4.08min` at version `v20261128232207`. An eleven-node single-team pilot then completed all four stage families in `7.31min`. A nineteen-node Beautification UI/UX/Visual three-team pilot subsequently completed in `4.26min`, including three independently configured plan/artifact review lanes, department integration/review, project integration/review and Commander final validation. It was published as `v20261201-beautification-three-team-stage` without deployment. The complete four-department staged run, direct AgentStudio asset calls, deterministic Code-node stamp validation and production trace remain pending. Do not present any pilot as a completed production trace.
 
 ## 2. Non-negotiable V7 invariants
 

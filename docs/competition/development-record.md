@@ -92,6 +92,25 @@
 - 新增 `stage4-project-assembly-run.json` 和 `2026-12-01-stage4-project-assembly.md`，并归档成功页、调用链与版本历史截图。
 - 边界：这是单队、单部门项目级试点；完整四部门分阶段交付、12 个 AgentStudio 资产直接调用、真实业务测试、生产部署与 AgentOps trace 仍未完成。
 - 全量验证：58 个测试文件、407 项测试通过；强制 TypeScript 构建通过。
+
+## 2026-12-01 美化部三队分阶段试点
+
+- 将分阶段试点扩展为 19 节点、20 条边、17 个 LLM 角色节点，建立美化部 UI、UX、视觉三条计划/审查/执行/成品审查分支，三路汇入部门整合，再进入项目整合/审查和总指挥最终验证。
+- 首次三队运行 `4.51min` 得到 `GATE_BLOCKED`，根因是部门整合保留已可由契约闭合的 UI 设计调整。修正 canonical 契约归属后复跑 `4.26min` 得到 `__GATE_PASS__`、`PIS-DEMO-1`、`topology_validation=passed`。
+- 发布 `v20261201-beautification-three-team-stage`（版本 ID `1796096405589`），未部署。新增 `2026-12-01-beautification-three-team-stage.md`、`beautification-three-team-run.json`、截图/服务端导出及证据一致性测试。
+- 边界：这是单部门三队 LLM 角色节点试点，不是完整四部门交付、12 个 AgentStudio 资产直接调用、确定性 Code 印章校验、真实运行验证或生产 trace。
+- 本次归档验证：58 个测试文件、408 项测试通过；`pnpm exec tsc --build --force` 通过；`git diff --check` 通过。
+
+## 2026-12-01 四部门分阶段草稿与限流改造
+
+- 新增四部门 AgentArts 草稿构建器，生成 62 节点、70 条边、59 个 LLM 角色节点和 1 个四部门 Code 齐备性门禁。
+- 部门内三队各自保留计划/计划审查/执行/成品审查，部门均有整合和独立整合审查；Code 门禁验证四部门 PASS 与 IntegrationStamp 后才允许项目整合。
+- 新增 `departmentStageProof` 与 `evaluateDepartmentStageGate`，要求完整三阶段链、执行阶段计划/成品戳、项目内前驱 token 一致；缺少质量部证据或跨项目旧证据均 fail-closed。
+- 首次平台运行因 12 队同时启动触发 4 请求/秒限流；改为部门串行、部门内三队并行，首波仅 3 个队。
+- 平台校验从 13 个问题清零；第二次真实运行 `13:43:06–14:05:01`、`21.91min`，四部门均执行完成且无限流。
+- Code 门禁返回 `__GATE_INVALID__`，总指挥输出 `__GATE_BLOCKED__`；根因是 Markdown 围栏、美化部 JSON 语法损坏和成品 token 截断。已加强严格 JSON 契约、提高执行预算并保留 fail-closed，待重跑正向路径。
+- 加强版单体图再次运行至 `15.10min` 时被平台终止（“系统异常，运行终止”）。已归档平台终止证据，并新增四个 16 节点部门阶段流和一个 6 节点项目装配流，放弃继续重试单体 62 节点长链路。
+- 本地验证：62 个测试文件、420 项测试通过；强制 TypeScript 构建通过。
 <!-- END MANUAL HISTORY -->
 
 ## 提交历史

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "agentarts-four-department-split-stages/v1",
+  "departmentFiles": [
+    "department-beautification.json",
+    "department-development.json",
+    "department-quality.json",
+    "department-maintenance.json"
+  ],
+  "projectAssemblyFile": "project-assembly.json",
+  "projectInputContract": {
+    "query": "JSON object with keys beautification, development, quality, maintenance; each value is one department integration review JSON"
+  },
+  "truthBoundary": "Structural drafts only until each stage is run and its final output is archived. execution_status=not_run and no deployment."
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "agentarts-four-department-abort-run/v1",
+  "status": "platform_abort",
+  "workflow": {
+    "name": "AgentTeam-V7-Bounded-Four-Department-Pilot-Native",
+    "resourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+    "draftSavedAt": "2026-12-01T14:13:25+08:00",
+    "publishStatus": "draft",
+    "deploymentState": "not_deployed"
+  },
+  "run": {
+    "startedAt": "2026-12-01T14:14:05+08:00",
+    "endedAt": "2026-12-01T14:29:11+08:00",
+    "durationSeconds": 906,
+    "uiDuration": "15.10min",
+    "platformStatus": "运行失败",
+    "finalOutput": "系统异常，运行终止",
+    "runMode": "console_test_run"
+  },
+  "topology": {
+    "nodeCount": 62,
+    "edgeCount": 70,
+    "llmRoleNodeCount": 59,
+    "deterministicGateNodeCount": 1
+  },
+  "executionScope": {
+    "beautification": "completed_before_abort",
+    "development": "partial_at_abort",
+    "quality": "not_started",
+    "maintenance": "not_started"
+  },
+  "observedCause": "The monolithic four-department sequential graph exceeded the platform run window after output token budgets were increased; the platform terminated at 15.10 minutes.",
+  "decision": "Do not retry the monolithic graph. Execute four department stage workflows separately, archive each department review JSON, then invoke the six-node project assembly workflow.",
+  "evidence": {
+    "runResultScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-four-department-timeout.png",
+    "runResultScreenshotSha256": "sha256:9FE0FC0FB27955144D2A444E92698280BFDA0D47DD8A91AC24D8E06C818D0EFB"
+  },
+  "truthBoundary": "This is a failed console run, not a timeout-derived PASS or blocked review. It records only that the single monolithic four-department draft exceeded the platform execution window. No business acceptance result was produced."
+}

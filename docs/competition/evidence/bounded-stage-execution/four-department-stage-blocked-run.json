@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "agentarts-four-department-stage-run/v1",
+  "status": "blocked",
+  "workflow": {
+    "name": "AgentTeam-V7-Bounded-Four-Department-Pilot-Native",
+    "resourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+    "draftSavedAt": "2026-12-01T13:41:53+08:00",
+    "publishStatus": "draft",
+    "deploymentState": "not_deployed"
+  },
+  "run": {
+    "startedAt": "2026-12-01T13:43:06+08:00",
+    "endedAt": "2026-12-01T14:05:01+08:00",
+    "durationSeconds": 1315,
+    "uiDuration": "21.91min",
+    "platformStatus": "成功",
+    "terminalDecision": "__GATE_BLOCKED__",
+    "runMode": "console_test_run"
+  },
+  "topology": {
+    "nodeCount": 62,
+    "edgeCount": 70,
+    "llmRoleNodeCount": 59,
+    "deterministicGateNodeCount": 1,
+    "departmentIntegrationCount": 4,
+    "departmentReviewCount": 4,
+    "teamCount": 12
+  },
+  "codeGate": {
+    "name": "Project_Department_Evidence_Gate",
+    "gateToken": "__GATE_INVALID__",
+    "diagnostics": [
+      "invalid_json:beautification",
+      "invalid_json:development",
+      "invalid_json:quality",
+      "invalid_json:maintenance"
+    ],
+    "inputTypes": "all four values arrived as strings",
+    "observedFormatIssues": [
+      "development, quality and maintenance wrapped JSON in Markdown code fences",
+      "beautification output contained malformed JSON syntax"
+    ]
+  },
+  "departmentReviewOutcomes": {
+    "beautification": "__GATE_PASS__",
+    "development": "__GATE_RETRY__",
+    "quality": "__GATE_RETRY__",
+    "maintenance": "__GATE_RETRY__"
+  },
+  "upstreamCauses": [
+    "frontend artifact was truncated and four deliverables were missing",
+    "quality optimization artifact JSON was truncated and unparseable",
+    "maintenance iteration artifact was null",
+    "department review presentation used Markdown fences or malformed JSON"
+  ],
+  "finalOutput": {
+    "stage": "commander_final_validation",
+    "commander_id": "commander",
+    "decision": "__GATE_BLOCKED__",
+    "reviewed_project_integration_stamp_id": "PIS-FOUR-DEPT-DEMO-1",
+    "validated_departments": [],
+    "final_artifact_hash": "not_provided",
+    "topology_validation": "passed",
+    "runtime_validation": "not_run",
+    "verification_backlog": [
+      "await IS-BEAUTIFICATION-DEMO-1 from beautification department",
+      "await IS-DEVELOPMENT-DEMO-1 from development department",
+      "await IS-QUALITY-DEMO-1 from quality department",
+      "await IS-MAINTENANCE-DEMO-1 from maintenance department"
+    ],
+    "unresolved_risks": [
+      "missing_department_input: beautification",
+      "missing_department_input: development",
+      "missing_department_input: quality",
+      "missing_department_input: maintenance"
+    ],
+    "execution_status": "not_run"
+  },
+  "evidence": {
+    "callChainScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-four-department-call-chain.png",
+    "callChainScreenshotSha256": "sha256:83FD2B00B9418867C9C5BC71A3819E1022E134FBD00FC70C6E577D2E84F88A46",
+    "topologyScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-four-department-topology.png",
+    "topologyScreenshotSha256": "sha256:10DEE3A3ADFA7B4F26D9E41B47AB45989C0BC135FB56DF30A67C670F94520494",
+    "finalOutputScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-four-department-blocked-final.png",
+    "finalOutputScreenshotSha256": "sha256:BF7442511FCCD9BECF3A9FE310A6EC6C1093EED28E3A2FA12044933C8E63228E"
+  },
+  "truthBoundary": "This is a real AgentArts console test run of the four-department draft. It proves all four departments executed their staged chains and the deterministic Code gate blocked malformed or non-PASS department evidence, leading to an explicit Commander blocked result. It does not prove a successful four-department acceptance, direct AgentStudio asset invocation, real tests, production deployment or AgentOps trace. The run remains execution_status=not_run."
+}

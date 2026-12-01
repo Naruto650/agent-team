@@ -1,6 +1,6 @@
 # Bounded Stage Execution for AgentArts
 
-> Status: **protocol implemented, local gate verified, and two representative AgentArts pilots completed**. The six-node pilot finished the first three stage families in 4.08 minutes. The eleven-node single-team pilot completed all four stage families in 7.31 minutes, including project integration, independent project integration review and Commander final validation. A complete four-department delivery, production deployment, real tests and AgentOps trace remain pending.
+> Status: **protocol implemented, local gate verified, and representative AgentArts pilots completed**. The six-node pilot finished the first three stage families in 4.08 minutes. The eleven-node single-team pilot completed all four stage families in 7.31 minutes. A nineteen-node Beautification UI/UX/Visual three-team pilot then completed in 4.26 minutes through department integration/review, project integration/review and Commander final validation. A complete four-department delivery, deterministic platform stamp verification, production deployment, real tests and AgentOps trace remain pending.
 
 ## 1. Why this exists
 
@@ -159,7 +159,8 @@ The current platform boundary is material:
 - new workflow imports currently return `服务内部错误`;
 - the 10-node Team component is not present in the 31-workflow platform list;
 - the twelve AgentStudio team assets are versioned but are not directly selectable as native workflow children;
-- the representative single-team four-stage pilot is complete, but a complete staged four-department AgentArts run remains pending.
+- the representative single-team and single-department three-team four-stage pilots are complete, but a complete staged four-department AgentArts run remains pending;
+- the three-team pilot uses LLM role nodes, not direct AgentStudio asset invocation or Code-node stamp validation.
 
 ## 8. Evidence required per stage
 
@@ -191,12 +192,16 @@ Verified today:
 - the eleven-node single-team pilot completed all four stage families in `7.31min`, including project integration, independent project integration review and Commander final validation;
 - the project-stage final output was `__GATE_PASS__` with `reviewed_project_integration_stamp_id=PIS-DEMO-1`, `final_artifact_hash_demo=0x9f3a7c2e1b8d4f6a` and `execution_status=not_run`;
 - the project-stage workflow was published as version `v20261201-bounded-stage4-project-stage` (version ID `1796056477000`) without deployment;
+- the Beautification UI/UX/Visual three-team pilot has 19 nodes, 20 edges and 17 successful LLM role nodes, and completed in `4.26min` at version `v20261201-beautification-three-team-stage` (version ID `1796096405589`);
+- its final output was `__GATE_PASS__` with `reviewed_project_integration_stamp_id=PIS-DEMO-1`, `topology_validation=passed`, `final_artifact_hash=not_provided`, `runtime_validation=not_run` and `execution_status=not_run`;
+- the three-team platform review nodes use configured reviewer roles; they are not evidence of deterministic Code-node stamp validation or direct calls to the twelve AgentStudio assets;
 - local governance tests cover producer/reviewer separation, stamp invalidation, bounded rework, blocked terminals and machine gate tokens.
 
 Not yet verified:
 
 - a complete four-department bounded-stage project on AgentArts;
 - per-team review execution through the twelve AgentStudio assets;
+- deterministic platform Code-node stamp validation and all four departments' staged execution;
 - production deployment, production trace or AgentOps trace;
 - real tests executed by the delivery workflow.
 

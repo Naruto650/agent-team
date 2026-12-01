@@ -1,7 +1,7 @@
 # Agent Team 施工记录
 
 > 记录日期：2026-12-01
-> 记录基线：`87cb037 docs: add competition construction record`
+> 记录基线：`e141047 feat: prove AgentArts project assembly stage`；本次追加单部门三队试点记录
 > 用途：记录项目从本地治理原型到 AgentArts 真实运行证据的施工过程、关键决策、当前真实边界和下一步验收标准。
 > 说明：Git 提交历史见 [development-record.md](development-record.md)，阶段状态见 [PROGRESS.md](../PROGRESS.md)。本文件面向比赛答辩和后续施工，不替代 AgentArts 运行证据。
 
@@ -255,12 +255,41 @@
 - `docs/competition/evidence/2026-12-01-stage4-project-assembly.md`
 - `docs/competition/evidence/bounded-stage-execution/stage4-project-assembly-run.json`
 
+### 阶段 8：美化部三队分阶段真实试运行（2026-12-01）
+
+已完成：
+
+- 将工作流扩展为 19 节点、20 条边、17 个 LLM 角色节点。
+- 建立 UI、UX、视觉三条并行分支，每队都有独立的计划、计划审查、执行和成品审查节点。
+- 三队分别使用 `PS-UI-DEMO-1/AS-UI-DEMO-1`、`PS-UX-DEMO-1/AS-UX-DEMO-1`、`PS-VISUAL-DEMO-1/AS-VISUAL-DEMO-1`。
+- 三条成品审查分支汇入 `Beautification_Integration`，再进入部门整合审查、项目整合、独立项目整合审查和总指挥最终验证。
+- 修正四个下游节点的名称持久化，保存并回读确认服务端拓扑。
+
+失败与修正：
+
+- 首次运行 `4.51min`，17 个 LLM 节点均执行成功，但部门整合把 UI 设计增强保留为未决风险，导致最终 `GATE_BLOCKED`。
+- 没有放宽审查或伪造 PASS；修正部门整合的契约归属，以视觉 DesignToken/断点、UX 无障碍标准、UI 组件行为分别作为基准，将设计调整闭合为 `resolved_by_contract`。
+- 修正后真实运行耗时 `4.26min`（256 秒），最终 `__GATE_PASS__`、`reviewed_project_integration_stamp_id=PIS-DEMO-1`、`topology_validation=passed`。
+
+版本与证据：
+
+- 版本 `v20261201-beautification-three-team-stage`，版本 ID `1796096405589`，发布时间 `2026-12-01 11:40:05 +08:00`，未部署。
+- 证据说明：`docs/competition/evidence/2026-12-01-beautification-three-team-stage.md`。
+- 机器记录：`docs/competition/evidence/bounded-stage-execution/beautification-three-team-run.json`。
+- 截图、服务端导出及图片 SHA-256 均由 `manifest.json` 索引。
+
+阶段结论：
+
+- 单部门三队双审分支、部门汇合与项目级审查已在 AgentArts 控制台真实运行。
+- 运行仍是 LLM 角色节点试点，不是 12 个 AgentStudio 资产的直接调用，也没有证明 Code 节点执行了确定性印章验证。
+- `runtime_validation=not_run`、`execution_status=not_run`、`final_artifact_hash=not_provided`，不能表述为真实业务测试、生产部署或 AgentOps trace 已完成。
+
 ## 3. 当前验证基线
 
 | 检查项 | 当前结果 |
 |---|---|
-| 全量测试 | ✅ 58 个测试文件、407 项测试通过 |
-| TypeScript 强制构建 | ✅ 通过 |
+| 全量测试 | ✅ 62 个测试文件、420 项测试通过（含四部门拓扑、阻断证据和分割阶段测试） |
+| TypeScript 强制构建 | ✅ 通过（`pnpm exec tsc --build --force`） |
 | 本地治理 | ✅ 方案、产物、印章、返工、blocked、Peer Hub 均有测试 |
 | 12 个 AgentStudio 队资产 | ✅ 已提交版本、未部署 |
 | 6 个原生多智能体应用 | ✅ 已提交版本、未部署 |
@@ -269,8 +298,9 @@
 | 完整单体部门流程 | 🚫 Fast/Native 均超过 15 分钟 |
 | 六节点分阶段试点 | ✅ `4.08min`，`__GATE_PASS__` |
 | 十一节点四阶段试点 | ✅ `7.31min`，项目整合审查 `PIS-DEMO-1`，`__GATE_PASS__` |
-| 完整四部门分阶段交付 | 🟡 未完成 |
-| 第四阶段项目整合/最终验证 | ✅ 单队试点完成，完整部门范围待扩展 |
+| 十九节点单部门三队试点 | ✅ `4.26min`，17 个 LLM 角色节点成功，项目审查戳 `PIS-DEMO-1` |
+| 完整四部门分阶段交付 | 🟡 单体图已因 15 分钟平台窗口终止；已拆成四部门阶段流和项目装配流，待逐段运行 |
+| 第四阶段项目整合/最终验证 | ✅ 单队与单部门三队试点完成，完整四部门范围待扩展 |
 | 12 个 AgentStudio 资产直接调用 | 🚫 平台目前不提供原生节点，桥接未完成 |
 | 生产部署 | 🟡 未完成 |
 | AgentOps trace | 🟡 未完成 |
@@ -287,6 +317,7 @@
 - Hardened Master 四部门拓扑真实运行成功。
 - 六节点 bounded-stage 试点真实成功并提交版本。
 - 十一节点单队四阶段试点真实成功，包含项目整合、独立项目整合审查和总指挥最终验证。
+- 美化部 UI、UX、视觉三队分阶段试点真实成功，三路双审分支已汇入部门整合与项目级审查。
 - 本地治理和门禁逻辑通过全量测试。
 
 不能声称：
@@ -294,6 +325,8 @@
 - 完整四部门分阶段交付已经完成。
 - 每个队都已在 AgentArts 上执行独立双审。
 - 单队四阶段试点等同于完整四部门分阶段交付。
+- 三队试点等同于完整四部门交付，或已经由 12 个 AgentStudio 独立资产直接执行。
+- 三队试点已证明确定性 Code 印章校验、真实运行验证或生产 trace。
 - 12 个 AgentStudio 资产已被 Hardened Master 直接作为 Agent API 调用。
 - 真实业务测试已执行。
 - 已完成生产部署。
@@ -353,7 +386,7 @@
 - 版本 `v20261201-bounded-stage4-project-stage` 已提交、未部署；
 - 该结果仅代表单队、单部门试点，不代表完整四部门分阶段交付。
 
-### Step 2：跑通单部门三队分阶段链
+### Step 2：跑通单部门三队分阶段链（已完成，2026-12-01）
 
 目标：
 
@@ -368,7 +401,16 @@
 - 每阶段不超过 15 分钟；
 - 失败可回原队。
 
-### Step 3：四部门分阶段执行
+完成结果：
+
+- 19 节点、20 条边、17 个 LLM 角色节点全部执行成功；真实运行 `4.26min`，低于 15 分钟上限。
+- UI、UX、视觉三队分别配置计划审查和产物审查，三组 PlanStamp/ArtifactStamp 已在拓扑和输出契约中体现。
+- 三路成品审查均汇入部门整合；部门整合和项目整合分别由独立审查节点复核。
+- 首次 `GATE_BLOCKED` 根因是部门整合的设计风险未闭合；修正契约归属后复跑得到 `__GATE_PASS__`，未放宽验收。
+- 版本 `v20261201-beautification-three-team-stage` 已发布但未部署；证据见 `docs/competition/evidence/2026-12-01-beautification-three-team-stage.md`。
+- 平台审查仍由 LLM 节点执行，尚不能证明 Code 节点的机器印章校验；三队真实失败回原队路径也未在本次试点中触发，沿用已有有界返工证据，不额外声称。
+
+### Step 3：四部门分阶段执行（进行中，2026-12-01）
 
 目标：
 
@@ -380,6 +422,21 @@
 - 四个部门均有部门整合和独立审查；
 - 缺任一部门证据时项目整合不可通过；
 - 完整阶段链可在平台限制内分次完成。
+
+当前施工结果：
+
+- 新增可复现构建器 `scripts/agentarts-v7/build-four-department-stage-pilot.mjs`，从已验证的 19 节点三队稿生成 62 节点、70 条边、59 个 LLM 角色节点和 1 个 Code 门禁的四部门草稿。
+- 四部门均有三队独立计划/计划审查/执行/成品审查、部门整合和独立整合审查；项目层由 `Project_Department_Evidence_Gate` 校验四部门 `__GATE_PASS__` 与各自 IntegrationStamp，再进入项目整合、项目整合审查和总指挥最终验证。
+- 平台“试运行”校验已从 13 个配置错误清零；错误根因包括开发部整合节点复用 ID 时引用未同步、9 个队计划读取了错误的 `node_start` 输出变量名，均已修复并加结构测试。
+- 首次真实运行因 12 个队计划同时启动触发 `ModelArts.81101`（4 请求/秒限流），没有归档为成功。
+- 已将部门改为串行激活、部门内三队并行，首波只启动美化部 3 个队；第二次真实运行于 `2026-12-01 13:43:06` 启动，`14:05:01` 结束，平台状态“成功”，总耗时 `21.91min`，未再出现限流。
+- 四部门三队与部门整合/审查全部执行完成；Code 门禁返回 `__GATE_INVALID__`，诊断四个部门输入均为非法 JSON。总指挥最终输出 `__GATE_BLOCKED__`，`validated_departments=[]`，没有伪造 PASS。
+- 阻断根因：三个部门输出被 Markdown 代码围栏包裹；美化部 JSON 语法损坏；多队成品因 `1400` token 上限被截断。已提高执行节点至 `3000` token，统一严格 JSON 输出契约，并让 Code 门禁只剥离展示围栏、不修复非法字段。
+- 当前结果是“四部门执行 + 正确阻断”证据，不是四部门正向验收完成；修复后仍需重跑成功路径。
+- 加强 JSON 解析与输出预算后再次运行单体增强版，平台在 `14:14:05–14:29:11`、`15.10min` 返回“运行失败 / 系统异常，运行终止”；美化部完成、开发部部分完成，质量与维护部未开始。该结果归档为平台终止，不当作 PASS 或业务 blocked。
+- 已新增 `scripts/agentarts-v7/build-four-department-split-stages.mjs`：生成美化/开发/质量/维护四个独立 16 节点部门阶段流，以及一个消费四份部门 JSON 的 6 节点项目装配流，避免再次触发单体平台窗口。
+- 当前本地门禁测试覆盖“缺少质量部证据即 `__GATE_INVALID__`”和“跨项目旧部门证据被拒绝”；`departmentStageProof` 要求完整三阶段链，不能用合成前驱代替。
+- 阻断证据：`docs/competition/evidence/2026-12-01-four-department-blocked-pilot.md` 和 `docs/competition/evidence/bounded-stage-execution/four-department-stage-blocked-run.json`。
 
 ### Step 4：12 个 AgentStudio 资产真实调用
 
@@ -446,8 +503,10 @@
 
 ## 7. 下一步的第一优先级
 
-当前立即执行项是 **Step 2：跑通单部门三队分阶段链**。
+当前立即执行项是 **Step 3：四部门分阶段执行**。
 
 Step 1 已于 2026-12-01 完成：`v20261201-bounded-stage4-project-stage` 以 `7.31min` 跑通单队完整四阶段链路，包含项目整合、独立项目整合审查和总指挥最终验证。
 
-下一步应在单部门三队范围验证每个队都有独立方案审查、产物审查和印章，再进入部门整合。不得把当前单队四阶段试点描述为“完整四部门项目交付闭环”，只能描述为“单队完整四阶段试点成功”。
+Step 2 已于 2026-12-01 完成：`v20261201-beautification-three-team-stage` 以 `4.26min` 跑通美化部 UI、UX、视觉三队分阶段链路，并继续完成部门/项目整合审查与总指挥最终验证。
+
+下一步不再运行单体四部门图，而是依次运行四个 16 节点部门阶段流，分别归档部门审查 JSON；随后把四份 JSON 作为 `query` 运行 6 节点项目装配流。缺任一激活部门的合格证据，项目整合不得通过。不得把分割草稿或平台终止结果描述为完整四部门项目交付；`runtime_validation=not_run` 和未部署状态必须保留。

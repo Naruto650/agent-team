@@ -1,0 +1,1245 @@
+{
+  "comments": [],
+  "configs": {
+    "content_review": {
+      "enabled": true,
+      "filter": {
+        "keywords": ""
+      },
+      "replace": [],
+      "reply": []
+    },
+    "default_model": {
+      "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+      "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+      "model_name": "glm.5.2-arkts-spark",
+      "model_type": "LLM",
+      "openai": "maasv2"
+    },
+    "default_model_switch": false,
+    "safety_barrier": false,
+    "voice_interaction": {
+      "domain": "common",
+      "language": "chinese",
+      "timbre": "huaxiaohe"
+    }
+  },
+  "description": "Single-department bounded stage for development: three teams with separate plan/artifact reviews, department integration and independent integration review. execution_status=not_run; not deployed.",
+  "edges": [
+    {
+      "source": "node_start",
+      "target": "node_stage4_team_0_plan",
+      "exception_branch": false
+    },
+    {
+      "source": "node_stage4_team_0_plan",
+      "target": "node_stage4_team_0_planReview",
+      "exception_branch": false
+    },
+    {
+      "source": "node_stage4_team_0_planReview",
+      "target": "node_stage4_team_0_execute",
+      "exception_branch": false
+    },
+    {
+      "source": "node_stage4_team_0_execute",
+      "target": "node_stage4_team_0_artifactReview",
+      "exception_branch": false
+    },
+    {
+      "source": "node_stage4_team_0_artifactReview",
+      "target": "node_1796099174302",
+      "exception_branch": false
+    },
+    {
+      "source": "node_start",
+      "target": "node_stage4_team_1_plan",
+      "exception_branch": false
+    },
+    {
+      "source": "node_stage4_team_1_plan",
+      "target": "node_stage4_team_1_planReview",
+      "exception_branch": false
+    },
+    {
+      "source": "node_stage4_team_1_planReview",
+      "target": "node_stage4_team_1_execute",
+      "exception_branch": false
+    },
+    {
+      "source": "node_stage4_team_1_execute",
+      "target": "node_stage4_team_1_artifactReview",
+      "exception_branch": false
+    },
+    {
+      "source": "node_stage4_team_1_artifactReview",
+      "target": "node_1796099174302",
+      "exception_branch": false
+    },
+    {
+      "source": "node_start",
+      "target": "node_stage4_team_2_plan",
+      "exception_branch": false
+    },
+    {
+      "source": "node_stage4_team_2_plan",
+      "target": "node_stage4_team_2_planReview",
+      "exception_branch": false
+    },
+    {
+      "source": "node_stage4_team_2_planReview",
+      "target": "node_stage4_team_2_execute",
+      "exception_branch": false
+    },
+    {
+      "source": "node_stage4_team_2_execute",
+      "target": "node_stage4_team_2_artifactReview",
+      "exception_branch": false
+    },
+    {
+      "source": "node_stage4_team_2_artifactReview",
+      "target": "node_1796099174302",
+      "exception_branch": false
+    },
+    {
+      "source": "node_1796099174302",
+      "target": "node_stage4_development_review",
+      "exception_branch": false
+    },
+    {
+      "source": "node_stage4_development_review",
+      "target": "node_end",
+      "exception_branch": false
+    }
+  ],
+  "id": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "layouts": {
+    "node_start": {
+      "x": -300,
+      "y": 320
+    },
+    "node_stage4_team_0_plan": {
+      "x": 0,
+      "y": -220
+    },
+    "node_stage4_team_0_planReview": {
+      "x": 420,
+      "y": -220
+    },
+    "node_stage4_team_0_execute": {
+      "x": 840,
+      "y": -220
+    },
+    "node_stage4_team_0_artifactReview": {
+      "x": 1260,
+      "y": -220
+    },
+    "node_stage4_team_1_plan": {
+      "x": 0,
+      "y": 0
+    },
+    "node_stage4_team_1_planReview": {
+      "x": 420,
+      "y": 0
+    },
+    "node_stage4_team_1_execute": {
+      "x": 840,
+      "y": 0
+    },
+    "node_stage4_team_1_artifactReview": {
+      "x": 1260,
+      "y": 0
+    },
+    "node_stage4_team_2_plan": {
+      "x": 0,
+      "y": 220
+    },
+    "node_stage4_team_2_planReview": {
+      "x": 420,
+      "y": 220
+    },
+    "node_stage4_team_2_execute": {
+      "x": 840,
+      "y": 220
+    },
+    "node_stage4_team_2_artifactReview": {
+      "x": 1260,
+      "y": 220
+    },
+    "node_1796099174302": {
+      "x": 1850,
+      "y": 220
+    },
+    "node_stage4_development_review": {
+      "x": 2280,
+      "y": 220
+    },
+    "node_end": {
+      "x": 2710,
+      "y": 220
+    }
+  },
+  "name": "AgentTeam-V7-Bounded-Department-Development-Stage-Native",
+  "nodes": [
+    {
+      "id": "node_start",
+      "name": "开始",
+      "outputs": [
+        {
+          "description": "用户输入",
+          "field_type": "input",
+          "name": "query",
+          "reflection": false,
+          "required": false,
+          "source": "system",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "用户输入",
+            "type": "literal"
+          }
+        },
+        {
+          "description": "系统变量",
+          "field_type": "object",
+          "name": "sys",
+          "reflection": false,
+          "required": true,
+          "schema": [
+            {
+              "description": "会话历史消息",
+              "name": "conversation_history",
+              "required": true,
+              "schema": {
+                "name": "",
+                "schema": [
+                  {
+                    "description": "角色",
+                    "name": "role",
+                    "required": true,
+                    "source": "system",
+                    "type": "string",
+                    "value": {
+                      "content": "",
+                      "hint": "角色",
+                      "type": "literal"
+                    }
+                  },
+                  {
+                    "description": "消息内容",
+                    "name": "content",
+                    "required": true,
+                    "source": "system",
+                    "type": "string",
+                    "value": {
+                      "content": "",
+                      "hint": "消息内容",
+                      "type": "literal"
+                    }
+                  }
+                ],
+                "type": "object"
+              },
+              "source": "system",
+              "type": "array",
+              "value": {
+                "content": [],
+                "hint": "会话历史消息",
+                "type": "literal"
+              }
+            },
+            {
+              "description": "当前系统时间",
+              "field_type": "input",
+              "name": "current_time",
+              "required": true,
+              "source": "system",
+              "type": "string",
+              "value": {
+                "content": "",
+                "hint": "当前系统时间",
+                "type": "literal"
+              }
+            },
+            {
+              "description": "使用该工作流的唯一标识",
+              "field_type": "input",
+              "name": "user_id",
+              "required": true,
+              "source": "system",
+              "type": "string",
+              "value": {
+                "content": "",
+                "hint": "用户唯一标识",
+                "type": "literal"
+              }
+            },
+            {
+              "description": "工作流对话id",
+              "field_type": "input",
+              "name": "conversation_id",
+              "required": true,
+              "source": "system",
+              "type": "string",
+              "value": {
+                "content": "",
+                "hint": "工作流对话id",
+                "type": "literal"
+              }
+            },
+            {
+              "description": "会话轮次",
+              "field_type": "input",
+              "name": "dialogue_count",
+              "required": true,
+              "source": "system",
+              "type": "integer",
+              "value": {
+                "content": "",
+                "hint": "会话轮次",
+                "type": "literal"
+              }
+            }
+          ],
+          "source": "system",
+          "type": "object",
+          "value": {
+            "content": {},
+            "hint": "系统变量",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "Start"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 1200,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是 AgentTeam-V7 development.frontend 的 Plan Agent。根据 query 制定 页面结构、组件路由、状态和接口对接 的施工方案，不得执行测试、部署或联系用户。只输出紧凑 JSON：stage='team_plan_review', team_id='development.frontend', agent_id='development.frontend', construction_plan={steps,acceptance}, attempt=1, execution_status='not_run'。输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_stage4_team_0_plan",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "用户任务输入",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_start",
+              "ref_var_name": "query",
+              "source": "system"
+            }
+          }
+        }
+      ],
+      "name": "Frontend_Plan",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 1200,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是独立 Review Agent review.team.development.frontend.plan，审查 development.frontend 的施工方案。不得生产或修改产物。只输出紧凑 JSON：stage='team_plan_review', team_id='development.frontend', decision='__GATE_PASS__'或'__GATE_RETRY__', reviewer_id='review.team.development.frontend.plan', plan_stamp_id='PS-FRONTEND-DEMO-1', criteria_all_passed, reasons, execution_status='not_run'。输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_stage4_team_0_planReview",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "上游治理输入",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_stage4_team_0_plan",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        }
+      ],
+      "name": "Frontend_PlanReview",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 3000,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是 development.frontend 的 Execute Agent。query 是独立方案审查结果。只在 decision='__GATE_PASS__' 且 plan_stamp_id='PS-FRONTEND-DEMO-1' 时制定 页面结构、组件路由、状态和接口对接 的施工记录和设计级交付物。artifact 必须完整覆盖本队职责，不得用省略号或“详见上文”。只输出紧凑 JSON：stage='team_execute_artifact_review', team_id='development.frontend', agent_id='development.frontend', plan_stamp_id='PS-FRONTEND-DEMO-1', construction_record, artifact, execution_status='not_run', tests='not_run', deploy='none'。不得声称真实测试、部署或哈希已执行。输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_stage4_team_0_execute",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "上游治理输入",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_stage4_team_0_planReview",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        }
+      ],
+      "name": "Frontend_Execute",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 1600,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是独立 Review Agent review.team.development.frontend.artifact，审查 development.frontend 的施工记录和设计级交付物，不得生产或修复。只输出紧凑 JSON：stage='team_execute_artifact_review', team_id='development.frontend', decision='__GATE_PASS__'或'__GATE_RETRY__', reviewer_id='review.team.development.frontend.artifact', plan_stamp_id='PS-FRONTEND-DEMO-1', artifact_stamp_id='AS-FRONTEND-DEMO-1', criteria_all_passed, reasons, execution_status='not_run'。输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_stage4_team_0_artifactReview",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "上游治理输入",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_stage4_team_0_execute",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        }
+      ],
+      "name": "Frontend_ArtifactReview",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 1200,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是 AgentTeam-V7 development.backend 的 Plan Agent。根据 query 制定 API、业务逻辑、鉴权、校验和日志 的施工方案，不得执行测试、部署或联系用户。只输出紧凑 JSON：stage='team_plan_review', team_id='development.backend', agent_id='development.backend', construction_plan={steps,acceptance}, attempt=1, execution_status='not_run'。输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_stage4_team_1_plan",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "用户任务输入",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_start",
+              "ref_var_name": "query",
+              "source": "system"
+            }
+          }
+        }
+      ],
+      "name": "Backend_Plan",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 1200,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是独立 Review Agent review.team.development.backend.plan，审查 development.backend 的施工方案。不得生产或修改产物。只输出紧凑 JSON：stage='team_plan_review', team_id='development.backend', decision='__GATE_PASS__'或'__GATE_RETRY__', reviewer_id='review.team.development.backend.plan', plan_stamp_id='PS-BACKEND-DEMO-1', criteria_all_passed, reasons, execution_status='not_run'。输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_stage4_team_1_planReview",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "上游治理输入",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_stage4_team_1_plan",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        }
+      ],
+      "name": "Backend_PlanReview",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 3000,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是 development.backend 的 Execute Agent。query 是独立方案审查结果。只在 decision='__GATE_PASS__' 且 plan_stamp_id='PS-BACKEND-DEMO-1' 时制定 API、业务逻辑、鉴权、校验和日志 的施工记录和设计级交付物。artifact 必须完整覆盖本队职责，不得用省略号或“详见上文”。只输出紧凑 JSON：stage='team_execute_artifact_review', team_id='development.backend', agent_id='development.backend', plan_stamp_id='PS-BACKEND-DEMO-1', construction_record, artifact, execution_status='not_run', tests='not_run', deploy='none'。不得声称真实测试、部署或哈希已执行。输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_stage4_team_1_execute",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "上游治理输入",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_stage4_team_1_planReview",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        }
+      ],
+      "name": "Backend_Execute",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 1600,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是独立 Review Agent review.team.development.backend.artifact，审查 development.backend 的施工记录和设计级交付物，不得生产或修复。只输出紧凑 JSON：stage='team_execute_artifact_review', team_id='development.backend', decision='__GATE_PASS__'或'__GATE_RETRY__', reviewer_id='review.team.development.backend.artifact', plan_stamp_id='PS-BACKEND-DEMO-1', artifact_stamp_id='AS-BACKEND-DEMO-1', criteria_all_passed, reasons, execution_status='not_run'。输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_stage4_team_1_artifactReview",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "上游治理输入",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_stage4_team_1_execute",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        }
+      ],
+      "name": "Backend_ArtifactReview",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 1200,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是 AgentTeam-V7 development.database 的 Plan Agent。根据 query 制定 数据模型、约束、迁移和索引 的施工方案，不得执行测试、部署或联系用户。只输出紧凑 JSON：stage='team_plan_review', team_id='development.database', agent_id='development.database', construction_plan={steps,acceptance}, attempt=1, execution_status='not_run'。输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_stage4_team_2_plan",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "用户任务输入",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_start",
+              "ref_var_name": "query",
+              "source": "system"
+            }
+          }
+        }
+      ],
+      "name": "Database_Plan",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 1200,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是独立 Review Agent review.team.development.database.plan，审查 development.database 的施工方案。不得生产或修改产物。只输出紧凑 JSON：stage='team_plan_review', team_id='development.database', decision='__GATE_PASS__'或'__GATE_RETRY__', reviewer_id='review.team.development.database.plan', plan_stamp_id='PS-DATABASE-DEMO-1', criteria_all_passed, reasons, execution_status='not_run'。输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_stage4_team_2_planReview",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "上游治理输入",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_stage4_team_2_plan",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        }
+      ],
+      "name": "Database_PlanReview",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 3000,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是 development.database 的 Execute Agent。query 是独立方案审查结果。只在 decision='__GATE_PASS__' 且 plan_stamp_id='PS-DATABASE-DEMO-1' 时制定 数据模型、约束、迁移和索引 的施工记录和设计级交付物。artifact 必须完整覆盖本队职责，不得用省略号或“详见上文”。只输出紧凑 JSON：stage='team_execute_artifact_review', team_id='development.database', agent_id='development.database', plan_stamp_id='PS-DATABASE-DEMO-1', construction_record, artifact, execution_status='not_run', tests='not_run', deploy='none'。不得声称真实测试、部署或哈希已执行。输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_stage4_team_2_execute",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "上游治理输入",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_stage4_team_2_planReview",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        }
+      ],
+      "name": "Database_Execute",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "isDefaultName": false,
+        "max_tokens": 1600,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "system_prompt": "你是独立 Review Agent review.team.development.database.artifact，审查 development.database 的施工记录和设计级交付物，不得生产或修复。只输出紧凑 JSON：stage='team_execute_artifact_review', team_id='development.database', decision='__GATE_PASS__'或'__GATE_RETRY__', reviewer_id='review.team.development.database.artifact', plan_stamp_id='PS-DATABASE-DEMO-1', artifact_stamp_id='AS-DATABASE-DEMO-1', criteria_all_passed, reasons, execution_status='not_run'。输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。",
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": []
+      },
+      "id": "node_stage4_team_2_artifactReview",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "上游治理输入",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_stage4_team_2_execute",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        }
+      ],
+      "name": "Database_ArtifactReview",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "frequency_penalty": 0,
+        "history_size": 20,
+        "max_tokens": 2600,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "temperature": 0.1,
+        "template_content": "team_1: {{team_1}}\nteam_2: {{team_2}}\nteam_3: {{team_3}}",
+        "top_p": 0.1,
+        "vision": [],
+        "isDefaultName": false,
+        "system_prompt": "你是 development 部门的 Department Integration Agent，不自审。只聚合三队 decision 均为 __GATE_PASS__ 且 plan_stamp_id/artifact_stamp_id 完整的输入。闭合跨队设计级契约，未执行的真实验证必须写入 verification_backlog。只输出紧凑 JSON：stage='department_integration', department_id='development', integrator_id='integration.development', candidate_decision='__GATE_PASS__'或'__GATE_INVALID__', input_reviews, integration_artifact, consistency_checks, verification_backlog, unresolved_risks, execution_status='not_run'。不得声称真实测试、部署或哈希。输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。"
+      },
+      "id": "node_1796099174302",
+      "inputs": [
+        {
+          "name": "team_1",
+          "type": "string",
+          "description": "development.frontend 成品审查 JSON",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_stage4_team_0_artifactReview",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        },
+        {
+          "name": "team_2",
+          "type": "string",
+          "description": "development.backend 成品审查 JSON",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_stage4_team_1_artifactReview",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        },
+        {
+          "name": "team_3",
+          "type": "string",
+          "description": "development.database 成品审查 JSON",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_stage4_team_2_artifactReview",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        }
+      ],
+      "name": "Development_Integration",
+      "outputs": [
+        {
+          "description": "该节点原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": false,
+        "enable_thinking": false,
+        "format_instruction": "",
+        "frequency_penalty": 0,
+        "history_size": 3,
+        "max_tokens": 1800,
+        "model": {
+          "model_name": "glm.5.2-arkts-spark",
+          "model_type": "LLM",
+          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+        },
+        "response_format": "text",
+        "safety_barrier": false,
+        "stream": true,
+        "temperature": 0.1,
+        "template_content": "{{query}}",
+        "top_p": 0.1,
+        "vision": [],
+        "isDefaultName": false,
+        "system_prompt": "你是独立 Integration Review Agent review.development.integration，不参与生产或修复。query 是 development 部门整合 JSON。只有三队 input_reviews 全部 PASS、各队 plan/artifact 戳完整、consistency_checks 已闭合、execution_status='not_run' 时才 PASS。只输出紧凑 JSON：stage='department_integration_review', department_id='development', decision='__GATE_PASS__'或'__GATE_RETRY__', reviewer_id='review.development.integration', integration_stamp_id='IS-DEVELOPMENT-DEMO-1', input_plan_stamp_ids, input_artifact_stamp_ids, criteria_all_passed, reasons, verification_backlog, unresolved_risks, execution_status='not_run'。输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。"
+      },
+      "id": "node_stage4_development_review",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "部门整合 JSON",
+          "required": true,
+          "source": "user",
+          "reflection": false,
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_1796099174302",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        }
+      ],
+      "name": "Development_IntegrationReview",
+      "outputs": [
+        {
+          "description": "模型原始输出",
+          "name": "raw_output",
+          "reflection": false,
+          "required": true,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "content": "",
+            "hint": "",
+            "type": "literal"
+          }
+        }
+      ],
+      "type": "LLM"
+    },
+    {
+      "configs": {
+        "enable_history": true,
+        "isStructMessage": false,
+        "is_stream_out": true,
+        "response_mode": "directResponse",
+        "response_template": "{{result}}",
+        "struct_output_template": "{\n  \"answer\": \"{{_NODE_OUTPUT}}\"\n}"
+      },
+      "id": "node_end",
+      "inputs": [
+        {
+          "description": "最终输出",
+          "name": "result",
+          "reflection": false,
+          "required": false,
+          "source": "user",
+          "type": "string",
+          "value": {
+            "type": "ref",
+            "content": {
+              "ref_node_id": "node_stage4_development_review",
+              "ref_var_name": "raw_output",
+              "source": "user"
+            }
+          }
+        }
+      ],
+      "name": "结束-部门审查",
+      "outputs": [
+        {
+          "description": "最终输出",
+          "name": "response_content",
+          "reflection": false,
+          "required": true,
+          "source": "system",
+          "type": "string",
+          "value": {
+            "type": "generated"
+          }
+        }
+      ],
+      "type": "End"
+    }
+  ]
+}
