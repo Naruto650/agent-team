@@ -142,4 +142,56 @@ describe('split bounded four-department workflows', () => {
     expect(record.truthBoundary).toContain('not business GATE_RETRY');
     expect(record.truthBoundary).toContain('No PASS');
   });
+
+  it('archives platform validation for every split stage', async () => {
+    const record = JSON.parse(
+      await readFile(
+        join(process.cwd(), OUTPUT_DIR, 'stage-definition-validation.json'),
+        'utf8',
+      ),
+    ) as {
+      workflowResourceId: string;
+      workflowReusedSequentially: boolean;
+      stages: Array<{
+        file: string;
+        saveStatus: number;
+        nodeCount: number;
+        validateStatus: number;
+        success: boolean;
+        errors: string[];
+      }>;
+      restoredDraft: { file: string; saveStatus: number; nodeCount: number };
+      truthBoundary: string;
+    };
+    expect(record.workflowResourceId).toBe(
+      '4d4f2317-5485-4d89-8216-4f5cd279ddad',
+    );
+    expect(record.workflowReusedSequentially).toBe(true);
+    expect(record.stages.map((stage) => stage.file)).toEqual([
+      'department-beautification.json',
+      'department-development.json',
+      'department-quality.json',
+      'department-maintenance.json',
+      'project-assembly.json',
+    ]);
+    expect(
+      record.stages.every(
+        (stage) =>
+          stage.saveStatus === 200 &&
+          stage.validateStatus === 200 &&
+          stage.success &&
+          stage.errors.length === 0,
+      ),
+    ).toBe(true);
+    expect(record.stages.slice(0, 4).every((stage) => stage.nodeCount === 16)).toBe(
+      true,
+    );
+    expect(record.stages[4]?.nodeCount).toBe(6);
+    expect(record.restoredDraft).toEqual({
+      file: 'department-beautification.json',
+      saveStatus: 200,
+      nodeCount: 16,
+    });
+    expect(record.truthBoundary).toContain('does not prove');
+  });
 });

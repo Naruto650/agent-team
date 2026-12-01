@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "agentarts-stage-definition-validation/v1",
+  "validatedAt": "2026-12-01T16:36:42.473+08:00",
+  "workflowResourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "workflowReusedSequentially": true,
+  "model": {
+    "model_name": "deepseek-v4.1-flash-1017",
+    "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+    "model_type": "IMAGE-TO-TEXT"
+  },
+  "stages": [
+    {
+      "file": "department-beautification.json",
+      "saveStatus": 200,
+      "nodeCount": 16,
+      "validateStatus": 200,
+      "success": true,
+      "errors": []
+    },
+    {
+      "file": "department-development.json",
+      "saveStatus": 200,
+      "nodeCount": 16,
+      "validateStatus": 200,
+      "success": true,
+      "errors": []
+    },
+    {
+      "file": "department-quality.json",
+      "saveStatus": 200,
+      "nodeCount": 16,
+      "validateStatus": 200,
+      "success": true,
+      "errors": []
+    },
+    {
+      "file": "department-maintenance.json",
+      "saveStatus": 200,
+      "nodeCount": 16,
+      "validateStatus": 200,
+      "success": true,
+      "errors": []
+    },
+    {
+      "file": "project-assembly.json",
+      "saveStatus": 200,
+      "nodeCount": 6,
+      "validateStatus": 200,
+      "success": true,
+      "errors": []
+    }
+  ],
+  "restoredDraft": {
+    "file": "department-beautification.json",
+    "saveStatus": 200,
+    "nodeCount": 16
+  },
+  "truthBoundary": "The platform accepted and structurally validated every stage definition. This does not prove that any model call, team review, department review, project assembly or final gate executed successfully."
+}
