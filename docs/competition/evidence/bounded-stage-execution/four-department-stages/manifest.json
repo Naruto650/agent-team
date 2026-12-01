@@ -10,5 +10,10 @@
   "projectInputContract": {
     "query": "JSON object with keys beautification, development, quality, maintenance; each value is one department integration review JSON"
   },
+  "executionModel": {
+    "model_name": "deepseek-v4.1-flash-1017",
+    "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+    "model_type": "IMAGE-TO-TEXT"
+  },
   "truthBoundary": "Structural drafts only until each stage is run and its final output is archived. execution_status=not_run and no deployment."
 }

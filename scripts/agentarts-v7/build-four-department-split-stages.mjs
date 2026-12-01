@@ -10,6 +10,12 @@ const outputDir = resolve(
 const base = JSON.parse(await readFile(source, 'utf8'));
 const byId = new Map(base.nodes.map((node) => [node.id, node]));
 const clone = (value) => structuredClone(value);
+const executionModel = {
+  model_name: 'deepseek-v4.1-flash-1017',
+  model_type: 'IMAGE-TO-TEXT',
+  model_deployment_id: 'maas-2559903f-267c-4b6b-9a13-797b106e4c50',
+  model: 'maas-2559903f-267c-4b6b-9a13-797b106e4c50',
+};
 const edge = (sourceId, targetId) => ({
   source: sourceId,
   target: targetId,
@@ -19,6 +25,26 @@ const ref = (nodeId, variableName) => ({
   type: 'ref',
   content: { ref_node_id: nodeId, ref_var_name: variableName, source: 'user' },
 });
+
+function applyExecutionModel(workflow) {
+  workflow.configs = {
+    ...(workflow.configs ?? {}),
+    default_model: {
+      ...clone(executionModel),
+      openai: workflow.configs?.default_model?.openai ?? 'maasv2',
+    },
+    default_model_switch: false,
+  };
+  for (const node of workflow.nodes) {
+    if (node.type === 'LLM') {
+      node.configs = {
+        ...(node.configs ?? {}),
+        model: clone(executionModel),
+      };
+    }
+  }
+  return workflow;
+}
 
 const departments = [
   {
@@ -99,14 +125,14 @@ for (const department of departments) {
   layouts[review.id] = { x: 2280, y: 220 };
   layouts[end.id] = { x: 2710, y: 220 };
 
-  const workflow = {
+  const workflow = applyExecutionModel({
     ...clone(base),
     name: `AgentTeam-V7-Bounded-Department-${department.label}-Stage-Native`,
     description: `Single-department bounded stage for ${department.id}: three teams with separate plan/artifact reviews, department integration and independent integration review. execution_status=not_run; not deployed.`,
     nodes,
     edges,
     layouts,
-  };
+  });
   const fileName = `department-${department.id}.json`;
   files.push(fileName);
   await mkdir(outputDir, { recursive: true });
@@ -162,7 +188,7 @@ end.inputs = end.inputs.map((item) => ({
   value: ref(commander.id, 'raw_output'),
 }));
 
-const projectWorkflow = {
+const projectWorkflow = applyExecutionModel({
   ...clone(base),
   name: 'AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native',
   description:
@@ -183,7 +209,7 @@ const projectWorkflow = {
     [commander.id]: { x: 1700, y: 200 },
     [end.id]: { x: 2200, y: 200 },
   },
-};
+});
 files.push('project-assembly.json');
 await writeFile(
   resolve(outputDir, 'project-assembly.json'),
@@ -200,6 +226,11 @@ await writeFile(
       projectInputContract: {
         query:
           'JSON object with keys beautification, development, quality, maintenance; each value is one department integration review JSON',
+      },
+      executionModel: {
+        model_name: executionModel.model_name,
+        model_deployment_id: executionModel.model_deployment_id,
+        model_type: executionModel.model_type,
       },
       truthBoundary:
         'Structural drafts only until each stage is run and its final output is archived. execution_status=not_run and no deployment.',

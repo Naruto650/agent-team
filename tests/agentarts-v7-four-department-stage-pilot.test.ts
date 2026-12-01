@@ -7,6 +7,15 @@ const SOURCE = 'docs/competition/evidence/bounded-stage-execution/beautification
 const OUTPUT = 'docs/competition/evidence/bounded-stage-execution/four-department-stage-pilot-draft.json';
 
 interface Draft {
+  configs: {
+    default_model: {
+      model_name: string;
+      model_type: string;
+      model_deployment_id: string;
+      model: string;
+    };
+    default_model_switch: boolean;
+  };
   nodes: Array<{
     id: string;
     name: string;
@@ -15,7 +24,18 @@ interface Draft {
       name: string;
       value: { type: string; content?: { ref_node_id?: string; ref_var_name?: string } };
     }>;
-    configs: { code?: string; system_prompt?: string; isDefaultName?: boolean; max_tokens?: number };
+    configs: {
+      code?: string;
+      system_prompt?: string;
+      isDefaultName?: boolean;
+      max_tokens?: number;
+      model?: {
+        model_name: string;
+        model_type: string;
+        model_deployment_id: string;
+        model: string;
+      };
+    };
   }>;
   edges: Array<{ source: string; target: string; exception_branch: boolean }>;
   description: string;
@@ -34,6 +54,14 @@ describe('four-department bounded-stage platform draft', () => {
     expect(draft.nodes.filter((node) => node.type === 'Code')).toHaveLength(1);
     expect(draft.description).toContain('not deployed');
     expect(draft.description).toContain('runtime validation not_run');
+    expect(draft.configs.default_model_switch).toBe(false);
+    expect(draft.configs.default_model).toEqual({
+      model_name: 'deepseek-v4.1-flash-1017',
+      model_type: 'IMAGE-TO-TEXT',
+      model_deployment_id: 'maas-2559903f-267c-4b6b-9a13-797b106e4c50',
+      model: 'maas-2559903f-267c-4b6b-9a13-797b106e4c50',
+      openai: 'maasv2',
+    });
     const nodeIds = new Set(draft.nodes.map((node) => node.id));
     const planSources = new Map(
       draft.edges
@@ -72,6 +100,12 @@ describe('four-department bounded-stage platform draft', () => {
           expect(node?.type).toBe('LLM');
           expect(node?.configs.isDefaultName).toBe(false);
           expect(node?.configs.system_prompt).toContain('not_run');
+          expect(node?.configs.model).toEqual({
+            model_name: draft.configs.default_model.model_name,
+            model_type: draft.configs.default_model.model_type,
+            model_deployment_id: draft.configs.default_model.model_deployment_id,
+            model: draft.configs.default_model.model,
+          });
         }
       }
       const review = draft.nodes.find((node) => node.name === `${label}_IntegrationReview`);
@@ -139,6 +173,11 @@ describe('four-department bounded-stage platform draft', () => {
       draft.nodes
         .filter((node) => node.type === 'LLM' && node.configs.system_prompt?.includes('JSON'))
         .every((node) => node.configs.system_prompt?.includes('输出约束（最高优先级）')),
+    ).toBe(true);
+    expect(
+      draft.nodes
+        .filter((node) => node.type === 'LLM')
+        .every((node) => node.configs.model?.model_name === 'deepseek-v4.1-flash-1017'),
     ).toBe(true);
   });
 });

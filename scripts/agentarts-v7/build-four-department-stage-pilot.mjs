@@ -11,6 +11,12 @@ const outputPath = process.argv[3] ?? resolve(
 const workflow = JSON.parse(await readFile(inputPath, 'utf8'));
 const clone = (value) => structuredClone(value);
 const byId = new Map(workflow.nodes.map((node) => [node.id, node]));
+const executionModel = {
+  model_name: 'deepseek-v4.1-flash-1017',
+  model_type: 'IMAGE-TO-TEXT',
+  model_deployment_id: 'maas-2559903f-267c-4b6b-9a13-797b106e4c50',
+  model: 'maas-2559903f-267c-4b6b-9a13-797b106e4c50',
+};
 const reference = (nodeId) => ({
   type: 'ref',
   content: { ref_node_id: nodeId, ref_var_name: 'raw_output', source: 'user' },
@@ -366,10 +372,18 @@ const result = {
   edges,
   layouts,
 };
+result.configs = {
+  ...(result.configs ?? {}),
+  default_model: {
+    ...clone(executionModel),
+    openai: result.configs?.default_model?.openai ?? 'maasv2',
+  },
+  default_model_switch: false,
+};
 result.nodes.forEach((node) => {
   if (node.configs && node.type === 'LLM') {
     node.configs.isDefaultName = false;
-    if (node.configs.model?.model_name) node.configs.model = clone(persistedModelTemplate());
+    node.configs.model = clone(persistedModelTemplate());
   }
 });
 await mkdir(resolve(outputPath, '..'), { recursive: true });
@@ -388,10 +402,5 @@ function temporaryCodeTemplate() {
 }
 
 function persistedModelTemplate() {
-  return byId.get('node_1796099174302')?.configs?.model ?? {
-    model_name: 'glm.5.2-arkts-spark',
-    model_type: 'LLM',
-    model_deployment_id: 'maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f',
-    model: 'maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f',
-  };
+  return executionModel;
 }

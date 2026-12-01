@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "agentarts-bounded-department-run/v1",
+  "stage": "beautification",
+  "workflowId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "workflowName": "AgentTeam-V7-Bounded-Department-Beautification-Stage-Native",
+  "status": "blocked_before_business_result",
+  "attempts": [
+    {
+      "attempt": 1,
+      "model": "glm.5.2-arkts-spark",
+      "modelDeploymentId": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
+      "conversationId": "5cd7972a-80aa-4abf-aab9-2d047adf163f",
+      "executionId": "9c6ac107-bdf2-43be-a845-4396911b9529",
+      "startTime": "2026-12-01T16:28:03.300+08:00",
+      "executionEndTime": "2026-12-01T16:28:16.636+08:00",
+      "executionApiStatus": "running",
+      "uiStatus": "failed",
+      "failureNode": "UI_Plan",
+      "failureNodeStartTime": "2026-12-01T16:28:16.520+08:00",
+      "failureNodeEndTime": "2026-12-01T16:28:16.733+08:00",
+      "failureNodeDurationMs": 213,
+      "failureCode": 101563,
+      "errorCode": "AgentArts.02501024",
+      "errorMessage": "Get model streaming output error, msg=Model request error: {\"error_code\":\"AgentArts.02501024\",\"error_msg\":\"AgentArts.02501024\",\"error_reason\":\"AgentArts.02501024.reason\",\"error_suggestion\":\"AgentArts.02501024.suggestion\"}"
+    },
+    {
+      "attempt": 2,
+      "model": "glm-5.3",
+      "modelDeploymentId": "maas-0399cd62-6e0d-463f-bccc-a154387c074b",
+      "conversationId": "1ddc9bae-ea97-4639-a439-c393d234bdc8",
+      "executionId": "af93e21b-ae34-4fa0-b05f-1c1433a1ddbd",
+      "startTime": "2026-12-01T16:30:48.373+08:00",
+      "executionEndTime": "2026-12-01T16:30:50.093+08:00",
+      "executionApiStatus": "running",
+      "uiStatus": "failed",
+      "failureNode": "UI_Plan",
+      "failureNodeStartTime": "2026-12-01T16:30:49.877+08:00",
+      "failureNodeEndTime": "2026-12-01T16:30:50.217+08:00",
+      "failureNodeDurationMs": 340,
+      "failureCode": 101563,
+      "errorCode": "AgentArts.02501024",
+      "errorMessage": "Get model streaming output error, msg=Model request error: {\"error_code\":\"AgentArts.02501024\",\"error_msg\":\"AgentArts.02501024\",\"error_reason\":\"AgentArts.02501024.reason\",\"error_suggestion\":\"AgentArts.02501024.suggestion\"}"
+    }
+  ],
+  "rootCauseEvidence": {
+    "observedAt": "2026-12-01T16:31:00+08:00",
+    "source": "/agentarts/v1/studio/maas-model-services",
+    "summary": "All eleven available MaaS models reported is_subscribed=false, so workflow LLM calls could not obtain model access.",
+    "subscribedModelCount": 0,
+    "availableModelCount": 11
+  },
+  "candidateRemediation": {
+    "model": "deepseek-v4.1-flash-1017",
+    "modelDeploymentId": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+    "pricingObservedAt": "2026-12-01",
+    "billingMode": "pay_as_you_go",
+    "inputPerMillionTokensCny": 2,
+    "outputPerMillionTokensCny": 8,
+    "cachedInputPerMillionTokensCny": 0.04,
+    "activationConfirmedByUser": false
+  },
+  "departmentReviewArchived": false,
+  "gateDecision": null,
+  "executionStatus": "not_run",
+  "truthBoundary": "Both attempts stopped at the first model call before producing any team, department or project review artifact. They are platform/model-access failures, not business GATE_RETRY results and not evidence of a successful four-department run. No PASS, test execution, deployment or production trace is claimed."
+}

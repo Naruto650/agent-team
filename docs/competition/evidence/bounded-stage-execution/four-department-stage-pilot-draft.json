@@ -10,10 +10,10 @@
       "reply": []
     },
     "default_model": {
-      "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-      "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-      "model_name": "glm.5.2-arkts-spark",
-      "model_type": "LLM",
+      "model_name": "deepseek-v4.1-flash-1017",
+      "model_type": "IMAGE-TO-TEXT",
+      "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+      "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
       "openai": "maasv2"
     },
     "default_model_switch": false,
@@ -771,10 +771,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -833,10 +833,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -895,10 +895,10 @@
         "isDefaultName": false,
         "max_tokens": 3000,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -957,10 +957,10 @@
         "isDefaultName": false,
         "max_tokens": 1600,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -1017,10 +1017,10 @@
         "history_size": 20,
         "max_tokens": 2600,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -1110,10 +1110,10 @@
         "history_size": 3,
         "max_tokens": 1800,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -1172,10 +1172,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -1234,10 +1234,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -1296,10 +1296,10 @@
         "isDefaultName": false,
         "max_tokens": 3000,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -1358,10 +1358,10 @@
         "isDefaultName": false,
         "max_tokens": 1600,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -1420,10 +1420,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -1482,10 +1482,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -1544,10 +1544,10 @@
         "isDefaultName": false,
         "max_tokens": 3000,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -1606,10 +1606,10 @@
         "isDefaultName": false,
         "max_tokens": 1600,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -1668,10 +1668,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -1729,10 +1729,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -1790,10 +1790,10 @@
         "isDefaultName": false,
         "max_tokens": 3000,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -1851,10 +1851,10 @@
         "isDefaultName": false,
         "max_tokens": 1600,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -1912,10 +1912,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -1973,10 +1973,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -2034,10 +2034,10 @@
         "isDefaultName": false,
         "max_tokens": 3000,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -2095,10 +2095,10 @@
         "isDefaultName": false,
         "max_tokens": 1600,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -2156,10 +2156,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -2217,10 +2217,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -2278,10 +2278,10 @@
         "isDefaultName": false,
         "max_tokens": 3000,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -2339,10 +2339,10 @@
         "isDefaultName": false,
         "max_tokens": 1600,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -2400,10 +2400,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -2461,10 +2461,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -2522,10 +2522,10 @@
         "isDefaultName": false,
         "max_tokens": 3000,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -2583,10 +2583,10 @@
         "isDefaultName": false,
         "max_tokens": 1600,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -2644,10 +2644,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -2705,10 +2705,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -2766,10 +2766,10 @@
         "isDefaultName": false,
         "max_tokens": 3000,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -2827,10 +2827,10 @@
         "isDefaultName": false,
         "max_tokens": 1600,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -2888,10 +2888,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -2949,10 +2949,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -3010,10 +3010,10 @@
         "isDefaultName": false,
         "max_tokens": 3000,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -3071,10 +3071,10 @@
         "isDefaultName": false,
         "max_tokens": 1600,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -3132,10 +3132,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -3193,10 +3193,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -3254,10 +3254,10 @@
         "isDefaultName": false,
         "max_tokens": 3000,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -3315,10 +3315,10 @@
         "isDefaultName": false,
         "max_tokens": 1600,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -3376,10 +3376,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -3437,10 +3437,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -3498,10 +3498,10 @@
         "isDefaultName": false,
         "max_tokens": 3000,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -3559,10 +3559,10 @@
         "isDefaultName": false,
         "max_tokens": 1600,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -3620,10 +3620,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -3681,10 +3681,10 @@
         "isDefaultName": false,
         "max_tokens": 1200,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -3742,10 +3742,10 @@
         "isDefaultName": false,
         "max_tokens": 3000,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -3803,10 +3803,10 @@
         "isDefaultName": false,
         "max_tokens": 1600,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -3862,10 +3862,10 @@
         "history_size": 20,
         "max_tokens": 2600,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -3955,10 +3955,10 @@
         "history_size": 3,
         "max_tokens": 1800,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -4015,10 +4015,10 @@
         "history_size": 20,
         "max_tokens": 2600,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -4108,10 +4108,10 @@
         "history_size": 3,
         "max_tokens": 1800,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -4168,10 +4168,10 @@
         "history_size": 20,
         "max_tokens": 2600,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -4261,10 +4261,10 @@
         "history_size": 3,
         "max_tokens": 1800,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -4439,10 +4439,10 @@
         "history_size": 3,
         "max_tokens": 2600,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -4500,10 +4500,10 @@
         "history_size": 3,
         "max_tokens": 1800,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,
@@ -4561,10 +4561,10 @@
         "history_size": 3,
         "max_tokens": 1800,
         "model": {
-          "model_name": "glm.5.2-arkts-spark",
-          "model_type": "LLM",
-          "model_deployment_id": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f",
-          "model": "maas-5f3ee2ec-62e9-4d62-b9ed-ed531318db2f"
+          "model_name": "deepseek-v4.1-flash-1017",
+          "model_type": "IMAGE-TO-TEXT",
+          "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
+          "model": "maas-2559903f-267c-4b6b-9a13-797b106e4c50"
         },
         "response_format": "text",
         "safety_barrier": false,

@@ -74,6 +74,7 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [Four-department platform abort record](bounded-stage-execution/four-department-platform-abort-run.json)
 - [Four-department platform abort screenshot](bounded-stage-execution/agentarts-four-department-timeout.png)
 - [Split department and project stage drafts](bounded-stage-execution/four-department-stages/manifest.json)
+- [Beautification model-access blocker](bounded-stage-execution/four-department-stages/beautification-model-access-blocker.json)
 - [Native multi-agent evidence](2026-11-26-agentarts-native-multiagent.md)
 - [Six native multi-agent applications](agentarts-native-multiagent/agentarts-6-native-multiagents.png)
 - [Commander routing detail](agentarts-native-multiagent/agentarts-commander-routing-detail.png)

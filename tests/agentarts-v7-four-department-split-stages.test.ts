@@ -8,12 +8,29 @@ const OUTPUT_DIR = 'docs/competition/evidence/bounded-stage-execution/four-depar
 interface StageWorkflow {
   name: string;
   description: string;
+  configs: {
+    default_model: {
+      model_name: string;
+      model_type: string;
+      model_deployment_id: string;
+      model: string;
+    };
+    default_model_switch: boolean;
+  };
   nodes: Array<{
     id: string;
     name: string;
     type: string;
     inputs: Array<{ name: string; value: { content?: { ref_node_id?: string; ref_var_name?: string } } }>;
-    configs?: { code?: string };
+    configs?: {
+      code?: string;
+      model?: {
+        model_name: string;
+        model_type: string;
+        model_deployment_id: string;
+        model: string;
+      };
+    };
   }>;
   edges: Array<{ source: string; target: string; exception_branch: boolean }>;
 }
@@ -45,6 +62,13 @@ describe('split bounded four-department workflows', () => {
       const review = workflow.nodes.find((node) => node.name.endsWith('_IntegrationReview'));
       expect(end?.inputs[0]?.value.content?.ref_node_id).toBe(review?.id);
       expect(workflow.description).toContain('execution_status=not_run');
+      expect(workflow.configs.default_model_switch).toBe(false);
+      expect(workflow.configs.default_model.model_name).toBe('deepseek-v4.1-flash-1017');
+      expect(
+        workflow.nodes
+          .filter((node) => node.type === 'LLM')
+          .every((node) => node.configs?.model?.model_name === 'deepseek-v4.1-flash-1017'),
+      ).toBe(true);
     }
   });
 
@@ -57,5 +81,51 @@ describe('split bounded four-department workflows', () => {
     expect(gate?.configs?.code).toContain("parse_payload(args.get('query'))");
     expect(gate?.configs?.code).toContain("payload.get(department)");
     expect(workflow.description).toContain('four department review JSONs');
+  });
+
+  it('preserves the two model-access failures as non-PASS evidence', async () => {
+    const record = JSON.parse(
+      await readFile(
+        join(
+          process.cwd(),
+          OUTPUT_DIR,
+          'beautification-model-access-blocker.json',
+        ),
+        'utf8',
+      ),
+    ) as {
+      status: string;
+      attempts: Array<{
+        model: string;
+        failureNode: string;
+        errorCode: string;
+        executionApiStatus: string;
+        uiStatus: string;
+      }>;
+      departmentReviewArchived: boolean;
+      gateDecision: string | null;
+      executionStatus: string;
+      truthBoundary: string;
+    };
+    expect(record.status).toBe('blocked_before_business_result');
+    expect(record.attempts).toHaveLength(2);
+    expect(record.attempts.map((attempt) => attempt.model)).toEqual([
+      'glm.5.2-arkts-spark',
+      'glm-5.3',
+    ]);
+    expect(
+      record.attempts.every(
+        (attempt) =>
+          attempt.failureNode === 'UI_Plan' &&
+          attempt.errorCode === 'AgentArts.02501024' &&
+          attempt.executionApiStatus === 'running' &&
+          attempt.uiStatus === 'failed',
+      ),
+    ).toBe(true);
+    expect(record.departmentReviewArchived).toBe(false);
+    expect(record.gateDecision).toBeNull();
+    expect(record.executionStatus).toBe('not_run');
+    expect(record.truthBoundary).toContain('not business GATE_RETRY');
+    expect(record.truthBoundary).toContain('No PASS');
   });
 });
