@@ -106,6 +106,14 @@ describe('split bounded four-department workflows', () => {
       gateDecision: string | null;
       executionStatus: string;
       truthBoundary: string;
+      candidateRemediation: {
+        cloudDraftSynced: boolean;
+        platformValidation: {
+          status: number;
+          success: boolean;
+          errors: string[];
+        };
+      };
     };
     expect(record.status).toBe('blocked_before_business_result');
     expect(record.attempts).toHaveLength(2);
@@ -125,6 +133,12 @@ describe('split bounded four-department workflows', () => {
     expect(record.departmentReviewArchived).toBe(false);
     expect(record.gateDecision).toBeNull();
     expect(record.executionStatus).toBe('not_run');
+    expect(record.candidateRemediation.cloudDraftSynced).toBe(true);
+    expect(record.candidateRemediation.platformValidation).toEqual({
+      status: 200,
+      success: true,
+      errors: [],
+    });
     expect(record.truthBoundary).toContain('not business GATE_RETRY');
     expect(record.truthBoundary).toContain('No PASS');
   });

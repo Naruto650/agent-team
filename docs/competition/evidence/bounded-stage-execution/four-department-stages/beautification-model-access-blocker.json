@@ -57,7 +57,13 @@
     "inputPerMillionTokensCny": 2,
     "outputPerMillionTokensCny": 8,
     "cachedInputPerMillionTokensCny": 0.04,
-    "activationConfirmedByUser": false
+    "activationConfirmedByUser": false,
+    "cloudDraftSynced": true,
+    "platformValidation": {
+      "status": 200,
+      "success": true,
+      "errors": []
+    }
   },
   "departmentReviewArchived": false,
   "gateDecision": null,
