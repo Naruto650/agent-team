@@ -65,6 +65,68 @@ interface BoundedStageManifest {
     notDemonstratedStageFamilies: string[];
     truthBoundary: string;
   };
+  platformProjectStageRun: {
+    workflow: {
+      name: string;
+      resourceId: string;
+      versionName: string;
+      versionId: string;
+      publishedAt: string;
+      type: string;
+      publishStatus: string;
+      deploymentState: string;
+    };
+    run: {
+      startedAt: string;
+      endedAt: string;
+      durationSeconds: number;
+      uiDuration: string;
+      platformStatus: string;
+      runMode: string;
+    };
+    topology: {
+      nodeCount: number;
+      edgeCount: number;
+      llmRoleNodeCount: number;
+      sequence: string[];
+    };
+    nodes: Array<{
+      order: number;
+      nodeId: string;
+      displayName: string;
+      role: string;
+      latency: string;
+      status: string;
+    }>;
+    finalOutput: {
+      stage: string;
+      commander_id: string;
+      decision: string;
+      reviewed_project_integration_stamp_id: string;
+      final_artifact_hash_demo: string;
+      unresolved_risks: string[];
+      execution_status: string;
+    };
+    pilotScope: {
+      departmentCount: number;
+      teamCount: number;
+      teamScope: string;
+      isCompleteFourDepartmentProject: boolean;
+      usesDirectAgentStudioAssetCalls: boolean;
+    };
+    evidence: {
+      runRecord: string;
+      successScreenshot: string;
+      successScreenshotSha256: string;
+      callChainScreenshot: string;
+      callChainScreenshotSha256: string;
+      versionSubmittedScreenshot: string;
+      versionSubmittedScreenshotSha256: string;
+    };
+    demonstratedStageFamilies: string[];
+    notDemonstratedStageFamilies: string[];
+    truthBoundary: string;
+  };
   verifiedFacts: string[];
   notProven: string[];
   implementation: {
@@ -136,7 +198,7 @@ describe('AgentArts bounded stage execution contract', () => {
       expect(stage.review.toLowerCase()).toContain('independent');
       expect(/agent|operator/.test(stage.failureOwner)).toBe(true);
       expect(stage.retryBudget).toBe(1);
-      expect(stage.status).toBe('contract_and_local_gate_verified_not_platform_run');
+      expect(stage.status).toBe('representative_single_team_pilot_verified_not_full_scope');
     }
     expect(data.stages[2]?.failureOwner).toBe('department_integration_operator');
     expect(data.stages[3]?.failureOwner).toBe('project_integration_operator');
@@ -261,16 +323,112 @@ describe('AgentArts bounded stage execution contract', () => {
       expect(`sha256:${await sha256(evidencePath)}`).toBe(pilot.evidence[hashKey]);
     }
   });
+  it('records the successful eleven-node single-team project-stage pilot without overstating scope', async () => {
+    const data = await manifest();
+    const projectStageRun = data.platformProjectStageRun;
+    expect(projectStageRun.workflow.name).toBe('AgentTeam-V7-Bounded-Stage-Pilot-Native');
+    expect(projectStageRun.workflow.resourceId).toBe(
+      '4d4f2317-5485-4d89-8216-4f5cd279ddad',
+    );
+    expect(projectStageRun.workflow.versionName).toBe(
+      'v20261201-bounded-stage4-project-stage',
+    );
+    expect(projectStageRun.workflow.versionId).toBe('1796056477000');
+    expect(projectStageRun.workflow.publishedAt).toBe('2026-12-01T00:34:37+08:00');
+    expect(projectStageRun.workflow.publishStatus).toBe('published');
+    expect(projectStageRun.workflow.deploymentState).toBe('not_deployed');
+    expect(projectStageRun.run.platformStatus).toBe('成功');
+    expect(projectStageRun.run.runMode).toBe('console_test_run');
+    expect(projectStageRun.run.startedAt).toBe('2026-12-01T00:23:59+08:00');
+    expect(projectStageRun.run.endedAt).toBe('2026-12-01T00:31:17+08:00');
+    expect(projectStageRun.run.durationSeconds).toBe(438);
+    expect(projectStageRun.run.uiDuration).toBe('7.31min');
+    expect(projectStageRun.run.durationSeconds).toBeLessThan(
+      data.runtime.platformStreamLimitSeconds,
+    );
+    expect(projectStageRun.topology).toMatchObject({
+      nodeCount: 11,
+      edgeCount: 10,
+      llmRoleNodeCount: 9,
+    });
+    expect(projectStageRun.nodes).toHaveLength(11);
+    expect(projectStageRun.nodes.every((node) => node.status === 'success')).toBe(true);
+    expect(projectStageRun.nodes.map((node) => node.role)).toEqual([
+      'start',
+      'team_plan',
+      'independent_plan_review',
+      'team_execute',
+      'independent_artifact_review',
+      'department_integration',
+      'independent_department_integration_review',
+      'project_integration',
+      'independent_project_integration_review',
+      'commander_final_validation',
+      'end',
+    ]);
+    expect(projectStageRun.finalOutput).toEqual({
+      stage: 'commander_final_validation',
+      commander_id: 'commander',
+      decision: '__GATE_PASS__',
+      reviewed_project_integration_stamp_id: 'PIS-DEMO-1',
+      final_artifact_hash_demo: '0x9f3a7c2e1b8d4f6a',
+      unresolved_risks: ['declared_with_mitigation_plan'],
+      execution_status: 'not_run',
+    });
+    expect(projectStageRun.demonstratedStageFamilies).toEqual([
+      'team_plan_review',
+      'team_execute_artifact_review',
+      'department_integration_review',
+      'project_assembly_final_validation',
+    ]);
+    expect(projectStageRun.notDemonstratedStageFamilies).toEqual([]);
+    expect(projectStageRun.pilotScope).toEqual({
+      departmentCount: 1,
+      teamCount: 1,
+      teamScope: 'beautification.ui',
+      isCompleteFourDepartmentProject: false,
+      usesDirectAgentStudioAssetCalls: false,
+    });
+    expect(projectStageRun.truthBoundary).toContain('real AgentArts console test run');
+    expect(projectStageRun.truthBoundary).toContain('does not prove a complete four-department delivery');
+    expect(projectStageRun.truthBoundary).toContain('execution_status=not_run');
+
+    const runRecord = JSON.parse(
+      await readFile(join(process.cwd(), data.evidence.projectStageRun), 'utf8'),
+    );
+    expect(runRecord.workflow.versionName).toBe(projectStageRun.workflow.versionName);
+    expect(runRecord.run.durationSeconds).toBe(projectStageRun.run.durationSeconds);
+    expect(runRecord.finalOutput).toEqual(projectStageRun.finalOutput);
+    expect(runRecord.nodes).toEqual(projectStageRun.nodes);
+
+    const evidencePairs = [
+      ['successScreenshot', 'successScreenshotSha256'],
+      ['callChainScreenshot', 'callChainScreenshotSha256'],
+      ['versionSubmittedScreenshot', 'versionSubmittedScreenshotSha256'],
+    ] as const;
+    for (const [pathKey, hashKey] of evidencePairs) {
+      const evidencePath = projectStageRun.evidence[pathKey];
+      await expect(stat(join(process.cwd(), evidencePath))).resolves.toBeDefined();
+      expect(`sha256:${await sha256(evidencePath)}`).toBe(
+        projectStageRun.evidence[hashKey],
+      );
+    }
+  });
   it('keeps the platform pilot separate from production and remaining stage acceptance', async () => {
     const data = await manifest();
-    expect(data.status).toBe('six_stage_bounded_pilot_success_platform_verified_no_trace');
-    expect(data.truthBoundary).toContain('does not prove');
+    expect(data.status).toBe(
+      'four_stage_single_team_pilot_success_platform_verified_no_trace',
+    );
+    expect(data.truthBoundary).toContain('do not prove');
     expect(data.notProven).toContain('a complete four-department bounded-stage project has run on AgentArts');
     expect(data.notProven).toContain('per-team reviews have run through the twelve AgentStudio assets');
     expect(data.notProven).toContain('AgentOps trace exists');
     expect(data.notProven).toContain('the delivery workflow executed real tests');
+    expect(data.notProven).not.toContain(
+      'the fourth project-assembly/final-validation stage has run on AgentArts',
+    );
     for (const stage of data.stages) {
-      expect(stage.status).not.toBe('sealed');
+      expect(stage.status).toBe('representative_single_team_pilot_verified_not_full_scope');
     }
   });
 
@@ -293,7 +451,8 @@ describe('AgentArts bounded stage execution contract', () => {
       manifest(),
       readFile(join(process.cwd(), DESIGN), 'utf8'),
     ]);
-    expect(design).toContain('six-node bounded pilot completed on AgentArts in 4.08 minutes');
+    expect(design).toContain('six-node pilot finished the first three stage families in 4.08 minutes');
+    expect(design).toContain('eleven-node single-team pilot completed all four stage families');
     expect(design).toContain('Review and Integration remain shared capabilities');
     expect(design).toContain('720 seconds');
     expect(design).toContain('__GATE_PASS__');

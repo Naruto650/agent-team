@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "agentarts-stage4-project-assembly-run/v1",
+  "status": "success",
+  "workflow": {
+    "name": "AgentTeam-V7-Bounded-Stage-Pilot-Native",
+    "resourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+    "versionName": "v20261201-bounded-stage4-project-stage",
+    "versionId": "1796056477000",
+    "publishedAt": "2026-12-01T00:34:37+08:00",
+    "type": "task",
+    "publishStatus": "published",
+    "deploymentState": "not_deployed"
+  },
+  "run": {
+    "startedAt": "2026-12-01T00:23:59+08:00",
+    "endedAt": "2026-12-01T00:31:17+08:00",
+    "durationSeconds": 438,
+    "uiDuration": "7.31min",
+    "platformStatus": "成功",
+    "runMode": "console_test_run"
+  },
+  "query": "为一个登录页制定视觉规范。必须顺次完成计划、计划审查、执行、成品审查、部门整合、部门整合审查、项目整合、独立项目整合审查和总指挥最终验证。不得声称测试或部署已执行，所有结果标记 execution_status=not_run。",
+  "nodes": [
+    {
+      "order": 1,
+      "nodeId": "node_start",
+      "displayName": "开始",
+      "role": "start",
+      "latency": "1.00ms",
+      "status": "success"
+    },
+    {
+      "order": 2,
+      "nodeId": "node_1795717634423",
+      "displayName": "大模型_2",
+      "role": "team_plan",
+      "latency": "1.17min",
+      "status": "success"
+    },
+    {
+      "order": 3,
+      "nodeId": "node_1795717644785",
+      "displayName": "大模型_3",
+      "role": "independent_plan_review",
+      "latency": "38.32s",
+      "status": "success"
+    },
+    {
+      "order": 4,
+      "nodeId": "node_1795717466219",
+      "displayName": "大模型_1",
+      "role": "team_execute",
+      "latency": "1.46min",
+      "status": "success"
+    },
+    {
+      "order": 5,
+      "nodeId": "node_1795717645140",
+      "displayName": "大模型_4",
+      "role": "independent_artifact_review",
+      "latency": "1.10min",
+      "status": "success"
+    },
+    {
+      "order": 6,
+      "nodeId": "node_llm",
+      "displayName": "大模型",
+      "role": "department_integration",
+      "latency": "52.94s",
+      "status": "success"
+    },
+    {
+      "order": 7,
+      "nodeId": "node_1795717656550",
+      "displayName": "大模型_5",
+      "role": "independent_department_integration_review",
+      "latency": "22.18s",
+      "status": "success"
+    },
+    {
+      "order": 8,
+      "nodeId": "node_1796054535035",
+      "displayName": "大模型_6",
+      "role": "project_integration",
+      "latency": "24.00s",
+      "status": "success"
+    },
+    {
+      "order": 9,
+      "nodeId": "node_1796054535373",
+      "displayName": "大模型_7",
+      "role": "independent_project_integration_review",
+      "latency": "51.91s",
+      "status": "success"
+    },
+    {
+      "order": 10,
+      "nodeId": "node_1796054833619",
+      "displayName": "大模型_8",
+      "role": "commander_final_validation",
+      "latency": "25.40s",
+      "status": "success"
+    },
+    {
+      "order": 11,
+      "nodeId": "node_end",
+      "displayName": "结束",
+      "role": "end",
+      "latency": "19.00ms",
+      "status": "success"
+    }
+  ],
+  "stageFamiliesDemonstrated": [
+    "team_plan_review",
+    "team_execute_artifact_review",
+    "department_integration_review",
+    "project_assembly_final_validation"
+  ],
+  "stageFamiliesNotDemonstrated": [],
+  "pilotScope": {
+    "departmentCount": 1,
+    "teamCount": 1,
+    "teamScope": "beautification.ui",
+    "isCompleteFourDepartmentProject": false,
+    "usesDirectAgentStudioAssetCalls": false
+  },
+  "finalOutput": {
+    "stage": "commander_final_validation",
+    "commander_id": "commander",
+    "decision": "__GATE_PASS__",
+    "reviewed_project_integration_stamp_id": "PIS-DEMO-1",
+    "final_artifact_hash_demo": "0x9f3a7c2e1b8d4f6a",
+    "unresolved_risks": [
+      "declared_with_mitigation_plan"
+    ],
+    "execution_status": "not_run"
+  },
+  "evidence": {
+    "successScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-stage4-project-stage-success.png",
+    "successScreenshotSha256": "sha256:EC312D3FEA44967DE0BDECFD72D977CA2EB943574E30F6E2E0A0BEE0FEB025C6",
+    "callChainScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-stage4-project-stage-call-chain.png",
+    "callChainScreenshotSha256": "sha256:0D4521AA76CC505E101EBB4FDE3F984693FE7DCFB36A1192FBB0BC84B2818941",
+    "versionSubmittedScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-stage4-project-stage-version-submitted.png",
+    "versionSubmittedScreenshotSha256": "sha256:DAF1513EE4A29A465447A9F3EFE19F09CA252330A0C8B457C760F944C338DB94"
+  },
+  "truthBoundary": "This is a real AgentArts console test run of one bounded single-team pilot. It proves that the four stage families can execute in one reviewed chain, including project integration, independent project integration review and Commander final validation, within the 15-minute stream limit. It does not prove a complete four-department delivery, direct invocation of the twelve AgentStudio assets, real business tests, production deployment, AgentOps trace export or production readiness. The final result remains execution_status=not_run."
+}

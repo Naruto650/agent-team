@@ -4,6 +4,8 @@
 
 `six-node bounded-stage console pilot success / version submitted / not deployed / production trace pending`
 
+> Historical milestone. The later [2026-12-01 project-stage pilot](2026-12-01-stage4-project-assembly.md) adds the fourth project-assembly/final-validation stage in an eleven-node single-team run.
+
 ## Workflow
 
 | Field | Value |
@@ -70,7 +72,7 @@ This is a real AgentArts console test run. It proves that one six-node single-te
 It does **not** prove:
 
 - a complete four-department delivery;
-- the fourth project-assembly/final-validation stage;
+- the fourth project-assembly/final-validation stage in this six-node run (covered by the later 2026-12-01 eleven-node pilot);
 - direct Agent API invocation of the twelve AgentStudio assets;
 - real test execution;
 - production deployment;

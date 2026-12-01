@@ -1,6 +1,6 @@
 # Bounded Stage Execution for AgentArts
 
-> Status: **protocol implemented, local gate verified, and a six-node bounded pilot completed on AgentArts in 4.08 minutes**. The pilot demonstrates plan, plan review, execute, artifact review, department integration and integration review. It does not yet include the fourth project-assembly/final-validation stage, a complete four-department delivery, production deployment or AgentOps trace.
+> Status: **protocol implemented, local gate verified, and two representative AgentArts pilots completed**. The six-node pilot finished the first three stage families in 4.08 minutes. The eleven-node single-team pilot completed all four stage families in 7.31 minutes, including project integration, independent project integration review and Commander final validation. A complete four-department delivery, production deployment, real tests and AgentOps trace remain pending.
 
 ## 1. Why this exists
 
@@ -159,7 +159,7 @@ The current platform boundary is material:
 - new workflow imports currently return `服务内部错误`;
 - the 10-node Team component is not present in the 31-workflow platform list;
 - the twelve AgentStudio team assets are versioned but are not directly selectable as native workflow children;
-- a complete staged AgentArts run therefore remains pending.
+- the representative single-team four-stage pilot is complete, but a complete staged four-department AgentArts run remains pending.
 
 ## 8. Evidence required per stage
 
@@ -188,12 +188,14 @@ Verified today:
 - the real `AgentTeam-V7-Bounded-Stage-Pilot-Native` console run completed successfully in `4.08min` at version `v20261128232207`;
 - the call chain was `开始 → plan → plan review → execute → artifact review → department integration → integration review → 结束`;
 - final output was `__GATE_PASS__` with `integration_stamp_id=IS-DEMO-1`, `criteria_all_passed=true` and `execution_status=not_run`;
+- the eleven-node single-team pilot completed all four stage families in `7.31min`, including project integration, independent project integration review and Commander final validation;
+- the project-stage final output was `__GATE_PASS__` with `reviewed_project_integration_stamp_id=PIS-DEMO-1`, `final_artifact_hash_demo=0x9f3a7c2e1b8d4f6a` and `execution_status=not_run`;
+- the project-stage workflow was published as version `v20261201-bounded-stage4-project-stage` (version ID `1796056477000`) without deployment;
 - local governance tests cover producer/reviewer separation, stamp invalidation, bounded rework, blocked terminals and machine gate tokens.
 
 Not yet verified:
 
 - a complete four-department bounded-stage project on AgentArts;
-- the fourth project-assembly/final-validation stage on AgentArts;
 - per-team review execution through the twelve AgentStudio assets;
 - production deployment, production trace or AgentOps trace;
 - real tests executed by the delivery workflow.

@@ -82,6 +82,16 @@
 - 修复 `docs/PROGRESS.md` 中 `BoundedStageEnvelopeSchema`、`evaluateBoundedStageGate` 和分阶段验证表格的格式损坏。
 - 下一步首要任务明确为：补齐第四阶段 `project_assembly_final_validation`，闭合单队完整四阶段链路。
 - 施工记录明确区分“已证明能力”和“未证明能力”，不以本地测试、截图或角色化 LLM 节点替代生产 trace、真实 Agent API 调用和真实测试。
+## 2026-12-01 第四阶段项目整合与最终验证试点
+
+- 将 `AgentTeam-V7-Bounded-Stage-Pilot-Native` 从六节点扩展为 11 节点、10 条串行边，新增项目整合、独立项目整合审查和总指挥最终验证。
+- 通过平台保存接口校正拓扑，清除全部绕过项目阶段的旧旁路，并将结束节点绑定到总指挥最终验证输出。
+- 真实控制台运行成功，总耗时 `7.31min`（438 秒）；9 个 LLM 角色节点全部成功。
+- 最终输出为 `__GATE_PASS__`，包含 `reviewed_project_integration_stamp_id=PIS-DEMO-1`、`final_artifact_hash_demo=0x9f3a7c2e1b8d4f6a`、`unresolved_risks=["declared_with_mitigation_plan"]` 和 `execution_status=not_run`。
+- 提交版本 `v20261201-bounded-stage4-project-stage`（版本 ID `1796056477000`），未部署。
+- 新增 `stage4-project-assembly-run.json` 和 `2026-12-01-stage4-project-assembly.md`，并归档成功页、调用链与版本历史截图。
+- 边界：这是单队、单部门项目级试点；完整四部门分阶段交付、12 个 AgentStudio 资产直接调用、真实业务测试、生产部署与 AgentOps trace 仍未完成。
+- 全量验证：58 个测试文件、407 项测试通过；强制 TypeScript 构建通过。
 <!-- END MANUAL HISTORY -->
 
 ## 提交历史

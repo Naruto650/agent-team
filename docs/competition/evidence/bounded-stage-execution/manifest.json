@@ -1,6 +1,6 @@
 {
   "schemaVersion": "agent-team-bounded-stage-manifest/v1",
-  "status": "six_stage_bounded_pilot_success_platform_verified_no_trace",
+  "status": "four_stage_single_team_pilot_success_platform_verified_no_trace",
   "problem": "A complete department workflow exceeds the AgentArts 15-minute streaming limit, so project delivery must be checkpointed into independently reviewed bounded stages.",
   "hierarchy": {
     "levels": [
@@ -65,7 +65,7 @@
       "failureOwner": "original_producing_team_agent",
       "maxWallClockSeconds": 720,
       "retryBudget": 1,
-      "status": "contract_and_local_gate_verified_not_platform_run"
+      "status": "representative_single_team_pilot_verified_not_full_scope"
     },
     {
       "order": 2,
@@ -89,7 +89,7 @@
       "failureOwner": "original_producing_team_agent",
       "maxWallClockSeconds": 720,
       "retryBudget": 1,
-      "status": "contract_and_local_gate_verified_not_platform_run"
+      "status": "representative_single_team_pilot_verified_not_full_scope"
     },
     {
       "order": 3,
@@ -113,7 +113,7 @@
       "failureOwner": "department_integration_operator",
       "maxWallClockSeconds": 720,
       "retryBudget": 1,
-      "status": "contract_and_local_gate_verified_not_platform_run"
+      "status": "representative_single_team_pilot_verified_not_full_scope"
     },
     {
       "order": 4,
@@ -137,7 +137,7 @@
       "failureOwner": "project_integration_operator",
       "maxWallClockSeconds": 720,
       "retryBudget": 1,
-      "status": "contract_and_local_gate_verified_not_platform_run"
+      "status": "representative_single_team_pilot_verified_not_full_scope"
     }
   ],
   "stageEnvelopeRequiredFields": [
@@ -206,13 +206,16 @@
       "source": "docs/competition/evidence/agentarts-native-import/AgentTeam-V7-Team-Native.jsonl",
       "observed": "UI parsed 新增资源, submission returned 1个workflow导入失败 with 服务内部错误"
     },
-    "pilotRun": "docs/competition/evidence/bounded-stage-execution/pilot-run.json"
+    "pilotRun": "docs/competition/evidence/bounded-stage-execution/pilot-run.json",
+    "projectStageRun": "docs/competition/evidence/bounded-stage-execution/stage4-project-assembly-run.json"
   },
   "verifiedFacts": [
     "local governance supports plan review, artifact review, integration stamps and bounded rework",
     "six native multi-agent applications are submitted without deployment",
     "the deterministic three-level route probe succeeded in 46.59 seconds",
     "the six-node bounded-stage governance pilot completed on AgentArts in 4.08 minutes through plan, plan review, execute, artifact review, department integration and integration review",
+    "the eleven-node single-team four-stage pilot completed on AgentArts in 7.31 minutes through project integration, independent project integration review and Commander final validation",
+    "the fourth project-assembly/final-validation stage has representative platform evidence in the single-team pilot",
     "complete Fast and Native department workflows still exceeded the 15-minute platform limit"
   ],
   "notProven": [
@@ -221,9 +224,10 @@
     "production deployment exists",
     "AgentOps trace exists",
     "the delivery workflow executed real tests",
-    "the fourth project-assembly/final-validation stage has run on AgentArts"
+    "the four-stage chain has run across all four business departments and all teams",
+    "the twelve AgentStudio assets were invoked as native independent Agent API nodes"
   ],
-  "truthBoundary": "This manifest defines and locally verifies the bounded-stage protocol and records one real six-node AgentArts console pilot that completed in 4.08 minutes. The pilot does not prove a complete four-department project, project-assembly/final-validation execution, direct invocation of the twelve AgentStudio assets, production deployment, AgentOps trace export, or real test execution.",
+  "truthBoundary": "This manifest defines and locally verifies the bounded-stage protocol, records one real six-node AgentArts console pilot that completed in 4.08 minutes, and records one real eleven-node single-team pilot that completed all four stage families in 7.31 minutes, including project integration, independent project integration review and Commander final validation. The pilots do not prove a complete four-department project, per-team execution through all twelve AgentStudio assets, production deployment, AgentOps trace export, or real test execution.",
   "implementation": {
     "envelopeSchema": "packages/shared/src/v2/bounded-stage.ts",
     "localGate": "packages/core/src/workflow/v2/bounded-stage.ts",
@@ -340,5 +344,168 @@
       "project_assembly_final_validation"
     ],
     "truthBoundary": "This is a real AgentArts console test run of one six-node bounded governance pilot. It proves the ordered stage chain can complete within the 15-minute stream limit in 4.08 minutes. It does not prove production deployment, AgentOps trace export, real test execution, the fourth project-assembly stage, a complete four-department delivery, or direct invocation of the twelve AgentStudio assets. The six LLM nodes carry role identities; they are not separate AgentStudio Agent API calls."
+  },
+  "platformProjectStageRun": {
+    "workflow": {
+      "name": "AgentTeam-V7-Bounded-Stage-Pilot-Native",
+      "resourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+      "versionName": "v20261201-bounded-stage4-project-stage",
+      "versionId": "1796056477000",
+      "publishedAt": "2026-12-01T00:34:37+08:00",
+      "type": "task",
+      "publishStatus": "published",
+      "deploymentState": "not_deployed"
+    },
+    "run": {
+      "startedAt": "2026-12-01T00:23:59+08:00",
+      "endedAt": "2026-12-01T00:31:17+08:00",
+      "durationSeconds": 438,
+      "uiDuration": "7.31min",
+      "platformStatus": "成功",
+      "runMode": "console_test_run"
+    },
+    "topology": {
+      "nodeCount": 11,
+      "edgeCount": 10,
+      "llmRoleNodeCount": 9,
+      "sequence": [
+        "start",
+        "team_plan",
+        "independent_plan_review",
+        "team_execute",
+        "independent_artifact_review",
+        "department_integration",
+        "independent_department_integration_review",
+        "project_integration",
+        "independent_project_integration_review",
+        "commander_final_validation",
+        "end"
+      ]
+    },
+    "nodes": [
+      {
+        "order": 1,
+        "nodeId": "node_start",
+        "displayName": "开始",
+        "role": "start",
+        "latency": "1.00ms",
+        "status": "success"
+      },
+      {
+        "order": 2,
+        "nodeId": "node_1795717634423",
+        "displayName": "大模型_2",
+        "role": "team_plan",
+        "latency": "1.17min",
+        "status": "success"
+      },
+      {
+        "order": 3,
+        "nodeId": "node_1795717644785",
+        "displayName": "大模型_3",
+        "role": "independent_plan_review",
+        "latency": "38.32s",
+        "status": "success"
+      },
+      {
+        "order": 4,
+        "nodeId": "node_1795717466219",
+        "displayName": "大模型_1",
+        "role": "team_execute",
+        "latency": "1.46min",
+        "status": "success"
+      },
+      {
+        "order": 5,
+        "nodeId": "node_1795717645140",
+        "displayName": "大模型_4",
+        "role": "independent_artifact_review",
+        "latency": "1.10min",
+        "status": "success"
+      },
+      {
+        "order": 6,
+        "nodeId": "node_llm",
+        "displayName": "大模型",
+        "role": "department_integration",
+        "latency": "52.94s",
+        "status": "success"
+      },
+      {
+        "order": 7,
+        "nodeId": "node_1795717656550",
+        "displayName": "大模型_5",
+        "role": "independent_department_integration_review",
+        "latency": "22.18s",
+        "status": "success"
+      },
+      {
+        "order": 8,
+        "nodeId": "node_1796054535035",
+        "displayName": "大模型_6",
+        "role": "project_integration",
+        "latency": "24.00s",
+        "status": "success"
+      },
+      {
+        "order": 9,
+        "nodeId": "node_1796054535373",
+        "displayName": "大模型_7",
+        "role": "independent_project_integration_review",
+        "latency": "51.91s",
+        "status": "success"
+      },
+      {
+        "order": 10,
+        "nodeId": "node_1796054833619",
+        "displayName": "大模型_8",
+        "role": "commander_final_validation",
+        "latency": "25.40s",
+        "status": "success"
+      },
+      {
+        "order": 11,
+        "nodeId": "node_end",
+        "displayName": "结束",
+        "role": "end",
+        "latency": "19.00ms",
+        "status": "success"
+      }
+    ],
+    "finalOutput": {
+      "stage": "commander_final_validation",
+      "commander_id": "commander",
+      "decision": "__GATE_PASS__",
+      "reviewed_project_integration_stamp_id": "PIS-DEMO-1",
+      "final_artifact_hash_demo": "0x9f3a7c2e1b8d4f6a",
+      "unresolved_risks": [
+        "declared_with_mitigation_plan"
+      ],
+      "execution_status": "not_run"
+    },
+    "pilotScope": {
+      "departmentCount": 1,
+      "teamCount": 1,
+      "teamScope": "beautification.ui",
+      "isCompleteFourDepartmentProject": false,
+      "usesDirectAgentStudioAssetCalls": false
+    },
+    "evidence": {
+      "runRecord": "docs/competition/evidence/bounded-stage-execution/stage4-project-assembly-run.json",
+      "successScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-stage4-project-stage-success.png",
+      "successScreenshotSha256": "sha256:EC312D3FEA44967DE0BDECFD72D977CA2EB943574E30F6E2E0A0BEE0FEB025C6",
+      "callChainScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-stage4-project-stage-call-chain.png",
+      "callChainScreenshotSha256": "sha256:0D4521AA76CC505E101EBB4FDE3F984693FE7DCFB36A1192FBB0BC84B2818941",
+      "versionSubmittedScreenshot": "docs/competition/evidence/bounded-stage-execution/agentarts-stage4-project-stage-version-submitted.png",
+      "versionSubmittedScreenshotSha256": "sha256:DAF1513EE4A29A465447A9F3EFE19F09CA252330A0C8B457C760F944C338DB94"
+    },
+    "demonstratedStageFamilies": [
+      "team_plan_review",
+      "team_execute_artifact_review",
+      "department_integration_review",
+      "project_assembly_final_validation"
+    ],
+    "notDemonstratedStageFamilies": [],
+    "truthBoundary": "This is a real AgentArts console test run of one bounded single-team pilot. It proves that the four stage families can execute in one reviewed chain, including project integration, independent project integration review and Commander final validation, within the 15-minute stream limit. It does not prove a complete four-department delivery, direct invocation of the twelve AgentStudio assets, real business tests, production deployment, AgentOps trace export or production readiness. The final result remains execution_status=not_run."
   }
 }
