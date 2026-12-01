@@ -224,4 +224,29 @@ describe('split bounded four-department workflows', () => {
     expect(record.result.finalContent).toBe('');
     expect(record.truthBoundary).toContain('not a successful model availability test');
   });
+
+  it('records the successful custom model retest separately', async () => {
+    const record = JSON.parse(
+      await readFile(
+        join(process.cwd(), OUTPUT_DIR, 'custom-model-availability-retest.json'),
+        'utf8',
+      ),
+    ) as {
+      request: { httpStatus: number; responseMode: string; prompt: string };
+      result: { status: string; finalContent: string; outputTokens: number };
+      truthBoundary: string;
+    };
+    expect(record.request).toMatchObject({
+      httpStatus: 200,
+      responseMode: 'SSE',
+      prompt: '请只输出OK',
+    });
+    expect(record.result).toMatchObject({
+      status: 'available',
+      finalContent: 'OK',
+      outputTokens: 3,
+    });
+    expect(record.truthBoundary).toContain('does not prove');
+    expect(record.truthBoundary).toContain('four-department workflow');
+  });
 });

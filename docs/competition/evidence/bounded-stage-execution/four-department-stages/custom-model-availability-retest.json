@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "agentarts-custom-model-availability-test/v1",
+  "testedAt": "2026-12-01T22:45:05.708+08:00",
+  "testPath": "Managed Agents Playground",
+  "agentId": "8be0f01f-767b-43f5-b4fe-d01a8e8732e3",
+  "environmentId": "923aa593-5dcf-4377-b458-c2b8834e2e81",
+  "provider": {
+    "providerId": "b5ff369e-f33e-4a50-9a12-bf887a781c54",
+    "providerName": "lunpw",
+    "baseUrl": "https://lun.pw/v1",
+    "credentialType": "API Key"
+  },
+  "model": {
+    "modelId": "e34a0311-e5dd-47e6-b90d-c32122ce83b9",
+    "modelName": "deepseek-v4.1-flash-1017",
+    "modelType": "text chat",
+    "protocol": "standard OpenAI"
+  },
+  "request": {
+    "endpoint": "/agentarts/v1/core/agents/8be0f01f-767b-43f5-b4fe-d01a8e8732e3/chat/completions",
+    "prompt": "请只输出OK",
+    "httpStatus": 200,
+    "responseMode": "SSE",
+    "requestId": "fe2f2b5d-d980-4176-840e-2cd672b00419"
+  },
+  "result": {
+    "status": "available",
+    "finalContent": "OK",
+    "totalLatencyMs": 12910.22,
+    "firstTokenMs": 12887.29,
+    "inputTokens": 45868,
+    "outputTokens": 3,
+    "totalTokens": 45871,
+    "error": null
+  },
+  "truthBoundary": "This successful retry proves that the custom provider and model can answer a minimal Managed Agents Playground request. It does not prove that the model is selectable by the four-department workflow LLM nodes, nor that any department review or project assembly has run."
+}
