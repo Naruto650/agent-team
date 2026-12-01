@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "agentarts-bounded-department-stage-run/v1",
+  "stage": "development",
+  "attempt": 7,
+  "status": "failed_transport_stalled",
+  "classification": "ui_failed_after_frontend_execute_and_backend_plan",
+  "workflowResourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "conversationId": "682b7eed-6dc4-4347-937d-6019add3f62f",
+  "executionId": "72fa81cd-ca54-42bb-8e5b-d448d2fb55ca",
+  "observedAt": "2026-12-01T16:56:43.316Z",
+  "startedAt": "2026-12-01T16:29:54.251Z",
+  "serverStatus": "running",
+  "uiStatus": "运行失败",
+  "completedNodes": [
+    "开始",
+    "Frontend_Plan",
+    "Frontend_PlanReview",
+    "Frontend_Execute",
+    "Backend_Plan",
+    "Backend_PlanReview",
+    "Backend_Execute"
+  ],
+  "lastEvent": {
+    "nodeName": "Database_Plan",
+    "nodeStatus": "node_wait",
+    "at": 1796143033204
+  },
+  "reviewNodes": {
+    "Frontend_PlanReview": {
+      "stage": "team_plan_review",
+      "team_id": "development.frontend",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.frontend.plan",
+      "plan_stamp_id": "PS-FRONTEND-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "A1: Both routes are fully registered with params, data contracts, five UI states, and six accessibility checks each.",
+        "A2: Every component maps to an owning state slice and action; the four data actions are identified with no orphan components.",
+        "A3: Each action specifies the error envelope fields, timeout, retry policy, backoff, and an explicit field-error owner.",
+        "A4: The DB consumption matrix covers constraint expectations, nullability, enums, and pagination/detail consistency without claiming DB decisions.",
+        "A5: Guard outcomes for 401/403/exp are explicit, redirects are restricted to safe internal paths, and write-denied mode remains read-only.",
+        "A6/A7: Integration closures are listed as preconditions, and backend/DB gaps are treated as integration dependencies rather than grounds for frontend rejection.",
+        "A8: No implementation, test, build, migration, EXPLAIN, or deploy claims are made; execution_status remains not_run."
+      ],
+      "execution_status": "not_run"
+    },
+    "Backend_PlanReview": {
+      "stage": "team_plan_review",
+      "team_id": "development.backend",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.backend.plan",
+      "plan_stamp_id": "PS-BACKEND-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "四个 action 均登记了端点、DTO、边界校验、错误码与 DB 实体/字段/读写/空值/权限来源映射，无遗漏。",
+        "统一错误包络含 code/message/trace_id/field_errors；timeout/retry/backoff 仅限幂等读与显式幂等写，非幂等写禁止自动重试。",
+        "401/403/exp guard-to-scope 决策表完整，claims 来源唯一，scope 可追溯至 project_members.role、dataset.owner_id 等 DB 表字段。",
+        "日志 schema 含 trace_id 与 scope_decision，PII 白名单与脱敏规则明确，禁止记录 token/密码/原始 payload。",
+        "分层为 controller→service→repository 单向依赖，service 仅依赖抽象接口，设计级可静态检查。",
+        "FE-BE error envelope、FE-BE auth claims、FE-DB entity/state-slice 闭合项已登记为设计交付物，未越权声明他队范围。",
+        "交付物保持设计级，execution_status=not_run，未声称实现、测试、构建、迁移、EXPLAIN 或部署已执行。",
+        "审查仅按后端职责判定，未将前端无障碍/组件或数据库索引/回滚纳入拒绝条件。"
+      ],
+      "execution_status": "not_run"
+    }
+  },
+  "decision": null,
+  "criteriaAllPassed": null,
+  "executionStatus": "not_run",
+  "truthBoundary": "This serial GLM run was stopped after Frontend_ArtifactReview remained in node_wait. The UI showed 运行失败 while the server still reported running. No department review or final End output exists, so it is not a PASS."
+}

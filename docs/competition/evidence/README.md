@@ -80,6 +80,16 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [Custom model successful retest](bounded-stage-execution/four-department-stages/custom-model-availability-retest.json)
 - [Custom model published in development configuration](bounded-stage-execution/four-department-stages/custom-model-development-config-validation.json)
 - [All split stage definitions rebound and revalidated](bounded-stage-execution/four-department-stages/stage-definition-validation-custom-model.json)
+- [Five definitions validated with serial lanes and DeepSeek Flash](bounded-stage-execution/four-department-stages/stage-definition-validation-deepseek-serial.json)
+- [Beautification department PASS](bounded-stage-execution/four-department-stages/runs/beautification.json)
+- [Development department PASS](bounded-stage-execution/four-department-stages/runs/development.json)
+- [Development run summary](bounded-stage-execution/four-department-stages/runs/development-run.json)
+- [Quality department PASS](bounded-stage-execution/four-department-stages/runs/quality.json)
+- [Quality run summary](bounded-stage-execution/four-department-stages/runs/quality-run.json)
+- [Maintenance department PASS](bounded-stage-execution/four-department-stages/runs/maintenance.json)
+- [Maintenance run summary](bounded-stage-execution/four-department-stages/runs/maintenance-run.json)
+- [Four-department project assembly PASS](bounded-stage-execution/four-department-stages/runs/project-assembly.json)
+- [Project assembly run summary](bounded-stage-execution/four-department-stages/runs/project-assembly-run.json)
 - [Native multi-agent evidence](2026-11-26-agentarts-native-multiagent.md)
 - [Six native multi-agent applications](agentarts-native-multiagent/agentarts-6-native-multiagents.png)
 - [Commander routing detail](agentarts-native-multiagent/agentarts-commander-routing-detail.png)
@@ -93,6 +103,6 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [Cleaned 28-node import failure](agentarts-import-diagnostics/2026-11-26-team-review-import-reason.png)
 - [2026-11-27 import retry failure](agentarts-import-diagnostics/2026-11-27-team-review-import-retry.png)
 
-The bounded-stage protocol defines four checkpointed stages with independent review and 720-second targets. Real AgentArts pilots cover a six-node single-team run in `4.08min`, an eleven-node single-team four-stage run in `7.31min`, and a nineteen-node Beautification UI/UX/Visual three-team run in `4.26min`. The last run passed department/project integration reviews and Commander final validation, with `__GATE_PASS__` and `PIS-DEMO-1`. The complete four-department staged path, deterministic Code-node stamp verification, direct AgentStudio asset invocation, real runtime validation and production trace remain pending.
+The bounded-stage protocol defines four checkpointed stages with independent review and 720-second targets. Real AgentArts pilots cover a six-node single-team run in `4.08min`, an eleven-node single-team four-stage run in `7.31min`, and a nineteen-node Beautification UI/UX/Visual three-team run in `4.26min`. On 2026-12-02, Beautification, Development, Quality and Maintenance each produced a complete `department_integration_review` with `__GATE_PASS__`; the six-node project assembly consumed all four JSONs and passed its Code gate, independent project review and Commander validation. The four department lanes use serial execution with `deepseek-v4.1-flash`; failures and stalled runs are retained separately. Deterministic Code-node stamp verification, direct AgentStudio asset invocation, real runtime validation, deployment and production trace remain pending.
 
 The Hardened Master run is a real AgentArts topology execution with `execution_status=not_run`. The twelve AgentStudio assets are real versioned assets, but they are not yet invoked as native Agent nodes by the master. Six native multi-agent applications store the formal Commander and route-probe topologies. A deterministic three-level route probe completed successfully in `46.59s` with `route_depth=3`, while the full department Fast workflow still hit the platform 15-minute stream limit. New workflow import remained unavailable during the 2026-11-26 evidence window.

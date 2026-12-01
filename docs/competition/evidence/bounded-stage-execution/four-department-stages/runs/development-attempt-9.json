@@ -1,0 +1,302 @@
+{
+  "schemaVersion": "agentarts-bounded-department-stage-run/v1",
+  "stage": "development",
+  "attempt": 9,
+  "status": "succeeded",
+  "workflowResourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "conversationId": "50fb0b22-4096-4da1-ac45-c3bfc98c1838",
+  "executionId": "36d3b63f-8ebe-4f60-87cb-f202cd038793",
+  "startedAt": "2026-12-01T16:41:24.504Z",
+  "finishedAt": "2026-12-01T16:43:24.294Z",
+  "durationSeconds": 120,
+  "model": {
+    "model_name": "deepseek-v4.1-flash",
+    "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+    "model_type": "LLM",
+    "interfaceProtocol": "openai"
+  },
+  "executionMode": "department-team-serial",
+  "decision": "__GATE_PASS__",
+  "reviewerId": "review.development.integration",
+  "integrationStamp": "IS-DEVELOPMENT-DEMO-1",
+  "criteriaAllPassed": true,
+  "executionStatus": "not_run",
+  "teamReviews": {
+    "Frontend_PlanReview": {
+      "stage": "team_plan_review",
+      "team_id": "development.frontend",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.frontend.plan",
+      "plan_stamp_id": "PS-FRONTEND-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "两条路由 /projects/:id/datasets/:datasetId 与 /settings 均声明数据契约（参数、查询键、实体字段、nullability、enum、分页/详情一致性）与五态 UI 映射，满足路由契约要求",
+        "组件树按 owning slice/action 映射且禁止跨 slice 直接读写，FE-S2 建立 entities/status/error/pagination(keyset cursor=updated_at,id)/requestMeta 切片，映射完整",
+        "每个 action 绑定统一错误包络 {code,message,details,requestId,retryable} 并逐 action 显式声明 timeout=15s、retry=2、指数 backoff 基数 500ms，且仅对 retryable=true 且非 4xx 鉴权类错误重试",
+        "401（returnTo 保留跳登录）、403（无权限结果页不重试）、exp redirect（清理 claims 缓存并重定向）三路径均有用户结果定义，成功/空/部分失败/可重试失败/不可重试失败逐项覆盖",
+        "两路由各含六项无障碍检查（键盘可达、焦点管理、语义 landmark、对比度、aria-live 播报、aria-describedby+aria-invalid），每字段声明唯一 field error owner",
+        "FE-S5 给出 settings 字段 nullability、enum 取值、keyset 分页键 (updated_at,id) 与列表/详情同源一致性，并闭合约束→error code→用户结果链路，仅设计级对照未执行迁移或查询",
+        "FE-S6 闭合 FE-BE error envelope、FE-BE auth claims、FE-DB entity/state-slice 三项字段级映射，无未定义字段引用",
+        "execution_status=not_run，方案未声称实现、测试、构建、迁移、EXPLAIN 或部署"
+      ],
+      "execution_status": "not_run"
+    },
+    "Frontend_ArtifactReview": {
+      "stage": "team_execute_artifact_review",
+      "team_id": "development.frontend",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.frontend.artifact",
+      "plan_stamp_id": "PS-FRONTEND-DEMO-1",
+      "artifact_stamp_id": "AS-FRONTEND-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "施工记录覆盖 FE-S1 至 FE-S6 六个切片，每个切片均声明 owns、construction 与设计级 deliverable，范围与 plan_stamp_id 一致",
+        "两条路由均声明路径参数、查询键、页面容器、五态渲染分支与六项无障碍检查，路由表与页面容器结构说明齐备",
+        "状态切片 entities/status/error/pagination/requestMeta 字段定义完整，pagination 明确使用 keyset cursor=(updated_at,id) 并禁止 offset，与接口契约一致",
+        "四个 action 均显式声明 timeout=15s、retry=2、指数 backoff 基数 500ms 与统一错误包络，重试条件限定 retryable=true 且非 4xx 鉴权类错误，与 interface_contracts 一致",
+        "401 保留 returnTo、403 无权限结果页不重试、exp redirect 清理 claims 缓存三条鉴权分支均定义行为与 retry=false",
+        "settings 字段契约声明 nullability 与 enum 取值，列表与详情同源实体，约束→error code→用户结果链路在设计级闭合",
+        "三项跨队字段级映射 FE-BE-error-envelope、FE-BE-auth-claims、FE-DB-entity-state-slice 均给出字段清单且无未定义字段引用",
+        "组件树每个组件标注所属切片与读写归属，DatasetTable 只读、PaginationControls 与 SettingsForm 写 action，职责边界清晰",
+        "open_items 与 not_executed 如实声明实现、测试、构建、迁移、EXPLAIN、部署均未执行，execution_status=not_run 与施工记录一致，未虚报执行结果"
+      ],
+      "execution_status": "not_run"
+    },
+    "Backend_PlanReview": {
+      "stage": "team_plan_review",
+      "team_id": "development.backend",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.backend.plan",
+      "plan_stamp_id": "PS-BACKEND-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "端点与DTO契约步骤显式要求字段与DB实体一一对应、标注nullability与enum，并声明详情为列表项超集，满足契约一致性要求",
+        "分页采用keyset(updated_at,id)游标且显式包含id，列表与详情字段集一致性已声明",
+        "分层依赖controller->service->repository->db单向且禁止跨层与循环依赖，service承载scope判定与业务不变量，职责边界清晰",
+        "鉴权步骤覆盖401/403/exp过期与scope_grant查询失败专用错误码，并统一落入错误包络，与前端redirect语义分工明确",
+        "边界校验矩阵覆盖路径参数、分页limit与cursor、PATCH白名单/类型/enum/nullability，并附field级error owner",
+        "统一错误包络结构完整，约束违反到code映射逐条对齐，禁止泄漏SQL/堆栈，并与前端FE-BE error envelope闭合",
+        "脱敏日志给出字段白名单与redaction规则，subject/tenant哈希或截断，禁止token/cookie/PII原值，含request_id/trace_id/latency",
+        "四个action逐项映射到实体/字段/读写类型/空值处理/权限来源(scope_grant)，映射完整",
+        "DB依赖项以契约消费方式列出，明确不执行迁移/EXPLAIN/测试/构建/部署，checksum=not_computed标注清晰",
+        "五态仅映射DB信号到包络code，明确不承担UI文案、skeleton、组件或无障碍清单，边界无越界",
+        "execution_status=not_run，全部产出为设计级，符合门禁要求"
+      ],
+      "execution_status": "not_run"
+    },
+    "Backend_ArtifactReview": {
+      "stage": "team_execute_artifact_review",
+      "team_id": "development.backend",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.backend.artifact",
+      "plan_stamp_id": "PS-BACKEND-DEMO-1",
+      "artifact_stamp_id": "AS-BACKEND-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "施工记录与设计级交付物均绑定 plan_stamp_id=PS-BACKEND-DEMO-1，stamp 一致，无越界生产或修复行为",
+        "D1/D2 覆盖 API 契约与分页契约：四端点 method/path/params/body/response 完整，Resource 9 字段逐字段标注 type/db_type/nullable/enum，list_item_fields 与 detail_fields 显式声明超集关系且共有字段类型与 nullability 一致",
+        "D3 分层边界明确：controller->service->repository->db 单向依赖，禁止跨层与循环依赖，各层职责与违规回退策略已声明",
+        "D4 鉴权设计完整：bearer 校验分支与 401/403/503 映射齐全，scope 判定归属 service 层，前端 redirect 语义划分清晰",
+        "D5/D6 校验与错误包络闭合：8 项校验矩阵均含规则、VALIDATION_ERROR 与 field 级 error_owner=controller；包络结构、8 个 code 集合、HTTP 映射与泄漏策略逐条对齐，并与前端 FE-BE envelope 闭合",
+        "D7 脱敏日志规范满足要求：字段白名单、subject_id/tenant_id 哈希或截断、禁止 token/cookie/Authorization 与 PII 原值、path 模板化、必填字段齐备",
+        "D8/D9/D10 覆盖业务逻辑、DB 依赖与状态边界：四 action 映射含读写类型与空值语义，DB 依赖以契约消费方式声明且明确不执行迁移/EXPLAIN/测试/构建/部署，五态仅映射 DB 信号到包络 code 不越界 UI",
+        "coverage_check 声明 all_team_responsibilities_covered=true，execution_status/tests/deploy 均为 not_run/none，符合设计级交付物定位"
+      ],
+      "execution_status": "not_run"
+    },
+    "Database_PlanReview": {
+      "stage": "team_plan_review",
+      "team_id": "development.database",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.database.plan",
+      "plan_stamp_id": "PS-DATABASE-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "DB-01 settings 实体字段、类型、nullability、enum 取值与默认值逐项列明，无遗漏列",
+        "DB-02 每条约束均给出约束名、SQLSTATE、包络 code 与 HTTP 语义建议，无未映射约束",
+        "DB-03 keyset 索引键显式包含 id 尾键，游标 (updated_at,id) 与索引键顺序一致，并说明列表/详情一致性来源",
+        "DB-04 SECURITY DEFINER 函数 owner、SET search_path、app 显式限定、REVOKE/GRANT、两个失败错误码与包络字段齐备，未声称已创建",
+        "DB-05 pin_ledger 列、主键、唯一键、CHECK、外键、迁移序号与依赖方向逐项列明，checksum 显式标注 not_computed",
+        "DB-06 四个 action 到实体/字段/读写/空值/权限来源映射完整，与前端 action 名一一对应",
+        "DB-07 五态仅描述 DB 可观测信号，并显式声明不涉及 UI 文案/skeleton/组件/无障碍",
+        "DB-08 FE-BE error envelope、FE-BE auth claims、FE-DB entity/state-slice 三项均给出 DB 侧字段来源，未声称实现或测试",
+        "全部为设计级，execution_status=not_run，未声称实现/测试/构建/迁移/EXPLAIN/部署"
+      ],
+      "execution_status": "not_run"
+    },
+    "Database_ArtifactReview": {
+      "stage": "team_execute_artifact_review",
+      "team_id": "development.database",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.database.artifact",
+      "plan_stamp_id": "PS-DATABASE-DEMO-1",
+      "artifact_stamp_id": "AS-DATABASE-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "施工记录 CR-01 至 CR-08 与设计级交付物逐项一致：表、列、nullability、默认值、枚举取值均对齐",
+        "约束清单完整，每条约束均含约束名、SQLSTATE、包络 code 与 HTTP 语义，无未映射约束；settings 与 pin_ledger 约束集合与交付物一致",
+        "keyset 分页索引 settings_owner_updated_id_idx 键顺序 (owner_id, updated_at DESC, id DESC) 与游标 (updated_at,id) 一致，id 为显式尾键保证全序",
+        "SECURITY DEFINER 函数设计含 owner、SET search_path、对象显式限定、REVOKE PUBLIC 与 GRANT app_runtime，失败码 SETTINGS_NOT_FOUND/SETTINGS_FORBIDDEN 与包络字段齐备，且明确未创建",
+        "迁移 M-001 至 M-004 依赖单向向前无回环，checksum 标注 not_computed，未虚报已计算",
+        "action 到实体字段映射四个 action 与前端 action 名一一对应，读写字段与空值策略明确",
+        "五态仅描述 DB 可观测信号并显式排除 UI 文案、skeleton、组件与无障碍，范围声明清晰",
+        "跨端契约 DB 侧字段来源三项均有对应来源，未声称实现或测试",
+        "claims 全部为 false 且 execution_status 为 not_run，与设计级交付物定位一致，无越界声明"
+      ],
+      "execution_status": "not_run"
+    },
+    "Development_IntegrationReview": {
+      "stage": "department_integration_review",
+      "department_id": "development",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.development.integration",
+      "integration_stamp_id": "IS-DEVELOPMENT-DEMO-1",
+      "input_plan_stamp_ids": [
+        "PS-FRONTEND-DEMO-1",
+        "PS-BACKEND-DEMO-1",
+        "PS-DATABASE-DEMO-1"
+      ],
+      "input_artifact_stamp_ids": [
+        "AS-FRONTEND-DEMO-1",
+        "AS-BACKEND-DEMO-1",
+        "AS-DATABASE-DEMO-1"
+      ],
+      "criteria_all_passed": true,
+      "reasons": [
+        "三队 input_reviews 均为 __GATE_PASS__，plan/artifact 戳齐全非空",
+        "CC-01 至 CC-10 一致性检查全部 pass，跨队契约设计级闭合",
+        "三队及整合 execution_status 均为 not_run，无虚报执行",
+        "候选决策 __GATE_PASS__ 与证据一致，准予通过整合门"
+      ],
+      "verification_backlog": [
+        "VB-01 前端实现与测试未执行",
+        "VB-02 后端实现、接口测试与构建未执行",
+        "VB-03 迁移 M-001 至 M-004 未执行，checksum 未计算",
+        "VB-05 SECURITY DEFINER 函数权限与 search_path 未验证",
+        "VB-07 跨队契约端到端联调未执行"
+      ],
+      "unresolved_risks": [
+        "R-01 交付物为设计级，真实实现与运行行为未验证",
+        "R-03 SECURITY DEFINER 权限与 search_path 安全性未经运行验证",
+        "R-02 迁移 checksum 未计算，迁移完整性无法确认"
+      ],
+      "execution_status": "not_run"
+    }
+  },
+  "nodeTimings": {
+    "开始": {
+      "durationSeconds": 0
+    },
+    "Frontend_Plan": {
+      "durationSeconds": 10,
+      "inputTokens": 563,
+      "outputTokens": 982
+    },
+    "Frontend_PlanReview": {
+      "durationSeconds": 4,
+      "inputTokens": 1168,
+      "outputTokens": 466
+    },
+    "Frontend_Execute": {
+      "durationSeconds": 12,
+      "inputTokens": 703,
+      "outputTokens": 2170
+    },
+    "Frontend_ArtifactReview": {
+      "durationSeconds": 71,
+      "inputTokens": 2378,
+      "outputTokens": 451
+    },
+    "Backend_Plan": {
+      "durationSeconds": 9,
+      "inputTokens": 563,
+      "outputTokens": 1138
+    },
+    "Backend_PlanReview": {
+      "durationSeconds": 5,
+      "inputTokens": 1324,
+      "outputTokens": 414
+    },
+    "Backend_Execute": {
+      "durationSeconds": 17,
+      "inputTokens": 649,
+      "outputTokens": 3318
+    },
+    "Backend_ArtifactReview": {
+      "durationSeconds": 46,
+      "inputTokens": 3524,
+      "outputTokens": 496
+    },
+    "Database_Plan": {
+      "durationSeconds": 13,
+      "inputTokens": 561,
+      "outputTokens": 1936
+    },
+    "Database_PlanReview": {
+      "durationSeconds": 4,
+      "inputTokens": 2121,
+      "outputTokens": 385
+    },
+    "Database_Execute": {
+      "durationSeconds": 16,
+      "inputTokens": 618,
+      "outputTokens": 3405
+    },
+    "Database_ArtifactReview": {
+      "durationSeconds": 16,
+      "inputTokens": 3611,
+      "outputTokens": 414
+    },
+    "Development_Integration": {
+      "durationSeconds": 9,
+      "inputTokens": 1584,
+      "outputTokens": 1463
+    },
+    "Development_IntegrationReview": {
+      "durationSeconds": 4,
+      "inputTokens": 1760,
+      "outputTokens": 381
+    },
+    "结束-部门审查": {
+      "durationSeconds": 4
+    }
+  },
+  "finalOutput": {
+    "stage": "department_integration_review",
+    "department_id": "development",
+    "decision": "__GATE_PASS__",
+    "reviewer_id": "review.development.integration",
+    "integration_stamp_id": "IS-DEVELOPMENT-DEMO-1",
+    "input_plan_stamp_ids": [
+      "PS-FRONTEND-DEMO-1",
+      "PS-BACKEND-DEMO-1",
+      "PS-DATABASE-DEMO-1"
+    ],
+    "input_artifact_stamp_ids": [
+      "AS-FRONTEND-DEMO-1",
+      "AS-BACKEND-DEMO-1",
+      "AS-DATABASE-DEMO-1"
+    ],
+    "criteria_all_passed": true,
+    "reasons": [
+      "三队 input_reviews 均为 __GATE_PASS__，plan/artifact 戳齐全非空",
+      "CC-01 至 CC-10 一致性检查全部 pass，跨队契约设计级闭合",
+      "三队及整合 execution_status 均为 not_run，无虚报执行",
+      "候选决策 __GATE_PASS__ 与证据一致，准予通过整合门"
+    ],
+    "verification_backlog": [
+      "VB-01 前端实现与测试未执行",
+      "VB-02 后端实现、接口测试与构建未执行",
+      "VB-03 迁移 M-001 至 M-004 未执行，checksum 未计算",
+      "VB-05 SECURITY DEFINER 函数权限与 search_path 未验证",
+      "VB-07 跨队契约端到端联调未执行"
+    ],
+    "unresolved_risks": [
+      "R-01 交付物为设计级，真实实现与运行行为未验证",
+      "R-03 SECURITY DEFINER 权限与 search_path 安全性未经运行验证",
+      "R-02 迁移 checksum 未计算，迁移完整性无法确认"
+    ],
+    "execution_status": "not_run"
+  },
+  "truthBoundary": "This is the successful Development run. All three teams passed both reviews, department integration passed all consistency checks, and the final JSON is complete. Real tests, build, migration, EXPLAIN, deployment and runtime validation remain not_run."
+}

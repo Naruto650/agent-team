@@ -12,10 +12,10 @@ const workflow = JSON.parse(await readFile(inputPath, 'utf8'));
 const clone = (value) => structuredClone(value);
 const byId = new Map(workflow.nodes.map((node) => [node.id, node]));
 const executionModel = {
-  model_id: 'bce90276-6fb5-43f7-ab7c-4571c654d093',
-  model_name: 'glm-5.3-flash',
+  model_id: '82b924a6-0236-4053-8a5a-3a15d365af6d',
+  model_name: 'deepseek-v4.1-flash',
   model_type: 'LLM',
-  model_deployment_id: 'bce90276-6fb5-43f7-ab7c-4571c654d093',
+  model_deployment_id: '82b924a6-0236-4053-8a5a-3a15d365af6d',
   auth_id: 'cbef440a-4aa2-46e2-85bb-87b1cc0c3762',
 };
 const reference = (nodeId) => ({
@@ -65,7 +65,7 @@ const teams = [
 const stampCode = (key) => key.toUpperCase();
 const strictOutput =
   '输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。';
-const tokenBudget = { plan: 1200, planReview: 1200, execute: 3000, artifactReview: 1600 };
+const tokenBudget = { plan: 4000, planReview: 2400, execute: 8000, artifactReview: 3200 };
 
 function createTeam(team, index) {
   const prefix = `node_stage4_team_${index}`;
@@ -163,7 +163,7 @@ function departmentIntegration(departmentId, label, teamIndexes, template) {
     ...node.configs,
     isDefaultName: false,
     enable_thinking: false,
-    max_tokens: 2600,
+    max_tokens: 5000,
     template_content: node.inputs.map((item) => `${item.name}: {{${item.name}}}`).join('\n'),
     system_prompt: `你是 ${departmentId} 部门的 Department Integration Agent，不自审。只聚合三队 decision 均为 __GATE_PASS__ 且 plan_stamp_id/artifact_stamp_id 完整的输入。闭合跨队设计级契约，未执行的真实验证必须写入 verification_backlog。只输出紧凑 JSON：stage='department_integration', department_id='${departmentId}', integrator_id='integration.${departmentId}', candidate_decision='__GATE_PASS__'或'__GATE_INVALID__', input_reviews, integration_artifact, consistency_checks, verification_backlog, unresolved_risks, execution_status='not_run'。不得声称真实测试、部署或哈希。${strictOutput}`,
   };
@@ -179,7 +179,7 @@ function departmentReview(departmentId, label, template) {
     ...node.configs,
     isDefaultName: false,
     enable_thinking: false,
-    max_tokens: 1800,
+    max_tokens: 4000,
     template_content: '{{query}}',
     system_prompt: departmentReviewPrompt(departmentId),
   };
@@ -187,7 +187,7 @@ function departmentReview(departmentId, label, template) {
 }
 
 function departmentReviewPrompt(departmentId) {
-  return `你是独立 Integration Review Agent review.${departmentId}.integration，不参与生产或修复。query 是 ${departmentId} 部门整合 JSON。只有三队 input_reviews 全部 PASS、各队 plan/artifact 戳完整、consistency_checks 已闭合、execution_status='not_run' 时才 PASS。只输出紧凑 JSON：stage='department_integration_review', department_id='${departmentId}', decision='__GATE_PASS__'或'__GATE_RETRY__', reviewer_id='review.${departmentId}.integration', integration_stamp_id='IS-${departmentId.toUpperCase()}-DEMO-1', input_plan_stamp_ids, input_artifact_stamp_ids, criteria_all_passed, reasons, verification_backlog, unresolved_risks, execution_status='not_run'。${strictOutput}`;
+  return `你是独立 Integration Review Agent review.${departmentId}.integration，不参与生产或修复。query 是 ${departmentId} 部门整合 JSON。只有三队 input_reviews 全部 PASS、各队 plan/artifact 戳完整、consistency_checks 已闭合、execution_status='not_run' 时才 PASS。只输出紧凑 JSON：stage='department_integration_review', department_id='${departmentId}', decision='__GATE_PASS__'或'__GATE_RETRY__', reviewer_id='review.${departmentId}.integration', integration_stamp_id='IS-${departmentId.toUpperCase()}-DEMO-1', input_plan_stamp_ids, input_artifact_stamp_ids, criteria_all_passed, reasons, verification_backlog, unresolved_risks, execution_status='not_run'。控制输出长度：reasons 最多 4 条且每条不超过 100 字；verification_backlog 最多 5 项；unresolved_risks 最多 3 项；禁止复述输入全文或生成额外审计章节。${strictOutput}`;
 }
 
 const newNodes = teams.flatMap(createTeam);
@@ -279,11 +279,12 @@ for (const node of nodes) {
   if (!configs.system_prompt.includes('输出约束（最高优先级）')) {
     configs.system_prompt = `${configs.system_prompt}\n${strictOutput}`;
   }
-  if (/_Execute$/.test(node.name)) configs.max_tokens = 3000;
-  else if (/_Plan$/.test(node.name) || /_PlanReview$/.test(node.name)) configs.max_tokens = 1200;
-  else if (/_ArtifactReview$/.test(node.name)) configs.max_tokens = 1600;
-  else if (/_Integration$/.test(node.name)) configs.max_tokens = 2600;
-  else if (/_IntegrationReview$/.test(node.name)) configs.max_tokens = 1800;
+  if (/_Execute$/.test(node.name)) configs.max_tokens = 8000;
+  else if (/_Plan$/.test(node.name)) configs.max_tokens = 4000;
+  else if (/_PlanReview$/.test(node.name)) configs.max_tokens = 2400;
+  else if (/_ArtifactReview$/.test(node.name)) configs.max_tokens = 3200;
+  else if (/_Integration$/.test(node.name)) configs.max_tokens = 5000;
+  else if (/_IntegrationReview$/.test(node.name)) configs.max_tokens = 5000;
   else if (/Commander/.test(node.name)) configs.max_tokens = 1800;
 }
 const beautificationReview = nodes.find((node) => node.id === 'node_1795717656550');
@@ -293,7 +294,7 @@ if (beautificationReview) {
     ...beautificationReview.configs,
     isDefaultName: false,
     enable_thinking: false,
-    max_tokens: 1800,
+    max_tokens: 4000,
     template_content: '{{query}}',
     system_prompt: departmentReviewPrompt('beautification'),
   };

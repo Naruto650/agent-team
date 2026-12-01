@@ -1,6 +1,6 @@
 # Bounded Stage Execution for AgentArts
 
-> Status: **protocol implemented, local gate verified, and representative AgentArts pilots completed**. The six-node pilot finished the first three stage families in 4.08 minutes. The eleven-node single-team pilot completed all four stage families in 7.31 minutes. A nineteen-node Beautification UI/UX/Visual three-team pilot then completed in 4.26 minutes through department integration/review, project integration/review and Commander final validation. A complete four-department delivery, deterministic platform stamp verification, production deployment, real tests and AgentOps trace remain pending.
+> Status: **protocol implemented, local gate verified, representative pilots completed, and one complete design-level four-department staged run archived**. The six-node pilot finished the first three stage families in 4.08 minutes. The eleven-node single-team pilot completed all four stage families in 7.31 minutes. On 2026-12-02, Beautification, Development, Quality and Maintenance each passed plan review, artifact review, department integration and independent integration review; the six-node project assembly then passed its Code gate, project review and Commander validation. Deterministic platform stamp verification, direct AgentStudio asset invocation, production deployment, real tests, runtime validation and AgentOps trace remain pending.
 
 ## 1. Why this exists
 
@@ -159,8 +159,10 @@ The current platform boundary is material:
 - new workflow imports currently return `服务内部错误`;
 - the 10-node Team component is not present in the 31-workflow platform list;
 - the twelve AgentStudio team assets are versioned but are not directly selectable as native workflow children;
-- the representative single-team and single-department three-team four-stage pilots are complete, but a complete staged four-department AgentArts run remains pending;
-- the three-team pilot uses LLM role nodes, not direct AgentStudio asset invocation or Code-node stamp validation.
+- the representative single-team and single-department three-team four-stage pilots are complete, and a design-level staged four-department AgentArts run is archived;
+- department team lanes use bounded serial execution to avoid custom-model concurrency stalls; the hierarchy and per-team review separation are unchanged;
+- the three-team pilot uses LLM role nodes, not direct AgentStudio asset invocation or Code-node stamp validation;
+- all department and project-assembly archives keep `execution_status=not_run` and do not prove runtime behavior, deployment or production trace.
 
 ## 8. Evidence required per stage
 
@@ -194,16 +196,19 @@ Verified today:
 - the project-stage workflow was published as version `v20261201-bounded-stage4-project-stage` (version ID `1796056477000`) without deployment;
 - the Beautification UI/UX/Visual three-team pilot has 19 nodes, 20 edges and 17 successful LLM role nodes, and completed in `4.26min` at version `v20261201-beautification-three-team-stage` (version ID `1796096405589`);
 - its final output was `__GATE_PASS__` with `reviewed_project_integration_stamp_id=PIS-DEMO-1`, `topology_validation=passed`, `final_artifact_hash=not_provided`, `runtime_validation=not_run` and `execution_status=not_run`;
+- Beautification, Development, Quality and Maintenance each produced an archived `department_integration_review` with `__GATE_PASS__`, all three plan stamps and all three artifact stamps;
+- the six-node project assembly consumed those four JSONs, its Code gate returned `__GATE_PASS__` with empty diagnostics, and the project review plus Commander final validation both returned `__GATE_PASS__`;
+- the serial department definitions use `deepseek-v4.1-flash` and all five current definitions were saved and structurally validated by AgentArts with `200/success=true/errors=[]`;
+- failed and stalled Development runs are preserved separately; they were not converted into PASS;
 - the three-team platform review nodes use configured reviewer roles; they are not evidence of deterministic Code-node stamp validation or direct calls to the twelve AgentStudio assets;
 - local governance tests cover producer/reviewer separation, stamp invalidation, bounded rework, blocked terminals and machine gate tokens.
 
 Not yet verified:
 
-- a complete four-department bounded-stage project on AgentArts;
 - per-team review execution through the twelve AgentStudio assets;
-- deterministic platform Code-node stamp validation and all four departments' staged execution;
+- deterministic platform Code-node stamp verification for department artifacts;
 - production deployment, production trace or AgentOps trace;
-- real tests executed by the delivery workflow.
+- real tests, builds, migrations, deployments or runtime accessibility checks executed by the delivery workflow.
 
 ## 10. Acceptance criteria
 

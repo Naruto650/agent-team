@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "agentarts-four-department-project-assembly-run/v1",
+  "stage": "project_assembly_final_validation",
+  "status": "succeeded",
+  "workflowResourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "conversationId": "6ed19745-7b95-43b4-bb2e-8cb6c9c1af05",
+  "executionId": "a0afde47-9c48-4393-901f-c3fd3868c4f3",
+  "startedAt": "2026-12-01T16:51:18.187Z",
+  "finishedAt": "2026-12-01T16:51:44.788Z",
+  "durationSeconds": 27,
+  "model": {
+    "model_name": "deepseek-v4.1-flash",
+    "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+    "model_type": "LLM",
+    "interfaceProtocol": "openai"
+  },
+  "gate": {
+    "token": "__GATE_PASS__",
+    "diagnostics": "[]",
+    "validatedDepartmentKeys": [
+      "beautification",
+      "development",
+      "quality",
+      "maintenance"
+    ]
+  },
+  "projectIntegration": {
+    "stage": "project_assembly_final_validation",
+    "integratorId": "integration.project",
+    "departmentKeys": [
+      "beautification",
+      "development",
+      "quality",
+      "maintenance"
+    ],
+    "projectArtifact": {
+      "status": "ready_for_project_review",
+      "stamp_id": "PI-FOUR-DEPT-DEMO-1"
+    },
+    "executionStatus": "not_run"
+  },
+  "projectIntegrationReview": {
+    "decision": "__GATE_PASS__",
+    "criteriaAllPassed": true,
+    "reviewerId": "review.project.integration",
+    "stamp": "PIS-FOUR-DEPT-DEMO-1",
+    "executionStatus": "not_run"
+  },
+  "gateDecision": "__GATE_PASS__",
+  "integrationStamp": "PIS-FOUR-DEPT-DEMO-1",
+  "criteriaAllPassed": true,
+  "executionStatus": "not_run",
+  "commanderDecision": "__GATE_PASS__",
+  "commander": {
+    "reviewedProjectIntegrationStampId": "PIS-FOUR-DEPT-DEMO-1",
+    "validatedDepartments": [
+      "beautification",
+      "development",
+      "quality",
+      "maintenance"
+    ],
+    "topologyValidation": "passed",
+    "runtimeValidation": "not_run",
+    "finalArtifactHash": "not_provided",
+    "executionStatus": "not_run"
+  },
+  "truthBoundary": "This is a real AgentArts console run of the six-node project assembly workflow using the four archived department PASS JSONs. The deterministic Code field gate passed, the project integration and independent project review passed, and Commander returned __GATE_PASS__. runtime_validation and the final artifact hash remain not_run/not_provided; this is a design-level project gate, not production validation."
+}

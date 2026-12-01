@@ -11,10 +11,10 @@ const base = JSON.parse(await readFile(source, 'utf8'));
 const byId = new Map(base.nodes.map((node) => [node.id, node]));
 const clone = (value) => structuredClone(value);
 const executionModel = {
-  model_id: 'bce90276-6fb5-43f7-ab7c-4571c654d093',
-  model_name: 'glm-5.3-flash',
+  model_id: '82b924a6-0236-4053-8a5a-3a15d365af6d',
+  model_name: 'deepseek-v4.1-flash',
   model_type: 'LLM',
-  model_deployment_id: 'bce90276-6fb5-43f7-ab7c-4571c654d093',
+  model_deployment_id: '82b924a6-0236-4053-8a5a-3a15d365af6d',
   auth_id: 'cbef440a-4aa2-46e2-85bb-87b1cc0c3762',
 };
 const edge = (sourceId, targetId) => ({
@@ -102,6 +102,7 @@ for (const department of departments) {
 
   const nodes = [start, ...teamNodes, integration, review, end];
   const edges = [];
+  let previousNodeId = start.id;
   for (const team of department.teams) {
     const plan = teamNodes.find((node) => node.name === `${team}_Plan`);
     const planReview = teamNodes.find((node) => node.name === `${team}_PlanReview`);
@@ -109,12 +110,13 @@ for (const department of departments) {
     const artifactReview = teamNodes.find(
       (node) => node.name === `${team}_ArtifactReview`,
     );
-    edges.push(edge('node_start', plan.id));
+    edges.push(edge(previousNodeId, plan.id));
     edges.push(edge(plan.id, planReview.id));
     edges.push(edge(planReview.id, execute.id));
     edges.push(edge(execute.id, artifactReview.id));
-    edges.push(edge(artifactReview.id, integration.id));
+    previousNodeId = artifactReview.id;
   }
+  edges.push(edge(previousNodeId, integration.id));
   edges.push(edge(integration.id, review.id));
   edges.push(edge(review.id, end.id));
 
@@ -132,7 +134,7 @@ for (const department of departments) {
   const workflow = applyExecutionModel({
     ...clone(base),
     name: `AgentTeam-V7-Bounded-Department-${department.label}-Stage-Native`,
-    description: `Single-department bounded stage for ${department.id}: three teams with separate plan/artifact reviews, department integration and independent integration review. execution_status=not_run; not deployed.`,
+    description: `Single-department bounded stage for ${department.id}: three teams execute in a bounded serial lane with separate plan/artifact reviews, department integration and independent integration review. execution_status=not_run; not deployed.`,
     nodes,
     edges,
     layouts,
@@ -231,6 +233,7 @@ await writeFile(
         query:
           'JSON object with keys beautification, development, quality, maintenance; each value is one department integration review JSON',
       },
+      executionMode: 'department-team-serial',
       executionModel: {
         providerId: 'c10f8362-93a7-4606-b95a-cbd3242ff423',
         modelId: executionModel.model_id,
@@ -240,7 +243,7 @@ await writeFile(
         interfaceProtocol: 'openai',
       },
       truthBoundary:
-        'Structural drafts only until each stage is run and its final output is archived. execution_status=not_run and no deployment.',
+        'Definitions use serial team lanes and deepseek-v4.1-flash. Real run evidence is stored separately under runs/. execution_status=not_run and no deployment.',
     },
     null,
     2,

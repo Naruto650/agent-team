@@ -1,0 +1,87 @@
+{
+  "stage": "department_integration_review",
+  "department_id": "maintenance",
+  "decision": "__GATE_PASS__",
+  "reviewer_id": "review.maintenance.integration",
+  "integration_stamp_id": "IS-MAINTENANCE-DEMO-1",
+  "input_plan_stamp_ids": [
+    "PS-DEPLOYMENT-DEMO-1",
+    "PS-OPERATIONS-DEMO-1",
+    "PS-ITERATION-DEMO-1"
+  ],
+  "input_artifact_stamp_ids": [
+    "AS-DEPLOYMENT-DEMO-1",
+    "AS-OPERATIONS-DEMO-1",
+    "AS-ITERATION-DEMO-1"
+  ],
+  "criteria_all_passed": true,
+  "reasons": [
+    "三队 input_reviews 均为 __GATE_PASS__ 且 criteria_all_passed=true",
+    "三队 plan/artifact 戳记完整非空，格式一致",
+    "consistency_checks CC-01 至 CC-06 全部 pass 且已闭合",
+    "集成产物为设计级，execution_status 均为 not_run，无执行声明"
+  ],
+  "verification_backlog": [
+    {
+      "item_id": "VB-01",
+      "description": "构建流水线真实执行验证",
+      "owner_team": "maintenance.deployment",
+      "priority": "high",
+      "status": "pending",
+      "execution_status": "not_run"
+    },
+    {
+      "item_id": "VB-03",
+      "description": "数据库迁移各阶段回退点与前向修复演练",
+      "owner_team": "maintenance.deployment",
+      "priority": "high",
+      "status": "pending",
+      "execution_status": "not_run"
+    },
+    {
+      "item_id": "VB-08",
+      "description": "告警规则去重、抑制与路由真实链路验证",
+      "owner_team": "maintenance.operations",
+      "priority": "high",
+      "status": "pending",
+      "execution_status": "not_run"
+    },
+    {
+      "item_id": "VB-15",
+      "description": "语义化版本兼容矩阵与 schema 兼容真实升级验证",
+      "owner_team": "maintenance.iteration",
+      "priority": "high",
+      "status": "pending",
+      "execution_status": "not_run"
+    },
+    {
+      "item_id": "VB-16",
+      "description": "变更记录与发布事件、告警、反馈闭环真实数据核对",
+      "owner_team": "maintenance.iteration",
+      "priority": "medium",
+      "status": "pending",
+      "execution_status": "not_run"
+    }
+  ],
+  "unresolved_risks": [
+    {
+      "risk_id": "UR-01",
+      "description": "全部交付物为设计级，生产可用性未经实证",
+      "severity": "high",
+      "mitigation": "按 verification_backlog 逐项执行真实验证"
+    },
+    {
+      "risk_id": "UR-02",
+      "description": "SLO 目标值与错误预算未经真实基线校准",
+      "severity": "medium",
+      "mitigation": "VB-07 基于真实监控数据校准"
+    },
+    {
+      "risk_id": "UR-04",
+      "description": "数据库迁移不可逆阶段前向修复策略未经演练",
+      "severity": "high",
+      "mitigation": "VB-03 在预发环境演练并记录回退点"
+    }
+  ],
+  "execution_status": "not_run"
+}

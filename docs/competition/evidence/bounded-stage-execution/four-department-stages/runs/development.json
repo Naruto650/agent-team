@@ -1,0 +1,37 @@
+{
+  "stage": "department_integration_review",
+  "department_id": "development",
+  "decision": "__GATE_PASS__",
+  "reviewer_id": "review.development.integration",
+  "integration_stamp_id": "IS-DEVELOPMENT-DEMO-1",
+  "input_plan_stamp_ids": [
+    "PS-FRONTEND-DEMO-1",
+    "PS-BACKEND-DEMO-1",
+    "PS-DATABASE-DEMO-1"
+  ],
+  "input_artifact_stamp_ids": [
+    "AS-FRONTEND-DEMO-1",
+    "AS-BACKEND-DEMO-1",
+    "AS-DATABASE-DEMO-1"
+  ],
+  "criteria_all_passed": true,
+  "reasons": [
+    "三队 input_reviews 均为 __GATE_PASS__，plan/artifact 戳齐全非空",
+    "CC-01 至 CC-10 一致性检查全部 pass，跨队契约设计级闭合",
+    "三队及整合 execution_status 均为 not_run，无虚报执行",
+    "候选决策 __GATE_PASS__ 与证据一致，准予通过整合门"
+  ],
+  "verification_backlog": [
+    "VB-01 前端实现与测试未执行",
+    "VB-02 后端实现、接口测试与构建未执行",
+    "VB-03 迁移 M-001 至 M-004 未执行，checksum 未计算",
+    "VB-05 SECURITY DEFINER 函数权限与 search_path 未验证",
+    "VB-07 跨队契约端到端联调未执行"
+  ],
+  "unresolved_risks": [
+    "R-01 交付物为设计级，真实实现与运行行为未验证",
+    "R-03 SECURITY DEFINER 权限与 search_path 安全性未经运行验证",
+    "R-02 迁移 checksum 未计算，迁移完整性无法确认"
+  ],
+  "execution_status": "not_run"
+}

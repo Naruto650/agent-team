@@ -1,0 +1,341 @@
+{
+  "schemaVersion": "agentarts-bounded-department-stage-run/v1",
+  "stage": "development",
+  "attempt": 5,
+  "status": "gate_retry",
+  "workflowResourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "conversationId": "98b9e4bb-54f1-4518-82e3-d5bebdc750cc",
+  "executionId": "7d1f91f3-79a8-4178-98df-13a6f511fa58",
+  "startedAt": "2026-12-01T16:08:03.329Z",
+  "finishedAt": "2026-12-01T16:12:23.939Z",
+  "durationSeconds": 261,
+  "model": {
+    "model_name": "glm-5.3-flash",
+    "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+    "model_type": "LLM",
+    "interfaceProtocol": "openai"
+  },
+  "decision": "__GATE_RETRY__",
+  "reviewerId": "review.development.integration",
+  "integrationStamp": "IS-DEVELOPMENT-DEMO-1",
+  "criteriaAllPassed": false,
+  "reasons": [
+    "database 队的 decision 为 __GATE_RETRY__，criteria_all_passed 为 false，不满足三队全部 PASS 的前置条件。",
+    "database 的 artifact 状态为 not_produced，虽然声明了 artifact_stamp_id，但实际未产出，因此无法采信其标记完整性。",
+    "CC-01、CC-04、CC-05、CC-08、CC-09 的结果为 blocked，A11Y、五态与状态切片映射均未闭合。",
+    "三队的 execution_status 均为 not_run，因此本次结果仅为设计级，缺少执行级证据。"
+  ],
+  "verificationBacklog": [
+    {
+      "id": "VB-01",
+      "item": "database 四类施工记录与交付物生成后提交复审",
+      "owner": "development.database",
+      "required_before": "development 部门级集成复审"
+    },
+    {
+      "id": "VB-02",
+      "item": "DB/API 侧无障碍字段与 field error owner 归属补齐",
+      "owner": "development.database",
+      "required_before": "A11Y 契约闭合"
+    },
+    {
+      "id": "VB-03",
+      "item": "loading 与 partial 的 skeleton 判定依据及降级文案补齐",
+      "owner": "development.database",
+      "required_before": "五态契约闭合"
+    },
+    {
+      "id": "VB-04",
+      "item": "逐项列明四个 action 与 DB 实体字段的状态切片映射",
+      "owner": "development.database",
+      "required_before": "跨队字段级闭合"
+    },
+    {
+      "id": "VB-05",
+      "item": "执行级验证，包括真实联调、迁移与 EXPLAIN、运行时无障碍验证及 checksum 计算",
+      "owner": "development.backend",
+      "required_before": "进入产物冻结"
+    }
+  ],
+  "unresolvedRisks": [
+    {
+      "risk_id": "RISK-01",
+      "severity": "blocking",
+      "summary": "database 队未通过，且数据模型、约束、迁移、索引交付物缺失，部门级集成无法闭合。"
+    },
+    {
+      "risk_id": "RISK-02",
+      "severity": "blocking",
+      "summary": "A11Y、FIVE-STATE、STATE-SLICE-MAPPING 三类跨队契约存在缺口，字段级核对不可完成。"
+    },
+    {
+      "risk_id": "RISK-03",
+      "severity": "medium",
+      "summary": "全部结论仅具设计级效力，execution_status 为 not_run 且 checksum 未计算，不能作为执行证据。"
+    }
+  ],
+  "executionStatus": "not_run",
+  "teamReviews": {
+    "Database_PlanReview": {
+      "stage": "team_plan_review",
+      "team_id": "development.database",
+      "decision": "__GATE_RETRY__",
+      "reviewer_id": "review.team.development.database.plan",
+      "plan_stamp_id": "PS-DATABASE-DEMO-1",
+      "criteria_all_passed": false,
+      "reasons": [
+        "无障碍验收项缺失：方案未包含 semantic landmark、focus return、keyboard、aria-live、contrast、reduced-motion 在 DB 与 API 契约中的对应字段或说明，field error owner 未明确归属，仅在 ERROR-ENVELOPE-DB 中隐含 field_errors。",
+        "五态支撑不完整：empty 与 unauthorized 有数据层判定依据，但 loading、partial 的 skeleton 数据判定依据、retry 与降级文案未在任何步骤中显式设计。",
+        "状态切片映射未逐项列明：CROSS-TEAM-CLOSURE 仅泛化描述 FE-DB entity 与 state-slice 映射文档，未显式覆盖 project.detail.fetch、notice.dismiss、auth.logout、auth.refresh 四个 action 及其 DB 实体与字段来源。",
+        "其余验收项已由对应步骤覆盖：SCHEMA-BASELINE 与 NULLABILITY-MATRIX 覆盖路由字段契约与逐字段空值设计，CONSTRAINT-EVIDENCE 覆盖约束对照，ENUM-DOMAIN 与 PAGINATION-SLICING 覆盖枚举三方一致与分页切片等价，AUTH-SCOPE-MAPPING 覆盖 401/403/exp，ERROR-ENVELOPE-DB 覆盖错误包络与 timeout/retry/backoff，且全部工件声明为设计级，execution_status 保持 not_run。"
+      ],
+      "execution_status": "not_run"
+    },
+    "Backend_PlanReview": {
+      "stage": "team_plan_review",
+      "team_id": "development.backend",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.backend.plan",
+      "plan_stamp_id": "PS-BACKEND-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "两条路由的 loading、empty、error、partial、unauthorized 五态已齐备，均包含文案与 skeleton，error 态还包含 retry 与降级文案",
+        "组件到 slice 与 action 的映射完整，覆盖 project.detail.fetch、notice.dismiss、auth.logout、auth.refresh",
+        "每个 action 都绑定 code、message、trace_id、field_errors 这些错误包络字段，并声明 timeout、retry、backoff，其中 settings.update、notice.dismiss、auth.logout 属于写操作，均不自动重试",
+        "无障碍六项 semantic_landmark、focus_return、keyboard、aria-live、contrast、reduced-motion 齐全，字段错误归属明确",
+        "DB 证据为设计级，包含约束对照、逐字段可空性、enum domain、分页与详情切片一致性，且未声称执行 EXPLAIN",
+        "guard-to-scope 覆盖 401、403、exp 三种条件，三者都写明用户可见结果与 redirect",
+        "跨队错误包络、认证声明、实体与状态切片对照表均以三队全部通过为闭合条件，这属于后续阶段，并不是本计划自身的缺口",
+        "全部 artifact 均为设计级，execution_status=not_run，未声称实现、测试、构建、迁移、EXPLAIN 或部署已经执行",
+        "遗留风险留待实现前检查：auth.refresh 的非幂等语义与单次重试语义、exp 深链 return_to 边界、设计级契约与实现之间可能出现不一致，且缺少自动校验"
+      ],
+      "execution_status": "not_run"
+    },
+    "Frontend_PlanReview": {
+      "stage": "team_plan_review",
+      "team_id": "development.frontend",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.frontend.plan",
+      "plan_stamp_id": "PS-FRONTEND-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "AC-1/AC-3 满足：两条路由均登记 params/query/response_entity/state_slices/cache_key，逐路由五态矩阵齐全并含 retry、降级文案与 skeleton 指定",
+        "AC-2/AC-4 满足：四个强制 action 全覆盖且 owning slice 唯一，action 级 timeout/retry/backoff 与统一错误包络 code/message/trace_id/field_errors 及 retryable/terminal 划分闭合",
+        "AC-5/AC-7 满足：两条路由无障碍清单六项齐全、field error owner 唯一；401/403/exp 三路径均含前端动作、用户结果与 redirect 目标",
+        "AC-6/AC-8/AC-9/AC-10 满足：DB 约束比对、nullability、enum domain、切片一致性规则齐备；三队闭门项以全体通过为前置；全产出为设计级且 execution_status=not_run"
+      ],
+      "execution_status": "not_run"
+    },
+    "Database_ArtifactReview": {
+      "stage": "team_execute_artifact_review",
+      "team_id": "development.database",
+      "decision": "__GATE_RETRY__",
+      "reviewer_id": "review.team.development.database.artifact",
+      "plan_stamp_id": "PS-DATABASE-DEMO-1",
+      "artifact_stamp_id": "AS-DATABASE-DEMO-1",
+      "criteria_all_passed": false,
+      "reasons": [
+        "施工记录缺失：上游方案审查 decision 为 __GATE_RETRY__，不满足 plan_stamp_id=PS-DATABASE-DEMO-1 且 decision=__GATE_PASS__ 的前置条件，数据模型、约束、迁移、索引四类施工记录均未生成。",
+        "设计级交付物未产出：方案级缺口未闭合即禁止生成数据模型、约束、迁移、索引交付物，artifact 状态为 not_produced。",
+        "GAP-A11Y-CONTRACT：DB 与 API 契约未覆盖 semantic landmark、focus return、keyboard、aria-live、contrast、reduced-motion 字段或说明，field error owner 归属不明，仅由 ERROR-ENVELOPE-DB 隐含 field_errors。",
+        "GAP-FIVE-STATE：loading 与 partial 的 skeleton 数据判定依据、retry 与降级文案未显式设计，五态未形成完整契约。",
+        "GAP-STATE-SLICE-MAPPING：状态切片映射未逐项列明，未显式覆盖 project.detail.fetch、notice.dismiss、auth.logout、auth.refresh 四个 action 及其 DB 实体与字段来源。",
+        "整改要求未执行：需在契约中补充无障碍字段并明确 field error owner、补齐五态数据判定依据与降级文案、逐项列明四类 action 与 state-slice 映射后方可复审。"
+      ],
+      "execution_status": "not_run"
+    },
+    "Frontend_ArtifactReview": {
+      "stage": "team_execute_artifact_review",
+      "team_id": "development.frontend",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.frontend.artifact",
+      "plan_stamp_id": "PS-FRONTEND-DEMO-1",
+      "artifact_stamp_id": "AS-FRONTEND-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "阶段一致性：施工记录 11 步全部有 input_ref、output_ref 与 self_check，起始 gate_intake 校验 plan_stamp_id 为 PS-FRONTEND-DEMO-1 且 decision 为 __GATE_PASS__，与本次审查标识吻合",
+        "路由契约完整：R-FE-001 与 R-FE-002 均具备 path、params、query、response_entity、state_slices、cache_key 六要素，params 与 query 显式声明类型、默认值、域约束与归一化规则，focus_start 明确",
+        "页面结构闭合：AppShell 外壳承载 top_bar、breadcrumb、main、toast_region、live_region，两条路由区域顺序与组件挂载点一一对应，无匿名挂载点",
+        "组件注册表可核对：21 个组件均登记 component_id、owner_route、职责、props、覆盖状态与无障碍角色，且每个组件至少被一条路由引用，无孤儿组件",
+        "状态切片唯一写权：sessionSlice、orderListSlice、orderDetailSlice、uiFeedbackSlice 四切片均给出 state 形状、selector 与 write_owner，完整实体仅存于 orderDetailSlice.entity，摘要投影不越界",
+        "Action 契约闭合：四个强制 action 均具备 timeout_ms、retry.max_attempts、backoff 三要素，retryable 与 terminal 错误码分组明确，single_flight 与 abort_previous 已声明，成功与失败 reducer 与缓存失效关系成文",
+        "接口对接可施工：EP-FE-001、EP-FE-002、EP-FE-003 的方法、路径、请求形态、成功与错误状态码、消费方 action、超时与幂等性齐备，错误包络 code、message、trace_id、field_errors 四字段均定义解析与 UI 分支",
+        "五态矩阵齐全：两条路由各含 idle、loading、success、empty、error 五态，每态具备进入条件、展示、骨架、retry 策略、降级文案、无障碍播报与退出条件，error 态无静默失败",
+        "无障碍与鉴权闭合：六项无障碍条目均标注 criterion、implementation 与验证方式；AUTH-FE-401、AUTH-FE-403、AUTH-FE-EXP 三条路径均含前端动作、用户结果、redirect 目标与互斥的 state_cleanup，403 未误用登出逻辑",
+        "字段错误归属唯一：status、expected_version、order_id、__form__ 四项均登记唯一宿主组件、绑定位置、aria 属性与 uniqueness_rule，未匹配条目有唯一兜底宿主",
+        "一致性与约束对照成文：DB-FE-001 至 DB-FE-006 六条约束与前端映射、失配处理齐备，CR-FE-001 至 CR-FE-008 八条一致性规则含违约检测方式",
+        "验收覆盖可追溯：AC-1 至 AC-10 全部由 D-FE-01 至 D-FE-14 覆盖并标注 design_covered，交付物均声明 design_level 为 true、execution_status 为 not_run、checksum 为 not_computed",
+        "执行状态诚实：施工记录、artifact_meta、known_limits 与 criteria_coverage 一致声明未执行构建、测试、部署与哈希计算，未将设计级结论冒充已执行结果，符合不得生产或修复的审查边界",
+        "闭门依赖状态如实登记：GD-FE-001 至 GD-FE-005 均标注 pending_all_pass 且明确以全体通过为前置，未提前宣告依赖已通过，不构成本次设计级交付的阻塞"
+      ],
+      "execution_status": "not_run"
+    },
+    "Backend_ArtifactReview": {
+      "stage": "team_execute_artifact_review",
+      "team_id": "development.backend",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.backend.artifact",
+      "plan_stamp_id": "PS-BACKEND-DEMO-1",
+      "artifact_stamp_id": "AS-BACKEND-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "R1 and R2 each map to five states in state_contract, with backend signal, status, code, copy_key, retryable flag, and client action; loading skeleton and degraded copy are client rendering backed by stable copy_key values.",
+        "EP-01 to EP-06 cover project.detail.fetch, notices pagination, notice.dismiss, settings.update, auth.refresh, and auth.logout; every endpoint declares timeout, retry, backoff, and the four required envelope keys code, message, trace_id, and field_errors.",
+        "Write actions EP-03, EP-04, and EP-06 declare max_attempts 1 with auto_retry false; reads EP-01 and EP-02 use bounded exponential retries; EP-05 allows exactly one guarded retry with the same X-Refresh-Request-Id and no response byte received.",
+        "guard_to_scope has 401, 403, and exp rows with scope effect, user visible result, copy_key, and redirect; return_to is relative, allowlisted, sanitized, and revalidated before redirect.",
+        "db_design_evidence is design level with explain_executed false and migration_executed false, per column nullability, constraint comparison, cursor ordering, and snapshot based slice consistency.",
+        "handoff defines produced and consumed fields and defers cross team closure to the later three team stage; residual risks carry concrete pre implementation checks; execution_status, tests, and deploy remain not_run and none."
+      ],
+      "execution_status": "not_run"
+    },
+    "Development_IntegrationReview": {
+      "stage": "department_integration_review",
+      "department_id": "development",
+      "decision": "__GATE_RETRY__",
+      "reviewer_id": "review.development.integration",
+      "integration_stamp_id": "IS-DEVELOPMENT-DEMO-1",
+      "input_plan_stamp_ids": [
+        "PS-FRONTEND-DEMO-1",
+        "PS-BACKEND-DEMO-1",
+        "PS-DATABASE-DEMO-1"
+      ],
+      "input_artifact_stamp_ids": [
+        "AS-FRONTEND-DEMO-1",
+        "AS-BACKEND-DEMO-1",
+        "AS-DATABASE-DEMO-1"
+      ],
+      "criteria_all_passed": false,
+      "reasons": [
+        "database 队的 decision 为 __GATE_RETRY__，criteria_all_passed 为 false，不满足三队全部 PASS 的前置条件。",
+        "database 的 artifact 状态为 not_produced，虽然声明了 artifact_stamp_id，但实际未产出，因此无法采信其标记完整性。",
+        "CC-01、CC-04、CC-05、CC-08、CC-09 的结果为 blocked，A11Y、五态与状态切片映射均未闭合。",
+        "三队的 execution_status 均为 not_run，因此本次结果仅为设计级，缺少执行级证据。"
+      ],
+      "verification_backlog": [
+        {
+          "id": "VB-01",
+          "item": "database 四类施工记录与交付物生成后提交复审",
+          "owner": "development.database",
+          "required_before": "development 部门级集成复审"
+        },
+        {
+          "id": "VB-02",
+          "item": "DB/API 侧无障碍字段与 field error owner 归属补齐",
+          "owner": "development.database",
+          "required_before": "A11Y 契约闭合"
+        },
+        {
+          "id": "VB-03",
+          "item": "loading 与 partial 的 skeleton 判定依据及降级文案补齐",
+          "owner": "development.database",
+          "required_before": "五态契约闭合"
+        },
+        {
+          "id": "VB-04",
+          "item": "逐项列明四个 action 与 DB 实体字段的状态切片映射",
+          "owner": "development.database",
+          "required_before": "跨队字段级闭合"
+        },
+        {
+          "id": "VB-05",
+          "item": "执行级验证，包括真实联调、迁移与 EXPLAIN、运行时无障碍验证及 checksum 计算",
+          "owner": "development.backend",
+          "required_before": "进入产物冻结"
+        }
+      ],
+      "unresolved_risks": [
+        {
+          "risk_id": "RISK-01",
+          "severity": "blocking",
+          "summary": "database 队未通过，且数据模型、约束、迁移、索引交付物缺失，部门级集成无法闭合。"
+        },
+        {
+          "risk_id": "RISK-02",
+          "severity": "blocking",
+          "summary": "A11Y、FIVE-STATE、STATE-SLICE-MAPPING 三类跨队契约存在缺口，字段级核对不可完成。"
+        },
+        {
+          "risk_id": "RISK-03",
+          "severity": "medium",
+          "summary": "全部结论仅具设计级效力，execution_status 为 not_run 且 checksum 未计算，不能作为执行证据。"
+        }
+      ],
+      "execution_status": "not_run"
+    }
+  },
+  "finalOutput": {
+    "stage": "department_integration_review",
+    "department_id": "development",
+    "decision": "__GATE_RETRY__",
+    "reviewer_id": "review.development.integration",
+    "integration_stamp_id": "IS-DEVELOPMENT-DEMO-1",
+    "input_plan_stamp_ids": [
+      "PS-FRONTEND-DEMO-1",
+      "PS-BACKEND-DEMO-1",
+      "PS-DATABASE-DEMO-1"
+    ],
+    "input_artifact_stamp_ids": [
+      "AS-FRONTEND-DEMO-1",
+      "AS-BACKEND-DEMO-1",
+      "AS-DATABASE-DEMO-1"
+    ],
+    "criteria_all_passed": false,
+    "reasons": [
+      "database 队的 decision 为 __GATE_RETRY__，criteria_all_passed 为 false，不满足三队全部 PASS 的前置条件。",
+      "database 的 artifact 状态为 not_produced，虽然声明了 artifact_stamp_id，但实际未产出，因此无法采信其标记完整性。",
+      "CC-01、CC-04、CC-05、CC-08、CC-09 的结果为 blocked，A11Y、五态与状态切片映射均未闭合。",
+      "三队的 execution_status 均为 not_run，因此本次结果仅为设计级，缺少执行级证据。"
+    ],
+    "verification_backlog": [
+      {
+        "id": "VB-01",
+        "item": "database 四类施工记录与交付物生成后提交复审",
+        "owner": "development.database",
+        "required_before": "development 部门级集成复审"
+      },
+      {
+        "id": "VB-02",
+        "item": "DB/API 侧无障碍字段与 field error owner 归属补齐",
+        "owner": "development.database",
+        "required_before": "A11Y 契约闭合"
+      },
+      {
+        "id": "VB-03",
+        "item": "loading 与 partial 的 skeleton 判定依据及降级文案补齐",
+        "owner": "development.database",
+        "required_before": "五态契约闭合"
+      },
+      {
+        "id": "VB-04",
+        "item": "逐项列明四个 action 与 DB 实体字段的状态切片映射",
+        "owner": "development.database",
+        "required_before": "跨队字段级闭合"
+      },
+      {
+        "id": "VB-05",
+        "item": "执行级验证，包括真实联调、迁移与 EXPLAIN、运行时无障碍验证及 checksum 计算",
+        "owner": "development.backend",
+        "required_before": "进入产物冻结"
+      }
+    ],
+    "unresolved_risks": [
+      {
+        "risk_id": "RISK-01",
+        "severity": "blocking",
+        "summary": "database 队未通过，且数据模型、约束、迁移、索引交付物缺失，部门级集成无法闭合。"
+      },
+      {
+        "risk_id": "RISK-02",
+        "severity": "blocking",
+        "summary": "A11Y、FIVE-STATE、STATE-SLICE-MAPPING 三类跨队契约存在缺口，字段级核对不可完成。"
+      },
+      {
+        "risk_id": "RISK-03",
+        "severity": "medium",
+        "summary": "全部结论仅具设计级效力，execution_status 为 not_run 且 checksum 未计算，不能作为执行证据。"
+      }
+    ],
+    "execution_status": "not_run"
+  },
+  "truthBoundary": "This is a real AgentArts console stage run. Frontend and backend plan/artifact reviews passed, but the database plan/artifact reviews failed because the frontend-only five-state, accessibility and state-slice checklist was over-applied to the database scope. The department gate correctly returned __GATE_RETRY__. Execution remains not_run."
+}

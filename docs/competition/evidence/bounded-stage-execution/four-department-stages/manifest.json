@@ -10,13 +10,14 @@
   "projectInputContract": {
     "query": "JSON object with keys beautification, development, quality, maintenance; each value is one department integration review JSON"
   },
+  "executionMode": "department-team-serial",
   "executionModel": {
     "providerId": "c10f8362-93a7-4606-b95a-cbd3242ff423",
-    "modelId": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-    "model_name": "glm-5.3-flash",
-    "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+    "modelId": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+    "model_name": "deepseek-v4.1-flash",
+    "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
     "model_type": "LLM",
     "interfaceProtocol": "openai"
   },
-  "truthBoundary": "Structural drafts only until each stage is run and its final output is archived. execution_status=not_run and no deployment."
+  "truthBoundary": "Definitions use serial team lanes and deepseek-v4.1-flash. Real run evidence is stored separately under runs/. execution_status=not_run and no deployment."
 }

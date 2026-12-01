@@ -1,0 +1,253 @@
+{
+  "schemaVersion": "agentarts-bounded-department-stage-run/v1",
+  "stage": "development",
+  "attempt": 4,
+  "status": "gate_retry",
+  "workflowResourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "conversationId": "83e0542e-2f4f-4948-9442-686eebf85884",
+  "executionId": "dead8c85-1759-4d7a-9d67-7761fcf0cfec",
+  "startedAt": "2026-12-01T16:00:25.147Z",
+  "finishedAt": "2026-12-01T16:05:55.126Z",
+  "durationSeconds": 330,
+  "model": {
+    "model_name": "glm-5.3-flash",
+    "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+    "model_type": "LLM",
+    "interfaceProtocol": "openai"
+  },
+  "decision": null,
+  "reviewerId": null,
+  "integrationStamp": null,
+  "criteriaAllPassed": null,
+  "reasons": null,
+  "verificationBacklog": null,
+  "unresolvedRisks": null,
+  "executionStatus": null,
+  "teamReviews": {
+    "Frontend_PlanReview": {
+      "stage": "team_plan_review",
+      "team_id": "development.frontend",
+      "decision": "__GATE_RETRY__",
+      "reviewer_id": "review.team.development.frontend.plan",
+      "plan_stamp_id": "PS-FRONTEND-DEMO-1",
+      "criteria_all_passed": false,
+      "reasons": [
+        "路由的定义不完整：API 映射出现 /projects/:id/datasets/:datasetId，但该路径未登记为路由；/settings 缺少数据契约与五态声明，验收标准 1 无法核验。",
+        "组件、状态与动作之间的链路有缺口：ProjectDetailContainer、NoticeBar 没有对应的状态切片或 action，缺少 project.detail.fetch、notice.dismiss、auth.logout 与 auth.refresh，验收标准 2、3 不闭合。",
+        "五态矩阵只在聚合层列举，未逐路由给出 loading、empty、error、partial、unauthorized 与重试、降级文案、骨架屏的映射，验收标准 5 无法逐项勾选。",
+        "错误包络只有 auth.login 显式声明 code、message、trace_id、field_errors，其余动作未绑定包络，超时与重试策略也未逐动作落地，验收标准 4 存在缺口。",
+        "无障碍只给出聚合标签列表，未逐路由勾选语义地标、焦点返回、键盘可达、aria-live、对比度与 reduced-motion，字段级错误朗读也没有组件归属。",
+        "FE-DB 同源不可核验：未附 DB 约束注册表比对证据，可空性与状态枚举未逐字段标注，分页与详情切片一致性没有记录，验收标准 7 无法成立。",
+        "鉴权仅在步骤中声明 401 走重登、403 走只读降级与 exp 过期处理，artifact 未提供守卫到 scope 的映射表，验收标准 6 无法闭环。",
+        "execution_status=not_run 与 checksum=not_computed 标注诚实，但设计级证据不足，不能放行。"
+      ],
+      "execution_status": "not_run"
+    },
+    "Database_PlanReview": {
+      "stage": "team_plan_review",
+      "team_id": "development.database",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.database.plan",
+      "plan_stamp_id": "PS-DATABASE-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "Plan scope is fully covered at design level: data model and constraint registry, query-pattern-backed index decisions, least-privilege function permissions with pinned search_path, per-migration compensating rollback with append-only pin ledger, and complete FE-DB entity/status-slice mapping.",
+        "No unresolved orphan FK, no unowned index, and no unmapped FE-DB field; migration pin ledger checksum is explicitly not_computed and execution_status is not_run.",
+        "All acceptance criteria are satisfied for a design-only package; no claim of build, migration, EXPLAIN, test, or deployment execution is made."
+      ],
+      "execution_status": "not_run"
+    },
+    "Frontend_ArtifactReview": {
+      "stage": "team_execute_artifact_review",
+      "team_id": "development.frontend",
+      "reviewer_id": "review.team.development.frontend.artifact",
+      "plan_stamp_id": "PS-FRONTEND-DEMO-1",
+      "artifact_stamp_id": "AS-FRONTEND-DEMO-1",
+      "decision": "__GATE_RETRY__",
+      "criteria_all_passed": false,
+      "reasons": [
+        "The construction record is gated on a plan review decision of __GATE_RETRY__ with criteria_all_passed false, so no design-level deliverable could be issued and the artifact carries gate_marker __GATE_RETRY__ with issuance_status withheld_pending_plan_review_pass.",
+        "No design content exists to review: route registry, component structure, state slices and actions, interface binding, five-state matrix, error envelope and retry policy, accessibility checklist and guard-to-scope matrix are all marked withheld true in the required scope inventory.",
+        "GAP-01 remains open: the path /projects/:id/datasets/:datasetId is API-mapped but unregistered as a route, and /settings has neither a data contract nor a five-state declaration.",
+        "GAP-02 remains open: ProjectDetailContainer and NoticeBar have no owning state slice or action, and project.detail.fetch, notice.dismiss, auth.logout and auth.refresh are absent.",
+        "GAP-03 remains open: the five-state matrix is aggregate only, with no per-route mapping of loading, empty, error, partial and unauthorized to retry affordance, degraded copy or skeleton assignment.",
+        "GAP-04 remains open: the error envelope with code, message, trace_id and field_errors is bound only for auth.login, and per-action timeout, retry count, backoff and terminal failure copy are not landed.",
+        "GAP-05 remains open: accessibility is an aggregate label list with no per-route tick of semantic landmarks, focus return, keyboard reachability, aria-live, contrast and reduced-motion, and field-level error announcement has no component owner.",
+        "GAP-06 remains open: no DB constraint registry comparison evidence is attached, and per-field nullability, enum domain and pagination versus detail slice consistency are unrecorded.",
+        "GAP-07 remains open: 401, 403 and exp expiry handling are stated only as narrative steps, with no guard to scope mapping table and no user-facing outcome or redirect target per denial branch.",
+        "Integrity is preserved rather than violated: execution_status, tests, build, lint, deploy, checksum and hash are all honestly reported as not run or not computed, and no page structure, interface or state deliverable is falsely asserted as produced.",
+        "The withholding manifest and gap register are structurally coherent and internally consistent, but they document absence of the design delivery package, so the artifact gate cannot advance to __GATE_PASS__ on this submission."
+      ],
+      "execution_status": "not_run"
+    },
+    "Backend_PlanReview": {
+      "stage": "team_plan_review",
+      "team_id": "development.backend",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.backend.plan",
+      "plan_stamp_id": "PS-BACKEND-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "Design covers endpoints, DTOs, Bearer JWT claims and checks, boundary validation, unified error envelope, structured logging with redaction, and layered dependency rules.",
+        "FE-BE integration keys for the error envelope and auth claims are explicitly declared for department integration.",
+        "Scope is design-only: no implementation code, test results, build artifacts, migrations, EXPLAIN output, or deployment records are included.",
+        "execution_status remains not_run, consistent with the stated design-level review scope."
+      ],
+      "execution_status": "not_run"
+    },
+    "Backend_ArtifactReview": {
+      "stage": "team_execute_artifact_review",
+      "team_id": "development.backend",
+      "reviewer_id": "review.team.development.backend.artifact",
+      "plan_stamp_id": "PS-BACKEND-DEMO-1",
+      "artifact_stamp_id": "AS-BACKEND-DEMO-1",
+      "decision": "__GATE_PASS__",
+      "criteria_all_passed": true,
+      "reasons": [
+        "All eight declared work items map to present design deliverables: API contract, DTOs, business logic, auth, validation, logging, error envelope, and layer dependency rules.",
+        "Layer table and dependency prohibitions are one-directional and mutually consistent; domain has no external dependencies and application depends only on domain plus ports.",
+        "Auth failure semantics cleanly separate 401 token invalidity from 403 scope, role, and tenant denial, and align with endpoint scope declarations.",
+        "Error envelope, status code mapping, and the stable error code list form one authoritative contract shared with frontend integration keys; per-endpoint error arrays are indicative and do not narrow that envelope.",
+        "Processing record correctly declares execution_status not_run with no code, tests, build, deployment, migrations, or hash computation, matching scope and out-of-scope declarations.",
+        "Advisory only, non-blocking: ErrorBody is defined by the error_envelope schema rather than as a standalone DTO, and EmptyResponse uses a placeholder no-body field."
+      ],
+      "execution_status": "not_run"
+    },
+    "Database_ArtifactReview": {
+      "stage": "team_execute_artifact_review",
+      "team_id": "development.database",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.database.artifact",
+      "plan_stamp_id": "PS-DATABASE-DEMO-1",
+      "artifact_stamp_id": "AS-DATABASE-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "data_model records 7 enum types, 7 tables with explicit column and primary key lists, 10 relationships with declared ON DELETE and ON UPDATE actions, 10 security_invoker views, and one explicitly documented polymorphic audit reference; it covers the declared data_model responsibility.",
+        "constraint registry is continuous from C-001 to C-042 with primary keys, unique rules, foreign keys, checks, append-only guards C-033 to C-035, trigger rules C-036 to C-039, permission constraints C-040 to C-042, a registered status transition matrix, and orphan_fk_summary stating unresolved_orphan_fk_count 0 on the stated basis; no dangling constraint identifier was found.",
+        "foreign key registry and relationship list agree on all 10 relational keys, with SET NULL limited to task.assignee_user_id and audit_event.actor_user_id and RESTRICT used for business references, so the no unresolved relational orphan claim is supported at design level.",
+        "index registry IDX-001 to IDX-014 maps to query patterns Q-001 to Q-014, marks IDX-012 as created in M001 and the remainder in M004, reports unowned_index_count 0, and explicitly records explain_executed false and runtime_plan_validation not_run without claiming plan evidence.",
+        "migration sequence M001 to M006 is strictly ordered with an explicit depends_on chain, each migration carries compensating rollback steps in reverse dependency order, the pin ledger contract is append-only with a single migrator-only write function, and checksum_status and pin recording remain not_computed and not_run.",
+        "permissions apply least privilege consistently: PUBLIC receives nothing on schema app, tables, views, or functions; roles migrator, app_rw, app_ro, and audit_reader are all LOGIN false; app_rw has no DELETE grants and no column privilege on task.task_status or task.version, matching C-040 and C-041 and C-042.",
+        "all seven functions declare search_path pg_catalog, app, SECURITY DEFINER is confined to named controlled functions owned by migrator, and PUBLIC execute is revoked everywhere with grants limited to app_rw and migrator as registered.",
+        "frontend_database_mapping closes every entity and field plus status slices SL-001 to SL-010 against views V-001 to V-010, role lists on slices match the grant matrix in M006, and completeness reports empty unmapped_fe_fields and empty db_columns_without_fe_mapping with unmapped_values empty.",
+        "execution boundary is honored: execution_facts, execution_attestation, and acceptance_trace are mutually consistent at execution_status not_run with claimed_runtime_results empty, and DDL, migration, index build, EXPLAIN, tests, deployment, checksum, and pin write are all declared false rather than implied.",
+        "open items OI-001, OI-002, and OI-003 are design-stage deferrals for runtime DDL, checksum computation, and query plan evidence; they are correctly scoped as future execution work and do not invalidate design-level acceptance.",
+        "review was performed read-only against the construction record CR-DATABASE-DEMO-1 and artifact ART-DATABASE-DEMO-1; no production, modification, or repair was performed and no runtime claim was introduced by this reviewer."
+      ],
+      "execution_status": "not_run"
+    },
+    "Development_IntegrationReview": "{\"stage\":\"department_integration_review\",\"department_id\":\"development\",\"decision\":\"__GATE_RETRY__\",\"reviewer_id\":\"review.development.integration\",\"integration_stamp_id\":\"IS-DEVELOPMENT-DEMO-1\",\"input_plan_stamp_ids\":[\"PS-FRONTEND-DEMO-1\",\"PS-BACKEND-DEMO-1\",\"PS-DATABASE-DEMO-1\"],\"input_artifact_stamp_ids\":[\"AS-FRONTEND-DEMO-1\",\"AS-BACKEND-DEMO-1\",\"AS-DATABASE-DEMO-1\"],\"criteria_all_passed\":false,\"reasons\":[\"Gate unanimity failed: development.frontend returned __GATE_RETRY__ with criteria_all_passed false and accepted false; only development.backend and development.database returned __GATE_PASS__, so the declared aggregation rule requiring all three team decisions __GATE_PASS__ is not satisfied and no pass candidate may be emitted.\",\"Frontend artifact issuance is withheld and reported as having no design-level deliverable; GAP-01 to GAP-07 remain open covering route registration including /projects/:id/datasets/:datasetId and /settings, component to state slice and action ownership, per-route five-state matrix, per-action error envelope binding with timeout and backoff, accessibility per-route checklist, DB constraint comparison evidence, and guard-to-scope mapping for 401, 403 and expiry.\",\"consistency_checks are not closed: CC-02 gate_unanimity fail, CC-03 status_code_and_error_envelope_cross_team blocked, CC-04 auth_and_authorization_semantics partial, CC-05 frontend_database_mapping_attestation fail, CC-07 scope_and_layer_separation partial; only CC-01 stamp"
+  },
+  "finalOutput": null,
+  "executionEventTail": [
+    {
+      "nodeName": "Database_ArtifactReview",
+      "nodeStatus": "node_wait",
+      "nodeType": "LLM",
+      "status": {
+        "code": 1,
+        "desc": "waiting"
+      }
+    },
+    {
+      "nodeName": "Database_ArtifactReview",
+      "nodeStatus": "node_finished",
+      "nodeType": "LLM",
+      "status": {
+        "code": 0,
+        "desc": "succeeded"
+      }
+    },
+    {
+      "nodeName": "Development_Integration",
+      "nodeStatus": "node_started",
+      "nodeType": "LLM",
+      "status": {
+        "code": 0,
+        "desc": "succeeded"
+      }
+    },
+    {
+      "nodeName": "Development_Integration",
+      "nodeStatus": "node_wait",
+      "nodeType": "LLM",
+      "status": {
+        "code": 1,
+        "desc": "waiting"
+      }
+    },
+    {
+      "nodeName": "Development_Integration",
+      "nodeStatus": "node_wait",
+      "nodeType": "LLM",
+      "status": {
+        "code": 1,
+        "desc": "waiting"
+      }
+    },
+    {
+      "nodeName": "Development_Integration",
+      "nodeStatus": "node_finished",
+      "nodeType": "LLM",
+      "status": {
+        "code": 0,
+        "desc": "succeeded"
+      }
+    },
+    {
+      "nodeName": "Development_IntegrationReview",
+      "nodeStatus": "node_started",
+      "nodeType": "LLM",
+      "status": {
+        "code": 0,
+        "desc": "succeeded"
+      }
+    },
+    {
+      "nodeName": "Development_IntegrationReview",
+      "nodeStatus": "node_wait",
+      "nodeType": "LLM",
+      "status": {
+        "code": 1,
+        "desc": "waiting"
+      }
+    },
+    {
+      "nodeName": "Development_IntegrationReview",
+      "nodeStatus": "node_wait",
+      "nodeType": "LLM",
+      "status": {
+        "code": 1,
+        "desc": "waiting"
+      }
+    },
+    {
+      "nodeName": "Development_IntegrationReview",
+      "nodeStatus": "node_finished",
+      "nodeType": "LLM",
+      "status": {
+        "code": 0,
+        "desc": "succeeded"
+      }
+    },
+    {
+      "nodeName": "结束-部门审查",
+      "nodeStatus": "node_started",
+      "nodeType": "End",
+      "status": {
+        "code": 0,
+        "desc": "succeeded"
+      }
+    },
+    {
+      "nodeName": "结束-部门审查",
+      "nodeStatus": "node_finished",
+      "nodeType": "End",
+      "status": {
+        "code": 0,
+        "desc": "succeeded"
+      }
+    }
+  ],
+  "truthBoundary": "This is a real AgentArts console stage run. Backend and database returned __GATE_PASS__, but the frontend artifact review returned __GATE_RETRY__; the department gate therefore returned __GATE_RETRY__. Execution remains not_run and this is not a department PASS."
+}

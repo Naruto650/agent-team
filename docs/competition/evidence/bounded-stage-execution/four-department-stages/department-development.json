@@ -10,9 +10,9 @@
       "reply": []
     },
     "default_model": {
-      "model": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-      "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-      "model_name": "glm-5.3-flash",
+      "model": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+      "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+      "model_name": "deepseek-v4.1-flash",
       "model_type": "LLM",
       "openai": "openai"
     },
@@ -24,7 +24,7 @@
       "timbre": "huaxiaohe"
     }
   },
-  "description": "Single-department bounded stage for development: three teams with separate plan/artifact reviews, department integration and independent integration review. execution_status=not_run; not deployed.",
+  "description": "Single-department bounded stage for development: three teams execute in a bounded serial lane with separate plan/artifact reviews, department integration and independent integration review. execution_status=not_run; not deployed.",
   "edges": [
     {
       "source": "node_start",
@@ -48,11 +48,6 @@
     },
     {
       "source": "node_stage4_team_0_artifactReview",
-      "target": "node_1796099174302",
-      "exception_branch": false
-    },
-    {
-      "source": "node_start",
       "target": "node_stage4_team_1_plan",
       "exception_branch": false
     },
@@ -73,11 +68,6 @@
     },
     {
       "source": "node_stage4_team_1_artifactReview",
-      "target": "node_1796099174302",
-      "exception_branch": false
-    },
-    {
-      "source": "node_start",
       "target": "node_stage4_team_2_plan",
       "exception_branch": false
     },
@@ -320,12 +310,12 @@
         "frequency_penalty": 0,
         "history_size": 3,
         "isDefaultName": false,
-        "max_tokens": 1200,
+        "max_tokens": 4000,
         "model": {
-          "model_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-          "model_name": "glm-5.3-flash",
+          "model_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+          "model_name": "deepseek-v4.1-flash",
           "model_type": "LLM",
-          "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+          "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
           "auth_id": "cbef440a-4aa2-46e2-85bb-87b1cc0c3762"
         },
         "response_format": "text",
@@ -382,12 +372,12 @@
         "frequency_penalty": 0,
         "history_size": 3,
         "isDefaultName": false,
-        "max_tokens": 1200,
+        "max_tokens": 2400,
         "model": {
-          "model_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-          "model_name": "glm-5.3-flash",
+          "model_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+          "model_name": "deepseek-v4.1-flash",
           "model_type": "LLM",
-          "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+          "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
           "auth_id": "cbef440a-4aa2-46e2-85bb-87b1cc0c3762"
         },
         "response_format": "text",
@@ -444,12 +434,12 @@
         "frequency_penalty": 0,
         "history_size": 3,
         "isDefaultName": false,
-        "max_tokens": 3000,
+        "max_tokens": 8000,
         "model": {
-          "model_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-          "model_name": "glm-5.3-flash",
+          "model_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+          "model_name": "deepseek-v4.1-flash",
           "model_type": "LLM",
-          "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+          "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
           "auth_id": "cbef440a-4aa2-46e2-85bb-87b1cc0c3762"
         },
         "response_format": "text",
@@ -506,12 +496,12 @@
         "frequency_penalty": 0,
         "history_size": 3,
         "isDefaultName": false,
-        "max_tokens": 1600,
+        "max_tokens": 3200,
         "model": {
-          "model_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-          "model_name": "glm-5.3-flash",
+          "model_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+          "model_name": "deepseek-v4.1-flash",
           "model_type": "LLM",
-          "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+          "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
           "auth_id": "cbef440a-4aa2-46e2-85bb-87b1cc0c3762"
         },
         "response_format": "text",
@@ -568,12 +558,12 @@
         "frequency_penalty": 0,
         "history_size": 3,
         "isDefaultName": false,
-        "max_tokens": 1200,
+        "max_tokens": 4000,
         "model": {
-          "model_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-          "model_name": "glm-5.3-flash",
+          "model_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+          "model_name": "deepseek-v4.1-flash",
           "model_type": "LLM",
-          "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+          "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
           "auth_id": "cbef440a-4aa2-46e2-85bb-87b1cc0c3762"
         },
         "response_format": "text",
@@ -630,12 +620,12 @@
         "frequency_penalty": 0,
         "history_size": 3,
         "isDefaultName": false,
-        "max_tokens": 1200,
+        "max_tokens": 2400,
         "model": {
-          "model_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-          "model_name": "glm-5.3-flash",
+          "model_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+          "model_name": "deepseek-v4.1-flash",
           "model_type": "LLM",
-          "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+          "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
           "auth_id": "cbef440a-4aa2-46e2-85bb-87b1cc0c3762"
         },
         "response_format": "text",
@@ -692,12 +682,12 @@
         "frequency_penalty": 0,
         "history_size": 3,
         "isDefaultName": false,
-        "max_tokens": 3000,
+        "max_tokens": 8000,
         "model": {
-          "model_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-          "model_name": "glm-5.3-flash",
+          "model_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+          "model_name": "deepseek-v4.1-flash",
           "model_type": "LLM",
-          "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+          "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
           "auth_id": "cbef440a-4aa2-46e2-85bb-87b1cc0c3762"
         },
         "response_format": "text",
@@ -754,12 +744,12 @@
         "frequency_penalty": 0,
         "history_size": 3,
         "isDefaultName": false,
-        "max_tokens": 1600,
+        "max_tokens": 3200,
         "model": {
-          "model_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-          "model_name": "glm-5.3-flash",
+          "model_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+          "model_name": "deepseek-v4.1-flash",
           "model_type": "LLM",
-          "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+          "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
           "auth_id": "cbef440a-4aa2-46e2-85bb-87b1cc0c3762"
         },
         "response_format": "text",
@@ -816,12 +806,12 @@
         "frequency_penalty": 0,
         "history_size": 3,
         "isDefaultName": false,
-        "max_tokens": 1200,
+        "max_tokens": 4000,
         "model": {
-          "model_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-          "model_name": "glm-5.3-flash",
+          "model_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+          "model_name": "deepseek-v4.1-flash",
           "model_type": "LLM",
-          "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+          "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
           "auth_id": "cbef440a-4aa2-46e2-85bb-87b1cc0c3762"
         },
         "response_format": "text",
@@ -878,12 +868,12 @@
         "frequency_penalty": 0,
         "history_size": 3,
         "isDefaultName": false,
-        "max_tokens": 1200,
+        "max_tokens": 2400,
         "model": {
-          "model_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-          "model_name": "glm-5.3-flash",
+          "model_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+          "model_name": "deepseek-v4.1-flash",
           "model_type": "LLM",
-          "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+          "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
           "auth_id": "cbef440a-4aa2-46e2-85bb-87b1cc0c3762"
         },
         "response_format": "text",
@@ -940,12 +930,12 @@
         "frequency_penalty": 0,
         "history_size": 3,
         "isDefaultName": false,
-        "max_tokens": 3000,
+        "max_tokens": 8000,
         "model": {
-          "model_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-          "model_name": "glm-5.3-flash",
+          "model_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+          "model_name": "deepseek-v4.1-flash",
           "model_type": "LLM",
-          "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+          "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
           "auth_id": "cbef440a-4aa2-46e2-85bb-87b1cc0c3762"
         },
         "response_format": "text",
@@ -1002,12 +992,12 @@
         "frequency_penalty": 0,
         "history_size": 3,
         "isDefaultName": false,
-        "max_tokens": 1600,
+        "max_tokens": 3200,
         "model": {
-          "model_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-          "model_name": "glm-5.3-flash",
+          "model_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+          "model_name": "deepseek-v4.1-flash",
           "model_type": "LLM",
-          "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+          "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
           "auth_id": "cbef440a-4aa2-46e2-85bb-87b1cc0c3762"
         },
         "response_format": "text",
@@ -1062,12 +1052,12 @@
         "enable_thinking": false,
         "frequency_penalty": 0,
         "history_size": 20,
-        "max_tokens": 2600,
+        "max_tokens": 5000,
         "model": {
-          "model_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-          "model_name": "glm-5.3-flash",
+          "model_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+          "model_name": "deepseek-v4.1-flash",
           "model_type": "LLM",
-          "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+          "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
           "auth_id": "cbef440a-4aa2-46e2-85bb-87b1cc0c3762"
         },
         "response_format": "text",
@@ -1156,12 +1146,12 @@
         "format_instruction": "",
         "frequency_penalty": 0,
         "history_size": 3,
-        "max_tokens": 1800,
+        "max_tokens": 5000,
         "model": {
-          "model_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-          "model_name": "glm-5.3-flash",
+          "model_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+          "model_name": "deepseek-v4.1-flash",
           "model_type": "LLM",
-          "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+          "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
           "auth_id": "cbef440a-4aa2-46e2-85bb-87b1cc0c3762"
         },
         "response_format": "text",
@@ -1172,7 +1162,7 @@
         "top_p": 0.1,
         "vision": [],
         "isDefaultName": false,
-        "system_prompt": "你是独立 Integration Review Agent review.development.integration，不参与生产或修复。query 是 development 部门整合 JSON。只有三队 input_reviews 全部 PASS、各队 plan/artifact 戳完整、consistency_checks 已闭合、execution_status='not_run' 时才 PASS。只输出紧凑 JSON：stage='department_integration_review', department_id='development', decision='__GATE_PASS__'或'__GATE_RETRY__', reviewer_id='review.development.integration', integration_stamp_id='IS-DEVELOPMENT-DEMO-1', input_plan_stamp_ids, input_artifact_stamp_ids, criteria_all_passed, reasons, verification_backlog, unresolved_risks, execution_status='not_run'。输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。"
+        "system_prompt": "你是独立 Integration Review Agent review.development.integration，不参与生产或修复。query 是 development 部门整合 JSON。只有三队 input_reviews 全部 PASS、各队 plan/artifact 戳完整、consistency_checks 已闭合、execution_status='not_run' 时才 PASS。只输出紧凑 JSON：stage='department_integration_review', department_id='development', decision='__GATE_PASS__'或'__GATE_RETRY__', reviewer_id='review.development.integration', integration_stamp_id='IS-DEVELOPMENT-DEMO-1', input_plan_stamp_ids, input_artifact_stamp_ids, criteria_all_passed, reasons, verification_backlog, unresolved_risks, execution_status='not_run'。控制输出长度：reasons 最多 4 条且每条不超过 100 字；verification_backlog 最多 5 项；unresolved_risks 最多 3 项；禁止复述输入全文或生成额外审计章节。输出约束（最高优先级）：只输出一个严格合法的 JSON 对象；禁止 Markdown 代码围栏、注释、前后说明或省略号；字符串内双引号必须正确转义；不得中途截断。无法完成时也必须输出完整 JSON，并用 __GATE_RETRY__ 与缺口说明表示失败。"
       },
       "id": "node_stage4_development_review",
       "inputs": [

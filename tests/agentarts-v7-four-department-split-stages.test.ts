@@ -53,21 +53,37 @@ describe('split bounded four-department workflows', () => {
       const workflow = await readWorkflow(`department-${department}.json`);
       expect(workflow.name.toLowerCase()).toContain(department);
       expect(workflow.nodes).toHaveLength(16);
-      expect(workflow.edges).toHaveLength(17);
+      expect(workflow.edges).toHaveLength(15);
       const nodeIds = new Set(workflow.nodes.map((node) => node.id));
       for (const edge of workflow.edges) {
         expect(nodeIds.has(edge.source)).toBe(true);
         expect(nodeIds.has(edge.target)).toBe(true);
       }
+      expect(workflow.edges.filter((edge) => edge.source === 'node_start')).toHaveLength(1);
+      const planNodeIds = new Set(
+        workflow.nodes.filter((node) => node.name.endsWith('_Plan')).map((node) => node.id),
+      );
+      const artifactReviewNodeIds = new Set(
+        workflow.nodes
+          .filter((node) => node.name.endsWith('_ArtifactReview'))
+          .map((node) => node.id),
+      );
+      expect(
+        workflow.edges.filter(
+          (edge) =>
+            artifactReviewNodeIds.has(edge.source) &&
+            planNodeIds.has(edge.target),
+        ),
+      ).toHaveLength(2);
       const end = workflow.nodes.find((node) => node.type === 'End');
       const review = workflow.nodes.find((node) => node.name.endsWith('_IntegrationReview'));
       expect(end?.inputs[0]?.value.content?.ref_node_id).toBe(review?.id);
       expect(workflow.description).toContain('execution_status=not_run');
       expect(workflow.configs.default_model_switch).toBe(false);
       expect(workflow.configs.default_model).toEqual({
-        model: 'bce90276-6fb5-43f7-ab7c-4571c654d093',
-        model_deployment_id: 'bce90276-6fb5-43f7-ab7c-4571c654d093',
-        model_name: 'glm-5.3-flash',
+        model: '82b924a6-0236-4053-8a5a-3a15d365af6d',
+        model_deployment_id: '82b924a6-0236-4053-8a5a-3a15d365af6d',
+        model_name: 'deepseek-v4.1-flash',
         model_type: 'LLM',
         openai: 'openai',
       });
@@ -76,8 +92,8 @@ describe('split bounded four-department workflows', () => {
           .filter((node) => node.type === 'LLM')
           .every(
             (node) =>
-              node.configs?.model?.model_name === 'glm-5.3-flash' &&
-              node.configs.model.model_id === 'bce90276-6fb5-43f7-ab7c-4571c654d093' &&
+              node.configs?.model?.model_name === 'deepseek-v4.1-flash' &&
+              node.configs.model.model_id === '82b924a6-0236-4053-8a5a-3a15d365af6d' &&
               node.configs.model.auth_id === 'cbef440a-4aa2-46e2-85bb-87b1cc0c3762',
           ),
       ).toBe(true);
@@ -373,5 +389,117 @@ describe('split bounded four-department workflows', () => {
       edgeCount: 17,
     });
     expect(validation.truthBoundary).toContain('does not prove');
+  });
+
+  it('archives four passing department reviews and the project assembly result', async () => {
+    const expected = [
+      ['beautification', 'IS-BEAUTIFICATION-DEMO-1'],
+      ['development', 'IS-DEVELOPMENT-DEMO-1'],
+      ['quality', 'IS-QUALITY-DEMO-1'],
+      ['maintenance', 'IS-MAINTENANCE-DEMO-1'],
+    ] as const;
+
+    for (const [department, stamp] of expected) {
+      const review = JSON.parse(
+        await readFile(
+          join(process.cwd(), OUTPUT_DIR, 'runs', `${department}.json`),
+          'utf8',
+        ),
+      ) as {
+        stage: string;
+        department_id: string;
+        decision: string;
+        reviewer_id: string;
+        integration_stamp_id: string;
+        input_plan_stamp_ids: string[];
+        input_artifact_stamp_ids: string[];
+        criteria_all_passed: boolean;
+        execution_status: string;
+      };
+      expect(review).toMatchObject({
+        stage: 'department_integration_review',
+        department_id: department,
+        decision: '__GATE_PASS__',
+        reviewer_id: `review.${department}.integration`,
+        integration_stamp_id: stamp,
+        criteria_all_passed: true,
+        execution_status: 'not_run',
+      });
+      expect(review.input_plan_stamp_ids).toHaveLength(3);
+      expect(review.input_artifact_stamp_ids).toHaveLength(3);
+    }
+
+    const assembly = JSON.parse(
+      await readFile(join(process.cwd(), OUTPUT_DIR, 'runs', 'project-assembly.json'), 'utf8'),
+    ) as {
+      stage: string;
+      decision: string;
+      validated_departments: string[];
+      runtime_validation: string;
+      final_artifact_hash: string;
+      execution_status: string;
+    };
+    expect(assembly).toMatchObject({
+      stage: 'commander_final_validation',
+      decision: '__GATE_PASS__',
+      validated_departments: [
+        'beautification',
+        'development',
+        'quality',
+        'maintenance',
+      ],
+      runtime_validation: 'not_run',
+      final_artifact_hash: 'not_provided',
+      execution_status: 'not_run',
+    });
+  });
+
+  it('validates serial DeepSeek definitions for all five stages', async () => {
+    const validation = JSON.parse(
+      await readFile(
+        join(
+          process.cwd(),
+          OUTPUT_DIR,
+          'stage-definition-validation-deepseek-serial.json',
+        ),
+        'utf8',
+      ),
+    ) as {
+      executionMode: string;
+      model: {
+        modelServiceId: string;
+        model_name: string;
+        model_type: string;
+        model_deployment_id: string;
+        interfaceProtocol: string;
+      };
+      stages: Array<{
+        saveStatus: number;
+        edgeCount: number;
+        validateStatus: number;
+        success: boolean;
+        errors: string[];
+      }>;
+    };
+    expect(validation.executionMode).toBe('department-team-serial');
+    expect(validation.model).toEqual({
+      modelServiceId: '82b924a6-0236-4053-8a5a-3a15d365af6d',
+      model_name: 'deepseek-v4.1-flash',
+      model_type: 'LLM',
+      model_deployment_id: '82b924a6-0236-4053-8a5a-3a15d365af6d',
+      interfaceProtocol: 'openai',
+    });
+    expect(
+      validation.stages.every(
+        (stage) =>
+          stage.saveStatus === 200 &&
+          stage.validateStatus === 200 &&
+          stage.success &&
+          stage.errors.length === 0,
+      ),
+    ).toBe(true);
+    expect(validation.stages.slice(0, 4).every((stage) => stage.edgeCount === 15)).toBe(
+      true,
+    );
   });
 });

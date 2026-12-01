@@ -57,10 +57,10 @@ describe('four-department bounded-stage platform draft', () => {
     expect(draft.description).toContain('runtime validation not_run');
     expect(draft.configs.default_model_switch).toBe(false);
     expect(draft.configs.default_model).toEqual({
-      model_name: 'glm-5.3-flash',
+      model_name: 'deepseek-v4.1-flash',
       model_type: 'LLM',
-      model_deployment_id: 'bce90276-6fb5-43f7-ab7c-4571c654d093',
-      model: 'bce90276-6fb5-43f7-ab7c-4571c654d093',
+      model_deployment_id: '82b924a6-0236-4053-8a5a-3a15d365af6d',
+      model: '82b924a6-0236-4053-8a5a-3a15d365af6d',
       openai: 'openai',
     });
     const nodeIds = new Set(draft.nodes.map((node) => node.id));
@@ -167,10 +167,10 @@ describe('four-department bounded-stage platform draft', () => {
 
     const executes = draft.nodes.filter((node) => node.name.endsWith('_Execute'));
     expect(executes).toHaveLength(12);
-    expect(executes.every((node) => node.configs.max_tokens === 3000)).toBe(true);
+    expect(executes.every((node) => node.configs.max_tokens === 8000)).toBe(true);
     const reviews = draft.nodes.filter((node) => node.name.endsWith('_ArtifactReview'));
     expect(reviews).toHaveLength(12);
-    expect(reviews.every((node) => node.configs.max_tokens === 1600)).toBe(true);
+    expect(reviews.every((node) => node.configs.max_tokens === 3200)).toBe(true);
     expect(
       draft.nodes
         .filter((node) => node.type === 'LLM' && node.configs.system_prompt?.includes('JSON'))
@@ -179,7 +179,7 @@ describe('four-department bounded-stage platform draft', () => {
     expect(
       draft.nodes
         .filter((node) => node.type === 'LLM')
-        .every((node) => node.configs.model?.model_name === 'glm-5.3-flash'),
+        .every((node) => node.configs.model?.model_name === 'deepseek-v4.1-flash'),
     ).toBe(true);
   });
 });

@@ -1,0 +1,505 @@
+{
+  "schemaVersion": "agentarts-bounded-department-stage-run/v1",
+  "stage": "development",
+  "attempt": 2,
+  "status": "gate_retry",
+  "workflowResourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "conversationId": "2b71f926-a2f7-4936-91af-18551079249c",
+  "executionId": "1adf57da-b475-4e8f-93ee-35cf08763bc7",
+  "startedAt": "2026-12-01T15:35:21.802Z",
+  "finishedAt": "2026-12-01T15:39:18.791Z",
+  "durationSeconds": 237,
+  "model": {
+    "model_name": "glm-5.3-flash",
+    "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+    "model_type": "LLM",
+    "interfaceProtocol": "openai"
+  },
+  "decision": "__GATE_RETRY__",
+  "reviewerId": "review.development.integration",
+  "integrationStamp": "IS-DEVELOPMENT-DEMO-1",
+  "criteriaAllPassed": false,
+  "inputPlanStampIds": [
+    "PS-FRONTEND-DEMO-1",
+    "PS-BACKEND-DEMO-1",
+    "PS-DATABASE-DEMO-1"
+  ],
+  "inputArtifactStampIds": [
+    "AS-FRONTEND-DEMO-1",
+    "AS-BACKEND-DEMO-1",
+    "AS-DATABASE-DEMO-1"
+  ],
+  "reasons": [
+    "Zero of three input_reviews equals __GATE_PASS__: development.frontend, development.backend and development.database all return __GATE_RETRY__ with criteria_all_passed=false and integration_eligibility=rejected_non_pass.",
+    "No integration artifact was produced (integration_artifact.produced=false, artifact_stamp_id=null), so no cross-team design-level contract closure exists to certify.",
+    "All three artifacts report execution_status=not_run; no real test execution, deployment or checksum evidence is claimed and none may be inferred.",
+    "Stamp lineage is metadata-deep only: plan and artifact stamp ids are present and non-empty, but the referenced artifacts were never produced, so the stamps are not traceable evidence of produced deliverables.",
+    "consistent_checks are not closed: CC-01 blocked, CC-02 blocked, CC-03 partial_unverifiable, CC-04 blocked, CC-05 partial, CC-06 fail, CC-07 blocked, CC-08 fail, CC-09 blocked.",
+    "Open cross-team contracts remain unclosed: FE-BE error envelope, FE-BE auth claims, FE-DB error and refresh_token mapping, DB constraint registry to backend DTO nullability, deployment rollback and pin ledger closure.",
+    "candidate_decision=__GATE_INVALID__ cannot be promoted to PASS by this reviewer; the department gate must remain retry until every input review, stamp set and consistency check is closed.",
+    "Output/decision guard honoured: execution_status is reported as not_run and no production or remediation action is taken by this review agent."
+  ],
+  "verificationBacklog": [
+    {
+      "vb_id": "VB-DI-01",
+      "owner_team": "development.frontend",
+      "gap_ref": "GAP-FE-01",
+      "status": "open",
+      "required_evidence": "Machine-readable records for plan review, execution, artifact review of VB-01 to VB-10 and the department_integration_review entry condition."
+    },
+    {
+      "vb_id": "VB-DI-02",
+      "owner_team": "development.frontend",
+      "gap_ref": "GAP-FE-02",
+      "status": "open",
+      "required_evidence": "VB-11 clause-level trace rows with clause_trace_row_id mapped to evidence_ref and acceptance-verifiable criteria."
+    },
+    {
+      "vb_id": "VB-DI-03",
+      "owner_team": "development.frontend",
+      "gap_ref": "GAP-FE-03",
+      "status": "open",
+      "required_evidence": "ACC-11 and AUTH-500-001 to refresh/logout/profile/permission stubs with stub_id, request-response field list, error-code enumeration and assertion order."
+    },
+    {
+      "vb_id": "VB-DI-04",
+      "owner_team": "development.frontend",
+      "gap_ref": "GAP-FE-04",
+      "status": "open",
+      "required_evidence": "Q12 and optional-index decision records with conclusion enum, owner, approval boundary and removal criterion."
+    },
+    {
+      "vb_id": "VB-DI-05",
+      "owner_team": "development.frontend",
+      "gap_ref": "GAP-FE-05",
+      "status": "open",
+      "required_evidence": "gate_status_enum, blocking_item_list, integration_entry_blocked_boolean and blocking-effect evidence across all three teams."
+    },
+    {
+      "vb_id": "VB-DI-06",
+      "owner_team": "development.frontend",
+      "gap_ref": "GAP-FE-06",
+      "status": "open",
+      "required_evidence": "Static schema baseline with required-field markers and error-code enumeration for the FE-BE error envelope and FE-BE auth claims, plus verification order."
+    },
+    {
+      "vb_id": "VB-DI-07",
+      "owner_team": "development.frontend",
+      "gap_ref": "GAP-FE-07",
+      "status": "open",
+      "required_evidence": "Full re-execution of construction records and design-level deliverables after the gate passes, with no omission or external-reference substitution."
+    },
+    {
+      "vb_id": "VB-DI-08",
+      "owner_team": "development.backend",
+      "gap_ref": "BE-GAP-VB03-DEPENDENCY-GRAPH",
+      "status": "open",
+      "required_evidence": "Dependency-graph artifact proving api depends on application, application depends on domain, and no reverse edges exist at clause level."
+    },
+    {
+      "vb_id": "VB-DI-09",
+      "owner_team": "development.backend",
+      "gap_ref": "BE-GAP-VB04-ACC11-FIELD-MAP",
+      "status": "open",
+      "required_evidence": "ACC-11 mapping covering DTO, handler, response, error, auth, rate-limit and idempotency with one row per stub field."
+    },
+    {
+      "vb_id": "VB-DI-10",
+      "owner_team": "development.backend",
+      "gap_ref": "BE-GAP-CLAUSE-LEVEL-TRACEABILITY",
+      "status": "open",
+      "required_evidence": "Clause-level evidence for VB-01 to VB-05 replacing acceptance-item-level evidence."
+    },
+    {
+      "vb_id": "VB-DI-11",
+      "owner_team": "development.backend",
+      "gap_ref": "BE-GAP-ATTEMPT-METADATA-CONSISTENCY",
+      "status": "open",
+      "required_evidence": "Corrected plan with internally consistent attempt metadata (attempt=1 versus referenced attempt=2), then re-approval."
+    },
+    {
+      "vb_id": "VB-DI-12",
+      "owner_team": "development.database",
+      "gap_ref": "ACC-DB-01-CONSTRAINT-REGISTRY",
+      "status": "open",
+      "required_evidence": "Complete constraint_registry covering all primary keys and NOT NULL declarations, plus resolution of the C-11 CHECK (exp > iat) NULL bypass against the nullable=false model."
+    },
+    {
+      "vb_id": "VB-DI-13",
+      "owner_team": "development.database",
+      "gap_ref": "ACC-DB-03-FUNCTION-SECURITY",
+      "status": "open",
+      "required_evidence": "Reconciled function_security execute_grants for set_updated_at versus M-0007 declared_execute_grants, consistent with C-29 and C-30."
+    },
+    {
+      "vb_id": "VB-DI-14",
+      "owner_team": "development.database",
+      "gap_ref": "ACC-DB-04-ROLLBACK-CLOSURE",
+      "status": "open",
+      "required_evidence": "Rollback entries covering M-0011 to M-0013 rollback_map, REASSIGN OWNED for M-0001 DROP ROLE, and explicit pwgcrypto object ownership handling."
+    },
+    {
+      "vb_id": "VB-DI-15",
+      "owner_team": "development.database",
+      "gap_ref": "ACC-DB-07-EXPLAIN-NOT-RUN",
+      "status": "open",
+      "required_evidence": "EXPLAIN plan costs and checksum values computed by real execution, with pin ledger checksum_value upgraded from not_computed_in_this_stage."
+    },
+    {
+      "vb_id": "VB-DI-16",
+      "owner_team": "development",
+      "gap_ref": "DEPARTMENT-E2E",
+      "status": "open",
+      "required_evidence": "Actual DDL application, FE-BE-DB integration execution and deployment verification after all design-level gates pass; real_execution_required=true and currently not_run."
+    }
+  ],
+  "unresolvedRisks": [
+    {
+      "risk_id": "RISK-DI-01",
+      "severity": "high",
+      "description": "Department integration entry is blocked by three simultaneous __GATE_RETRY__ decisions; any downstream activity would proceed without a valid design baseline.",
+      "blocking_ref": "candidate_decision=__GATE_INVALID__"
+    },
+    {
+      "risk_id": "RISK-DI-02",
+      "severity": "high",
+      "description": "No team produced an artifact, so the cross-team contract set remains unverified at field level: error envelope, auth claims and error mapping are declared or assumed by at most one side.",
+      "blocking_ref": [
+        "GAP-FE-06",
+        "BE-GAP-VB04-ACC11-FIELD-MAP"
+      ]
+    },
+    {
+      "risk_id": "RISK-DI-03",
+      "severity": "high",
+      "description": "DB constraint registry is incomplete and C-11 CHECK (exp > iat) permits NULL, so token expiry validation can be bypassed while the model declares exp nullable=false; the defect propagates into backend validation and frontend error handling.",
+      "blocking_ref": "ACC-DB-01"
+    },
+    {
+      "risk_id": "RISK-DI-04",
+      "severity": "high",
+      "description": "Function security grants conflict with least-privilege clauses, leaving unresolved privilege-escalation ambiguity on trigger execution paths.",
+      "blocking_ref": "ACC-DB-03"
+    },
+    {
+      "risk_id": "RISK-DI-05",
+      "severity": "high",
+      "description": "Rollback plan is not closed for M-0011 to M-0013 and the role DROP lacks REASSIGN OWNED; a rollback drill would leave residual objects and ownership hazards.",
+      "blocking_ref": "ACC-DB-04"
+    },
+    {
+      "risk_id": "RISK-DI-06",
+      "severity": "medium",
+      "description": "Attempt metadata contradiction (attempt=1 versus referenced attempt=2) undermines auditability of the retry chain and could allow reused or ambiguous execution records.",
+      "blocking_ref": "BE-GAP-ATTEMPT-METADATA-CONSISTENCY"
+    },
+    {
+      "risk_id": "RISK-DI-07",
+      "severity": "medium",
+      "description": "Gate status is not encoded in machine-readable fields across the three teams, so entry blocking is enforced narratively rather than by verifiable fields.",
+      "blocking_ref": "GAP-FE-05"
+    },
+    {
+      "risk_id": "RISK-DI-08",
+      "severity": "medium",
+      "description": "rollback_map is declared in the pin ledger for M-0011 to M-0013 with no rollback counterpart entry, and pin checksums are explicitly not computed, so pin ledger and rollback artifacts cannot be cross-validated at department level.",
+      "blocking_ref": "ACC-DB-04"
+    },
+    {
+      "risk_id": "RISK-DI-09",
+      "severity": "low",
+      "description": "Stamp identifiers exist at metadata level but reference artifacts that were never produced; treating them as traceable evidence would create false traceability.",
+      "blocking_ref": "CC-05"
+    },
+    {
+      "risk_id": "RISK-DI-10",
+      "severity": "low",
+      "description": "All verification backlog items remain open and none has real execution evidence, so re-entry to this gate requires a full re-submission rather than a partial patch.",
+      "blocking_ref": "VB-DI-01"
+    }
+  ],
+  "executionStatus": "not_run",
+  "finalOutput": {
+    "stage": "department_integration_review",
+    "department_id": "development",
+    "decision": "__GATE_RETRY__",
+    "reviewer_id": "review.development.integration",
+    "integration_stamp_id": "IS-DEVELOPMENT-DEMO-1",
+    "input_plan_stamp_ids": [
+      "PS-FRONTEND-DEMO-1",
+      "PS-BACKEND-DEMO-1",
+      "PS-DATABASE-DEMO-1"
+    ],
+    "input_artifact_stamp_ids": [
+      "AS-FRONTEND-DEMO-1",
+      "AS-BACKEND-DEMO-1",
+      "AS-DATABASE-DEMO-1"
+    ],
+    "criteria_all_passed": false,
+    "reasons": [
+      "Zero of three input_reviews equals __GATE_PASS__: development.frontend, development.backend and development.database all return __GATE_RETRY__ with criteria_all_passed=false and integration_eligibility=rejected_non_pass.",
+      "No integration artifact was produced (integration_artifact.produced=false, artifact_stamp_id=null), so no cross-team design-level contract closure exists to certify.",
+      "All three artifacts report execution_status=not_run; no real test execution, deployment or checksum evidence is claimed and none may be inferred.",
+      "Stamp lineage is metadata-deep only: plan and artifact stamp ids are present and non-empty, but the referenced artifacts were never produced, so the stamps are not traceable evidence of produced deliverables.",
+      "consistent_checks are not closed: CC-01 blocked, CC-02 blocked, CC-03 partial_unverifiable, CC-04 blocked, CC-05 partial, CC-06 fail, CC-07 blocked, CC-08 fail, CC-09 blocked.",
+      "Open cross-team contracts remain unclosed: FE-BE error envelope, FE-BE auth claims, FE-DB error and refresh_token mapping, DB constraint registry to backend DTO nullability, deployment rollback and pin ledger closure.",
+      "candidate_decision=__GATE_INVALID__ cannot be promoted to PASS by this reviewer; the department gate must remain retry until every input review, stamp set and consistency check is closed.",
+      "Output/decision guard honoured: execution_status is reported as not_run and no production or remediation action is taken by this review agent."
+    ],
+    "verification_backlog": [
+      {
+        "vb_id": "VB-DI-01",
+        "owner_team": "development.frontend",
+        "gap_ref": "GAP-FE-01",
+        "status": "open",
+        "required_evidence": "Machine-readable records for plan review, execution, artifact review of VB-01 to VB-10 and the department_integration_review entry condition."
+      },
+      {
+        "vb_id": "VB-DI-02",
+        "owner_team": "development.frontend",
+        "gap_ref": "GAP-FE-02",
+        "status": "open",
+        "required_evidence": "VB-11 clause-level trace rows with clause_trace_row_id mapped to evidence_ref and acceptance-verifiable criteria."
+      },
+      {
+        "vb_id": "VB-DI-03",
+        "owner_team": "development.frontend",
+        "gap_ref": "GAP-FE-03",
+        "status": "open",
+        "required_evidence": "ACC-11 and AUTH-500-001 to refresh/logout/profile/permission stubs with stub_id, request-response field list, error-code enumeration and assertion order."
+      },
+      {
+        "vb_id": "VB-DI-04",
+        "owner_team": "development.frontend",
+        "gap_ref": "GAP-FE-04",
+        "status": "open",
+        "required_evidence": "Q12 and optional-index decision records with conclusion enum, owner, approval boundary and removal criterion."
+      },
+      {
+        "vb_id": "VB-DI-05",
+        "owner_team": "development.frontend",
+        "gap_ref": "GAP-FE-05",
+        "status": "open",
+        "required_evidence": "gate_status_enum, blocking_item_list, integration_entry_blocked_boolean and blocking-effect evidence across all three teams."
+      },
+      {
+        "vb_id": "VB-DI-06",
+        "owner_team": "development.frontend",
+        "gap_ref": "GAP-FE-06",
+        "status": "open",
+        "required_evidence": "Static schema baseline with required-field markers and error-code enumeration for the FE-BE error envelope and FE-BE auth claims, plus verification order."
+      },
+      {
+        "vb_id": "VB-DI-07",
+        "owner_team": "development.frontend",
+        "gap_ref": "GAP-FE-07",
+        "status": "open",
+        "required_evidence": "Full re-execution of construction records and design-level deliverables after the gate passes, with no omission or external-reference substitution."
+      },
+      {
+        "vb_id": "VB-DI-08",
+        "owner_team": "development.backend",
+        "gap_ref": "BE-GAP-VB03-DEPENDENCY-GRAPH",
+        "status": "open",
+        "required_evidence": "Dependency-graph artifact proving api depends on application, application depends on domain, and no reverse edges exist at clause level."
+      },
+      {
+        "vb_id": "VB-DI-09",
+        "owner_team": "development.backend",
+        "gap_ref": "BE-GAP-VB04-ACC11-FIELD-MAP",
+        "status": "open",
+        "required_evidence": "ACC-11 mapping covering DTO, handler, response, error, auth, rate-limit and idempotency with one row per stub field."
+      },
+      {
+        "vb_id": "VB-DI-10",
+        "owner_team": "development.backend",
+        "gap_ref": "BE-GAP-CLAUSE-LEVEL-TRACEABILITY",
+        "status": "open",
+        "required_evidence": "Clause-level evidence for VB-01 to VB-05 replacing acceptance-item-level evidence."
+      },
+      {
+        "vb_id": "VB-DI-11",
+        "owner_team": "development.backend",
+        "gap_ref": "BE-GAP-ATTEMPT-METADATA-CONSISTENCY",
+        "status": "open",
+        "required_evidence": "Corrected plan with internally consistent attempt metadata (attempt=1 versus referenced attempt=2), then re-approval."
+      },
+      {
+        "vb_id": "VB-DI-12",
+        "owner_team": "development.database",
+        "gap_ref": "ACC-DB-01-CONSTRAINT-REGISTRY",
+        "status": "open",
+        "required_evidence": "Complete constraint_registry covering all primary keys and NOT NULL declarations, plus resolution of the C-11 CHECK (exp > iat) NULL bypass against the nullable=false model."
+      },
+      {
+        "vb_id": "VB-DI-13",
+        "owner_team": "development.database",
+        "gap_ref": "ACC-DB-03-FUNCTION-SECURITY",
+        "status": "open",
+        "required_evidence": "Reconciled function_security execute_grants for set_updated_at versus M-0007 declared_execute_grants, consistent with C-29 and C-30."
+      },
+      {
+        "vb_id": "VB-DI-14",
+        "owner_team": "development.database",
+        "gap_ref": "ACC-DB-04-ROLLBACK-CLOSURE",
+        "status": "open",
+        "required_evidence": "Rollback entries covering M-0011 to M-0013 rollback_map, REASSIGN OWNED for M-0001 DROP ROLE, and explicit pwgcrypto object ownership handling."
+      },
+      {
+        "vb_id": "VB-DI-15",
+        "owner_team": "development.database",
+        "gap_ref": "ACC-DB-07-EXPLAIN-NOT-RUN",
+        "status": "open",
+        "required_evidence": "EXPLAIN plan costs and checksum values computed by real execution, with pin ledger checksum_value upgraded from not_computed_in_this_stage."
+      },
+      {
+        "vb_id": "VB-DI-16",
+        "owner_team": "development",
+        "gap_ref": "DEPARTMENT-E2E",
+        "status": "open",
+        "required_evidence": "Actual DDL application, FE-BE-DB integration execution and deployment verification after all design-level gates pass; real_execution_required=true and currently not_run."
+      }
+    ],
+    "unresolved_risks": [
+      {
+        "risk_id": "RISK-DI-01",
+        "severity": "high",
+        "description": "Department integration entry is blocked by three simultaneous __GATE_RETRY__ decisions; any downstream activity would proceed without a valid design baseline.",
+        "blocking_ref": "candidate_decision=__GATE_INVALID__"
+      },
+      {
+        "risk_id": "RISK-DI-02",
+        "severity": "high",
+        "description": "No team produced an artifact, so the cross-team contract set remains unverified at field level: error envelope, auth claims and error mapping are declared or assumed by at most one side.",
+        "blocking_ref": [
+          "GAP-FE-06",
+          "BE-GAP-VB04-ACC11-FIELD-MAP"
+        ]
+      },
+      {
+        "risk_id": "RISK-DI-03",
+        "severity": "high",
+        "description": "DB constraint registry is incomplete and C-11 CHECK (exp > iat) permits NULL, so token expiry validation can be bypassed while the model declares exp nullable=false; the defect propagates into backend validation and frontend error handling.",
+        "blocking_ref": "ACC-DB-01"
+      },
+      {
+        "risk_id": "RISK-DI-04",
+        "severity": "high",
+        "description": "Function security grants conflict with least-privilege clauses, leaving unresolved privilege-escalation ambiguity on trigger execution paths.",
+        "blocking_ref": "ACC-DB-03"
+      },
+      {
+        "risk_id": "RISK-DI-05",
+        "severity": "high",
+        "description": "Rollback plan is not closed for M-0011 to M-0013 and the role DROP lacks REASSIGN OWNED; a rollback drill would leave residual objects and ownership hazards.",
+        "blocking_ref": "ACC-DB-04"
+      },
+      {
+        "risk_id": "RISK-DI-06",
+        "severity": "medium",
+        "description": "Attempt metadata contradiction (attempt=1 versus referenced attempt=2) undermines auditability of the retry chain and could allow reused or ambiguous execution records.",
+        "blocking_ref": "BE-GAP-ATTEMPT-METADATA-CONSISTENCY"
+      },
+      {
+        "risk_id": "RISK-DI-07",
+        "severity": "medium",
+        "description": "Gate status is not encoded in machine-readable fields across the three teams, so entry blocking is enforced narratively rather than by verifiable fields.",
+        "blocking_ref": "GAP-FE-05"
+      },
+      {
+        "risk_id": "RISK-DI-08",
+        "severity": "medium",
+        "description": "rollback_map is declared in the pin ledger for M-0011 to M-0013 with no rollback counterpart entry, and pin checksums are explicitly not computed, so pin ledger and rollback artifacts cannot be cross-validated at department level.",
+        "blocking_ref": "ACC-DB-04"
+      },
+      {
+        "risk_id": "RISK-DI-09",
+        "severity": "low",
+        "description": "Stamp identifiers exist at metadata level but reference artifacts that were never produced; treating them as traceable evidence would create false traceability.",
+        "blocking_ref": "CC-05"
+      },
+      {
+        "risk_id": "RISK-DI-10",
+        "severity": "low",
+        "description": "All verification backlog items remain open and none has real execution evidence, so re-entry to this gate requires a full re-submission rather than a partial patch.",
+        "blocking_ref": "VB-DI-01"
+      }
+    ],
+    "execution_status": "not_run"
+  },
+  "executionEventTail": [
+    {
+      "nodeName": "Development_Integration",
+      "nodeStatus": "node_wait",
+      "nodeType": "LLM",
+      "status": {
+        "code": 1,
+        "desc": "waiting"
+      }
+    },
+    {
+      "nodeName": "Development_Integration",
+      "nodeStatus": "node_finished",
+      "nodeType": "LLM",
+      "status": {
+        "code": 0,
+        "desc": "succeeded"
+      }
+    },
+    {
+      "nodeName": "Development_IntegrationReview",
+      "nodeStatus": "node_started",
+      "nodeType": "LLM",
+      "status": {
+        "code": 0,
+        "desc": "succeeded"
+      }
+    },
+    {
+      "nodeName": "Development_IntegrationReview",
+      "nodeStatus": "node_wait",
+      "nodeType": "LLM",
+      "status": {
+        "code": 1,
+        "desc": "waiting"
+      }
+    },
+    {
+      "nodeName": "Development_IntegrationReview",
+      "nodeStatus": "node_wait",
+      "nodeType": "LLM",
+      "status": {
+        "code": 1,
+        "desc": "waiting"
+      }
+    },
+    {
+      "nodeName": "Development_IntegrationReview",
+      "nodeStatus": "node_finished",
+      "nodeType": "LLM",
+      "status": {
+        "code": 0,
+        "desc": "succeeded"
+      }
+    },
+    {
+      "nodeName": "结束-部门审查",
+      "nodeStatus": "node_started",
+      "nodeType": "End",
+      "status": {
+        "code": 0,
+        "desc": "succeeded"
+      }
+    },
+    {
+      "nodeName": "结束-部门审查",
+      "nodeStatus": "node_finished",
+      "nodeType": "End",
+      "status": {
+        "code": 0,
+        "desc": "succeeded"
+      }
+    }
+  ],
+  "truthBoundary": "The AgentArts transport completed and produced a valid department review, but all three teams returned __GATE_RETRY__ and the department decision was __GATE_RETRY__. This is a real business gate failure, not a PASS and not evidence of deployment or runtime validation."
+}

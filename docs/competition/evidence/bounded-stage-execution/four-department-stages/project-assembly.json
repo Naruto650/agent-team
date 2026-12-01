@@ -10,9 +10,9 @@
       "reply": []
     },
     "default_model": {
-      "model": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-      "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-      "model_name": "glm-5.3-flash",
+      "model": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+      "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+      "model_name": "deepseek-v4.1-flash",
       "model_type": "LLM",
       "openai": "openai"
     },
@@ -288,12 +288,12 @@
         "format_instruction": "",
         "frequency_penalty": 0,
         "history_size": 3,
-        "max_tokens": 2600,
+        "max_tokens": 5000,
         "model": {
-          "model_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-          "model_name": "glm-5.3-flash",
+          "model_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+          "model_name": "deepseek-v4.1-flash",
           "model_type": "LLM",
-          "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+          "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
           "auth_id": "cbef440a-4aa2-46e2-85bb-87b1cc0c3762"
         },
         "response_format": "text",
@@ -350,12 +350,12 @@
         "format_instruction": "",
         "frequency_penalty": 0,
         "history_size": 3,
-        "max_tokens": 1800,
+        "max_tokens": 5000,
         "model": {
-          "model_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-          "model_name": "glm-5.3-flash",
+          "model_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+          "model_name": "deepseek-v4.1-flash",
           "model_type": "LLM",
-          "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+          "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
           "auth_id": "cbef440a-4aa2-46e2-85bb-87b1cc0c3762"
         },
         "response_format": "text",
@@ -414,10 +414,10 @@
         "history_size": 3,
         "max_tokens": 1800,
         "model": {
-          "model_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
-          "model_name": "glm-5.3-flash",
+          "model_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+          "model_name": "deepseek-v4.1-flash",
           "model_type": "LLM",
-          "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+          "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
           "auth_id": "cbef440a-4aa2-46e2-85bb-87b1cc0c3762"
         },
         "response_format": "text",

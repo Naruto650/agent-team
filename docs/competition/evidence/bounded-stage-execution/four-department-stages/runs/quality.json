@@ -1,0 +1,37 @@
+{
+  "stage": "department_integration_review",
+  "department_id": "quality",
+  "decision": "__GATE_PASS__",
+  "reviewer_id": "review.quality.integration",
+  "integration_stamp_id": "IS-QUALITY-DEMO-1",
+  "input_plan_stamp_ids": [
+    "PS-TEST-DEMO-1",
+    "PS-OPTIMIZATION-DEMO-1",
+    "PS-SECURITY-DEMO-1"
+  ],
+  "input_artifact_stamp_ids": [
+    "AS-TEST-DEMO-1",
+    "AS-OPTIMIZATION-DEMO-1",
+    "AS-SECURITY-DEMO-1"
+  ],
+  "criteria_all_passed": true,
+  "reasons": [
+    "三队 input_reviews 均为 __GATE_PASS__，plan/artifact 戳完整非空。",
+    "CC-01 至 CC-10 一致性检查全部 pass，跨队契约设计级闭合。",
+    "三队 execution_status 均为 not_run，未声称任何真实执行或哈希。",
+    "证据状态统一为 design_only，符合仅设计级整合门禁要求。"
+  ],
+  "verification_backlog": [
+    "VB-01 执行全部测试用例（边界、锁定、令牌过期、未授权）。",
+    "VB-02 实测校准限流矩阵阈值与突发容量。",
+    "VB-03 采集性能数据验证 p50/p75/p95 分档阈值。",
+    "VB-07 验证跨租户拒绝与统一 403/404 防枚举。",
+    "VB-09 按可复现规范复跑并生成证据工件。"
+  ],
+  "unresolved_risks": [
+    "UR-01 全部验证未执行，设计契约与真实行为一致性未证实。",
+    "UR-05 依赖审计与漏洞扫描未执行，供应链风险未量化。",
+    "UR-06 真实证据工件未生成，追溯链未闭环。"
+  ],
+  "execution_status": "not_run"
+}

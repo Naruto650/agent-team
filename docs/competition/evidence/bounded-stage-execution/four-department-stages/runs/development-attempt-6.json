@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "agentarts-bounded-department-stage-run/v1",
+  "stage": "development",
+  "attempt": 6,
+  "status": "failed_transport_stalled",
+  "classification": "ui_failed_while_server_status_remained_running",
+  "workflowResourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "conversationId": "98b9e4bb-54f1-4518-82e3-d5bebdc750cc",
+  "executionId": "8d171317-ce21-4cbf-99f1-fc83a9462ee5",
+  "observedAt": "2026-12-01T16:28:48.055Z",
+  "startedAt": "2026-12-01T16:12:54.025Z",
+  "lastEventAt": "2026-12-01T16:18:02.988Z",
+  "durationSeconds": 954,
+  "serverStatus": "running",
+  "uiStatus": "运行失败",
+  "completedNodes": [
+    "开始",
+    "Backend_Plan",
+    "Frontend_Plan",
+    "Database_Plan",
+    "Frontend_PlanReview",
+    "Frontend_Execute",
+    "Backend_PlanReview",
+    "Backend_Execute",
+    "Database_PlanReview",
+    "Database_Execute"
+  ],
+  "lastEvent": {
+    "nodeName": "Database_ArtifactReview",
+    "nodeStatus": "node_wait",
+    "status": {
+      "code": 1,
+      "desc": "waiting"
+    }
+  },
+  "reviewNodes": {
+    "Frontend_PlanReview": {
+      "stage": "team_plan_review",
+      "team_id": "development.frontend",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.frontend.plan",
+      "plan_stamp_id": "PS-FRONTEND-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "四个action均具备页面结构、组件路由、状态管理与接口对接方案，前端范围闭合，未新增或重开需求。",
+        "五态映射完整：loading、empty、unauthorized、error、partial均有前端触发信号与渲染归属。",
+        "field_errors以稳定field_name为键，前端承担字段级错误与无障碍渲染，未下推数据库。",
+        "本队审查独立，不依赖数据库队或其他队状态；数据库缺口不阻塞前端计划通过。",
+        "交付为设计级，execution_status=not_run，未包含测试、部署或用户联系动作。"
+      ],
+      "execution_status": "not_run"
+    },
+    "Backend_PlanReview": {
+      "stage": "team_plan_review",
+      "team_id": "development.backend",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.backend.plan",
+      "plan_stamp_id": "PS-BACKEND-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "The plan defines the four target actions with request/response schemas, idempotency, pagination, and a unified error envelope containing stable field_errors.field_name.",
+        "Authorization design explicitly covers bearer/session validation, tenant and scope claims, RBAC, SECURITY DEFINER mapping, and distinguishes unauthorized from forbidden outcomes.",
+        "Validation contract mirrors DB nullability, enums, lengths, and constraint sources while keeping field-error UI and accessibility frontend-owned.",
+        "Logging and audit design includes trace_id, tenant_id, action, outcome, latency, and PII redaction for dismiss, logout, and refresh.",
+        "Repository design maps each action to DB entities, fields, queries/writes, null handling, and permission sources.",
+        "DB signal to API outcome mapping covers loading, empty, unauthorized, error, and partial at status and metadata level only, with UI presentation left to frontend.",
+        "All deliverables are design-level only; execution_status remains not_run with no production or modification of artifacts."
+      ],
+      "execution_status": "not_run"
+    },
+    "Database_PlanReview": {
+      "stage": "team_plan_review",
+      "team_id": "development.database",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.database.plan",
+      "plan_stamp_id": "PS-DATABASE-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "Four action-to-DB mappings (project.detail.fetch, notice.dismiss, auth.logout, auth.refresh) cover entities, fields, read or write path, nullability, and permission source.",
+        "Five-state DB signals are explicit response or error contracts only; no UI copy, skeleton, component, or accessibility checklist is designed, and frontend-owned items are excluded from rejection scope.",
+        "Error envelope guarantees stable field_name, nullable, constraint_name, and validation_source; frontend remains field error UI and accessibility owner.",
+        "Data model, constraint registry, index decisions, SECURITY DEFINER grants with pinned search_path, rollback, pin ledger with checksum=not_computed, and FE-DB mapping are complete at design level.",
+        "Design-only gate respected: no test, deployment, or user contact; execution_status remains not_run."
+      ],
+      "execution_status": "not_run"
+    }
+  },
+  "decision": null,
+  "criteriaAllPassed": null,
+  "executionStatus": "not_run",
+  "truthBoundary": "This run is not a department PASS. All three team plan reviews passed, but the frontend, backend and database artifact-review nodes remained in node_wait. The UI changed to 运行失败 while the execution API still reported running. No department integration review or final End output exists."
+}

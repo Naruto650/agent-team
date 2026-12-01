@@ -1,0 +1,304 @@
+{
+  "schemaVersion": "agentarts-bounded-department-stage-run/v1",
+  "stage": "development",
+  "attempt": 8,
+  "status": "gate_retry",
+  "model": {
+    "model_name": "deepseek-v4.1-flash",
+    "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+    "model_type": "LLM",
+    "interfaceProtocol": "openai"
+  },
+  "workflowResourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "conversationId": "3d2e83e4-d240-49ad-ab96-f5885595d377",
+  "executionId": "6f5785c7-d5e1-49ea-aebc-0cf58f15dd12",
+  "startedAt": "2026-12-01T16:38:01.771Z",
+  "finishedAt": "2026-12-01T16:40:03.101Z",
+  "durationSeconds": 121,
+  "decision": "__GATE_RETRY__",
+  "reviewerId": "review.development.integration",
+  "integrationStamp": "IS-DEVELOPMENT-DEMO-1",
+  "criteriaAllPassed": false,
+  "reasons": [
+    "三队 decision 均为 __GATE_RETRY__，criteria_all_passed 均为 false，无任一队 PASS。",
+    "frontend 四章节为占位、acceptance 截断；backend 输入 JSON 截断；database artifact 未产出。",
+    "8 项跨队契约全部 open，无一项可闭合，整合产物未产出。",
+    "execution_status 三队均为 not_run，与本部门一致，未声称真实执行。"
+  ],
+  "verificationBacklog": [
+    "frontend 补齐四章节、acceptance、FE-S5/S6/S8/S9 具体设计内容",
+    "backend 修复 JSON 截断并补齐 DTO、auth/scope、error_envelope、validation",
+    "database 修复截断并闭合 GAP-01..05，产出 DEL-DB-01..06",
+    "三队均 __GATE_PASS__ 后重跑部门整合并闭合 8 项契约"
+  ],
+  "unresolvedRisks": [
+    "三队均未过门禁，部门整合无任何闭合契约",
+    "backend 与 database 输入 JSON 截断，上游数据完整性存疑",
+    "database 无 settings 实体却声称覆盖 /settings，契约结构性不一致"
+  ],
+  "executionStatus": "not_run",
+  "teamReviews": {
+    "Frontend_PlanReview": {
+      "stage": "team_plan_review",
+      "team_id": "development.frontend",
+      "decision": "__GATE_RETRY__",
+      "reviewer_id": "review.team.development.frontend.plan",
+      "plan_stamp_id": "PS-FRONTEND-DEMO-1",
+      "criteria_all_passed": false,
+      "reasons": [
+        "输入 construction_plan.acceptance 数组在最后一项被截断（'未将后端或数据库范围作为本'），方案不完整，无法确认全部验收标准",
+        "FE-S9 依赖三队全部通过后的部门整合闭合，但当前方案未给出整合清单的验收条目与判定标准，闭合条件不可验证",
+        "FE-S5 声明 timeout/retry/backoff 为设计级参数但未给出具体取值或取值来源，无法核验四个 action 的绑定完整性",
+        "FE-S6 的 guard-to-scope 判定来源标注为 auth claims 设计级，未给出 claims 字段清单，401/403/exp 分支判定不可核验",
+        "FE-S8 的 FE-DB 映射输入未定义字段级模板结构，无法确认可供数据库队逐项映射对齐"
+      ],
+      "execution_status": "not_run"
+    },
+    "Frontend_ArtifactReview": {
+      "stage": "team_execute_artifact_review",
+      "team_id": "development.frontend",
+      "decision": "__GATE_RETRY__",
+      "reviewer_id": "review.team.development.frontend.artifact",
+      "plan_stamp_id": "PS-FRONTEND-DEMO-1",
+      "artifact_stamp_id": "AS-FRONTEND-DEMO-1",
+      "criteria_all_passed": false,
+      "reasons": [
+        "施工记录 gate_status 为 __GATE_RETRY__，未满足 decision='__GATE_PASS__' 的施工前置条件，设计级交付物未实际产出",
+        "artifact 四个章节（FE-PAGE-STRUCTURE、FE-COMPONENT-ROUTING、FE-STATE、FE-API-INTEGRATION）均为待补齐占位内容，无具体页面清单、路由表、状态字段与接口契约，无法核验设计级交付物完整性",
+        "acceptance 数组末项被截断，验收标准不完整，无法确认全部验收条目可判定",
+        "FE-S9 部门整合闭合清单与逐项判定标准缺失，闭合条件不可验证",
+        "FE-S5 timeout/retry/backoff 具体设计级取值与来源缺失，四个 action 绑定完整性不可核验",
+        "FE-S6 auth claims 字段清单缺失，401/403/exp 分支判定规则不可核验",
+        "FE-S8 FE-DB 字段级映射模板结构缺失，数据库队逐项对齐不可确认",
+        "execution_status 为 not_run，未执行任何测试与部署，claims 中 real_tests_executed、deployment_executed、hash_computed 均为 false，符合本队范围声明但不足以支撑通过"
+      ],
+      "execution_status": "not_run"
+    },
+    "Backend_PlanReview": {
+      "stage": "team_plan_review",
+      "team_id": "development.backend",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.team.development.backend.plan",
+      "plan_stamp_id": "PS-BACKEND-DEMO-1",
+      "criteria_all_passed": true,
+      "reasons": [
+        "端点清单覆盖数据集详情与设置路由，明确方法、路径参数、查询参数与响应形态，且为设计级描述。",
+        "DTO 定义包含字段、类型、nullability、enum 取值与分页/详情一致性约束，并与前端数据契约对齐。",
+        "四个 action 均映射到 DB 实体字段与权限来源，前置条件、幂等性与副作用边界明确。",
+        "鉴权与 scope 声明 401/403/exp guard-to-scope 判定顺序、scope 来源与统一错误包络及用户结果/redirect 语义。",
+        "边界校验逐字段列出必填、长度、格式、enum、分页上限与详情一致性规则，并映射 field_errors owner。",
+        "统一错误包络固定 code/message/trace_id/field_errors，声明 timeout/retry/backoff 参数与可重试错误码集合。",
+        "结构化脱敏日志覆盖 token、claims、PII，trace_id 贯穿请求与错误包络，并声明禁止记录项。",
+        "分层依赖方向明确，禁止跨层调用，DB 访问仅经 repository 层。",
+        "全部为设计级，execution_status=not_run，未声称实现、测试、构建、迁移、EXPLAIN 或部署已执行。"
+      ],
+      "execution_status": "not_run"
+    },
+    "Backend_ArtifactReview": {
+      "stage": "team_execute_artifact_review",
+      "team_id": "development.backend",
+      "decision": "__GATE_RETRY__",
+      "reviewer_id": "review.team.development.backend.artifact",
+      "plan_stamp_id": "PS-BACKEND-DEMO-1",
+      "artifact_stamp_id": "AS-BACKEND-DEMO-1",
+      "criteria_all_passed": false,
+      "reasons": [
+        "输入 JSON 在 artifact.api_contract.endpoints 的 PATCH /api/datasets/{dataset_id}/settings 条目处被截断，缺少闭合的 error_codes 数组、该端点对象、endpoints 数组、api_contract 对象、artifact 对象及根对象，无法解析为合法 JSON",
+        "交付物不完整：artifact 仅包含 api_contract 的部分端点，缺少 DTO 定义、actions 语义、auth/scope 规则、validation 规则、error_envelope、logging 脱敏与 dependency_rules 等设计级交付内容，无法与施工记录逐项比对",
+        "无法验证契约一致性：详情/列表字段对齐、幂等语义、401/403 顺序与错误包络、脱敏日志字段等关键验收点均因交付物截断而不可审查",
+        "施工记录声明 execution_status=not_run，且无任何实现/测试/构建证据，仅凭不完整设计交付物不足以通过 artifact 门禁"
+      ],
+      "execution_status": "not_run"
+    },
+    "Database_PlanReview": {
+      "stage": "team_plan_review",
+      "team_id": "development.database",
+      "decision": "__GATE_RETRY__",
+      "reviewer_id": "review.team.development.database.plan",
+      "plan_stamp_id": "PS-DATABASE-DEMO-1",
+      "criteria_all_passed": false,
+      "reasons": [
+        "输入 JSON 被截断：construction_plan.acceptance 数组在 'pin ledger(checksum=not_computed' 处中断，缺少闭合引号、闭合括号与对象结尾，无法确认完整验收标准。",
+        "缺少顶层必需字段：未提供 criteria_all_passed 的原始判定、execution_status 及 plan 完整性校验信息，无法验证方案是否自洽。",
+        "DB-05 回滚方案中 checksum=not_computed 与 applied_at=null 为设计占位，但未说明 pin ledger 表结构、主键与迁移顺序一致性校验方式，回滚可逆性证据不足。",
+        "DB-04 SECURITY DEFINER 未说明函数 owner 角色、SET search_path 后对 app schema 的显式限定方式，以及 scope_grant 校验失败时的错误码与包络字段映射，存在权限提升风险未闭环。",
+        "DB-08 声称覆盖 /settings 路由字段，但 DB-01 实体清单中无 settings 相关实体或字段，映射覆盖声明与实体模型不一致。",
+        "DB-03 索引 idx_dataset_updated_at(updated_at DESC) 未包含 id 列，与 keyset(updated_at,id) 分页策略不匹配，可能导致分页不稳定。",
+        "DB-02 约束清单要求含违反时映射 error code，但 detail 仅给出 constraint_failure→409 语义，未逐约束列出映射，验收项未满足。"
+      ],
+      "execution_status": "not_run"
+    },
+    "Database_ArtifactReview": {
+      "stage": "team_execute_artifact_review",
+      "team_id": "development.database",
+      "decision": "__GATE_RETRY__",
+      "reviewer_id": "review.team.development.database.artifact",
+      "plan_stamp_id": "PS-DATABASE-DEMO-1",
+      "artifact_stamp_id": "AS-DATABASE-DEMO-1",
+      "criteria_all_passed": false,
+      "reasons": [
+        "施工记录状态为 blocked_by_gate_retry，上游方案审查未通过（criteria_all_passed=false），不满足产出设计级交付物的前置条件。",
+        "输入方案 JSON 被截断，construction_plan.acceptance 数组在 'pin ledger(checksum=not_computed' 处中断，缺少闭合引号、闭合括号与对象结尾，无法确认完整验收标准与方案自洽性。",
+        "缺少顶层必需字段：未提供 criteria_all_passed 的原始判定、execution_status 及 plan 完整性校验信息。",
+        "GAP-01：实体清单中无 settings 相关实体或字段，但 DB-08 声称覆盖 /settings 路由字段，映射覆盖声明与实体模型不一致。",
+        "GAP-02：约束清单要求含违反时映射 error code，但仅给出 constraint_failure→409 语义，未逐约束列出映射。",
+        "GAP-03：索引 idx_dataset_updated_at(updated_at DESC) 未包含 id 列，与 keyset(updated_at,id) 分页策略不匹配，可能导致分页不稳定。",
+        "GAP-04：SECURITY DEFINER 未说明函数 owner 角色、SET search_path 后对 app schema 的显式限定方式，以及 scope_grant 校验失败时的错误码与包络字段映射。",
+        "GAP-05：回滚方案中 checksum=not_computed 与 applied_at=null 为设计占位，未说明 pin ledger 表结构、主键与迁移顺序一致性校验方式，回滚可逆性证据不足。",
+        "artifact.status 为 not_produced，DEL-DB-01 至 DEL-DB-06 全部为 pending，无任何设计级交付物可供审查。"
+      ],
+      "execution_status": "not_run"
+    },
+    "Development_IntegrationReview": {
+      "stage": "department_integration_review",
+      "department_id": "development",
+      "decision": "__GATE_RETRY__",
+      "reviewer_id": "review.development.integration",
+      "integration_stamp_id": "IS-DEVELOPMENT-DEMO-1",
+      "input_plan_stamp_ids": [
+        "PS-FRONTEND-DEMO-1",
+        "PS-BACKEND-DEMO-1",
+        "PS-DATABASE-DEMO-1"
+      ],
+      "input_artifact_stamp_ids": [
+        "AS-FRONTEND-DEMO-1",
+        "AS-BACKEND-DEMO-1",
+        "AS-DATABASE-DEMO-1"
+      ],
+      "criteria_all_passed": false,
+      "reasons": [
+        "三队 decision 均为 __GATE_RETRY__，criteria_all_passed 均为 false，无任一队 PASS。",
+        "frontend 四章节为占位、acceptance 截断；backend 输入 JSON 截断；database artifact 未产出。",
+        "8 项跨队契约全部 open，无一项可闭合，整合产物未产出。",
+        "execution_status 三队均为 not_run，与本部门一致，未声称真实执行。"
+      ],
+      "verification_backlog": [
+        "frontend 补齐四章节、acceptance、FE-S5/S6/S8/S9 具体设计内容",
+        "backend 修复 JSON 截断并补齐 DTO、auth/scope、error_envelope、validation",
+        "database 修复截断并闭合 GAP-01..05，产出 DEL-DB-01..06",
+        "三队均 __GATE_PASS__ 后重跑部门整合并闭合 8 项契约"
+      ],
+      "unresolved_risks": [
+        "三队均未过门禁，部门整合无任何闭合契约",
+        "backend 与 database 输入 JSON 截断，上游数据完整性存疑",
+        "database 无 settings 实体却声称覆盖 /settings，契约结构性不一致"
+      ],
+      "execution_status": "not_run"
+    }
+  },
+  "nodeTimings": {
+    "开始": {
+      "durationSeconds": 0
+    },
+    "Frontend_Plan": {
+      "durationSeconds": 11,
+      "inputTokens": 591,
+      "outputTokens": 1200
+    },
+    "Frontend_PlanReview": {
+      "durationSeconds": 7,
+      "inputTokens": 1387,
+      "outputTokens": 251
+    },
+    "Frontend_Execute": {
+      "durationSeconds": 7,
+      "inputTokens": 488,
+      "outputTokens": 956
+    },
+    "Frontend_ArtifactReview": {
+      "durationSeconds": 59,
+      "inputTokens": 1164,
+      "outputTokens": 361
+    },
+    "Backend_Plan": {
+      "durationSeconds": 6,
+      "inputTokens": 591,
+      "outputTokens": 611
+    },
+    "Backend_PlanReview": {
+      "durationSeconds": 4,
+      "inputTokens": 796,
+      "outputTokens": 340
+    },
+    "Backend_Execute": {
+      "durationSeconds": 15,
+      "inputTokens": 575,
+      "outputTokens": 3000
+    },
+    "Backend_ArtifactReview": {
+      "durationSeconds": 40,
+      "inputTokens": 3208,
+      "outputTokens": 301
+    },
+    "Database_Plan": {
+      "durationSeconds": 11,
+      "inputTokens": 589,
+      "outputTokens": 1200
+    },
+    "Database_PlanReview": {
+      "durationSeconds": 10,
+      "inputTokens": 1387,
+      "outputTokens": 387
+    },
+    "Database_Execute": {
+      "durationSeconds": 9,
+      "inputTokens": 620,
+      "outputTokens": 1140
+    },
+    "Database_ArtifactReview": {
+      "durationSeconds": 20,
+      "inputTokens": 1346,
+      "outputTokens": 465
+    },
+    "Development_Integration": {
+      "durationSeconds": 12,
+      "inputTokens": 1350,
+      "outputTokens": 2437
+    },
+    "Development_IntegrationReview": {
+      "durationSeconds": 11,
+      "inputTokens": 2734,
+      "outputTokens": 408
+    },
+    "结束-部门审查": {
+      "durationSeconds": 11
+    }
+  },
+  "finalOutput": {
+    "stage": "department_integration_review",
+    "department_id": "development",
+    "decision": "__GATE_RETRY__",
+    "reviewer_id": "review.development.integration",
+    "integration_stamp_id": "IS-DEVELOPMENT-DEMO-1",
+    "input_plan_stamp_ids": [
+      "PS-FRONTEND-DEMO-1",
+      "PS-BACKEND-DEMO-1",
+      "PS-DATABASE-DEMO-1"
+    ],
+    "input_artifact_stamp_ids": [
+      "AS-FRONTEND-DEMO-1",
+      "AS-BACKEND-DEMO-1",
+      "AS-DATABASE-DEMO-1"
+    ],
+    "criteria_all_passed": false,
+    "reasons": [
+      "三队 decision 均为 __GATE_RETRY__，criteria_all_passed 均为 false，无任一队 PASS。",
+      "frontend 四章节为占位、acceptance 截断；backend 输入 JSON 截断；database artifact 未产出。",
+      "8 项跨队契约全部 open，无一项可闭合，整合产物未产出。",
+      "execution_status 三队均为 not_run，与本部门一致，未声称真实执行。"
+    ],
+    "verification_backlog": [
+      "frontend 补齐四章节、acceptance、FE-S5/S6/S8/S9 具体设计内容",
+      "backend 修复 JSON 截断并补齐 DTO、auth/scope、error_envelope、validation",
+      "database 修复截断并闭合 GAP-01..05，产出 DEL-DB-01..06",
+      "三队均 __GATE_PASS__ 后重跑部门整合并闭合 8 项契约"
+    ],
+    "unresolved_risks": [
+      "三队均未过门禁，部门整合无任何闭合契约",
+      "backend 与 database 输入 JSON 截断，上游数据完整性存疑",
+      "database 无 settings 实体却声称覆盖 /settings，契约结构性不一致"
+    ],
+    "execution_status": "not_run"
+  },
+  "truthBoundary": "This is a real AgentArts console stage run with a serial team lane and deepseek-v4.1-flash. All nodes completed and the final review JSON is valid, but all three team plan/artifact decisions were __GATE_RETRY__. The primary cause was output truncation at the small node token budgets, so this is intentionally not a PASS."
+}

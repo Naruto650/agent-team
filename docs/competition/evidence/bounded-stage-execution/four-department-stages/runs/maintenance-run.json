@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "agentarts-bounded-department-stage-run/v1",
+  "stage": "maintenance",
+  "status": "succeeded",
+  "workflowResourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "conversationId": "b26e8180-8386-4441-8d4c-cfb66edee631",
+  "executionId": "cf0c2e00-8572-4fa3-bf4e-6de7f1c6eea2",
+  "startedAt": "2026-12-01T16:48:10.159Z",
+  "finishedAt": "2026-12-01T16:50:18.937Z",
+  "durationSeconds": 129,
+  "model": {
+    "model_name": "deepseek-v4.1-flash",
+    "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+    "model_type": "LLM",
+    "interfaceProtocol": "openai"
+  },
+  "executionMode": "department-team-serial",
+  "departmentReviewFile": "maintenance.json",
+  "gateDecision": "__GATE_PASS__",
+  "integrationStamp": "IS-MAINTENANCE-DEMO-1",
+  "criteriaAllPassed": true,
+  "executionStatus": "not_run",
+  "teamReviews": {
+    "Deployment_PlanReview": {
+      "decision": "__GATE_PASS__",
+      "criteria_all_passed": true,
+      "plan_stamp_id": "PS-DEPLOYMENT-DEMO-1"
+    },
+    "Deployment_ArtifactReview": {
+      "decision": "__GATE_PASS__",
+      "criteria_all_passed": true,
+      "plan_stamp_id": "PS-DEPLOYMENT-DEMO-1",
+      "artifact_stamp_id": "AS-DEPLOYMENT-DEMO-1"
+    },
+    "Operations_PlanReview": {
+      "decision": "__GATE_PASS__",
+      "criteria_all_passed": true,
+      "plan_stamp_id": "PS-OPERATIONS-DEMO-1"
+    },
+    "Operations_ArtifactReview": {
+      "decision": "__GATE_PASS__",
+      "criteria_all_passed": true,
+      "plan_stamp_id": "PS-OPERATIONS-DEMO-1",
+      "artifact_stamp_id": "AS-OPERATIONS-DEMO-1"
+    },
+    "Iteration_PlanReview": {
+      "decision": "__GATE_PASS__",
+      "criteria_all_passed": true,
+      "plan_stamp_id": "PS-ITERATION-DEMO-1"
+    },
+    "Iteration_ArtifactReview": {
+      "decision": "__GATE_PASS__",
+      "criteria_all_passed": true,
+      "plan_stamp_id": "PS-ITERATION-DEMO-1",
+      "artifact_stamp_id": "AS-ITERATION-DEMO-1"
+    },
+    "Maintenance_IntegrationReview": {
+      "decision": "__GATE_PASS__",
+      "criteria_all_passed": true
+    }
+  },
+  "truthBoundary": "This is a real AgentArts console stage run. The deployment, operations and iteration teams each completed plan, plan review, execution and artifact review with __GATE_PASS__; department integration and independent integration review passed. No build, deployment, monitoring, rollback or runtime validation was executed."
+}

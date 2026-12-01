@@ -91,5 +91,6 @@
     "interfaceProtocol": "openai",
     "fiveStageDefinitionsValidated": true
   },
-  "truthBoundary": "This evidence proves that the three tested custom models each returned a non-empty OK response in direct and AgentArts debug calls. Only glm-5.3-flash is selected for the stage workflow; Claude Haiku was rejected for workflow use after a semantic refusal, and DeepSeek Flash is retained as an available alternative. The existence of this model evidence does not prove that all four departments or project assembly have completed."
+  "supersededBy": "stage-definition-validation-deepseek-serial.json",
+  "truthBoundary": "This evidence records the model choice at 2026-12-01 23:52:57: three tested custom models returned OK in direct and AgentArts debug calls, glm-5.3-flash was selected, Claude Haiku was rejected after a semantic refusal, and DeepSeek Flash was retained as an available alternative. This selection was later superseded by deepseek-v4.1-flash when GLM calls stalled under repeated workflow concurrency; the model-debug evidence does not prove that all four departments or project assembly had completed."
 }

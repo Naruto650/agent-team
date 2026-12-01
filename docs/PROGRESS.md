@@ -201,7 +201,7 @@
 
 | 检查项 | 结果 |
 |---|---|
-| `pnpm test` | ✅ 62 个测试文件，420 个测试通过（2026-12-01，含四部门拓扑、阻断证据与分割阶段） |
+| `pnpm test` | ✅ 63 个测试文件，433 个测试通过（2026-12-02，含四部门运行归档、串行拓扑、阻断证据与分割阶段） |
 | `pnpm typecheck` | ✅ 通过（`pnpm exec tsc --build --force`，2026-12-01） |
 | `pnpm build` | ✅ 通过 |
 | AgentArts V7 Hardened Master | ✅ 四部门并行、部门整合复审、项目整合复审、Commander 最终审查通过；`16.82min`，`execution_status=not_run` |
@@ -210,8 +210,8 @@
 | 逐队双审试点 | 🟡 本地结构测试通过；平台导入被 `服务内部错误` 阻塞 |
 | 分阶段执行协议 | ✅ `BoundedStageEnvelopeSchema` 与 `evaluateBoundedStageGate` 完成，11 项核心门禁测试通过 |
 | 分阶段平台运行 | ✅ 六节点三阶段 `4.08min`；单队四阶段 `7.31min`；单部门三队 `4.26min` |
-| 项目整合与总指挥最终验证 | ✅ 单队和单部门三队试点已真实运行；完整四部门范围仍待扩展 |
-| 完整四部门分阶段运行 | 🟡 单体图平台终止；四部门与项目装配分割流已构建，待逐段真实运行 |
+| 项目整合与总指挥最终验证 | ✅ 单队、单部门三队和完整四部门项目装配均已真实运行；最新四部门装配为设计级 PASS |
+| 完整四部门分阶段运行 | ✅ 美化、开发、质量、维护四部均真实运行并归档 `__GATE_PASS__`；6 节点项目装配流通过 Code 门禁、项目审查与 Commander 最终验证（设计级，`runtime_validation=not_run`） |
 | `pnpm demo:competition` | ✅ 退出码 `0`，最后输出 `done`；仅证明确定性回归 Demo |
 | Mission Control `/health` | ✅ 返回 `{"status":"ok"}` |
 | Mission Control 页面 | ✅ 本地 Demo 已验证组织树、任务板、质量关卡、AgentArts 证据面板和事件时间线 |
@@ -222,7 +222,28 @@
 | AgentArts 调用链证据 | ✅ 已归档稳定基线和 V6 的成功截图、调用链、版本截图与 DSL |
 | 生产 trace ID | 🟡 尚未生成；观测页仅在部署后的生产调用上报 |
 | ARM64 MCP 镜像 smoke | 🚫 当前机器无 Docker，未验证 |
-| 远程分支 | ✅ `codex/agent-team-operating-model` 已推送；模型访问阻断检查点待提交 |
+| 远程分支 | ✅ `codex/agent-team-operating-model` 已推送检查点 `d41c68f`；四部门运行证据检查点待提交 |
+
+## 2026-12-02 四部门 bounded-stage 真实运行
+
+四部门与项目装配阶段均复用一个 AgentArts 工作流资源
+`4d4f2317-5485-4d89-8216-4f5cd279ddad`。为规避自定义模型并发导致的长时间
+`node_wait`，部门内三队改为串行通道，但每队仍保留独立的计划、计划审查、执行、
+成品审查和独立审查身份。执行模型为 `deepseek-v4.1-flash`
+（模型服务 `82b924a6-0236-4053-8a5a-3a15d365af6d`）。
+
+| 阶段 | 会话 / 执行 | 最终结果 |
+|---|---|---|
+| 美化部 | `68f2ef54-4738-4f8c-bf74-8489383e6d0d` / `53b386d2-7230-40c4-ae9d-99251c6aa32f` | `__GATE_PASS__`，`IS-BEAUTIFICATION-DEMO-1` |
+| 开发部 | `50fb0b22-4096-4da1-ac45-c3bfc98c1838` / `36d3b63f-8ebe-4f60-87cb-f202cd038793` | `__GATE_PASS__`，`IS-DEVELOPMENT-DEMO-1` |
+| 质量部 | `848b4d90-1334-4647-821f-d0833ce0c686` / `0058ffdb-a816-4f40-81a5-1af7f2c8c689` | `__GATE_PASS__`，`IS-QUALITY-DEMO-1` |
+| 维护部 | `b26e8180-8386-4441-8d4c-cfb66edee631` / `cf0c2e00-8572-4fa3-bf4e-6de7f1c6eea2` | `__GATE_PASS__`，`IS-MAINTENANCE-DEMO-1` |
+| 项目装配 | `6ed19745-7b95-43b4-bb2e-8cb6c9c1af05` / `a0afde47-9c48-4393-901f-c3fd3868c4f3` | Code 门禁 `__GATE_PASS__`；项目审查与 Commander `__GATE_PASS__` |
+
+失败和停滞运行同样保留，不覆盖为成功：开发部第 2、3、4、5、6、7、8 次记录分别覆盖
+业务门禁失败、平台无终态、范围误用、传输停滞和 token 截断；第 9 次才真实通过。所有最终结果均为设计级，
+`execution_status=not_run`；未执行真实实现、测试、构建、迁移、EXPLAIN、部署或
+运行时无障碍验证。AgentStudio Skill 仍仅本地构建，未上传或绑定到云端。
 
 ## 当前未完成项与阻塞
 
@@ -245,15 +266,17 @@
 
 ### 3. AgentArts V7 多 Agent 拓扑与逐队审查
 
-状态：🟡 四部门拓扑已通过，逐队审查受平台导入阻塞
+状态：🟡 四部门设计级分阶段运行已闭合，原生团队资产直接调用仍待补齐
 
 - ✅ Hardened Master 已真实运行并通过四部门并行、部门整合复审、项目整合复审和 Commander 最终审查。
 - ✅ 12 个队身份已创建并版本化为 AgentStudio 单智能体资产，没有创建收费实例。
 - ✅ 本地逐队双审试点包含计划审查、机器 PlanStamp、成品审查、机器 ArtifactStamp、有界返工和显式 blocked/invalid。
 - ✅ 单队四阶段试点和美化部 UI、UX、视觉三队分阶段试点均已跑通；三队包含独立配置的计划/成品审查、部门汇合及项目级审查。
+- ✅ 美化、开发、质量、维护四部均完成三队计划双审、成品双审、部门整合和独立整合审查，四份 `department_integration_review` 均为 `__GATE_PASS__`。
+- ✅ 6 节点项目装配流消费四份真实部门审查 JSON，Code 门禁诊断为空，项目整合审查与 Commander 最终验证均通过。
 - 🟡 三队平台试点尚未证明确定性 Code 印章校验，也不是 12 个 AgentStudio 资产的直接调用。
 - 🚫 新工作流导入对 3 节点 Code 控制、17 节点 LLM-only 试点和改名的 10 节点已知可用工作流均返回服务内部错误。
-- 🟡 Hardened Master 仍用 LLM 节点承载队身份；需要未来原生 Agent 节点、可导入桥接工作流或部署 API 连接器。
+- 🟡 Hardened Master 和本次四部门运行仍用 LLM 节点承载队身份；需要未来原生 Agent 节点、可导入桥接工作流或部署 API 连接器。
 
 ### 4. 比赛材料
 
@@ -286,7 +309,8 @@
 
 - [x] 把已跑通的单队四阶段试点扩展到美化部三队范围。
 - [x] 为三个队分别配置 PlanStamp/ArtifactStamp 契约和独立审查节点，并归档成品审查、部门/项目审查的调用链与最终 PASS。
-- [ ] 将部门内分支扩展为开发、质量、维护三部的分阶段执行，再闭合四部门项目级证据。
+- [x] 将部门内分支扩展为开发、质量、维护三部的分阶段执行，再闭合四部门项目级证据。
+- [x] 归档四部门与项目装配的真实设计级 PASS；保留失败、停滞与截断运行。
 - [ ] 完成初赛 MVP。
 - [ ] 完成演示视频。
 - [ ] 完成量化效果数据和单 Agent 对比。

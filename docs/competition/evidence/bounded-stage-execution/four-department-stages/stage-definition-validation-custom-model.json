@@ -73,5 +73,6 @@
     "model": "deepseek-v4.1-flash-1017",
     "preserved": true
   },
-  "truthBoundary": "The platform accepted, saved and structurally validated every stage definition with the published custom model binding. This does not prove that any model call, team review, department review, project assembly or final gate executed successfully."
+  "supersededBy": "stage-definition-validation-deepseek-serial.json",
+  "truthBoundary": "At the recorded time, the platform accepted, saved and structurally validated every stage definition with the GLM custom-model binding. This validation was later superseded by the DeepSeek serial-lane validation record. Structural validation does not prove that model calls, team reviews, department reviews, project assembly or the final gate would succeed."
 }
