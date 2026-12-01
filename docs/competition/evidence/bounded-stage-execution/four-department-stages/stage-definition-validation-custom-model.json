@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "agentarts-stage-definition-validation-custom-model/v1",
+  "validatedAt": "2026-12-01T23:52:57.557+08:00",
+  "workflowResourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "workflowReusedSequentially": true,
+  "provider": {
+    "providerId": "c10f8362-93a7-4606-b95a-cbd3242ff423",
+    "providerName": "lunpw"
+  },
+  "model": {
+    "modelServiceId": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+    "model_name": "glm-5.3-flash",
+    "model_type": "LLM",
+    "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+    "interfaceProtocol": "openai",
+    "publishStatus": "online"
+  },
+  "stages": [
+    {
+      "file": "department-beautification.json",
+      "saveStatus": 200,
+      "nodeCount": 16,
+      "edgeCount": 17,
+      "validateStatus": 200,
+      "success": true,
+      "errors": []
+    },
+    {
+      "file": "department-development.json",
+      "saveStatus": 200,
+      "nodeCount": 16,
+      "edgeCount": 17,
+      "validateStatus": 200,
+      "success": true,
+      "errors": []
+    },
+    {
+      "file": "department-quality.json",
+      "saveStatus": 200,
+      "nodeCount": 16,
+      "edgeCount": 17,
+      "validateStatus": 200,
+      "success": true,
+      "errors": []
+    },
+    {
+      "file": "department-maintenance.json",
+      "saveStatus": 200,
+      "nodeCount": 16,
+      "edgeCount": 17,
+      "validateStatus": 200,
+      "success": true,
+      "errors": []
+    },
+    {
+      "file": "project-assembly.json",
+      "saveStatus": 200,
+      "nodeCount": 6,
+      "edgeCount": 5,
+      "validateStatus": 200,
+      "success": true,
+      "errors": []
+    }
+  ],
+  "restoredDraft": {
+    "file": "department-beautification.json",
+    "saveStatus": 200,
+    "nodeCount": 16,
+    "edgeCount": 17
+  },
+  "historicalValidation": {
+    "file": "stage-definition-validation.json",
+    "model": "deepseek-v4.1-flash-1017",
+    "preserved": true
+  },
+  "truthBoundary": "The platform accepted, saved and structurally validated every stage definition with the published custom model binding. This does not prove that any model call, team review, department review, project assembly or final gate executed successfully."
+}

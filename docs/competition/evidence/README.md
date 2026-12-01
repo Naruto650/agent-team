@@ -78,6 +78,8 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [All split stage definitions platform-validated](bounded-stage-execution/four-department-stages/stage-definition-validation.json)
 - [Custom model availability test](bounded-stage-execution/four-department-stages/custom-model-availability-test.json)
 - [Custom model successful retest](bounded-stage-execution/four-department-stages/custom-model-availability-retest.json)
+- [Custom model published in development configuration](bounded-stage-execution/four-department-stages/custom-model-development-config-validation.json)
+- [All split stage definitions rebound and revalidated](bounded-stage-execution/four-department-stages/stage-definition-validation-custom-model.json)
 - [Native multi-agent evidence](2026-11-26-agentarts-native-multiagent.md)
 - [Six native multi-agent applications](agentarts-native-multiagent/agentarts-6-native-multiagents.png)
 - [Commander routing detail](agentarts-native-multiagent/agentarts-commander-routing-detail.png)

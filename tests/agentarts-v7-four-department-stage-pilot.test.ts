@@ -30,10 +30,11 @@ interface Draft {
       isDefaultName?: boolean;
       max_tokens?: number;
       model?: {
+        model_id: string;
         model_name: string;
         model_type: string;
         model_deployment_id: string;
-        model: string;
+        auth_id: string;
       };
     };
   }>;
@@ -56,11 +57,11 @@ describe('four-department bounded-stage platform draft', () => {
     expect(draft.description).toContain('runtime validation not_run');
     expect(draft.configs.default_model_switch).toBe(false);
     expect(draft.configs.default_model).toEqual({
-      model_name: 'deepseek-v4.1-flash-1017',
-      model_type: 'IMAGE-TO-TEXT',
-      model_deployment_id: 'maas-2559903f-267c-4b6b-9a13-797b106e4c50',
-      model: 'maas-2559903f-267c-4b6b-9a13-797b106e4c50',
-      openai: 'maasv2',
+      model_name: 'glm-5.3-flash',
+      model_type: 'LLM',
+      model_deployment_id: 'bce90276-6fb5-43f7-ab7c-4571c654d093',
+      model: 'bce90276-6fb5-43f7-ab7c-4571c654d093',
+      openai: 'openai',
     });
     const nodeIds = new Set(draft.nodes.map((node) => node.id));
     const planSources = new Map(
@@ -101,10 +102,11 @@ describe('four-department bounded-stage platform draft', () => {
           expect(node?.configs.isDefaultName).toBe(false);
           expect(node?.configs.system_prompt).toContain('not_run');
           expect(node?.configs.model).toEqual({
+            model_id: draft.configs.default_model.model,
             model_name: draft.configs.default_model.model_name,
             model_type: draft.configs.default_model.model_type,
             model_deployment_id: draft.configs.default_model.model_deployment_id,
-            model: draft.configs.default_model.model,
+            auth_id: 'cbef440a-4aa2-46e2-85bb-87b1cc0c3762',
           });
         }
       }
@@ -177,7 +179,7 @@ describe('four-department bounded-stage platform draft', () => {
     expect(
       draft.nodes
         .filter((node) => node.type === 'LLM')
-        .every((node) => node.configs.model?.model_name === 'deepseek-v4.1-flash-1017'),
+        .every((node) => node.configs.model?.model_name === 'glm-5.3-flash'),
     ).toBe(true);
   });
 });

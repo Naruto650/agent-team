@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "agentarts-custom-model-development-config-validation/v1",
+  "verifiedAt": "2026-12-01T23:52:57.557+08:00",
+  "path": "开发中心 → 开发配置 → 自定义模型",
+  "provider": {
+    "providerId": "c10f8362-93a7-4606-b95a-cbd3242ff423",
+    "providerName": "lunpw",
+    "authType": "API_KEY",
+    "authConfigStatus": "available"
+  },
+  "model": {
+    "modelServiceId": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+    "modelName": "glm-5.3-flash",
+    "modelType": "LLM",
+    "interfaceProtocol": "openai",
+    "publishStatus": "online",
+    "apiUrl": "https://lun.pw/v1/chat/completions"
+  },
+  "directUpstreamTest": {
+    "request": {
+      "prompt": "只输出OK",
+      "stream": false,
+      "maxTokens": 16,
+      "httpStatus": 200
+    },
+    "response": {
+      "responseId": "as-b6dqgyvqsg",
+      "model": "glm-5.3-flash",
+      "finishReason": "stop",
+      "finalContent": "OK",
+      "usage": {
+        "promptTokens": 758,
+        "completionTokens": 4,
+        "totalTokens": 762
+      }
+    }
+  },
+  "agentArtsModelDebugTest": {
+    "prompt": "只输出OK",
+    "selectedService": "glm-5.3-flash",
+    "observedFinalContent": "OK",
+    "verdict": "available"
+  },
+  "candidateModels": [
+    {
+      "modelServiceId": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+      "modelName": "deepseek-v4.1-flash",
+      "publishStatus": "online",
+      "status": "available",
+      "directHttpStatus": 200,
+      "directFinalContent": "OK",
+      "agentArtsDebugContent": "OK",
+      "selectedForWorkflow": false
+    },
+    {
+      "modelServiceId": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+      "modelName": "glm-5.3-flash",
+      "publishStatus": "online",
+      "status": "available",
+      "directHttpStatus": 200,
+      "directFinalContent": "OK",
+      "agentArtsDebugContent": "OK",
+      "selectedForWorkflow": true,
+      "selectedReason": "Completed the Beautification department stage with __GATE_PASS__ and produced a valid department review JSON."
+    },
+    {
+      "modelServiceId": "774b387b-365e-4bb0-b93a-ce4f233f73e8",
+      "modelName": "claude-haiku-5-5",
+      "publishStatus": "online",
+      "status": "incompatible",
+      "directHttpStatus": 200,
+      "directFinalContent": "OK",
+      "agentArtsDebugContent": "OK",
+      "selectedForWorkflow": false,
+      "incompatibility": "The workflow transport completed, but the final department output was a refusal-style prose response instead of the required JSON contract."
+    }
+  ],
+  "cleanup": {
+    "deletedModelService": "deepseek-v4.1-flash-1017",
+    "deletionConfirmed": true,
+    "retainedServices": [
+      "deepseek-v4.1-flash",
+      "glm-5.3-flash",
+      "claude-haiku-5-5"
+    ]
+  },
+  "workflowBinding": {
+    "workflowResourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+    "modelDeploymentId": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+    "modelType": "LLM",
+    "interfaceProtocol": "openai",
+    "fiveStageDefinitionsValidated": true
+  },
+  "truthBoundary": "This evidence proves that the three tested custom models each returned a non-empty OK response in direct and AgentArts debug calls. Only glm-5.3-flash is selected for the stage workflow; Claude Haiku was rejected for workflow use after a semantic refusal, and DeepSeek Flash is retained as an available alternative. The existence of this model evidence does not prove that all four departments or project assembly have completed."
+}

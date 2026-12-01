@@ -11,10 +11,11 @@ const base = JSON.parse(await readFile(source, 'utf8'));
 const byId = new Map(base.nodes.map((node) => [node.id, node]));
 const clone = (value) => structuredClone(value);
 const executionModel = {
-  model_name: 'deepseek-v4.1-flash-1017',
-  model_type: 'IMAGE-TO-TEXT',
-  model_deployment_id: 'maas-2559903f-267c-4b6b-9a13-797b106e4c50',
-  model: 'maas-2559903f-267c-4b6b-9a13-797b106e4c50',
+  model_id: 'bce90276-6fb5-43f7-ab7c-4571c654d093',
+  model_name: 'glm-5.3-flash',
+  model_type: 'LLM',
+  model_deployment_id: 'bce90276-6fb5-43f7-ab7c-4571c654d093',
+  auth_id: 'cbef440a-4aa2-46e2-85bb-87b1cc0c3762',
 };
 const edge = (sourceId, targetId) => ({
   source: sourceId,
@@ -30,8 +31,11 @@ function applyExecutionModel(workflow) {
   workflow.configs = {
     ...(workflow.configs ?? {}),
     default_model: {
-      ...clone(executionModel),
-      openai: workflow.configs?.default_model?.openai ?? 'maasv2',
+      model: executionModel.model_deployment_id,
+      model_deployment_id: executionModel.model_deployment_id,
+      model_name: executionModel.model_name,
+      model_type: executionModel.model_type,
+      openai: 'openai',
     },
     default_model_switch: false,
   };
@@ -228,9 +232,12 @@ await writeFile(
           'JSON object with keys beautification, development, quality, maintenance; each value is one department integration review JSON',
       },
       executionModel: {
+        providerId: 'c10f8362-93a7-4606-b95a-cbd3242ff423',
+        modelId: executionModel.model_id,
         model_name: executionModel.model_name,
         model_deployment_id: executionModel.model_deployment_id,
         model_type: executionModel.model_type,
+        interfaceProtocol: 'openai',
       },
       truthBoundary:
         'Structural drafts only until each stage is run and its final output is archived. execution_status=not_run and no deployment.',

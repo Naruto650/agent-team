@@ -12,10 +12,11 @@ const workflow = JSON.parse(await readFile(inputPath, 'utf8'));
 const clone = (value) => structuredClone(value);
 const byId = new Map(workflow.nodes.map((node) => [node.id, node]));
 const executionModel = {
-  model_name: 'deepseek-v4.1-flash-1017',
-  model_type: 'IMAGE-TO-TEXT',
-  model_deployment_id: 'maas-2559903f-267c-4b6b-9a13-797b106e4c50',
-  model: 'maas-2559903f-267c-4b6b-9a13-797b106e4c50',
+  model_id: 'bce90276-6fb5-43f7-ab7c-4571c654d093',
+  model_name: 'glm-5.3-flash',
+  model_type: 'LLM',
+  model_deployment_id: 'bce90276-6fb5-43f7-ab7c-4571c654d093',
+  auth_id: 'cbef440a-4aa2-46e2-85bb-87b1cc0c3762',
 };
 const reference = (nodeId) => ({
   type: 'ref',
@@ -375,8 +376,11 @@ const result = {
 result.configs = {
   ...(result.configs ?? {}),
   default_model: {
-    ...clone(executionModel),
-    openai: result.configs?.default_model?.openai ?? 'maasv2',
+    model: executionModel.model_deployment_id,
+    model_deployment_id: executionModel.model_deployment_id,
+    model_name: executionModel.model_name,
+    model_type: executionModel.model_type,
+    openai: 'openai',
   },
   default_model_switch: false,
 };

@@ -11,9 +11,12 @@
     "query": "JSON object with keys beautification, development, quality, maintenance; each value is one department integration review JSON"
   },
   "executionModel": {
-    "model_name": "deepseek-v4.1-flash-1017",
-    "model_deployment_id": "maas-2559903f-267c-4b6b-9a13-797b106e4c50",
-    "model_type": "IMAGE-TO-TEXT"
+    "providerId": "c10f8362-93a7-4606-b95a-cbd3242ff423",
+    "modelId": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+    "model_name": "glm-5.3-flash",
+    "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+    "model_type": "LLM",
+    "interfaceProtocol": "openai"
   },
   "truthBoundary": "Structural drafts only until each stage is run and its final output is archived. execution_status=not_run and no deployment."
 }

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "agentarts-bounded-department-stage-run/v1",
+  "stage": "development",
+  "attempt": 1,
+  "status": "gate_retry",
+  "workflowResourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "conversationId": "cb51f3cc-f89d-46ae-89ef-6423dbd90862",
+  "executionId": "2b965df1-15e1-4448-b4c1-f573ee270147",
+  "startedAt": "2026-12-01T23:29:43+08:00",
+  "finishedAt": "2026-12-01T23:34:44+08:00",
+  "durationSeconds": 301,
+  "model": {
+    "model_name": "glm-5.3-flash",
+    "model_deployment_id": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+    "model_type": "LLM",
+    "interfaceProtocol": "openai"
+  },
+  "decision": "__GATE_RETRY__",
+  "reviewerId": "review.development.integration",
+  "integrationStamp": "IS-DEVELOPMENT-DEMO-1",
+  "criteriaAllPassed": false,
+  "passingTeams": [
+    "development.frontend"
+  ],
+  "retryTeams": [
+    "development.backend",
+    "development.database"
+  ],
+  "blockingVerificationBacklog": [
+    "VB-01 unified error envelope",
+    "VB-02 refresh token iss/aud/iat claims",
+    "VB-03 backend layering dependency direction",
+    "VB-04 ACC-11 interface stub fields",
+    "VB-05 AUTH-500-001 failure coverage",
+    "VB-06 database constraint inventory reconciliation",
+    "VB-07 Q12 scope and optional index",
+    "VB-08 retention purge authorization",
+    "VB-09 definer privilege ownership and grants",
+    "VB-12 department gate rerun after backend/database pass"
+  ],
+  "nonBlockingBacklog": [
+    "VB-10 migration checksum pinning traceability",
+    "VB-11 frontend A1-A11 clause expansion",
+    "VB-13 real execution verification remains not_run"
+  ],
+  "executionStatus": "not_run",
+  "truthBoundary": "The AgentArts transport completed and produced a valid department review, but the review decision was __GATE_RETRY__ and criteria_all_passed=false. This is a real business gate failure, not a PASS and not evidence of deployment or runtime validation."
+}

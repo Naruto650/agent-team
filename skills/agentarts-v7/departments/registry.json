@@ -1,0 +1,411 @@
+{
+  "schemaVersion": "agentarts-v7-department-skill-registry/v1",
+  "status": "local-built/platform-unverified",
+  "truthBoundary": "These are local Skill sources. Upload, platform binding, invocation and trace evidence are not verified.",
+  "sourceRefs": {
+    "architecture": "docs/competition/agentarts-architecture.md",
+    "contract": "docs/competition/agentarts-v7-contract.md",
+    "teamManifest": "docs/competition/evidence/agentarts-agentstudio/team-agent-manifest.json"
+  },
+  "common": {
+    "phaseOrder": [
+      "plan",
+      "execute",
+      "integrate"
+    ],
+    "gateTokens": [
+      "__GATE_PASS__",
+      "__GATE_RETRY__",
+      "__GATE_BLOCKED__",
+      "__GATE_INVALID__"
+    ],
+    "stampTypes": [
+      "PlanStamp",
+      "ArtifactStamp",
+      "IntegrationStamp"
+    ],
+    "truthValues": [
+      "met",
+      "not_met",
+      "not_checked"
+    ],
+    "executionStatuses": [
+      "not_run",
+      "completed",
+      "failed"
+    ],
+    "evidenceValues": [
+      "provided",
+      "not_provided"
+    ],
+    "inputs": [
+      "workflow_id",
+      "task_id",
+      "task_scope",
+      "stageId",
+      "stageOrder",
+      "stageKind",
+      "stageAttempt",
+      "stageRetryBudget",
+      "predecessorStageToken",
+      "nextStageToken",
+      "inputHashes",
+      "attempt",
+      "integrationAttempt",
+      "retry_budget",
+      "integrationRetryBudget",
+      "acceptance_criteria",
+      "commander_task_packet",
+      "upstream_contracts",
+      "evidence_refs",
+      "project_state_token"
+    ],
+    "outputs": {
+      "plan": [
+        "phase",
+        "department",
+        "department_plan",
+        "team_task_packets",
+        "acceptance_matrix",
+        "risks",
+        "review_requests",
+        "planStampId",
+        "planHash",
+        "criteriaHash",
+        "planGateReceipt"
+      ],
+      "execute": [
+        "planStampId",
+        "construction_record",
+        "recordHash",
+        "department_artifact",
+        "artifactHash",
+        "departmentArtifactStampId",
+        "teamArtifactStampIds",
+        "departmentArtifactGateReceipt",
+        "teamArtifactGateReceipts",
+        "team_results",
+        "artifact",
+        "acceptance",
+        "evidence",
+        "risks",
+        "review_requests",
+        "execution_status"
+      ],
+      "integrate": [
+        "integrationRequest",
+        "inputStampIds",
+        "sourceHashes",
+        "sourceGraphHash",
+        "integrationOperatorId",
+        "integrationPlanStampId",
+        "integration_artifact",
+        "integrationArtifactHash",
+        "integrationStampId",
+        "integrationPlanGateReceipt",
+        "integrationArtifactGateReceipt",
+        "integrationAttempt",
+        "acceptance",
+        "evidence",
+        "review_requests",
+        "integration_state_token"
+      ]
+    },
+    "userChannel": "commander_only",
+    "reviewerSeparation": "producer_and_reviewer_must_differ",
+    "retryOwner": "original_responsible_agent",
+    "gateReceipt": {
+      "transitionValues": [
+        "approve_plan",
+        "approve_artifact",
+        "complete",
+        "apply_review",
+        "adjudicate",
+        "validate_final"
+      ],
+      "requiredFields": [
+        "receiptId",
+        "issuerKeyId",
+        "signature",
+        "workflowId",
+        "taskId",
+        "taskScope",
+        "subjectType",
+        "transition",
+        "fromState",
+        "toState",
+        "attempt",
+        "reviewId",
+        "reviewHash",
+        "stampId",
+        "actorAgentId",
+        "issuedAt"
+      ],
+      "requiredIntegrationField": "integrationAttempt",
+      "subjectTypeValue": "task",
+      "matchingRules": [
+        "receipt.reviewHash must match the reviewed content hash",
+        "receipt.stampId must match the issued stampId",
+        "receipt.actorAgentId must match the independent reviewer actor"
+      ]
+    },
+    "stampBaseFields": [
+      "stampId",
+      "reviewId",
+      "workflowId",
+      "taskId",
+      "taskScope",
+      "decision",
+      "reviewScope",
+      "targetId",
+      "targetHash",
+      "criteriaHash",
+      "reviewerAgentId",
+      "producerAgentIds",
+      "attempt",
+      "criteriaPassed",
+      "status",
+      "issuedAt",
+      "revokedAt",
+      "invalidatedReason",
+      "issuerKeyId",
+      "signature"
+    ],
+    "stampBindings": {
+      "plan": [
+        "stampType",
+        "targetType",
+        "planHash",
+        "recordHash"
+      ],
+      "artifact": [
+        "stampType",
+        "targetType",
+        "planHash",
+        "recordHash",
+        "planStampId"
+      ],
+      "integration": [
+        "stampType",
+        "targetType",
+        "planHash",
+        "recordHash",
+        "planStampId",
+        "inputStampIds",
+        "sourceHashes"
+      ]
+    },
+    "boundedStageFields": [
+      "stageId",
+      "stageOrder",
+      "stageKind",
+      "stageAttempt",
+      "stageRetryBudget",
+      "predecessorStageToken",
+      "nextStageToken",
+      "inputHashes",
+      "gateReceiptId"
+    ],
+    "integrationGate": {
+      "operatorField": "integrationOperatorId",
+      "attemptField": "integrationAttempt",
+      "budgetField": "integrationRetryBudget",
+      "selfIntegrationForbidden": true
+    },
+    "gateReceiptSlots": {
+      "plan": [
+        "planGateReceipt"
+      ],
+      "execute": [
+        "departmentArtifactGateReceipt",
+        "teamArtifactGateReceipts"
+      ],
+      "integrate": [
+        "integrationPlanGateReceipt",
+        "integrationArtifactGateReceipt"
+      ]
+    }
+  },
+  "departments": [
+    {
+      "id": "beautification",
+      "displayName": "美化部",
+      "skillName": "agentteam-v7-beautification-department",
+      "description": "美化部 AgentTeam-V7 部门 Skill：接受总指挥任务，编制部门计划，调度 UI、UX、视觉三队，完成部门产物审查并提交独立整合输入。",
+      "path": "skills/agentarts-v7/departments/agentteam-v7-beautification-department/SKILL.md",
+      "teamIds": [
+        "beautification.ui",
+        "beautification.ux",
+        "beautification.visual"
+      ],
+      "responsibilities": [
+        "页面视觉层级、栅格、色彩、字体和组件规范",
+        "信息架构、用户流程、原型、响应式与可访问性",
+        "品牌表达、图标、插画、动效方向和可消费的设计 token"
+      ],
+      "allowedTools": [
+        "read_file",
+        "glob",
+        "grep",
+        "write_file",
+        "edit_file"
+      ],
+      "defaultWriteScopes": [
+        "design-system/**",
+        "prototype/**",
+        "visual-assets/**"
+      ],
+      "acceptanceFocus": [
+        "视觉 token、组件状态和响应式规则一致",
+        "可访问性与交互风险有可核验证据",
+        "设计交付可被开发部直接消费"
+      ],
+      "reviewScopes": {
+        "departmentPlan": "review.department.beautification.plan",
+        "departmentArtifact": "review.department.beautification.artifact",
+        "teamPlan": "review.team.<team-id>.plan",
+        "teamArtifact": "review.team.<team-id>.artifact",
+        "departmentIntegrationPlan": "review.department.beautification.integration.plan",
+        "departmentIntegrationArtifact": "review.department.beautification.integration.artifact"
+      },
+      "status": "local-built",
+      "platformState": "not_uploaded",
+      "runtimeState": "not_invoked"
+    },
+    {
+      "id": "development",
+      "displayName": "开发部",
+      "skillName": "agentteam-v7-development-department",
+      "description": "开发部 AgentTeam-V7 部门 Skill：接受总指挥任务，编制部门计划，调度前端、后端、数据库三队，完成部门产物审查并提交独立整合输入。",
+      "path": "skills/agentarts-v7/departments/agentteam-v7-development-department/SKILL.md",
+      "teamIds": [
+        "development.frontend",
+        "development.backend",
+        "development.database"
+      ],
+      "responsibilities": [
+        "页面结构、组件、路由、状态、接口对接和错误态实现",
+        "API、业务逻辑、鉴权、权限、异步任务和错误契约",
+        "表结构、索引、迁移、事务、一致性和回滚方案"
+      ],
+      "allowedTools": [
+        "read_file",
+        "glob",
+        "grep",
+        "write_file",
+        "edit_file"
+      ],
+      "defaultWriteScopes": [
+        "src/frontend/**",
+        "src/backend/**",
+        "db/migrations/**"
+      ],
+      "acceptanceFocus": [
+        "前后端与数据契约一致且可联调",
+        "构建、测试和静态检查有真实执行状态",
+        "错误态、加载态、迁移和回滚路径有证据"
+      ],
+      "reviewScopes": {
+        "departmentPlan": "review.department.development.plan",
+        "departmentArtifact": "review.department.development.artifact",
+        "teamPlan": "review.team.<team-id>.plan",
+        "teamArtifact": "review.team.<team-id>.artifact",
+        "departmentIntegrationPlan": "review.department.development.integration.plan",
+        "departmentIntegrationArtifact": "review.department.development.integration.artifact"
+      },
+      "status": "local-built",
+      "platformState": "not_uploaded",
+      "runtimeState": "not_invoked"
+    },
+    {
+      "id": "quality",
+      "displayName": "质量部",
+      "skillName": "agentteam-v7-quality-department",
+      "description": "质量部 AgentTeam-V7 部门 Skill：接受总指挥任务，编制验证计划，调度测试、优化、安全三队，完成部门产物审查并提交独立整合输入。",
+      "path": "skills/agentarts-v7/departments/agentteam-v7-quality-department/SKILL.md",
+      "teamIds": [
+        "quality.test",
+        "quality.optimization",
+        "quality.security"
+      ],
+      "responsibilities": [
+        "功能、边界、兼容性、接口和端到端测试设计与真实执行",
+        "加载、包体积、查询、缓存和并发性能的量化优化",
+        "输入安全、鉴权、加密、限流、依赖和敏感信息审查"
+      ],
+      "allowedTools": [
+        "read_file",
+        "glob",
+        "grep",
+        "write_file",
+        "edit_file"
+      ],
+      "defaultWriteScopes": [
+        "tests/**",
+        "performance/**",
+        "security/**"
+      ],
+      "acceptanceFocus": [
+        "每个结论绑定真实命令、结果或明确未执行状态",
+        "性能结论有优化前后量化对比",
+        "安全发现包含影响、利用条件和修复证据"
+      ],
+      "reviewScopes": {
+        "departmentPlan": "review.department.quality.plan",
+        "departmentArtifact": "review.department.quality.artifact",
+        "teamPlan": "review.team.<team-id>.plan",
+        "teamArtifact": "review.team.<team-id>.artifact",
+        "departmentIntegrationPlan": "review.department.quality.integration.plan",
+        "departmentIntegrationArtifact": "review.department.quality.integration.artifact"
+      },
+      "status": "local-built",
+      "platformState": "not_uploaded",
+      "runtimeState": "not_invoked"
+    },
+    {
+      "id": "maintenance",
+      "displayName": "维护部",
+      "skillName": "agentteam-v7-maintenance-department",
+      "description": "维护部 AgentTeam-V7 部门 Skill：接受总指挥任务，编制发布与运行计划，调度部署、运维、迭代三队，完成部门产物审查并提交独立整合输入。",
+      "path": "skills/agentarts-v7/departments/agentteam-v7-maintenance-department/SKILL.md",
+      "teamIds": [
+        "maintenance.deployment",
+        "maintenance.operations",
+        "maintenance.iteration"
+      ],
+      "responsibilities": [
+        "构建、环境、域名、HTTPS、CDN、发布、备份和回滚",
+        "日志、监控、告警、可用性、故障响应和运行手册",
+        "反馈、缺陷分类、版本节奏、变更影响和兼容性"
+      ],
+      "allowedTools": [
+        "read_file",
+        "glob",
+        "grep",
+        "write_file",
+        "edit_file"
+      ],
+      "defaultWriteScopes": [
+        "deploy/**",
+        "ops/**",
+        "docs/runbooks/**"
+      ],
+      "acceptanceFocus": [
+        "发布前检查、健康检查和回滚点可复现",
+        "运行指标、告警和故障处置有证据",
+        "迭代变更保留兼容影响与回滚安排"
+      ],
+      "reviewScopes": {
+        "departmentPlan": "review.department.maintenance.plan",
+        "departmentArtifact": "review.department.maintenance.artifact",
+        "teamPlan": "review.team.<team-id>.plan",
+        "teamArtifact": "review.team.<team-id>.artifact",
+        "departmentIntegrationPlan": "review.department.maintenance.integration.plan",
+        "departmentIntegrationArtifact": "review.department.maintenance.integration.artifact"
+      },
+      "status": "local-built",
+      "platformState": "not_uploaded",
+      "runtimeState": "not_invoked"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ This folder contains the competition-specific execution material for the 11th Hu
 - [Competition rules and execution policy](COMPETITION_RULES.md)
 - [Product plan v2.0](../策划案.md)
 - [AgentArts architecture](agentarts-architecture.md)
+- [AgentArts department skills](agentarts-department-skills.md)
 - [Bounded stage execution](bounded-stage-execution.md)
 - [Workflow protocol](../protocol/workflow.md)
 - [Project progress](../PROGRESS.md)

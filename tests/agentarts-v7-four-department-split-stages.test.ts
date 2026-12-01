@@ -25,10 +25,11 @@ interface StageWorkflow {
     configs?: {
       code?: string;
       model?: {
+        model_id: string;
         model_name: string;
         model_type: string;
         model_deployment_id: string;
-        model: string;
+        auth_id: string;
       };
     };
   }>;
@@ -63,11 +64,22 @@ describe('split bounded four-department workflows', () => {
       expect(end?.inputs[0]?.value.content?.ref_node_id).toBe(review?.id);
       expect(workflow.description).toContain('execution_status=not_run');
       expect(workflow.configs.default_model_switch).toBe(false);
-      expect(workflow.configs.default_model.model_name).toBe('deepseek-v4.1-flash-1017');
+      expect(workflow.configs.default_model).toEqual({
+        model: 'bce90276-6fb5-43f7-ab7c-4571c654d093',
+        model_deployment_id: 'bce90276-6fb5-43f7-ab7c-4571c654d093',
+        model_name: 'glm-5.3-flash',
+        model_type: 'LLM',
+        openai: 'openai',
+      });
       expect(
         workflow.nodes
           .filter((node) => node.type === 'LLM')
-          .every((node) => node.configs?.model?.model_name === 'deepseek-v4.1-flash-1017'),
+          .every(
+            (node) =>
+              node.configs?.model?.model_name === 'glm-5.3-flash' &&
+              node.configs.model.model_id === 'bce90276-6fb5-43f7-ab7c-4571c654d093' &&
+              node.configs.model.auth_id === 'cbef440a-4aa2-46e2-85bb-87b1cc0c3762',
+          ),
       ).toBe(true);
     }
   });
@@ -160,7 +172,11 @@ describe('split bounded four-department workflows', () => {
         success: boolean;
         errors: string[];
       }>;
-      restoredDraft: { file: string; saveStatus: number; nodeCount: number };
+      restoredDraft: {
+        file: string;
+        saveStatus: number;
+        nodeCount: number;
+      };
       truthBoundary: string;
     };
     expect(record.workflowResourceId).toBe(
@@ -248,5 +264,114 @@ describe('split bounded four-department workflows', () => {
     });
     expect(record.truthBoundary).toContain('does not prove');
     expect(record.truthBoundary).toContain('four-department workflow');
+  });
+
+  it('archives the published custom model and refreshed platform validation', async () => {
+    const modelRecord = JSON.parse(
+      await readFile(
+        join(process.cwd(), OUTPUT_DIR, 'custom-model-development-config-validation.json'),
+        'utf8',
+      ),
+    ) as {
+      provider: { providerId: string; authConfigStatus: string };
+      model: {
+        modelServiceId: string;
+        modelName: string;
+        modelType: string;
+        publishStatus: string;
+      };
+      candidateModels: Array<{
+        modelName: string;
+        status: string;
+        selectedForWorkflow: boolean;
+      }>;
+      directUpstreamTest: {
+        request: { httpStatus: number };
+        response: { finalContent: string; usage: { totalTokens: number } };
+      };
+      agentArtsModelDebugTest: { observedFinalContent: string };
+      truthBoundary: string;
+    };
+    expect(modelRecord.provider).toMatchObject({
+      providerId: 'c10f8362-93a7-4606-b95a-cbd3242ff423',
+      authConfigStatus: 'available',
+    });
+    expect(modelRecord.model).toMatchObject({
+      modelServiceId: 'bce90276-6fb5-43f7-ab7c-4571c654d093',
+      modelName: 'glm-5.3-flash',
+      modelType: 'LLM',
+      publishStatus: 'online',
+    });
+    expect(modelRecord.candidateModels).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          modelName: 'glm-5.3-flash',
+          status: 'available',
+          selectedForWorkflow: true,
+        }),
+        expect.objectContaining({
+          modelName: 'claude-haiku-5-5',
+          status: 'incompatible',
+          selectedForWorkflow: false,
+        }),
+      ]),
+    );
+    expect(modelRecord.directUpstreamTest.request.httpStatus).toBe(200);
+    expect(modelRecord.directUpstreamTest.response.finalContent).toBe('OK');
+    expect(modelRecord.directUpstreamTest.response.usage.totalTokens).toBeGreaterThan(0);
+    expect(modelRecord.agentArtsModelDebugTest.observedFinalContent).toBe('OK');
+    expect(modelRecord.truthBoundary).toContain('does not prove');
+
+    const validation = JSON.parse(
+      await readFile(
+        join(process.cwd(), OUTPUT_DIR, 'stage-definition-validation-custom-model.json'),
+        'utf8',
+      ),
+    ) as {
+      model: { modelServiceId: string; model_name: string; publishStatus: string };
+      stages: Array<{
+        file: string;
+        saveStatus: number;
+        nodeCount: number;
+        validateStatus: number;
+        success: boolean;
+        errors: string[];
+      }>;
+      restoredDraft: {
+        file: string;
+        saveStatus: number;
+        nodeCount: number;
+        edgeCount: number;
+      };
+      truthBoundary: string;
+    };
+    expect(validation.model).toMatchObject({
+      modelServiceId: 'bce90276-6fb5-43f7-ab7c-4571c654d093',
+      model_name: 'glm-5.3-flash',
+      publishStatus: 'online',
+    });
+    expect(validation.stages.map((stage) => stage.file)).toEqual([
+      'department-beautification.json',
+      'department-development.json',
+      'department-quality.json',
+      'department-maintenance.json',
+      'project-assembly.json',
+    ]);
+    expect(
+      validation.stages.every(
+        (stage) =>
+          stage.saveStatus === 200 &&
+          stage.validateStatus === 200 &&
+          stage.success &&
+          stage.errors.length === 0,
+      ),
+    ).toBe(true);
+    expect(validation.restoredDraft).toEqual({
+      file: 'department-beautification.json',
+      saveStatus: 200,
+      nodeCount: 16,
+      edgeCount: 17,
+    });
+    expect(validation.truthBoundary).toContain('does not prove');
   });
 });

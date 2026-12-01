@@ -13,7 +13,9 @@
     "spike:project-guard": "tsx scripts/spike-thread-project.ts",
     "agent-team": "tsx packages/cli/src/index.ts",
     "build": "tsc --build",
-    "demo:competition": "tsx scripts/run-competition-demo.ts"
+    "demo:competition": "tsx scripts/run-competition-demo.ts",
+    "skills:build": "node scripts/agentarts-v7/build-department-skills.mjs",
+    "skills:validate": "node scripts/agentarts-v7/validate-department-skills.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
