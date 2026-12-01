@@ -194,4 +194,34 @@ describe('split bounded four-department workflows', () => {
     });
     expect(record.truthBoundary).toContain('does not prove');
   });
+
+  it('records the custom model availability failure as unavailable', async () => {
+    const record = JSON.parse(
+      await readFile(
+        join(process.cwd(), OUTPUT_DIR, 'custom-model-availability-test.json'),
+        'utf8',
+      ),
+    ) as {
+      result: {
+        status: string;
+        upstreamHttpStatus: number;
+        upstreamReason: string;
+        finalContent: string;
+      };
+      request: { httpStatus: number; responseMode: string };
+      model: { modelName: string; protocol: string };
+      truthBoundary: string;
+    };
+    expect(record.request.httpStatus).toBe(200);
+    expect(record.request.responseMode).toBe('SSE');
+    expect(record.model).toMatchObject({
+      modelName: 'deepseek-v4.1-flash-1017',
+      protocol: 'standard OpenAI',
+    });
+    expect(record.result.status).toBe('unavailable');
+    expect(record.result.upstreamHttpStatus).toBe(503);
+    expect(record.result.upstreamReason).toContain('个人智能路由池没有活跃候选');
+    expect(record.result.finalContent).toBe('');
+    expect(record.truthBoundary).toContain('not a successful model availability test');
+  });
 });

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "agentarts-custom-model-availability-test/v1",
+  "testedAt": "2026-12-01T22:38:16.171+08:00",
+  "testPath": "Managed Agents Playground",
+  "agentId": "8be0f01f-767b-43f5-b4fe-d01a8e8732e3",
+  "environmentId": "923aa593-5dcf-4377-b458-c2b8834e2e81",
+  "provider": {
+    "providerId": "b5ff369e-f33e-4a50-9a12-bf887a781c54",
+    "providerName": "lunpw",
+    "baseUrl": "https://lun.pw/v1",
+    "credentialType": "API Key"
+  },
+  "model": {
+    "modelId": "e34a0311-e5dd-47e6-b90d-c32122ce83b9",
+    "modelName": "deepseek-v4.1-flash-1017",
+    "protocol": "standard OpenAI",
+    "type": "text chat/image understanding"
+  },
+  "request": {
+    "endpoint": "/agentarts/v1/core/agents/8be0f01f-767b-43f5-b4fe-d01a8e8732e3/chat/completions",
+    "prompt": "请只输出OK",
+    "httpStatus": 200,
+    "responseMode": "SSE"
+  },
+  "result": {
+    "status": "unavailable",
+    "streamErrorEvent": "chat.error",
+    "upstreamHttpStatus": 503,
+    "upstreamReason": "个人智能路由池没有活跃候选。原因：订阅池中没有可进入路由的活跃商家。解决方案：请检查智能池商家状态、调整配置或开启兜底。",
+    "upstreamRequestId": "202612011437538652695768268d9d6XaHZ2q2n",
+    "finalContent": "",
+    "verdict": "model call failed; no usable assistant response"
+  },
+  "truthBoundary": "The AgentArts HTTP request completed, but the upstream model gateway returned a 503 routing error and the SSE final content was empty. This is not a successful model availability test, not a workflow PASS, and not evidence that the four-department stages ran."
+}

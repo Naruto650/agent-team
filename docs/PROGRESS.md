@@ -191,6 +191,7 @@
 - 🟡 美化部门阶段流在 `UI_Plan` 首节点分别以 `GLM 5.2-ArkTS-SPARK` 和 `GLM-5.3` 失败，错误均为 `AgentArts.02501024`；MaaS 模型接口显示 11 个模型全部 `is_subscribed=false`。两次失败已归档为模型访问阻断证据，不能记为部门审查结果或 PASS。
 - 🟡 已将分割阶段定义的可复现模型配置切换为按量计费的 `DeepSeek-V4.1-Flash-1017`，并增加模型一致性测试；该模型尚未开通，真实部门运行仍待用户确认可能产生的 token 费用。
 - ✅ 四个 16 节点部门草稿和 6 节点项目装配草稿均已同步为 DeepSeek 配置，AgentArts `/validate` 逐份返回 `200`、`success=true`、`errors=[]`，随后恢复美化部草稿；该结果只证明五份配置可被平台接受，不证明模型调用或任何审查通过。
+- 🚫 使用已接入的自定义 OpenAI 兼容模型 `deepseek-v4.1-flash-1017` 做 Managed Agents Playground 最小测试：AgentArts 请求返回 HTTP `200` 并建立 SSE，但上游返回 `503`，错误为“个人智能路由池没有活跃候选”；最终正文为空，因此该模型当前不可用于真实部门运行。
 ## 当前验证结果
 
 | 检查项 | 结果 |
