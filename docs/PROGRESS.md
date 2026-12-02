@@ -35,7 +35,7 @@
 | AgentArts adapter | ✅ | 配置、调用、重试、超时、错误处理和 trace 元数据已实现并有 mock 测试；真实端点调用未验证 |
 | CLI AgentArts 接入 | 🟡 | `agentarts check`、`--runner agentarts`、显式质量门和 metrics 已实现；未完成真实端点全链路调用 |
 | AgentArts 实际 Agent | 🟡 | V7 Hardened Master 已完成四部门拓扑真实运行；12 个队身份已创建为 AgentStudio 单智能体资产；另有 6 个原生多智能体应用（正式总指挥、探针总指挥和四部门）已提交版本，三级路由探针成功，12 个单智能体仍不是原生多智能体的直接子项 |
-| AgentArts MCP/Skill | 🟡 | 状态与证据 MCP 服务已本地实现并通过测试；ARM64 镜像未做 smoke，AgentArts 端绑定未完成 |
+| AgentArts MCP/Skill | 🟡 | 7 个 Skill ZIP 已导入 AgentArts 并通过远端字节哈希核对；Agent 绑定、调用和 AgentOps trace 未完成；MCP ARM64 镜像 smoke 未完成 |
 | AgentArts 真实运行证据 | ✅ | 已归档稳定基线、V6、Hardened Master 四部门调用的结果、调用链、版本和 DSL；V7 运行明确为 `execution_status=not_run`，生产观测仅上报生产调用，因此仍无生产 trace ID |
 | 比赛报名 | ✅ | 已提交脱敏报名证据；报名页已确认，个人联系方式与证件信息不在仓库中保留 |
 | 初赛材料 | 🟡 | 规则、架构、路线、运行手册、提交清单和 Demo 方案已完成；PPT、视频和作品材料未完成 |
@@ -201,7 +201,7 @@
 
 | 检查项 | 结果 |
 |---|---|
-| `pnpm test` | ✅ 64 个测试文件，438 个测试通过（2026-12-02，含七个 Skill、四部门运行归档、串行拓扑、阻断证据与分割阶段） |
+| `pnpm test` | ✅ 64 个测试文件，439 个测试通过（2026-12-02，含七个 Skill、平台导入证据、四部门运行归档、串行拓扑、阻断证据与分割阶段） |
 | `pnpm typecheck` | ✅ 通过（`pnpm exec tsc --build --force`，2026-12-01） |
 | `pnpm build` | ✅ 通过 |
 | AgentArts V7 Hardened Master | ✅ 四部门并行、部门整合复审、项目整合复审、Commander 最终审查通过；`16.82min`，`execution_status=not_run` |
@@ -243,12 +243,13 @@
 失败和停滞运行同样保留，不覆盖为成功：开发部第 2、3、4、5、6、7、8 次记录分别覆盖
 业务门禁失败、平台无终态、范围误用、传输停滞和 token 截断；第 9 次才真实通过。所有最终结果均为设计级，
 `execution_status=not_run`；未执行真实实现、测试、构建、迁移、EXPLAIN、部署或
-运行时无障碍验证。AgentStudio Skill 仍仅本地构建，未上传或绑定到云端。
+运行时无障碍验证。AgentStudio Skill 已完成本地构建、平台导入和远端字节哈希核对。
 
 本地 Skill 已扩展为 7 个：美化、开发、质量、维护四个部门 Skill，以及总指挥、
 审查部、整合部三个治理角色 Skill。角色 Skill 覆盖唯一用户通道、独立审查、
-整合复审分离、GateReceipt、印章撤销和 blocked 裁决；仍保持
-`platformState=not_uploaded`、`runtimeState=not_invoked`。
+整合复审分离、GateReceipt、印章撤销和 blocked 裁决。七个 Skill 在 AgentArts
+均为 `developed / 可用 / 外部导入`，状态更新为
+`platformState=imported`、`runtimeState=not_invoked`；绑定和真实调用仍需完成。
 
 ## 当前未完成项与阻塞
 

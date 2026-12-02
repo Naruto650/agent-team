@@ -313,15 +313,16 @@ describe('AgentArts V7 department skills', () => {
     ).toThrow(/GateReceipt/);
   });
 
-  it('documents the local-only boundary and the current AgentArts Skill limitation', async () => {
+  it('documents verified upload while keeping binding and invocation unverified', async () => {
     const documentation = await readFile(
       join(process.cwd(), 'docs', 'competition', 'agentarts-department-skills.md'),
       'utf8',
     );
-    expect(documentation).toContain('local-built/platform-unverified');
-    expect(documentation).toContain('尚不支持在智能体中调用');
-    expect(documentation).toContain('本次没有操作 AgentArts 云端');
-    expect(documentation).not.toContain('已上传成功');
+    expect(documentation).toContain('AgentArts 导入结果');
+    expect(documentation).toContain('platformState=imported');
+    expect(documentation).toContain('runtimeState=not_invoked');
+    expect(documentation).toContain('绑定与调用仍需完成');
+    expect(documentation).not.toContain('本次没有操作 AgentArts 云端');
   });
 
   it('validates GateReceipt, all three stamp types and bounded-stage fields with the real schemas', async () => {

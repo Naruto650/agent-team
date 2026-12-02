@@ -1,6 +1,6 @@
 # AgentArts 部门与治理角色 Skill
 
-> 真值边界：本文记录的是 **四个部门 + 三个治理角色** 的本地 Skill 源包、结构校验和 ZIP 构建结果。没有执行 AgentArts 上传、绑定、调用或 AgentOps trace 验证，不能据此声称云端已接入或运行成功。
+> 真值边界：本文记录的是 **四个部门 + 三个治理角色** 的本地 Skill 源包、结构校验、ZIP 构建和 AgentArts 导入结果。七个 ZIP 已导入并完成远端字节哈希比对；尚未绑定到 Agent/工作流，也没有真实调用或 AgentOps trace。
 
 ## 1. 审计结论
 
@@ -142,22 +142,37 @@ pnpm exec vitest run tests/agentarts-v7-role-skills.test.ts
 
 - `dist/agentarts-v7/department-skills/`：四个部门 Skill ZIP 和 manifest；
 - `dist/agentarts-v7/role-skills/`：三个治理角色 Skill ZIP 和 manifest；
-- 所有包保持 `platformState=not_uploaded`、`runtimeState=not_invoked`。
+- 构建 manifest 是上传前快照，`platformState=not_uploaded`、`runtimeState=not_invoked`；实际平台导入状态以独立证据记录为准。
 
 校验器会检查四个部门、12 个团队身份以及总指挥/审查/整合三个角色；覆盖 frontmatter 字段、必需章节、输入输出、门禁 token、三类印章、GateReceipt 字段、印章哈希绑定、有界阶段字段、独立整合预算、工具白名单、禁止自审、唯一用户通道和 ZIP 结构。测试还用仓库真实的 `GateReceiptSchema`、`PlanStampSchema`、`ArtifactStampSchema`、`IntegrationStampSchema` 和 `BoundedStageEnvelopeSchema` 解析 fixture，避免只做关键词检查。
 
-## 7. 发布到 AgentArts 仍需完成的平台步骤
+## 7. AgentArts 导入结果
 
-以下步骤均未执行。另据 AgentArts Skill 文档，当前版本只支持 Skill 的导入、管理和浏览，尚不支持在智能体中调用；因此“导入成功”也不能被描述为“部门已可运行”。
+2026-12-02 已在“我的资产 → Skill”逐个导入七个 ZIP。平台列表显示
+`Skill (7)`，七项均为 `可用 / 外部导入`，状态为 `developed`。
 
-1. 在 AgentArts Skill 管理入口分别上传七个 ZIP，确认平台接受 `SKILL.md` 的 frontmatter、名称、许可证和工具字段。
-2. 记录平台返回的 Skill ID、版本号、上传状态和平台计算的内容哈希，回写到本地注册表或独立证据记录。
-3. 确认当前区域和平台版本是否已开放 Skill 在智能体/工作流中的调用；若未开放，只能记录为“已上传、不可调用”，不能继续声称已绑定。
-4. 平台开放调用后，再将部门 Skill 绑定到对应业务部/团队，把角色 Skill 绑定到总指挥、审查实例和整合实例；当前 12 个团队 Agent 的 `skills` 和 `tools` 仍为空，绑定后需要重新提交版本。
-5. 明确并修复部门工作流旧队名与 12 个规范团队身份的映射，再让工作流显式引用目标 Skill 和团队版本。
-6. 为 Agent 配置真实工具权限；Skill 的 `allowed-tools` 不会自动授予平台工具。
-7. 创建或更新 AgentArts 工作流版本，执行真实调用，保存调用链、节点输出、耗时、token 用量和 AgentOps trace。
-8. 验证失败路径：自审、过期印章、哈希不匹配、`__GATE_INVALID__`、`failed_transport` 和预算耗尽都必须 fail closed。
-9. 只有真实调用与 trace 证据完成后，才能把状态从 `local-built/platform-unverified` 更新为平台已验证。
+- 证据：`docs/competition/evidence/agentarts-skill-platform-imports.json`
+- 截图：`docs/competition/evidence/agentarts-skill-platform-imports.png`
+- 七个平台 Skill ID、版本号、创建时间和远端字节哈希均已记录。
+- 每个平台保存的 ZIP 都重新下载并计算 SHA-256，与本地构建 manifest 完全一致。
+- 远端状态为 `platformState=imported`、`runtimeState=not_invoked`。
 
-这些步骤涉及云端上传、权限配置和真实运行，本次没有操作 AgentArts 云端。
+| 类型 | Skill | 平台状态 |
+|---|---|---|
+| 美化部 | `agentteam-v7-beautification-department` | `developed / 可用` |
+| 开发部 | `agentteam-v7-development-department` | `developed / 可用` |
+| 质量部 | `agentteam-v7-quality-department` | `developed / 可用` |
+| 维护部 | `agentteam-v7-maintenance-department` | `developed / 可用` |
+| 总指挥 | `agentteam-v7-commander` | `developed / 可用` |
+| 审查部 | `agentteam-v7-review` | `developed / 可用` |
+| 整合部 | `agentteam-v7-integration` | `developed / 可用` |
+
+## 8. 绑定与调用仍需完成
+
+1. 当前 Skill 列表和详情页只提供导入、浏览、导出和删除，没有 Agent/工作流绑定入口；需继续确认其他控制台入口是否开放绑定与调用。仅“已导入”不能描述为“已绑定”。
+2. 将部门 Skill 绑定到对应业务部/团队，将总指挥、审查、整合 Skill 绑定到各自角色 Agent；绑定后重新提交 Agent 版本。
+3. 修复部门工作流旧队名与 12 个规范团队身份的映射，并让工作流显式引用目标 Skill 和版本。
+4. 配置平台真实工具权限；Skill 的 `allowed-tools` 不会自动授予平台工具。
+5. 执行最小调用和部门回归，保存调用链、节点输出、耗时、token 用量和 AgentOps trace。
+6. 验证自审、过期印章、哈希不匹配、`__GATE_INVALID__`、`failed_transport` 和预算耗尽都必须 fail closed。
+7. 只有绑定、调用和 trace 证据完成后，才能把运行状态从 `not_invoked` 更新为平台已验证。

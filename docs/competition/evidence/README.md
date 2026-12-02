@@ -90,6 +90,8 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [Maintenance run summary](bounded-stage-execution/four-department-stages/runs/maintenance-run.json)
 - [Four-department project assembly PASS](bounded-stage-execution/four-department-stages/runs/project-assembly.json)
 - [Project assembly run summary](bounded-stage-execution/four-department-stages/runs/project-assembly-run.json)
+- [Seven Skill platform imports with remote hash verification](agentarts-skill-platform-imports.json)
+- [Seven imported Skills in AgentArts](agentarts-skill-platform-imports.png)
 - [Native multi-agent evidence](2026-11-26-agentarts-native-multiagent.md)
 - [Six native multi-agent applications](agentarts-native-multiagent/agentarts-6-native-multiagents.png)
 - [Commander routing detail](agentarts-native-multiagent/agentarts-commander-routing-detail.png)
@@ -104,5 +106,7 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [2026-11-27 import retry failure](agentarts-import-diagnostics/2026-11-27-team-review-import-retry.png)
 
 The bounded-stage protocol defines four checkpointed stages with independent review and 720-second targets. Real AgentArts pilots cover a six-node single-team run in `4.08min`, an eleven-node single-team four-stage run in `7.31min`, and a nineteen-node Beautification UI/UX/Visual three-team run in `4.26min`. On 2026-12-02, Beautification, Development, Quality and Maintenance each produced a complete `department_integration_review` with `__GATE_PASS__`; the six-node project assembly consumed all four JSONs and passed its Code gate, independent project review and Commander validation. The four department lanes use serial execution with `deepseek-v4.1-flash`; failures and stalled runs are retained separately. Deterministic Code-node stamp verification, direct AgentStudio asset invocation, real runtime validation, deployment and production trace remain pending.
+
+Seven local governance Skills (four departments plus Commander, Review and Integration) were imported into AgentArts and appeared as `developed / 可用 / 外部导入`. The platform-stored ZIP bytes were downloaded and SHA-256-matched to the local build manifests. Agent binding, tool authorization and runtime invocation remain unverified.
 
 The Hardened Master run is a real AgentArts topology execution with `execution_status=not_run`. The twelve AgentStudio assets are real versioned assets, but they are not yet invoked as native Agent nodes by the master. Six native multi-agent applications store the formal Commander and route-probe topologies. A deterministic three-level route probe completed successfully in `46.59s` with `route_depth=3`, while the full department Fast workflow still hit the platform 15-minute stream limit. New workflow import remained unavailable during the 2026-11-26 evidence window.

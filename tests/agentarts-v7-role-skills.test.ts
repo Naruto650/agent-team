@@ -234,7 +234,58 @@ describe('AgentArts V7 governance role skills', () => {
     expect(documentation).toContain('agentteam-v7-commander');
     expect(documentation).toContain('agentteam-v7-review');
     expect(documentation).toContain('agentteam-v7-integration');
-    expect(documentation).toContain('local-built/platform-unverified');
+    expect(documentation).toContain('AgentArts 导入结果');
+    expect(documentation).toContain('runtimeState=not_invoked');
     expect(documentation).toContain('四个部门 + 三个治理角色');
+  });
+
+  it('records seven platform imports with verified remote ZIP hashes', async () => {
+    const evidence = await readJson<{
+      skillCount: number;
+      imports: Array<{
+        kind: string;
+        id: string;
+        skillName: string;
+        platformSkillId: string;
+        status: string;
+        source: string;
+        localZipSha256: string;
+        remoteStoredZipSha256: string;
+        hashMatch: boolean;
+        platformState: string;
+        runtimeState: string;
+      }>;
+      invocation: { attempted: boolean; reason: string; runtimeState: string };
+      truthBoundary: string;
+    }>('docs/competition/evidence/agentarts-skill-platform-imports.json');
+
+    expect(evidence.skillCount).toBe(7);
+    expect(evidence.imports).toHaveLength(7);
+    expect(evidence.imports.map((entry) => entry.skillName).sort()).toEqual(
+      [
+        'agentteam-v7-beautification-department',
+        'agentteam-v7-commander',
+        'agentteam-v7-development-department',
+        'agentteam-v7-integration',
+        'agentteam-v7-maintenance-department',
+        'agentteam-v7-quality-department',
+        'agentteam-v7-review',
+      ].sort(),
+    );
+    for (const entry of evidence.imports) {
+      expect(entry.platformSkillId).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+      );
+      expect(entry.status).toBe('developed');
+      expect(entry.source).toBe('import');
+      expect(entry.hashMatch).toBe(true);
+      expect(entry.remoteStoredZipSha256).toBe(entry.localZipSha256);
+      expect(entry.platformState).toBe('imported');
+      expect(entry.runtimeState).toBe('not_invoked');
+    }
+    expect(evidence.invocation.attempted).toBe(false);
+    expect(evidence.invocation.runtimeState).toBe('not_invoked');
+    expect(evidence.invocation.reason).toContain('no Agent or workflow binding control');
+    expect(evidence.truthBoundary).toContain('not verified');
   });
 });
