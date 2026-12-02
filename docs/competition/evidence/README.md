@@ -81,6 +81,7 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [Custom model published in development configuration](bounded-stage-execution/four-department-stages/custom-model-development-config-validation.json)
 - [All split stage definitions rebound and revalidated](bounded-stage-execution/four-department-stages/stage-definition-validation-custom-model.json)
 - [Five definitions validated with serial lanes and DeepSeek Flash](bounded-stage-execution/four-department-stages/stage-definition-validation-deepseek-serial.json)
+- [Ten-node fail-closed project assembly validated and prior draft restored](bounded-stage-execution/four-department-stages/stage-definition-validation-fail-closed-assembly.json)
 - [Beautification department PASS](bounded-stage-execution/four-department-stages/runs/beautification.json)
 - [Development department PASS](bounded-stage-execution/four-department-stages/runs/development.json)
 - [Development run summary](bounded-stage-execution/four-department-stages/runs/development-run.json)

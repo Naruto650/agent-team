@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "agentarts-stage-definition-validation-fail-closed-assembly/v1",
+  "validatedAt": "2026-12-02T12:05:52+08:00",
+  "workflowResourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "definitionFile": "project-assembly.json",
+  "definitionSha256": "2aa6f711fc7bff4d2bf9d9f0ebbd8c8882ebf5ae007f8ea4a83e49e7d56c5ef7",
+  "temporaryDraftSave": {
+    "status": 200,
+    "name": "AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native",
+    "nodeCount": 10,
+    "edgeCount": 10
+  },
+  "platformValidation": {
+    "method": "GET",
+    "path": "/agentarts/v1/studio/workflows/4d4f2317-5485-4d89-8216-4f5cd279ddad/validate",
+    "status": 200,
+    "success": true,
+    "errors": []
+  },
+  "restoredDraft": {
+    "status": 200,
+    "name": "AgentTeam-V7-Bounded-Department-Development-Stage-Native",
+    "nodeCount": 6,
+    "edgeCount": 5
+  },
+  "truthBoundary": "AgentArts structurally accepted the ten-node fail-closed project-assembly definition. The temporary draft was restored to the prior six-node department definition immediately afterwards. This is not a workflow run, version submission, deployment, model invocation, runtime validation or production trace. The ten-node definition still needs a real console run with four department review JSONs."
+}

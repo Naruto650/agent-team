@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -224,6 +225,66 @@ describe('split bounded four-department workflows', () => {
     expect(manifest.truthBoundary).toContain(
       'archived project-assembly run predates this fail-closed definition',
     );
+  });
+
+  it('archives the ten-node definition platform validation and draft restoration', async () => {
+    const record = JSON.parse(
+      await readFile(
+        join(
+          process.cwd(),
+          OUTPUT_DIR,
+          'stage-definition-validation-fail-closed-assembly.json',
+        ),
+        'utf8',
+      ),
+    ) as {
+      workflowResourceId: string;
+      definitionFile: string;
+      definitionSha256: string;
+      temporaryDraftSave: {
+        status: number;
+        nodeCount: number;
+        edgeCount: number;
+      };
+      platformValidation: {
+        status: number;
+        success: boolean;
+        errors: string[];
+      };
+      restoredDraft: {
+        status: number;
+        nodeCount: number;
+        edgeCount: number;
+      };
+      truthBoundary: string;
+    };
+    expect(record.workflowResourceId).toBe(
+      '4d4f2317-5485-4d89-8216-4f5cd279ddad',
+    );
+    expect(record.definitionFile).toBe('project-assembly.json');
+    const definition = await readFile(
+      join(process.cwd(), OUTPUT_DIR, record.definitionFile),
+    );
+    expect(record.definitionSha256).toBe(
+      createHash('sha256').update(definition).digest('hex'),
+    );
+    expect(record.temporaryDraftSave).toMatchObject({
+      status: 200,
+      nodeCount: 10,
+      edgeCount: 10,
+    });
+    expect(record.platformValidation).toMatchObject({
+      status: 200,
+      success: true,
+      errors: [],
+    });
+    expect(record.restoredDraft).toMatchObject({
+      status: 200,
+      nodeCount: 6,
+      edgeCount: 5,
+    });
+    expect(record.truthBoundary).toContain('not a workflow run');
+    expect(record.truthBoundary).toContain('needs a real console run');
   });
 
   it('executes the department evidence gate deterministically', async () => {

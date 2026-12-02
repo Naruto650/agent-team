@@ -718,6 +718,8 @@ await writeFile(
         model_type: executionModel.model_type,
         interfaceProtocol: 'openai',
       },
+      platformValidationFile:
+        'stage-definition-validation-fail-closed-assembly.json',
       truthBoundary:
         'Definitions use serial team lanes and deepseek-v4.1-flash. The project assembly definition now routes invalid department evidence to a blocked terminal and applies a deterministic final gate to the Commander output. The archived project-assembly run predates this fail-closed definition; it is historical evidence only until the new definition is rerun. execution_status=not_run and no deployment.',
     },

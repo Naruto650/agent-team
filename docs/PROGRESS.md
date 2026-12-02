@@ -201,7 +201,7 @@
 
 | 检查项 | 结果 |
 |---|---|
-| `pnpm test` | ✅ 65 个测试文件，444 个测试通过（2026-12-02，含七个 Skill、平台导入证据、四部门运行归档、串行拓扑、阻断证据、分割阶段、Team Agent Token 经济与装配流 fail-closed 证据） |
+| `pnpm test` | ✅ 65 个测试文件，445 个测试通过（2026-12-02，含七个 Skill、平台导入证据、四部门运行归档、串行拓扑、阻断证据、分割阶段、Team Agent Token 经济与装配流 fail-closed 证据） |
 | `pnpm typecheck` | ✅ 通过（`pnpm exec tsc --build --force`，2026-12-01） |
 | `pnpm build` | ✅ 通过 |
 | AgentArts V7 Hardened Master | ✅ 四部门并行、部门整合复审、项目整合复审、Commander 最终审查通过；`16.82min`，`execution_status=not_run` |
@@ -273,7 +273,8 @@
 - ✅ 部门证据门禁现在要求四份 JSON 的 stage、department、reviewer、decision、IntegrationStamp、三队 PlanStamp 集合、三队 ArtifactStamp 集合、verification_backlog、unresolved_risks 和 execution_status 全部匹配；重复或伪造戳直接 `__GATE_INVALID__`。
 - ✅ 非法部门证据走 blocked 分支，不再进入项目整合；Commander 的 PASS 还要经过最终 Code 门禁，检查项目整合戳、四部门集合、topology/runtime 真值和最终 artifact hash 字段。
 - ✅ 新增真实执行 Python 门禁的回归测试，覆盖合法四部门、缺部门、重复戳、错误 reviewer、非法 query、伪造 Commander PASS、错误项目整合戳和虚报 runtime validation。
-- 🟡 既有 `project-assembly` 真实运行仍是旧 6 节点定义的历史证据；新 10 节点定义尚未在 AgentArts 平台重跑，不能把两者混为一次运行。
+- ✅ 新 10 节点定义已在 AgentArts 临时保存并通过 `/validate`：`200 / success=true / errors=[]`；随后立即恢复原 6 节点草稿，原草稿核验仍为 6 节点、5 条边。
+- 🟡 既有 `project-assembly` 真实运行仍是旧 6 节点定义的历史证据；新 10 节点定义尚未真实运行，不能把平台结构校验与实际执行混为一谈。
 - ✅ 62 节点单体试点已标记为 `retired` 模板，不再作为可执行项目链；其项目级尾部缺少 fail-closed 分支和最终确定性门禁，后续只保留队/审查节点作为分割阶段构建模板。
 
 ## 当前未完成项与阻塞
