@@ -33,6 +33,14 @@ interface RoleRegistry {
     integrationSeparation: string;
     commanderChannel: string;
     requiredBodyTokens: string[];
+    tokenEconomy: {
+      source: string;
+      mode: string;
+      reportedBenchmark: string;
+      cavemanMode: string;
+      cavemanReportedClaim: string;
+      requiredBodyTokens: string[];
+    };
   };
   roles: RoleSkill[];
 }
@@ -122,6 +130,15 @@ describe('AgentArts V7 governance role skills', () => {
     expect(registry.common.integrationSeparation).toBe(
       'integration_operator_cannot_review_or_approve_own_merge',
     );
+    expect(registry.common.tokenEconomy.source).toContain('Ponytail');
+    expect(registry.common.tokenEconomy.mode).toBe('full-compact');
+    expect(registry.common.tokenEconomy.reportedBenchmark).toContain('22%');
+    expect(registry.common.tokenEconomy.reportedBenchmark).toContain(
+      'not independently measured',
+    );
+    expect(registry.common.tokenEconomy.cavemanMode).toBe('caveman_default=full');
+    expect(registry.common.tokenEconomy.cavemanReportedClaim).toContain('75%');
+    expect(registry.common.tokenEconomy.requiredBodyTokens).toHaveLength(13);
     for (const role of registry.roles) {
       expect(role.allowedTools).not.toContain('bash');
       expect(role.allowedTools).toContain('read_file');

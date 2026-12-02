@@ -251,6 +251,11 @@
 均为 `developed / 可用 / 外部导入`，状态更新为
 `platformState=imported`、`runtimeState=not_invoked`；绑定和真实调用仍需完成。
 
+七个 Skill 均已加入 Token 经济规则：Ponytail 负责 YAGNI、复用已有、最小正确
+产物和删除优先；Caveman 默认 `full` 压缩状态与内部说明，但代码、JSON 键、
+错误消息、结构化发现和安全告警不压缩。上游分别报告约 22% 和 75% 的 token
+节省，本项目尚未独立测量；同名覆盖导入后平台保存包与本地包哈希仍为 7/7 一致。
+
 ## 当前未完成项与阻塞
 
 ### 1. 生产部署与生产 trace

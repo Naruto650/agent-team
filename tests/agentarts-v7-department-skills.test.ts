@@ -49,6 +49,14 @@ interface DepartmentRegistry {
     boundedStageFields: string[];
     integrationGate: { selfIntegrationForbidden: boolean };
     gateReceiptSlots: Record<string, string[]>;
+    tokenEconomy: {
+      source: string;
+      mode: string;
+      reportedBenchmark: string;
+      cavemanMode: string;
+      cavemanReportedClaim: string;
+      requiredBodyTokens: string[];
+    };
   };
   departments: DepartmentSkill[];
 }
@@ -211,6 +219,32 @@ describe('AgentArts V7 department skills', () => {
     expect(registry.common.gateReceipt.requiredIntegrationField).toBe('integrationAttempt');
     expect(registry.common.boundedStageFields).toContain('predecessorStageToken');
     expect(registry.common.integrationGate.selfIntegrationForbidden).toBe(true);
+    expect(registry.common.tokenEconomy.source).toContain('Ponytail');
+    expect(registry.common.tokenEconomy.mode).toBe('full-compact');
+    expect(registry.common.tokenEconomy.reportedBenchmark).toContain('22%');
+    expect(registry.common.tokenEconomy.reportedBenchmark).toContain(
+      'not independently measured',
+    );
+    expect(registry.common.tokenEconomy.cavemanMode).toBe('caveman_default=full');
+    expect(registry.common.tokenEconomy.cavemanReportedClaim).toContain('75%');
+    expect(registry.common.tokenEconomy.cavemanReportedClaim).toContain(
+      'not independently measured',
+    );
+    expect(registry.common.tokenEconomy.requiredBodyTokens).toEqual([
+      'Ponytail',
+      'YAGNI',
+      '复用已有',
+      '最小正确产物',
+      '删除优先于新增',
+      '禁止复述输入',
+      '安全、验收、审查分离和真值边界不得省略',
+      'Caveman',
+      'caveman_default=full',
+      '禁止寒暄、空话、重复和过度解释',
+      '技术术语与数值精确',
+      'JSON 键、错误消息、结构化发现和安全告警不得压缩',
+      '安全、鉴权、验收或歧义场景切到 lite',
+    ]);
     for (const department of result.departments) expect(department.sha256).toMatch(/^sha256:[0-9a-f]{64}$/);
   });
 

@@ -92,6 +92,7 @@ compatibility: "AgentArts Skill ZIP; AgentTeam-V7; UTF-8 Markdown"
 
 ## 审查规则
 
+- **Token 经济（Ponytail + Caveman）**：执行 YAGNI；先复用已有产出与契约，再选标准能力或已有依赖；只生成最小正确产物，删除优先于新增；禁止复述输入、重复表格和无请求说明；JSON 用引用、ID、哈希代替复制全文。Caveman 采用 caveman_default=full：说明和内部交接禁止寒暄、空话、重复和过度解释，技术术语与数值精确；代码、JSON 键、错误消息、结构化发现和安全告警不得压缩；安全、鉴权、验收或歧义场景切到 lite。安全、验收、审查分离和真值边界不得省略，发生冲突时以正确性优先。
 - 每个 scope 使用唯一 `reviewerAgentId`；`reviewerAgentId` 不得出现在 `producerAgentIds` 中，禁止自审。
 - 审查身份只做 `read`、`verify`、`decide` 和 `stamp`，不得生产、修复、改写、补写或替换被审内容。
 - 原始计划、记录或产物发生变化时，旧印章立即撤销，不能用新内容复用旧审查结果。

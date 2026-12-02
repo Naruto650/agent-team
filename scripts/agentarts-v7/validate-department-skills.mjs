@@ -206,6 +206,9 @@ export function validateSkillMarkdown({ markdown, department, common, label = de
   for (const token of REQUIRED_BODY_TOKENS) {
     assert(body.includes(token), `${label}: missing contract token ${token}`);
   }
+  for (const token of common.tokenEconomy.requiredBodyTokens) {
+    assert(body.includes(token), `${label}: missing token-economy rule ${token}`);
+  }
   for (const receiptSlot of Object.values(common.gateReceiptSlots).flat()) {
     assert(body.includes(receiptSlot), `${label}: missing GateReceipt slot ${receiptSlot}`);
   }
@@ -249,6 +252,32 @@ function validateRegistryShape(registry) {
   assertExactArray(common.truthValues, EXPECTED_TRUTH_VALUES, 'common.truthValues');
   assertExactArray(common.executionStatuses, EXPECTED_EXECUTION_STATUSES, 'common.executionStatuses');
   assertExactArray(common.evidenceValues, EXPECTED_EVIDENCE_VALUES, 'common.evidenceValues');
+  assert(common.tokenEconomy && typeof common.tokenEconomy === 'object', 'common.tokenEconomy is required');
+  assert(
+    common.tokenEconomy.source.includes('Ponytail')
+      && common.tokenEconomy.mode === 'full-compact'
+      && common.tokenEconomy.reportedBenchmark.includes('22%')
+      && common.tokenEconomy.reportedBenchmark.includes('not independently measured')
+      && common.tokenEconomy.cavemanMode === 'caveman_default=full'
+      && common.tokenEconomy.cavemanReportedClaim.includes('75%')
+      && common.tokenEconomy.cavemanReportedClaim.includes('not independently measured'),
+    'common.tokenEconomy benchmark boundary is incomplete',
+  );
+  assertExactArray(common.tokenEconomy.requiredBodyTokens, [
+    'Ponytail',
+    'YAGNI',
+    '复用已有',
+    '最小正确产物',
+    '删除优先于新增',
+    '禁止复述输入',
+    '安全、验收、审查分离和真值边界不得省略',
+    'Caveman',
+    'caveman_default=full',
+    '禁止寒暄、空话、重复和过度解释',
+    '技术术语与数值精确',
+    'JSON 键、错误消息、结构化发现和安全告警不得压缩',
+    '安全、鉴权、验收或歧义场景切到 lite',
+  ], 'common.tokenEconomy.requiredBodyTokens');
   for (const input of [
     'workflow_id',
     'task_id',

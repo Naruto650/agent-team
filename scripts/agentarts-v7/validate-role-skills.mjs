@@ -165,6 +165,9 @@ export function validateRoleSkillMarkdown({ markdown, role, common, label = role
   for (const token of common.requiredBodyTokens) {
     assert(body.includes(token), `${label}: missing common contract token ${token}`);
   }
+  for (const token of common.tokenEconomy.requiredBodyTokens) {
+    assert(body.includes(token), `${label}: missing token-economy rule ${token}`);
+  }
   for (const token of common.gateTokens) {
     assert(body.includes(token), `${label}: missing gate token ${token}`);
   }
@@ -220,6 +223,35 @@ function validateRegistryShape(registry) {
     ['not_run', 'completed', 'failed'],
     'role common.executionStatuses',
   );
+  assert(
+    registry.common.tokenEconomy && typeof registry.common.tokenEconomy === 'object',
+    'role common.tokenEconomy is required',
+  );
+  assert(
+    registry.common.tokenEconomy.source.includes('Ponytail')
+      && registry.common.tokenEconomy.mode === 'full-compact'
+      && registry.common.tokenEconomy.reportedBenchmark.includes('22%')
+      && registry.common.tokenEconomy.reportedBenchmark.includes('not independently measured')
+      && registry.common.tokenEconomy.cavemanMode === 'caveman_default=full'
+      && registry.common.tokenEconomy.cavemanReportedClaim.includes('75%')
+      && registry.common.tokenEconomy.cavemanReportedClaim.includes('not independently measured'),
+    'role common.tokenEconomy benchmark boundary is incomplete',
+  );
+  assertExactArray(registry.common.tokenEconomy.requiredBodyTokens, [
+    'Ponytail',
+    'YAGNI',
+    '复用已有',
+    '最小正确产物',
+    '删除优先于新增',
+    '禁止复述输入',
+    '安全、验收、审查分离和真值边界不得省略',
+    'Caveman',
+    'caveman_default=full',
+    '禁止寒暄、空话、重复和过度解释',
+    '技术术语与数值精确',
+    'JSON 键、错误消息、结构化发现和安全告警不得压缩',
+    '安全、鉴权、验收或歧义场景切到 lite',
+  ], 'role common.tokenEconomy.requiredBodyTokens');
   assert(
     registry.common.reviewerSeparation === 'producer_and_reviewer_must_differ',
     'reviewer separation must forbid self-review',

@@ -118,6 +118,7 @@ compatibility: "AgentArts Skill ZIP; AgentTeam-V7; UTF-8 Markdown"
 
 ## 角色规则
 
+- **Token 经济（Ponytail + Caveman）**：执行 YAGNI；先复用已有产出与契约，再选标准能力或已有依赖；只生成最小正确产物，删除优先于新增；禁止复述输入、重复表格和无请求说明；JSON 用引用、ID、哈希代替复制全文。Caveman 采用 caveman_default=full：说明和内部交接禁止寒暄、空话、重复和过度解释，技术术语与数值精确；代码、JSON 键、错误消息、结构化发现和安全告警不得压缩；安全、鉴权、验收或歧义场景切到 lite。安全、验收、审查分离和真值边界不得省略，发生冲突时以正确性优先。
 - 总指挥是唯一允许面向用户的角色，用户通道标识为 `commander_only`。
 - 用户问题必须聚合并去重；无法继续时输出 `waiting_for_user`，不得让部门、队、审查部或整合部直接询问用户。
 - 总指挥必须把项目计划提交 `review.commander.plan` 独立审查，把最终交付清单提交 `review.commander.delivery` 独立审查。

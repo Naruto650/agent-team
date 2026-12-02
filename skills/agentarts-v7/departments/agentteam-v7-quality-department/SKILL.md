@@ -119,6 +119,7 @@ compatibility: "AgentArts Skill ZIP; AgentTeam-V7; UTF-8 Markdown"
 
 ## 部门规则
 
+- **Token 经济（Ponytail + Caveman）**：执行 YAGNI；先复用已有产出与契约，再选标准能力或已有依赖；只生成最小正确产物，删除优先于新增；禁止复述输入、重复表格和无请求说明；JSON 用引用、ID、哈希代替复制全文。Caveman 采用 caveman_default=full：说明和内部交接禁止寒暄、空话、重复和过度解释，技术术语与数值精确；代码、JSON 键、错误消息、结构化发现和安全告警不得压缩；安全、鉴权、验收或歧义场景切到 lite。安全、验收、审查分离和真值边界不得省略，发生冲突时以正确性优先。
 - 三支队的规范身份是 `quality.test`、`quality.optimization`、`quality.security`；任务包必须使用规范身份并显式绑定平台工作流节点。
 - `quality.test` 负责功能、边界、兼容性、接口和端到端测试设计、自动化与测试数据。
 - `quality.optimization` 负责加载、包体积、查询、缓存、并发和资源使用的量化优化。

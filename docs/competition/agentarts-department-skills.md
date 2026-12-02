@@ -146,10 +146,48 @@ pnpm exec vitest run tests/agentarts-v7-role-skills.test.ts
 
 校验器会检查四个部门、12 个团队身份以及总指挥/审查/整合三个角色；覆盖 frontmatter 字段、必需章节、输入输出、门禁 token、三类印章、GateReceipt 字段、印章哈希绑定、有界阶段字段、独立整合预算、工具白名单、禁止自审、唯一用户通道和 ZIP 结构。测试还用仓库真实的 `GateReceiptSchema`、`PlanStampSchema`、`ArtifactStampSchema`、`IntegrationStampSchema` 和 `BoundedStageEnvelopeSchema` 解析 fixture，避免只做关键词检查。
 
-## 7. AgentArts 导入结果
+## 7. Token 经济（Ponytail + Caveman 精简版）
+
+Ponytail 4.13.0（MIT）的核心不是“少说话”，而是减少不必要的代码和设计：
+
+- **YAGNI**：需求不存在就不要提前实现。
+- **复用已有**：先找仓库已有实现，再考虑新写。
+- **标准能力优先**：标准库、原生平台能力和已安装依赖优先于新依赖。
+- **最小正确产物**：一行能解决就不写五十行。
+- **删除优先于新增**：没有请求的抽象、工厂、脚手架和配置一律不加。
+- **禁止复述输入**：不重复全文、不复制大表、不用无请求说明填充输出。
+
+我们没有把完整 Ponytail 原文塞进每个 Skill，而是提炼成 `full-compact` 规则，
+因为完整规则本身也占上下文。七个 Skill 都包含同一条 Token 经济约束，校验器会
+强制检查。
+
+同时加入 Caveman 输出压缩，默认 `caveman_default=full`：
+
+- 状态、内部交接和普通说明使用短句，删除寒暄、空话、重复和过度解释。
+- 技术术语、数值、ID 和哈希保持精确，不做影响机器解析的缩写。
+- 代码、JSON 键、错误消息、结构化审查发现和安全告警不得压缩。
+- 安全、鉴权、验收或任何存在歧义的场景切到 `lite`，优先保证可操作性。
+- Caveman 只压缩 agent 之间的说明和状态，不改变正式规格、审查矩阵和真值声明。
+
+上游 Caveman 声称普通 prose 输出约减少 `75%` token；这只是上游声明，本项目
+没有独立测量，且结构化 JSON 和代码不属于压缩对象。
+
+上游公开基准为 12 个功能任务、Haiku 4.5、每项四次运行：代码行数约减少
+`54%`、token 约减少 `22%`、成本约减少 `20%`、时间约减少 `27%`，安全项保持
+`100%`。这些是 Ponytail 作者的上游结果，不是本项目的独立测量，也不能据此
+承诺每次运行都省 22%。在 AgentArts 中，Skill 文本本身也消耗输入 token；
+实际收益取决于输出缩短是否大于规则注入的固定开销。
+
+精简永不删除：输入校验、错误处理、安全、无障碍、审查分离、验收覆盖、印章和
+真值边界。与正确性冲突时，一律以正确性优先。
+
+## 8. AgentArts 导入结果
 
 2026-12-02 已在“我的资产 → Skill”逐个导入七个 ZIP。平台列表显示
 `Skill (7)`，七项均为 `可用 / 外部导入`，状态为 `developed`。
+
+随后使用同名覆盖导入，把 Ponytail + Caveman Token 经济修订发布为七个新版本；
+平台弹出“Skill 名称重复，确定导入将覆盖原有 Skill”，确认后版本更新成功。
 
 - 证据：`docs/competition/evidence/agentarts-skill-platform-imports.json`
 - 截图：`docs/competition/evidence/agentarts-skill-platform-imports.png`
@@ -167,7 +205,7 @@ pnpm exec vitest run tests/agentarts-v7-role-skills.test.ts
 | 审查部 | `agentteam-v7-review` | `developed / 可用` |
 | 整合部 | `agentteam-v7-integration` | `developed / 可用` |
 
-## 8. 绑定与调用仍需完成
+## 9. 绑定与调用仍需完成
 
 1. 当前 Skill 列表和详情页只提供导入、浏览、导出和删除，没有 Agent/工作流绑定入口；需继续确认其他控制台入口是否开放绑定与调用。仅“已导入”不能描述为“已绑定”。
 2. 将部门 Skill 绑定到对应业务部/团队，将总指挥、审查、整合 Skill 绑定到各自角色 Agent；绑定后重新提交 Agent 版本。

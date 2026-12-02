@@ -29,6 +29,28 @@
       "completed",
       "failed"
     ],
+    "tokenEconomy": {
+      "source": "Ponytail 4.13.0 (MIT), distilled",
+      "mode": "full-compact",
+      "reportedBenchmark": "Ponytail reported 22% fewer tokens and 54% fewer lines of code across 12 feature tasks; AgentTeam has not independently measured savings.",
+      "cavemanMode": "caveman_default=full",
+      "cavemanReportedClaim": "Caveman upstream claims about 75% fewer output tokens for prose; AgentTeam has not independently measured savings.",
+      "requiredBodyTokens": [
+        "Ponytail",
+        "YAGNI",
+        "复用已有",
+        "最小正确产物",
+        "删除优先于新增",
+        "禁止复述输入",
+        "安全、验收、审查分离和真值边界不得省略",
+        "Caveman",
+        "caveman_default=full",
+        "禁止寒暄、空话、重复和过度解释",
+        "技术术语与数值精确",
+        "JSON 键、错误消息、结构化发现和安全告警不得压缩",
+        "安全、鉴权、验收或歧义场景切到 lite"
+      ]
+    },
     "reviewerSeparation": "producer_and_reviewer_must_differ",
     "integrationSeparation": "integration_operator_cannot_review_or_approve_own_merge",
     "commanderChannel": "commander_only",
