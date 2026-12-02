@@ -90,7 +90,7 @@
 
 - AgentArts 是智能体构建、运行、工具、知识和观测平台。
 - Agent Team 是项目治理层和可视化指挥层。
-- 核心 Agent 必须真实存在于 AgentArts，不能只在本地 Codex/ZCode 中运行。
+- 核心 Agent 必须真实存在于 AgentArts，不能只在本地 Codex 等开发环境中运行。
 - Dashboard 可以是外部 Web 应用，但不能替代核心 AgentArts 运行。
 - 没有真实 AgentArts endpoint、runtime 和 trace 证据时，不得宣称“已完成 AgentArts 部署”。
 

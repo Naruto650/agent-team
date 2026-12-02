@@ -19,7 +19,7 @@ Agent Team starts only after an explicit user request, such as selecting the Age
 4. Initialize the project with `agent-team init --root <project-root>`.
 5. Create the workflow with `agent-team plan --root <project-root> --file <plan.json>`.
 6. Approve it with `agent-team approve --root <project-root>`.
-7. Execute with `agent-team run --root <project-root> --runner codex` or `agent-team run --root <project-root> --runner zcode`.
+7. Execute with `agent-team run --root <project-root> --runner codex`.
 8. Report only exceptions, completion, and final delivery.
 
 After approval, do not ask ordinary progress questions. Route team questions to the department, then the commander. Ask the user only for high-risk, irreversible, or scope-changing decisions.
@@ -47,7 +47,6 @@ agent-team plan --root <project-root> --file <plan.json>
 agent-team approve --root <project-root>
 agent-team run --root <project-root> --runner fake
 agent-team run --root <project-root> --runner codex
-agent-team run --root <project-root> --runner zcode
 agent-team status --root <project-root>
 agent-team dashboard --root <project-root>
 agent-team verify --root <project-root>

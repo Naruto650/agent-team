@@ -54,9 +54,6 @@ importers:
       '@agent-team/state-mcp':
         specifier: workspace:*
         version: link:../state-mcp
-      '@agent-team/zcode-adapter':
-        specifier: workspace:*
-        version: link:../zcode-adapter
 
   packages/codex-adapter:
     dependencies:
@@ -108,14 +105,6 @@ importers:
       '@types/express':
         specifier: 5.0.0
         version: 5.0.0
-
-  packages/zcode-adapter:
-    dependencies:
-      '@agent-team/agent-runner':
-        specifier: workspace:*
-        version: link:../agent-runner
-
-  packages/zcode-plugin: {}
 
 packages:
 

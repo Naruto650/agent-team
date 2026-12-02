@@ -157,11 +157,11 @@ Never commit API keys, credentials, hidden reasoning or sensitive user data.
 - `packages/agentarts-adapter` — AgentArts configuration and invocation adapter.
 - `packages/agent-runner` — runner contracts and deterministic fake runner.
 - `packages/cli` — `agent-team` CLI.
-- `packages/codex-adapter`, `packages/zcode-adapter` — legacy local development adapters.
+- `packages/codex-adapter` — legacy local development adapter; the ZCode adapter, plugin and marketplace were removed on 2026-12-02.
 - `docs` — canonical plan, competition, protocol and evidence documents.
 - `docs/legacy` — historical acceptance records; not the current design baseline.
 - `examples`, `scripts`, `tests` — fixtures, tooling and verification.
 
 ## Historical material
 
-Older Codex/ZCode acceptance records remain under [`docs/legacy`](docs/legacy/README.md) for provenance. Completed implementation plans and the superseded operating-model documents have been removed from the active tree to prevent competing product definitions.
+Older Codex acceptance records remain under [`docs/legacy`](docs/legacy/README.md) for provenance; the ZCode acceptance record is historical evidence only. Completed implementation plans and the superseded operating-model documents have been removed from the active tree to prevent competing product definitions.

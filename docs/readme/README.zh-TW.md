@@ -26,7 +26,7 @@ Agent Team 是面向 **第十一屆華為 ICT 大賽創新賽 · 賽題 2：基�
 
 ## 目前狀態
 
-倉庫已具備可執行的專案治理基線與 Mission Control 監控台。Codex 與 ZCode runner 作為**歷史／本機開發適配器**保留；AgentArts adapter 是目前主要整合目標。
+倉庫已具備可執行的專案治理基線與 Mission Control 監控台。Codex runner 作為**歷史／本機開發適配器**保留；ZCode 已於 2026-12-02 移除。AgentArts adapter 是目前主要整合目標。
 
 在取得真實 AgentArts endpoint、runtime 與 trace 證據前，不宣稱已完成 AgentArts 線上部署。
 

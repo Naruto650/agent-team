@@ -49,6 +49,6 @@ describe('AppServerClient non-JSON output', () => {
       transport: fakeTransport(),
     });
 
-    expect(() => client.handleLine('ZCode startup log line')).not.toThrow();
+    expect(() => client.handleLine('Runner startup log line')).not.toThrow();
   });
 });

@@ -26,7 +26,7 @@ Ela não substitui o AgentArts. Organiza os agentes do AgentArts como uma equipe
 
 ## Estado atual
 
-O repositório contém uma base funcional de governança e o Mission Control. Os runners Codex e ZCode permanecem como **adaptadores históricos/locais**; o adaptador AgentArts é o alvo principal de integração.
+O repositório contém uma base funcional de governança e o Mission Control. O runner Codex permanece como **adaptador histórico/local**; o ZCode foi removido em 2026-12-02. O adaptador AgentArts é o alvo principal de integração.
 
 Não declare implantação online no AgentArts antes de ter endpoint, runtime e evidência de trace reais.
 

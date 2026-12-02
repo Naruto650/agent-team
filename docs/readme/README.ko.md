@@ -26,7 +26,7 @@ AgentArts를 대체하지 않습니다. AgentArts의 에이전트를 실제 소�
 
 ## 현재 상태
 
-저장소에는 실행 가능한 프로젝트 거버넌스 기준선과 Mission Control이 있습니다. Codex 및 ZCode runner는 **과거/로컬 개발 어댑터**로 유지하며, AgentArts adapter를 현재 메인 통합 대상으로 삼습니다.
+저장소에는 실행 가능한 프로젝트 거버넌스 기준선과 Mission Control이 있습니다. Codex runner는 **과거/로컬 개발 어댑터**로 유지하며, ZCode는 2026-12-02에 제거했습니다. AgentArts adapter를 현재 메인 통합 대상으로 삼습니다.
 
 실제 AgentArts endpoint, runtime, trace 증거가 확보되기 전에는 온라인 배포 완료라고 주장하지 않습니다.
 

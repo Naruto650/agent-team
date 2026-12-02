@@ -1,5 +1,9 @@
 # ZCode Runner Acceptance
 
+> Historical only: the ZCode adapter, plugin and marketplace were removed from
+> the active tree on 2026-12-02. This record documents the earlier local
+> development phase and is not a current runbook.
+
 ## Result
 
 The real ZCode CLI runner completed an Agent Team workflow end-to-end.

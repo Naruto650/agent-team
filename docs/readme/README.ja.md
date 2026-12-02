@@ -26,7 +26,7 @@ AgentArts を置き換えるものではありません。AgentArts 上のエー
 
 ## 現在の状態
 
-リポジトリには実行可能なプロジェクトガバナンス基盤と Mission Control があります。Codex と ZCode runner は**過去／ローカル開発用アダプター**として保持し、AgentArts adapter を現在のメイン統合対象としています。
+リポジトリには実行可能なプロジェクトガバナンス基盤と Mission Control があります。Codex runner は**過去／ローカル開発用アダプター**として保持し、ZCode は 2026-12-02 に削除しました。AgentArts adapter を現在のメイン統合対象としています。
 
 実際の AgentArts endpoint、runtime、trace の証拠が得られるまで、オンライン展開済みとは表現しません。
 

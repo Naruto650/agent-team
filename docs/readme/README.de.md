@@ -26,7 +26,7 @@ Die Plattform ersetzt AgentArts nicht. Sie organisiert AgentArts-Agenten zu eine
 
 ## Aktueller Stand
 
-Das Repository enthält eine funktionierende Governance-Basis und Mission Control. Die Codex- und ZCode-Runner bleiben als **historische/lokale Adapter** erhalten; der AgentArts-Adapter ist das aktuelle Hauptziel der Integration.
+Das Repository enthält eine funktionierende Governance-Basis und Mission Control. Der Codex-Runner bleibt als **historischer/lokaler Adapter** erhalten; ZCode wurde am 2026-12-02 entfernt. Der AgentArts-Adapter ist das aktuelle Hauptziel der Integration.
 
 Ein Online-Deployment auf AgentArts darf erst behauptet werden, wenn Endpoint, Runtime und Trace-Evidenz real vorliegen.
 

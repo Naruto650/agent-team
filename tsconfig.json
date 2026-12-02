@@ -23,12 +23,6 @@
       "path": "packages/cli"
     },
     {
-      "path": "packages/zcode-adapter"
-    },
-    {
-      "path": "packages/zcode-plugin"
-    },
-    {
       "path": "packages/agentarts-adapter"
     },
     {

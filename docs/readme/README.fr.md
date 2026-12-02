@@ -26,7 +26,7 @@ Elle ne remplace pas AgentArts. Elle organise les agents AgentArts en une vérit
 
 ## État actuel
 
-Le dépôt contient une base de gouvernance fonctionnelle et Mission Control. Les runners Codex et ZCode sont conservés comme **adaptateurs historiques/locaux** ; l’adaptateur AgentArts est la cible d’intégration principale.
+Le dépôt contient une base de gouvernance fonctionnelle et Mission Control. Le runner Codex est conservé comme **adaptateur historique/local** ; ZCode a été supprimé le 2026-12-02. L’adaptateur AgentArts est la cible d’intégration principale.
 
 Aucun déploiement AgentArts en ligne ne doit être annoncé sans endpoint réel, runtime et preuve de trace.
 

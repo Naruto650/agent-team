@@ -4,7 +4,6 @@ import { spawn } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { FakeAgentRunner, type AgentRunner } from '@agent-team/agent-runner';
 import { AppServerClient, CodexTurnRunner } from '@agent-team/codex-adapter';
-import { ZCodeCliRunner } from '@agent-team/zcode-adapter';
 import { AgentArtsRunner, readAgentArtsConfig } from '@agent-team/agentarts-adapter';
 import {
   EventLog,
@@ -264,13 +263,6 @@ export async function runCli(argv: string[], io: RunCliOptions): Promise<number>
             throw new Error(`${config.apiKeyEnv} is required for the agentarts runner`);
           }
           runner = new AgentArtsRunner(config);
-        } else if (runnerName === 'zcode') {
-          const exe = process.env.ZCODE_EXE;
-          const cjs = process.env.ZCODE_CJS;
-          if (!exe || !cjs) {
-            throw new Error('ZCODE_EXE and ZCODE_CJS are required for the zcode runner');
-          }
-          runner = new ZCodeCliRunner({ exe, cjs });
         } else {
           throw new Error(`unknown runner: ${runnerName}`);
         }

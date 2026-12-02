@@ -11,7 +11,6 @@ export default defineConfig({
       '@agent-team/agentarts-adapter': `${root}packages/agentarts-adapter/src/index.ts`,
       '@agent-team/codex-adapter': `${root}packages/codex-adapter/src/index.ts`,
       '@agent-team/shared': `${root}packages/shared/src/index.ts`,
-      '@agent-team/zcode-adapter': `${root}packages/zcode-adapter/src/index.ts`,
     },
   },
   test: {
