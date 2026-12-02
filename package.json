@@ -14,8 +14,12 @@
     "agent-team": "tsx packages/cli/src/index.ts",
     "build": "tsc --build",
     "demo:competition": "tsx scripts/run-competition-demo.ts",
-    "skills:build": "node scripts/agentarts-v7/build-department-skills.mjs",
-    "skills:validate": "node scripts/agentarts-v7/validate-department-skills.mjs"
+    "skills:build": "pnpm skills:build:departments && pnpm skills:build:roles",
+    "skills:build:departments": "node scripts/agentarts-v7/build-department-skills.mjs",
+    "skills:build:roles": "node scripts/agentarts-v7/build-role-skills.mjs",
+    "skills:validate": "pnpm skills:validate:departments && pnpm skills:validate:roles",
+    "skills:validate:departments": "node scripts/agentarts-v7/validate-department-skills.mjs",
+    "skills:validate:roles": "node scripts/agentarts-v7/validate-role-skills.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

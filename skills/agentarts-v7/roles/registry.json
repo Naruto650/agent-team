@@ -1,0 +1,181 @@
+{
+  "schemaVersion": "agentarts-v7-role-skill-registry/v1",
+  "status": "local-built/platform-unverified",
+  "truthBoundary": "These are local governance role Skill sources. Upload, platform binding, invocation and trace evidence are not verified.",
+  "sourceRefs": {
+    "architecture": "docs/competition/agentarts-architecture.md",
+    "contract": "docs/competition/agentarts-v7-contract.md",
+    "workflow": "docs/protocol/workflow.md"
+  },
+  "common": {
+    "gateTokens": [
+      "__GATE_PASS__",
+      "__GATE_RETRY__",
+      "__GATE_BLOCKED__",
+      "__GATE_INVALID__"
+    ],
+    "stampTypes": [
+      "PlanStamp",
+      "ArtifactStamp",
+      "IntegrationStamp"
+    ],
+    "truthValues": [
+      "met",
+      "not_met",
+      "not_checked"
+    ],
+    "executionStatuses": [
+      "not_run",
+      "completed",
+      "failed"
+    ],
+    "reviewerSeparation": "producer_and_reviewer_must_differ",
+    "integrationSeparation": "integration_operator_cannot_review_or_approve_own_merge",
+    "commanderChannel": "commander_only",
+    "requiredBodyTokens": [
+      "GateReceipt",
+      "PlanStamp",
+      "ArtifactStamp",
+      "IntegrationStamp",
+      "execution_status",
+      "not_checked",
+      "not_provided",
+      "failed_transport",
+      "local-built/platform-unverified"
+    ]
+  },
+  "roles": [
+    {
+      "id": "commander",
+      "displayName": "总指挥",
+      "skillName": "agentteam-v7-commander",
+      "description": "总指挥 AgentTeam-V7 角色 Skill：唯一接收用户输入并面向用户，形成项目计划与任务 DAG，调度部门、审查部和整合部，执行终审与 blocked 裁决。",
+      "path": "skills/agentarts-v7/roles/agentteam-v7-commander/SKILL.md",
+      "responsibilities": [
+        "接收并澄清用户需求，生成项目计划、任务 DAG、激活范围、验收标准和返工预算",
+        "派发部门、审查和整合任务，维护阶段 token 与组织沟通边界",
+        "验证全部印章和证据，处理 blocked 裁决和唯一用户通道"
+      ],
+      "allowedTools": [
+        "read_file",
+        "glob",
+        "grep",
+        "write_file",
+        "edit_file"
+      ],
+      "defaultWriteScopes": [
+        "docs/governance/commander/**",
+        ".team/commander/**"
+      ],
+      "reviewScopes": {
+        "plan": "review.commander.plan",
+        "finalDelivery": "review.commander.delivery",
+        "projectIntegration": "review.project.integration"
+      },
+      "requiredTokens": [
+        "commander_only",
+        "waiting_for_user",
+        "escalation",
+        "adjudicate",
+        "validate_final",
+        "review.commander.plan",
+        "review.commander.delivery",
+        "review.project.integration"
+      ],
+      "status": "local-built",
+      "platformState": "not_uploaded",
+      "runtimeState": "not_invoked"
+    },
+    {
+      "id": "review",
+      "displayName": "审查部",
+      "skillName": "agentteam-v7-review",
+      "description": "审查部 AgentTeam-V7 角色 Skill：按 scope 独立审查总指挥、部门、队和整合方案/产物，只签发审查决定与印章，不生产、不修复、不自审。",
+      "path": "skills/agentarts-v7/roles/agentteam-v7-review/SKILL.md",
+      "responsibilities": [
+        "审查总指挥计划与最终交付证据，签发独立审查决定",
+        "按部门和团队 scope 审查计划、施工记录、产物及返工结果",
+        "审查部门与项目整合计划和整合产物，维护印章撤销状态"
+      ],
+      "allowedTools": [
+        "read_file",
+        "glob",
+        "grep",
+        "write_file",
+        "edit_file"
+      ],
+      "defaultWriteScopes": [
+        "docs/reviews/**",
+        ".team/reviews/**"
+      ],
+      "reviewScopes": {
+        "commanderPlan": "review.commander.plan",
+        "commanderDelivery": "review.commander.delivery",
+        "departmentPlan": "review.department.<dept>.plan",
+        "departmentArtifact": "review.department.<dept>.artifact",
+        "teamPlan": "review.team.<team>.plan",
+        "teamArtifact": "review.team.<team>.artifact",
+        "departmentIntegration": "review.integration.<scope>.artifact",
+        "projectIntegration": "review.project.integration"
+      },
+      "requiredTokens": [
+        "reviewerAgentId",
+        "producerAgentIds",
+        "review.commander.plan",
+        "review.commander.delivery",
+        "review.department.<dept>.artifact",
+        "review.team.<team>.artifact",
+        "review.integration.<scope>.artifact",
+        "review.project.integration",
+        "不得生产",
+        "不得修复",
+        "不得自审"
+      ],
+      "status": "local-built",
+      "platformState": "not_uploaded",
+      "runtimeState": "not_invoked"
+    },
+    {
+      "id": "integration",
+      "displayName": "整合部",
+      "skillName": "agentteam-v7-integration",
+      "description": "整合部 AgentTeam-V7 角色 Skill：以独立 Integration operator 身份准备整合计划、执行部门或项目合并、维护来源哈希并提交独立复审，不批准自身产物。",
+      "path": "skills/agentarts-v7/roles/agentteam-v7-integration/SKILL.md",
+      "responsibilities": [
+        "验证输入印章、哈希和阶段 token，形成部门或项目整合计划",
+        "执行确定性合并、冲突登记、来源图和整合产物生成",
+        "提交审查部复审并维护整合尝试、返工和撤销证据"
+      ],
+      "allowedTools": [
+        "read_file",
+        "glob",
+        "grep",
+        "write_file",
+        "edit_file"
+      ],
+      "defaultWriteScopes": [
+        "docs/integration/**",
+        ".team/integration/**"
+      ],
+      "reviewScopes": {
+        "plan": "review.integration.<scope>.plan",
+        "artifact": "review.integration.<scope>.artifact"
+      },
+      "requiredTokens": [
+        "integrationOperatorId",
+        "integrationAttempt",
+        "integrationRetryBudget",
+        "inputStampIds",
+        "sourceHashes",
+        "sourceGraphHash",
+        "review.integration.<scope>.plan",
+        "review.integration.<scope>.artifact",
+        "不得自审",
+        "不得批准自己的整合产物"
+      ],
+      "status": "local-built",
+      "platformState": "not_uploaded",
+      "runtimeState": "not_invoked"
+    }
+  ]
+}

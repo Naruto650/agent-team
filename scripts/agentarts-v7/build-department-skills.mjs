@@ -27,11 +27,11 @@ function crc32(buffer) {
   return (checksum ^ 0xffffffff) >>> 0;
 }
 
-function sha256(buffer) {
+export function sha256(buffer) {
   return createHash('sha256').update(buffer).digest('hex');
 }
 
-function zipStore(entries) {
+export function zipStore(entries) {
   const localParts = [];
   const centralParts = [];
   let localOffset = 0;
@@ -89,7 +89,7 @@ function zipStore(entries) {
   return Buffer.concat([...localParts, centralDirectory, endRecord]);
 }
 
-function assertInsideRoot(root, path, label) {
+export function assertInsideRoot(root, path, label) {
   const fullPath = resolve(root, path);
   const relativePath = relative(root, fullPath);
   assert(relativePath && !relativePath.startsWith('..') && !isAbsolute(relativePath), `${label} escapes the repository root`);

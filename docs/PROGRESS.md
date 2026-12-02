@@ -201,7 +201,7 @@
 
 | 检查项 | 结果 |
 |---|---|
-| `pnpm test` | ✅ 63 个测试文件，433 个测试通过（2026-12-02，含四部门运行归档、串行拓扑、阻断证据与分割阶段） |
+| `pnpm test` | ✅ 64 个测试文件，438 个测试通过（2026-12-02，含七个 Skill、四部门运行归档、串行拓扑、阻断证据与分割阶段） |
 | `pnpm typecheck` | ✅ 通过（`pnpm exec tsc --build --force`，2026-12-01） |
 | `pnpm build` | ✅ 通过 |
 | AgentArts V7 Hardened Master | ✅ 四部门并行、部门整合复审、项目整合复审、Commander 最终审查通过；`16.82min`，`execution_status=not_run` |
@@ -244,6 +244,11 @@
 业务门禁失败、平台无终态、范围误用、传输停滞和 token 截断；第 9 次才真实通过。所有最终结果均为设计级，
 `execution_status=not_run`；未执行真实实现、测试、构建、迁移、EXPLAIN、部署或
 运行时无障碍验证。AgentStudio Skill 仍仅本地构建，未上传或绑定到云端。
+
+本地 Skill 已扩展为 7 个：美化、开发、质量、维护四个部门 Skill，以及总指挥、
+审查部、整合部三个治理角色 Skill。角色 Skill 覆盖唯一用户通道、独立审查、
+整合复审分离、GateReceipt、印章撤销和 blocked 裁决；仍保持
+`platformState=not_uploaded`、`runtimeState=not_invoked`。
 
 ## 当前未完成项与阻塞
 
