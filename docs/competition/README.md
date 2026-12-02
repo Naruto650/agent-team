@@ -18,6 +18,7 @@ This folder contains the competition-specific execution material for the 11th Hu
 ## Competition workspace
 
 - [Execution roadmap](roadmap.md)
+- [Remaining work and priorities](remaining-work.md)
 - [Submission checklist](submission-checklist.md)
 - [Demo and evaluation](demo-and-evaluation.md)
 - [AgentArts V7 runbook](agentarts-v7-runbook.md)
