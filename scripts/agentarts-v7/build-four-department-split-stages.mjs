@@ -211,8 +211,8 @@ def same_stamp_set(value, expected):
 def main(args: dict) -> dict:
     try:
         payload = parse_payload(args.get('query'))
-    except Exception as exc:
-        return invalid(['invalid_query:' + type(exc).__name__])
+    except Exception:
+        return invalid(['invalid_query'])
 
     validated = {}
     errors = []
@@ -721,7 +721,7 @@ await writeFile(
       platformValidationFile:
         'stage-definition-validation-fail-closed-assembly.json',
       truthBoundary:
-        'Definitions use serial team lanes and deepseek-v4.1-flash. The project assembly definition now routes invalid department evidence to a blocked terminal and applies a deterministic final gate to the Commander output. The archived project-assembly run predates this fail-closed definition; it is historical evidence only until the new definition is rerun. execution_status=not_run and no deployment.',
+        'Definitions use serial team lanes and deepseek-v4.1-flash. The ten-node project assembly routes invalid department evidence to a blocked terminal and applies a deterministic final gate to the Commander output. The current definition completed a real AgentArts console run with four department review JSONs and returned __GATE_PASS__. The earlier archived project-assembly run predates this fail-closed definition and remains historical evidence only. Version v20261202-fail-closed-project-assembly was submitted without deployment. runtime_validation=not_run and final_artifact_hash=not_provided.',
     },
     null,
     2,

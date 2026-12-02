@@ -166,7 +166,7 @@ describe('split bounded four-department workflows', () => {
     expect(gate?.configs?.code).toContain('def same_stamp_set');
     expect(gate?.configs?.code).toContain('wrong_plan_stamps');
     expect(gate?.configs?.code).toContain('wrong_artifact_stamps');
-    expect(gate?.configs?.code).toContain('invalid_query:');
+    expect(gate?.configs?.code).toContain('invalid_query');
 
     const condition = branch?.branches?.find((item) => item.id === 'if')
       ?.configs?.conditions?.[0];
@@ -251,6 +251,17 @@ describe('split bounded four-department workflows', () => {
         success: boolean;
         errors: string[];
       };
+      followedByRun: {
+        conversationId: string;
+        executionId: string;
+        decision: string;
+        evidenceFile: string;
+      };
+      publishedVersion: {
+        versionName: string;
+        versionId: string;
+        deployed: boolean;
+      };
       restoredDraft: {
         status: number;
         nodeCount: number;
@@ -280,11 +291,184 @@ describe('split bounded four-department workflows', () => {
     });
     expect(record.restoredDraft).toMatchObject({
       status: 200,
-      nodeCount: 6,
-      edgeCount: 5,
+      nodeCount: 16,
+      edgeCount: 15,
+    });
+    expect(record.followedByRun).toMatchObject({
+      conversationId: '4c2dc5aa-2d83-41a3-b1bd-e318b839f3ca',
+      executionId: 'b05c8544-0157-4410-956b-58bb4eb65511',
+      decision: '__GATE_PASS__',
+      evidenceFile: 'runs/project-assembly-fail-closed-run.json',
+    });
+    expect(record.publishedVersion).toMatchObject({
+      versionName: 'v20261202-fail-closed-project-assembly',
+      versionId: '1796185301756',
+      deployed: false,
     });
     expect(record.truthBoundary).toContain('not a workflow run');
-    expect(record.truthBoundary).toContain('needs a real console run');
+    expect(record.truthBoundary).toContain('submitted without deployment');
+    expect(record.truthBoundary).toContain('16-node/15-edge');
+  });
+
+  it('archives the successful ten-node run without hiding the platform failure', async () => {
+    const success = JSON.parse(
+      await readFile(
+        join(
+          process.cwd(),
+          OUTPUT_DIR,
+          'runs',
+          'project-assembly-fail-closed-run.json',
+        ),
+        'utf8',
+      ),
+    ) as {
+      schemaVersion: string;
+      status: string;
+      conversationId: string;
+      executionId: string;
+      executionApiStatus: string;
+      definition: {
+        file: string;
+        sha256: string;
+        nodeCount: number;
+        edgeCount: number;
+      };
+      branch: {
+        selectedPath: string;
+        blockedBranchExecuted: boolean;
+      };
+      nodes: Array<{ durationMs: number }>;
+      executedNodeCount: number;
+      notExecutedNodes: string[];
+      finalOutput: {
+        stage: string;
+        decision: string;
+        commanderId: string;
+        reviewedProjectIntegrationStampId: string;
+        validatedDepartments: string[];
+        topologyValidation: string;
+        runtimeValidation: string;
+        artifactValidation: string;
+        finalArtifactHash: string;
+        verificationBacklogCount: number;
+        unresolvedRisksCount: number;
+        executionStatus: string;
+      };
+      version: {
+        versionName: string;
+        versionId: string;
+        deployed: boolean;
+      };
+      postRunDraftRestore: {
+        nodeCount: number;
+        edgeCount: number;
+      };
+      screenshots: Array<{ file: string; sha256: string }>;
+      truthBoundary: string;
+    };
+    expect(success).toMatchObject({
+      schemaVersion:
+        'agentarts-four-department-project-assembly-fail-closed-run/v1',
+      status: 'succeeded',
+      conversationId: '4c2dc5aa-2d83-41a3-b1bd-e318b839f3ca',
+      executionId: 'b05c8544-0157-4410-956b-58bb4eb65511',
+      executionApiStatus: 'succeeded',
+      executedNodeCount: 9,
+      branch: {
+        selectedPath: 'if',
+        blockedBranchExecuted: false,
+      },
+    });
+    expect(success.definition).toMatchObject({
+      file: 'project-assembly.json',
+      nodeCount: 10,
+      edgeCount: 10,
+    });
+    const definition = await readFile(
+      join(process.cwd(), OUTPUT_DIR, success.definition.file),
+    );
+    expect(success.definition.sha256).toBe(
+      createHash('sha256').update(definition).digest('hex'),
+    );
+    expect(success.nodes.map((node) => node.durationMs)).toEqual([
+      2, 47, 1, 9160, 6930, 6150, 43, 39, 2,
+    ]);
+    expect(success.notExecutedNodes).toEqual([
+      'Project Department Evidence - Blocked Result',
+    ]);
+    expect(success.finalOutput).toMatchObject({
+      stage: 'project_assembly_final_validation',
+      decision: '__GATE_PASS__',
+      commanderId: 'commander',
+      reviewedProjectIntegrationStampId: 'PIS-FOUR-DEPT-DEMO-1',
+      validatedDepartments: [
+        'beautification',
+        'development',
+        'quality',
+        'maintenance',
+      ],
+      topologyValidation: 'passed',
+      runtimeValidation: 'not_run',
+      artifactValidation: 'not_provided',
+      finalArtifactHash: 'not_provided',
+      verificationBacklogCount: 20,
+      unresolvedRisksCount: 12,
+      executionStatus: 'not_run',
+    });
+    expect(success.version).toMatchObject({
+      versionName: 'v20261202-fail-closed-project-assembly',
+      versionId: '1796185301756',
+      deployed: false,
+    });
+    expect(success.postRunDraftRestore).toMatchObject({
+      nodeCount: 16,
+      edgeCount: 15,
+    });
+    expect(success.truthBoundary).toContain(
+      'does not prove real implementation, tests, build, migration, deployment, runtime accessibility, AgentOps trace or a final artifact hash',
+    );
+    for (const screenshot of success.screenshots) {
+      const bytes = await readFile(
+        join(process.cwd(), OUTPUT_DIR, screenshot.file),
+      );
+      expect(bytes.length).toBeGreaterThan(10_000);
+      expect(createHash('sha256').update(bytes).digest('hex')).toBe(
+        screenshot.sha256,
+      );
+    }
+
+    const failure = JSON.parse(
+      await readFile(
+        join(
+          process.cwd(),
+          OUTPUT_DIR,
+          'runs',
+          'project-assembly-fail-closed-platform-error-run.json',
+        ),
+        'utf8',
+      ),
+    ) as {
+      status: string;
+      conversationId: string;
+      executionId: string;
+      executionApiStatus: string;
+      failureCountReportedByConversationApi: number;
+      failedNode: string;
+      errorMessage: string;
+      businessGateDecision: unknown;
+      truthBoundary: string;
+    };
+    expect(failure).toMatchObject({
+      status: 'failed_platform_sandbox',
+      conversationId: '70295ef1-79d6-483b-bb89-dd340eb81833',
+      executionId: '1e018a44-37ef-42c9-886b-a772d8f658bd',
+      executionApiStatus: 'running',
+      failureCountReportedByConversationApi: 1,
+      failedNode: 'Project_Department_Evidence_Gate',
+      errorMessage: 'Access to forbidden attribute is blocked: __name__',
+      businessGateDecision: null,
+    });
+    expect(failure.truthBoundary).toContain('not a business');
   });
 
   it('executes the department evidence gate deterministically', async () => {
@@ -361,7 +545,7 @@ describe('split bounded four-department workflows', () => {
 
     const arrayInput = runPythonCode(code, { query: [] });
     expect(arrayInput.gate_token).toBe('__GATE_INVALID__');
-    expect(arrayInput.diagnostics).toContain('invalid_query:');
+    expect(arrayInput.diagnostics).toContain('invalid_query');
   });
 
   it('rejects a false Commander PASS at the final deterministic gate', async () => {

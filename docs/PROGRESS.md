@@ -11,10 +11,10 @@
 | 产品定位 | 基于华为云 AgentArts 的多智能体软件项目治理与可视化指挥平台 |
 | 仓库 | https://github.com/Naruto650/agent-team |
 | 分支 | `codex/agent-team-operating-model` |
-| 记录日期 | 2026-12-01 |
-| 记录时实施基线提交 | `e141047`（project assembly stage）；三队证据待本次归档提交 |
-| 当前阶段 | 四部门 62 节点已完成一次真实运行；Code 门禁正确阻断非法部门证据，修复输出契约后待重跑 |
-| 总体状态 | 🟢 本地治理闭环、四部门结构门禁、单队与单部门三队试点已验证；🟡 四部门真实运行终态、生产部署、trace 和 ARM64 MCP smoke 仍待完成 |
+| 记录日期 | 2026-12-02 |
+| 记录时实施基线提交 | `d137964`（十节点 fail-closed 平台校验）；本次真实运行、版本和证据归档随本记录一并提交 |
+| 当前阶段 | 四部门与十节点 fail-closed 项目装配均已真实通过；版本已提交未部署；下一步进入生产部署、生产 trace 和初赛材料 |
+| 总体状态 | 🟢 本地治理闭环、四部门真实运行、十节点项目装配、独立审查和最终确定性门禁已验证；🟡 生产部署、生产 trace、真实执行验证和 ARM64 MCP smoke 仍待完成 |
 
 ## 状态标记
 
@@ -36,7 +36,7 @@
 | CLI AgentArts 接入 | 🟡 | `agentarts check`、`--runner agentarts`、显式质量门和 metrics 已实现；未完成真实端点全链路调用 |
 | AgentArts 实际 Agent | 🟡 | V7 Hardened Master 已完成四部门拓扑真实运行；12 个队身份已创建为 AgentStudio 单智能体资产；另有 6 个原生多智能体应用（正式总指挥、探针总指挥和四部门）已提交版本，三级路由探针成功，12 个单智能体仍不是原生多智能体的直接子项 |
 | AgentArts MCP/Skill | 🟡 | 7 个 Skill ZIP 已导入 AgentArts 并通过远端字节哈希核对；Agent 绑定、调用和 AgentOps trace 未完成；MCP ARM64 镜像 smoke 未完成 |
-| AgentArts 真实运行证据 | ✅ | 已归档稳定基线、V6、Hardened Master 四部门调用的结果、调用链、版本和 DSL；V7 运行明确为 `execution_status=not_run`，生产观测仅上报生产调用，因此仍无生产 trace ID |
+| AgentArts 真实运行证据 | ✅ | 已归档稳定基线、V6、Hardened Master、四部门拆分阶段和十节点 fail-closed 项目装配的成功结果、调用链、版本和失败记录；运行仍明确为 `execution_status=not_run`，生产观测仅上报生产调用，因此仍无生产 trace ID |
 | 比赛报名 | ✅ | 已提交脱敏报名证据；报名页已确认，个人联系方式与证件信息不在仓库中保留 |
 | 初赛材料 | 🟡 | 规则、架构、路线、运行手册、提交清单和 Demo 方案已完成；PPT、视频和作品材料未完成 |
 | 在线可视化 Demo | ⏳ | 中国总决赛阶段必需，当前仅有本地监控台 |
@@ -201,8 +201,8 @@
 
 | 检查项 | 结果 |
 |---|---|
-| `pnpm test` | ✅ 65 个测试文件，445 个测试通过（2026-12-02，含七个 Skill、平台导入证据、四部门运行归档、串行拓扑、阻断证据、分割阶段、Team Agent Token 经济与装配流 fail-closed 证据） |
-| `pnpm typecheck` | ✅ 通过（`pnpm exec tsc --build --force`，2026-12-01） |
+| `pnpm test` | ✅ 65 个测试文件，446 个测试通过（2026-12-02，含七个 Skill、平台导入证据、四部门运行归档、串行拓扑、阻断证据、分割阶段、Team Agent Token 经济、十节点运行与平台失败分离证据） |
+| `pnpm typecheck` | ✅ 通过（`pnpm exec tsc --build --force`，2026-12-02） |
 | `pnpm build` | ✅ 通过 |
 | AgentArts V7 Hardened Master | ✅ 四部门并行、部门整合复审、项目整合复审、Commander 最终审查通过；`16.82min`，`execution_status=not_run` |
 | AgentStudio 队资产 | ✅ 12 个独立单智能体均提交版本，平台列表核验为 `单智能体 (12)`，未部署 |
@@ -223,7 +223,7 @@
 | AgentArts 调用链证据 | ✅ 已归档稳定基线和 V6 的成功截图、调用链、版本截图与 DSL |
 | 生产 trace ID | 🟡 尚未生成；观测页仅在部署后的生产调用上报 |
 | ARM64 MCP 镜像 smoke | 🚫 当前机器无 Docker，未验证 |
-| 远程分支 | ✅ `codex/agent-team-operating-model` 已推送检查点 `d41c68f`；四部门运行证据检查点待提交 |
+| 远程分支 | ✅ `codex/agent-team-operating-model` 已推送；最新提交以 `git ls-remote` 复核为准 |
 
 ## 2026-12-02 四部门 bounded-stage 真实运行
 
@@ -273,8 +273,13 @@
 - ✅ 部门证据门禁现在要求四份 JSON 的 stage、department、reviewer、decision、IntegrationStamp、三队 PlanStamp 集合、三队 ArtifactStamp 集合、verification_backlog、unresolved_risks 和 execution_status 全部匹配；重复或伪造戳直接 `__GATE_INVALID__`。
 - ✅ 非法部门证据走 blocked 分支，不再进入项目整合；Commander 的 PASS 还要经过最终 Code 门禁，检查项目整合戳、四部门集合、topology/runtime 真值和最终 artifact hash 字段。
 - ✅ 新增真实执行 Python 门禁的回归测试，覆盖合法四部门、缺部门、重复戳、错误 reviewer、非法 query、伪造 Commander PASS、错误项目整合戳和虚报 runtime validation。
-- ✅ 新 10 节点定义已在 AgentArts 临时保存并通过 `/validate`：`200 / success=true / errors=[]`；随后立即恢复原 6 节点草稿，原草稿核验仍为 6 节点、5 条边。
-- 🟡 既有 `project-assembly` 真实运行仍是旧 6 节点定义的历史证据；新 10 节点定义尚未真实运行，不能把平台结构校验与实际执行混为一谈。
+- ✅ 新 10 节点定义已在 AgentArts 保存并通过 `/validate`：`200 / success=true / errors=[]`；定义 SHA-256 为 `8f89a957b1193b9f4a7a938ca699a4d90bc6192c24c85d06a7b6ca8f71d84535`。
+- ✅ 2026-12-02 12:14:51–12:15:13 完成一次真实控制台运行：Conversation `4c2dc5aa-2d83-41a3-b1bd-e318b839f3ca`，Execution `b05c8544-0157-4410-956b-58bb4eb65511`；PASS 分支、项目整合、独立项目审查、Commander 和最终确定性 Code 门禁全部成功，最终 `__GATE_PASS__`。
+- ✅ 本次运行执行 9/10 个节点，blocked-result 节点因四部门证据全部通过而未执行；调用链耗时 `22.39s`，最终 `verification_backlog` 20 项、`unresolved_risks` 12 项。
+- ✅ 首次运行在 12:13:20 因平台 Code 沙箱禁止 `type(exc).__name__` 而在部门证据门禁处失败；已改为静态 `invalid_query` 并单独归档为平台失败，不计为业务 `GATE_INVALID`、`GATE_RETRY` 或 `GATE_BLOCKED`。
+- ✅ 新版本 `v20261202-fail-closed-project-assembly`（版本 ID `1796185301756`）已提交，未勾选部署；发布后草稿恢复为开发部 16 节点、15 条边，原“6 节点、5 条边”记录已过时。
+- ✅ 成功页、调用链、版本历史、成功运行机器记录和平台失败记录已归档；证据说明为 `docs/competition/evidence/2026-12-02-project-assembly-fail-closed.md`。
+- 🟡 本次仍是设计级运行：`runtime_validation=not_run`、`artifact_validation=not_provided`、`final_artifact_hash=not_provided`、`execution_status=not_run`，不能宣称真实实现、测试、部署或生产 trace。
 - ✅ 62 节点单体试点已标记为 `retired` 模板，不再作为可执行项目链；其项目级尾部缺少 fail-closed 分支和最终确定性门禁，后续只保留队/审查节点作为分割阶段构建模板。
 
 ## 当前未完成项与阻塞

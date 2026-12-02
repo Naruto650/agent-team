@@ -1,0 +1,172 @@
+{
+  "schemaVersion": "agentarts-four-department-project-assembly-fail-closed-run/v1",
+  "status": "succeeded",
+  "runScope": "design_level_project_assembly",
+  "workflowResourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "workflowName": "AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native",
+  "conversationId": "4c2dc5aa-2d83-41a3-b1bd-e318b839f3ca",
+  "executionId": "b05c8544-0157-4410-956b-58bb4eb65511",
+  "executionApiStatus": "succeeded",
+  "startedAt": "2026-12-02T12:14:50.804+08:00",
+  "finishedAt": "2026-12-02T12:15:13.697+08:00",
+  "duration": {
+    "millisecondsFromPlatformTimestamps": 22893,
+    "secondsFromPlatformTimestamps": 22.893,
+    "consoleDisplaySeconds": 22.39
+  },
+  "definition": {
+    "file": "project-assembly.json",
+    "sha256": "8f89a957b1193b9f4a7a938ca699a4d90bc6192c24c85d06a7b6ca8f71d84535",
+    "nodeCount": 10,
+    "edgeCount": 10
+  },
+  "model": {
+    "model_name": "deepseek-v4.1-flash",
+    "model_deployment_id": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+    "model_type": "LLM",
+    "interfaceProtocol": "openai"
+  },
+  "input": {
+    "queryType": "json_object_string",
+    "departmentKeys": [
+      "beautification",
+      "development",
+      "quality",
+      "maintenance"
+    ],
+    "departmentDecision": "__GATE_PASS__",
+    "sourceFiles": [
+      "runs/beautification.json",
+      "runs/development.json",
+      "runs/quality.json",
+      "runs/maintenance.json"
+    ]
+  },
+  "branch": {
+    "branchNode": "Project Department Evidence - PASS",
+    "selectedPath": "if",
+    "condition": "gate_token contains __GATE_PASS__",
+    "blockedBranchExecuted": false,
+    "blockedNode": "Project Department Evidence - Blocked Result"
+  },
+  "nodes": [
+    {
+      "id": "node_start",
+      "name": "开始",
+      "status": "succeeded",
+      "durationMs": 2
+    },
+    {
+      "id": "node_1796099954218",
+      "name": "Project_Department_Evidence_Gate",
+      "status": "succeeded",
+      "durationMs": 47
+    },
+    {
+      "id": "node_project_gate_branch",
+      "name": "Project Department Evidence - PASS",
+      "status": "succeeded",
+      "durationMs": 1
+    },
+    {
+      "id": "node_stage4_project_integration",
+      "name": "Four_Department_Project_Integration",
+      "status": "succeeded",
+      "durationMs": 9160
+    },
+    {
+      "id": "node_stage4_project_review",
+      "name": "Four_Department_Project_IntegrationReview",
+      "status": "succeeded",
+      "durationMs": 6930
+    },
+    {
+      "id": "node_stage4_commander",
+      "name": "Four_Department_Commander_FinalValidation",
+      "status": "succeeded",
+      "durationMs": 6150
+    },
+    {
+      "id": "node_project_final_gate",
+      "name": "Project Final Deterministic Gate",
+      "status": "succeeded",
+      "durationMs": 43
+    },
+    {
+      "id": "node_project_result_join",
+      "name": "Project Assembly Result Join",
+      "status": "succeeded",
+      "durationMs": 39
+    },
+    {
+      "id": "node_end",
+      "name": "结束",
+      "status": "succeeded",
+      "durationMs": 2
+    }
+  ],
+  "executedNodeCount": 9,
+  "notExecutedNodes": [
+    "Project Department Evidence - Blocked Result"
+  ],
+  "finalOutput": {
+    "stage": "project_assembly_final_validation",
+    "decision": "__GATE_PASS__",
+    "commanderId": "commander",
+    "reviewedProjectIntegrationStampId": "PIS-FOUR-DEPT-DEMO-1",
+    "validatedDepartments": [
+      "beautification",
+      "development",
+      "quality",
+      "maintenance"
+    ],
+    "topologyValidation": "passed",
+    "runtimeValidation": "not_run",
+    "artifactValidation": "not_provided",
+    "finalArtifactHash": "not_provided",
+    "verificationBacklogCount": 20,
+    "unresolvedRisksCount": 12,
+    "executionStatus": "not_run"
+  },
+  "platformValidation": {
+    "validatedAt": "2026-12-02T12:19:25+08:00",
+    "method": "GET",
+    "path": "/agentarts/v1/studio/workflows/4d4f2317-5485-4d89-8216-4f5cd279ddad/validate",
+    "status": 200,
+    "success": true,
+    "errors": []
+  },
+  "version": {
+    "versionName": "v20261202-fail-closed-project-assembly",
+    "versionId": "1796185301756",
+    "releasedAt": "2026-12-02T12:21:41.756+08:00",
+    "status": "normal",
+    "deployed": false
+  },
+  "postRunDraftRestore": {
+    "restoredAt": "2026-12-02T12:22:33.845+08:00",
+    "file": "department-development.json",
+    "name": "AgentTeam-V7-Bounded-Department-Development-Stage-Native",
+    "nodeCount": 16,
+    "edgeCount": 15,
+    "status": 200
+  },
+  "screenshots": [
+    {
+      "label": "successful run and final output",
+      "file": "runs/project-assembly-fail-closed-success-2026-12-02.png",
+      "sha256": "72ce05d6a022dfc151fd4217ab3e8615c41d16ed0f70118de1bacb47e4a36af0"
+    },
+    {
+      "label": "successful call chain",
+      "file": "runs/project-assembly-fail-closed-trace-2026-12-02.png",
+      "sha256": "d57c7331870a946ec9dcf95396db9fcad86b9b1aee29c64d5082d6923eaee696"
+    },
+    {
+      "label": "submitted version history",
+      "file": "runs/project-assembly-fail-closed-version-2026-12-02.png",
+      "sha256": "e78d0bec4bb06b2feca714155380db3cb5773d8d98db58b449dc3eff43e1ca57"
+    }
+  ],
+  "truthBoundary": "This is a real AgentArts console run using the four archived department integration-review JSONs. It proves that the platform accepted the ten-node definition, selected the PASS branch, completed project integration, independent review and Commander validation, and produced a final result only after the deterministic final Code gate. It does not prove real implementation, tests, build, migration, deployment, runtime accessibility, AgentOps trace or a final artifact hash. runtime_validation and execution_status remain not_run."
+}

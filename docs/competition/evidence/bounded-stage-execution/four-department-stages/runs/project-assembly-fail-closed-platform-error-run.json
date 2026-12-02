@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "agentarts-four-department-project-assembly-platform-error-run/v1",
+  "status": "failed_platform_sandbox",
+  "runScope": "design_level_project_assembly",
+  "workflowResourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "workflowName": "AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native",
+  "conversationId": "70295ef1-79d6-483b-bb89-dd340eb81833",
+  "executionId": "1e018a44-37ef-42c9-886b-a772d8f658bd",
+  "executionApiStatus": "running",
+  "failureCountReportedByConversationApi": 1,
+  "consoleObservedStatus": "failed",
+  "startedAt": "2026-12-02T12:13:19.648+08:00",
+  "consoleObservedStartedAt": "2026-12-02T12:13:20+08:00",
+  "durationMs": 13,
+  "failedNode": "Project_Department_Evidence_Gate",
+  "errorFamily": "platform_forbidden_attribute",
+  "errorMessage": "Access to forbidden attribute is blocked: __name__",
+  "businessGateDecision": null,
+  "rootCause": "The gate used type(exc).__name__ while rendering invalid-query diagnostics. The AgentArts Code sandbox blocks reflective attribute access through __name__.",
+  "remediation": {
+    "change": "Replaced dynamic exception-type rendering with the static diagnostic invalid_query.",
+    "definitionSha256AfterFix": "8f89a957b1193b9f4a7a938ca699a4d90bc6192c24c85d06a7b6ca8f71d84535",
+    "followUpRun": {
+      "conversationId": "4c2dc5aa-2d83-41a3-b1bd-e318b839f3ca",
+      "executionId": "b05c8544-0157-4410-956b-58bb4eb65511",
+      "result": "__GATE_PASS__"
+    }
+  },
+  "truthBoundary": "This is a platform Code-sandbox failure, not a business GATE_INVALID, GATE_RETRY or GATE_BLOCKED decision. It does not prove the PASS branch failed. It is retained separately so the later successful run is not used to erase the initial failure."
+}

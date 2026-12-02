@@ -81,7 +81,13 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [Custom model published in development configuration](bounded-stage-execution/four-department-stages/custom-model-development-config-validation.json)
 - [All split stage definitions rebound and revalidated](bounded-stage-execution/four-department-stages/stage-definition-validation-custom-model.json)
 - [Five definitions validated with serial lanes and DeepSeek Flash](bounded-stage-execution/four-department-stages/stage-definition-validation-deepseek-serial.json)
-- [Ten-node fail-closed project assembly validated and prior draft restored](bounded-stage-execution/four-department-stages/stage-definition-validation-fail-closed-assembly.json)
+- [Ten-node fail-closed project assembly validated, run and versioned](bounded-stage-execution/four-department-stages/stage-definition-validation-fail-closed-assembly.json)
+- [Ten-node project assembly fail-closed run note](2026-12-02-project-assembly-fail-closed.md)
+- [Ten-node project assembly successful run](bounded-stage-execution/four-department-stages/runs/project-assembly-fail-closed-run.json)
+- [Ten-node project assembly platform sandbox failure](bounded-stage-execution/four-department-stages/runs/project-assembly-fail-closed-platform-error-run.json)
+- [Ten-node project assembly success and final output](bounded-stage-execution/four-department-stages/runs/project-assembly-fail-closed-success-2026-12-02.png)
+- [Ten-node project assembly call chain](bounded-stage-execution/four-department-stages/runs/project-assembly-fail-closed-trace-2026-12-02.png)
+- [Ten-node project assembly published version](bounded-stage-execution/four-department-stages/runs/project-assembly-fail-closed-version-2026-12-02.png)
 - [Beautification department PASS](bounded-stage-execution/four-department-stages/runs/beautification.json)
 - [Development department PASS](bounded-stage-execution/four-department-stages/runs/development.json)
 - [Development run summary](bounded-stage-execution/four-department-stages/runs/development-run.json)
@@ -89,8 +95,8 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [Quality run summary](bounded-stage-execution/four-department-stages/runs/quality-run.json)
 - [Maintenance department PASS](bounded-stage-execution/four-department-stages/runs/maintenance.json)
 - [Maintenance run summary](bounded-stage-execution/four-department-stages/runs/maintenance-run.json)
-- [Four-department project assembly PASS](bounded-stage-execution/four-department-stages/runs/project-assembly.json)
-- [Project assembly run summary](bounded-stage-execution/four-department-stages/runs/project-assembly-run.json)
+- [Historical six-node project assembly PASS](bounded-stage-execution/four-department-stages/runs/project-assembly.json)
+- [Historical six-node project assembly run summary](bounded-stage-execution/four-department-stages/runs/project-assembly-run.json)
 - [Seven Skill platform imports with remote hash verification](agentarts-skill-platform-imports.json)
 - [Seven imported Skills in AgentArts](agentarts-skill-platform-imports.png)
 - [Native multi-agent evidence](2026-11-26-agentarts-native-multiagent.md)
@@ -106,7 +112,7 @@ This is a real AgentArts console execution. Design, frontend, and backend agents
 - [Cleaned 28-node import failure](agentarts-import-diagnostics/2026-11-26-team-review-import-reason.png)
 - [2026-11-27 import retry failure](agentarts-import-diagnostics/2026-11-27-team-review-import-retry.png)
 
-The bounded-stage protocol defines four checkpointed stages with independent review and 720-second targets. Real AgentArts pilots cover a six-node single-team run in `4.08min`, an eleven-node single-team four-stage run in `7.31min`, and a nineteen-node Beautification UI/UX/Visual three-team run in `4.26min`. On 2026-12-02, Beautification, Development, Quality and Maintenance each produced a complete `department_integration_review` with `__GATE_PASS__`; the historical six-node project assembly consumed all four JSONs and passed its Code gate, independent project review and Commander validation. The project-assembly definition has since been upgraded to a ten-node fail-closed flow with an invalid-evidence blocked branch and a deterministic final Commander gate; that updated definition has local Python execution tests but has not been rerun on AgentArts. The legacy 62-node single-graph pilot is retired and retained only as a node-template source. The four department lanes use serial execution with `deepseek-v4.1-flash`; failures and stalled runs are retained separately. Deterministic platform stamp verification, direct AgentStudio asset invocation, real runtime validation, deployment and production trace remain pending.
+The bounded-stage protocol defines four checkpointed stages with independent review and 720-second targets. Real AgentArts pilots cover a six-node single-team run in `4.08min`, an eleven-node single-team four-stage run in `7.31min`, and a nineteen-node Beautification UI/UX/Visual three-team run in `4.26min`. On 2026-12-02, Beautification, Development, Quality and Maintenance each produced a complete `department_integration_review` with `__GATE_PASS__`; the historical six-node project assembly consumed all four JSONs. The project-assembly definition was then upgraded to a ten-node fail-closed flow with an invalid-evidence blocked terminal and a deterministic final Code gate. That current definition was accepted by `/validate`, ran successfully in `22.39s` on the four department JSONs, and returned `__GATE_PASS__`; a first run exposed a forbidden `__name__` access in the Code sandbox and is archived separately as a platform failure. Version `v20261202-fail-closed-project-assembly` (`1796185301756`) was submitted without deployment, and the draft was restored to the 16-node/15-edge Development stage. The legacy 62-node single-graph pilot is retired. The four department lanes use serial execution with `deepseek-v4.1-flash`; failures and stalled runs are retained separately. Deterministic platform stamp verification, direct AgentStudio asset invocation, real runtime validation, deployment and production trace remain pending.
 
 Seven local governance Skills (four departments plus Commander, Review and Integration) were imported into AgentArts and appeared as `developed / 可用 / 外部导入`. The platform-stored ZIP bytes were downloaded and SHA-256-matched to the local build manifests. Agent binding, tool authorization and runtime invocation remain unverified.
 

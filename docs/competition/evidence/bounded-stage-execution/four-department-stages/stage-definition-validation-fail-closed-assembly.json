@@ -1,27 +1,46 @@
 {
-  "schemaVersion": "agentarts-stage-definition-validation-fail-closed-assembly/v1",
-  "validatedAt": "2026-12-02T12:05:52+08:00",
+  "schemaVersion": "agentarts-stage-definition-validation-fail-closed-assembly/v2",
+  "recordedAt": "2026-12-02T12:25:00+08:00",
   "workflowResourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
   "definitionFile": "project-assembly.json",
-  "definitionSha256": "2aa6f711fc7bff4d2bf9d9f0ebbd8c8882ebf5ae007f8ea4a83e49e7d56c5ef7",
+  "definitionSha256": "8f89a957b1193b9f4a7a938ca699a4d90bc6192c24c85d06a7b6ca8f71d84535",
+  "supersededDefinitionSha256": "2aa6f711fc7bff4d2bf9d9f0ebbd8c8882ebf5ae007f8ea4a83e49e7d56c5ef7",
   "temporaryDraftSave": {
+    "savedAt": "2026-12-02T12:14:19+08:00",
     "status": 200,
     "name": "AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native",
     "nodeCount": 10,
     "edgeCount": 10
   },
   "platformValidation": {
+    "validatedAt": "2026-12-02T12:19:25+08:00",
     "method": "GET",
     "path": "/agentarts/v1/studio/workflows/4d4f2317-5485-4d89-8216-4f5cd279ddad/validate",
     "status": 200,
     "success": true,
     "errors": []
   },
+  "followedByRun": {
+    "conversationId": "4c2dc5aa-2d83-41a3-b1bd-e318b839f3ca",
+    "executionId": "b05c8544-0157-4410-956b-58bb4eb65511",
+    "startedAt": "2026-12-02T12:14:50.804+08:00",
+    "finishedAt": "2026-12-02T12:15:13.697+08:00",
+    "decision": "__GATE_PASS__",
+    "evidenceFile": "runs/project-assembly-fail-closed-run.json"
+  },
+  "publishedVersion": {
+    "versionName": "v20261202-fail-closed-project-assembly",
+    "versionId": "1796185301756",
+    "releasedAt": "2026-12-02T12:21:41.756+08:00",
+    "deployed": false
+  },
   "restoredDraft": {
+    "restoredAt": "2026-12-02T12:22:33.845+08:00",
+    "file": "department-development.json",
     "status": 200,
     "name": "AgentTeam-V7-Bounded-Department-Development-Stage-Native",
-    "nodeCount": 6,
-    "edgeCount": 5
+    "nodeCount": 16,
+    "edgeCount": 15
   },
-  "truthBoundary": "AgentArts structurally accepted the ten-node fail-closed project-assembly definition. The temporary draft was restored to the prior six-node department definition immediately afterwards. This is not a workflow run, version submission, deployment, model invocation, runtime validation or production trace. The ten-node definition still needs a real console run with four department review JSONs."
+  "truthBoundary": "AgentArts accepted and structurally validated the current ten-node fail-closed project-assembly definition, and the same definition hash subsequently completed a real console run with four department review JSONs. The structural validation record alone is not a workflow run, production trace or deployment. The version was submitted without deployment. After publication, the draft was restored to the existing 16-node/15-edge Development department stage, replacing the stale six-node restoration note."
 }
