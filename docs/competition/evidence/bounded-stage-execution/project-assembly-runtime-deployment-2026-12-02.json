@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "agentarts-project-assembly-runtime-deployment/v1",
+  "status": "runtime_deployed_invocation_auth_blocked",
+  "workflow": {
+    "name": "AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native",
+    "resourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+    "versionName": "v20261202-fail-closed-project-assembly",
+    "versionId": "1796185301756",
+    "topology": {
+      "nodes": 10,
+      "edges": 9
+    }
+  },
+  "runtime": {
+    "name": "agent-arts-a8f948b2c4f34d2db99eb4a04f671f90",
+    "runtimeId": "53ecc38c-938e-4617-92ef-1e888eb49188",
+    "gatewayId": "f8a771f3-5c84-476a-9d3c-88547a0675b0",
+    "createdAt": "2026-12-02T12:53:38+08:00",
+    "status": "正常",
+    "latestVersion": "v1",
+    "authType": "IAM",
+    "observability": {
+      "logs": true,
+      "metrics": true,
+      "traces": true
+    },
+    "spec": {
+      "cpu": "2000mCPU",
+      "memory": "8192MiB",
+      "idleTimeoutMinutes": 15,
+      "maxLifetimeHours": 24
+    },
+    "endpoint": "https://defaultgw-my4gcnzxgf.cn-southwest-2.huaweicloud-agentarts.com/runtimes/agent-arts-a8f948b2c4f34d2db99eb4a04f671f90/invocations",
+    "defaultAccess": "Latest"
+  },
+  "invocationAttempts": [
+    {
+      "attempt": 1,
+      "sessionId": "at-proj-assembly-prod-20261202-01",
+      "signing": "legacy APIG HMAC SDK",
+      "requestBodyBytes": 8011,
+      "requestShape": "{\"query\":\"<serialized four-department review JSON>\"}",
+      "httpStatus": 401,
+      "responseBody": {
+        "code": 401,
+        "data": null,
+        "message": "Authentication failed!"
+      },
+      "gatewayMatchedRuntime": true,
+      "modelExecuted": false,
+      "traceId": null
+    },
+    {
+      "attempt": 2,
+      "sessionId": "at-proj-assembly-prod-20261202-02",
+      "signing": "official V11-HMAC-SHA256 SDK",
+      "requestBodyBytes": 8011,
+      "requestShape": "{\"query\":\"<serialized four-department review JSON>\"}",
+      "httpStatus": 401,
+      "responseBody": {
+        "code": 401,
+        "data": null,
+        "message": "Authentication failed!"
+      },
+      "gatewayMatchedRuntime": true,
+      "responseHeaderSample": {
+        "x-session-active-current": "14/13"
+      },
+      "modelExecuted": false,
+      "traceId": null
+    }
+  ],
+  "authDiagnosis": {
+    "controlPlaneReachable": true,
+    "cloudShellCredentialsEncrypted": true,
+    "decryptAttemptSucceeded": false,
+    "instanceMetadataCredentialsAvailable": false,
+    "conclusion": "gateway authentication failure; root cause not yet proven"
+  },
+  "evidenceBoundary": {
+    "deploymentVerified": true,
+    "productionInvocationVerified": false,
+    "modelExecuted": false,
+    "productionTraceId": null,
+    "productionAcceptance": false
+  }
+}

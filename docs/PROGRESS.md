@@ -12,9 +12,9 @@
 | 仓库 | https://github.com/Naruto650/agent-team |
 | 分支 | `codex/agent-team-operating-model` |
 | 记录日期 | 2026-12-02 |
-| 记录时实施基线提交 | `d137964`（十节点 fail-closed 平台校验）；本次真实运行、版本和证据归档随本记录一并提交 |
-| 当前阶段 | 四部门与十节点 fail-closed 项目装配均已真实通过；版本已提交未部署；下一步进入生产部署、生产 trace 和初赛材料 |
-| 总体状态 | 🟢 本地治理闭环、四部门真实运行、十节点项目装配、独立审查和最终确定性门禁已验证；🟡 生产部署、生产 trace、真实执行验证和 ARM64 MCP smoke 仍待完成 |
+| 记录时实施基线提交 | `d137964`（十节点 fail-closed 平台校验）；本次真实运行、版本、运行时部署和证据归档随本记录一并提交 |
+| 当前阶段 | 四部门与十节点 fail-closed 项目装配均已真实通过；运行时已部署；生产调用在网关认证层返回 401，待解决后获取生产 trace 并推进初赛材料 |
+| 总体状态 | 🟢 本地治理闭环、四部门真实运行、十节点项目装配、独立审查、最终确定性门禁和运行时部署已验证；🟡 生产调用认证、生产 trace、真实执行验证和 ARM64 MCP smoke 仍待完成 |
 
 ## 状态标记
 
@@ -36,7 +36,7 @@
 | CLI AgentArts 接入 | 🟡 | `agentarts check`、`--runner agentarts`、显式质量门和 metrics 已实现；未完成真实端点全链路调用 |
 | AgentArts 实际 Agent | 🟡 | V7 Hardened Master 已完成四部门拓扑真实运行；12 个队身份已创建为 AgentStudio 单智能体资产；另有 6 个原生多智能体应用（正式总指挥、探针总指挥和四部门）已提交版本，三级路由探针成功，12 个单智能体仍不是原生多智能体的直接子项 |
 | AgentArts MCP/Skill | 🟡 | 7 个 Skill ZIP 已导入 AgentArts 并通过远端字节哈希核对；Agent 绑定、调用和 AgentOps trace 未完成；MCP ARM64 镜像 smoke 未完成 |
-| AgentArts 真实运行证据 | ✅ | 已归档稳定基线、V6、Hardened Master、四部门拆分阶段和十节点 fail-closed 项目装配的成功结果、调用链、版本和失败记录；运行仍明确为 `execution_status=not_run`，生产观测仅上报生产调用，因此仍无生产 trace ID |
+| AgentArts 真实运行证据 | ✅ | 已归档稳定基线、V6、Hardened Master、四部门拆分阶段和十节点 fail-closed 项目装配的成功结果、调用链、版本和失败记录；十节点版本已部署为 IAM 运行时，两次生产调用均到达网关但返回 401，模型未执行，仍无生产 trace ID |
 | 比赛报名 | ✅ | 已提交脱敏报名证据；报名页已确认，个人联系方式与证件信息不在仓库中保留 |
 | 初赛材料 | 🟡 | 规则、架构、路线、运行手册、提交清单和 Demo 方案已完成；PPT、视频和作品材料未完成 |
 | 在线可视化 Demo | ⏳ | 中国总决赛阶段必需，当前仅有本地监控台 |
@@ -281,17 +281,19 @@
 - ✅ 成功页、调用链、版本历史、成功运行机器记录和平台失败记录已归档；证据说明为 `docs/competition/evidence/2026-12-02-project-assembly-fail-closed.md`。
 - 🟡 本次仍是设计级运行：`runtime_validation=not_run`、`artifact_validation=not_provided`、`final_artifact_hash=not_provided`、`execution_status=not_run`，不能宣称真实实现、测试、部署或生产 trace。
 - ✅ 62 节点单体试点已标记为 `retired` 模板，不再作为可执行项目链；其项目级尾部缺少 fail-closed 分支和最终确定性门禁，后续只保留队/审查节点作为分割阶段构建模板。
+- ✅ 12:53:38 已将同一版本部署为运行时 `53ecc38c-938e-4617-92ef-1e888eb49188`（Gateway `f8a771f3-5c84-476a-9d3c-88547a0675b0`），入站认证 IAM，日志、指标、调用链均已开启。
+- 🚫 两次生产调用（Session `at-proj-assembly-prod-20261202-01`、`-02`）均到达网关但返回 401 `Authentication failed!`，模型未执行，无生产 trace；部署记录见 `docs/competition/evidence/2026-12-02-project-assembly-runtime-deployment.md`。
 
 ## 当前未完成项与阻塞
 
 ### 1. 生产部署与生产 trace
 
-状态：🟡 待完成
+状态：🟡 运行时已部署，生产调用认证被阻断
 
-- 配置可用的 Model API Key，部署已提交版本。
-- 通过生产 API 使用 `session_id` 调用工作流。
-- 在观测“调用链分析”中查询生产 trace ID。
-- 将生产 trace 同步到 Mission Control 证据面板。
+- ✅ 已部署提交版本为 IAM 运行时，调用地址和可观测性配置已核验。
+- 🚫 两次真实生产调用均返回 HTTP 401，未执行模型，未产生 trace。
+- [ ] 解决 IAM 签名凭据或切换运行时 API Key 认证。
+- [ ] 调用成功后查询生产 trace ID，并同步到 Mission Control 证据面板。
 
 当前控制台试运行已证明单次治理链路可执行，但不能替代生产 API trace。
 
@@ -332,7 +334,7 @@
 - [x] 完成 V7 Hardened Master 四部门真实运行并归档。
 - [ ] 新工作流导入恢复后，导入并运行逐队双审试点。
 - [ ] 补齐原生 Agent 节点或桥接路径，使 12 个 AgentStudio 资产成为可执行调用。
-- [ ] 配置生产 Model API Key、部署运行时并获取生产 trace ID。
+- [x] 部署运行时；[ ] 解决生产调用认证并获取生产 trace ID。
 - [ ] 在具备 Docker 的环境执行 ARM64 MCP 镜像 smoke 并记录结果。
 
 ### 2026-11-28 至 2026-11-30
