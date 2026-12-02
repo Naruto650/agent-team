@@ -10,9 +10,9 @@
 | 比赛 | 第十一届华为 ICT 大赛 · 创新赛 · 赛题 2 |
 | 产品定位 | 基于华为云 AgentArts 的多智能体软件项目治理与可视化指挥平台 |
 | 仓库 | https://github.com/Naruto650/agent-team |
-| 分支 | `codex/agent-team-operating-model` |
+| 分支 | `main` |
 | 记录日期 | 2026-12-02 |
-| 记录时实施基线提交 | `d137964`（十节点 fail-closed 平台校验）；本次真实运行、版本、运行时部署和证据归档随本记录一并提交 |
+| 记录时实施基线提交 | `671881d`（移除 ZCode 遗留集成后的 main；十节点生产 PASS 证据提交为 `5a8d6cf`） |
 | 当前阶段 | 四部门与十节点 fail-closed 项目装配均已真实通过；运行时已部署；十节点项目装配生产 PASS 和 trace 已取得（设计级）；下一步推进真实执行/产物验证和初赛材料 |
 | 总体状态 | 🟢 本地治理闭环、四部门真实运行、十节点项目装配、独立审查、最终确定性门禁、运行时部署、生产 trace 和生产 PASS 已验证；🟡 真实执行验证、产物验收和 ARM64 MCP smoke 仍待完成 |
 
@@ -201,7 +201,7 @@
 
 | 检查项 | 结果 |
 |---|---|
-| `pnpm test` | ✅ 65 个测试文件，446 个测试通过（2026-12-02，含七个 Skill、平台导入证据、四部门运行归档、串行拓扑、阻断证据、分割阶段、Team Agent Token 经济、十节点运行与平台失败分离证据） |
+| `pnpm test` | ✅ 63 个测试文件，440 个测试通过（2026-12-02，移除 ZCode 的 2 个测试文件/6 项测试后；覆盖七个 Skill、平台导入证据、四部门运行归档、串行拓扑、阻断证据、分割阶段、Team Agent Token 经济、十节点运行与平台失败分离证据） |
 | `pnpm typecheck` | ✅ 通过（`pnpm exec tsc --build --force`，2026-12-02） |
 | `pnpm build` | ✅ 通过 |
 | AgentArts V7 Hardened Master | ✅ 四部门并行、部门整合复审、项目整合复审、Commander 最终审查通过；`16.82min`，`execution_status=not_run` |
@@ -223,7 +223,7 @@
 | AgentArts 调用链证据 | ✅ 已归档稳定基线和 V6 的成功截图、调用链、版本截图与 DSL |
 | 生产 trace ID | ✅ 最终项目装配 `a490826363f061bcfff862ddad14dcf`（`__GATE_PASS__`）；另保留 GLM RETRY trace `261ae3494df061a03b9eb2bb6932d91c` |
 | ARM64 MCP 镜像 smoke | 🚫 当前机器无 Docker，未验证 |
-| 远程分支 | ✅ `codex/agent-team-operating-model` 已推送；最新提交以 `git ls-remote` 复核为准 |
+| 远程分支 | ✅ `main` 已推送；最新提交以 `git ls-remote` 复核为准 |
 
 ## 2026-12-02 四部门 bounded-stage 真实运行
 
@@ -300,6 +300,13 @@
 - ✅ 工作流 `AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native` 返回 `__GATE_PASS__`；四部门均通过，`topology_validation=passed`。
 - 🟡 `runtime_validation=not_run`、`artifact_validation=not_provided`、`final_artifact_hash=not_provided`、`execution_status=not_run`；这是设计级 PASS，不是真实测试、部署或最终产物验收。
 - ✅ 证据：`docs/competition/evidence/2026-12-02-project-assembly-production-pass.md`、`bounded-stage-execution/four-department-stages/runs/final-production-output-2026-12-02.json`、同名 `.sse.txt` 和 `bounded-stage-execution/final-production-trace-2026-12-02.json`。
+
+## 2026-12-02 移除 ZCode 遗留集成
+
+- ✅ 删除 `packages/zcode-adapter`、`packages/zcode-plugin` 和 `zcode-marketplace`，并清理 CLI、TypeScript references、Vitest alias、Codex 插件文档和多语言 README 中的 ZCode 入口。
+- ✅ 保留 `docs/legacy/zcode-acceptance.md` 作为历史证据，并明确标注其不再是当前运行手册。
+- ✅ `pnpm exec tsc --build --force` 通过；`pnpm test` 为 63 个测试文件、440 项测试全部通过。
+- ✅ 变更提交为 `671881d`（`refactor: remove legacy zcode integration`），已推送远端 `main`；两个本地工作树已同步。
 
 ## 当前未完成项与阻塞
 
