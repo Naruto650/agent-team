@@ -1,0 +1,13 @@
+{
+  "name": "@agent-team/campus-book-market",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Minimal real artifact for Agent Team P0-1 acceptance.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/server.mjs"
+  }
+}

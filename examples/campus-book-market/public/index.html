@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>书页 · 校园二手书交易平台</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="书页首页">
+        <span class="brand-mark" aria-hidden="true">书</span>
+        <span>
+          <strong>书页</strong>
+          <small>校园二手书交易平台</small>
+        </span>
+      </a>
+      <p class="header-note">Agent Team · 真实产物验收样例</p>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow">CAMPUS BOOK MARKET</p>
+        <h1 id="hero-title">让每一本书，<br />找到下一位同学。</h1>
+        <p class="hero-copy">
+          把闲置教材和课外书挂上来，用一顿饭的价格完成一次校园内的交接。
+          这是一个用于验证真实构建、测试和运行的最小作品。
+        </p>
+        <div class="search-row">
+          <label class="visually-hidden" for="search">搜索书名或作者</label>
+          <input id="search" type="search" placeholder="搜索书名或作者…" autocomplete="off" />
+          <span id="result-count" class="result-count" aria-live="polite">正在加载…</span>
+        </div>
+      </section>
+
+      <section class="content-grid">
+        <section class="catalog" aria-labelledby="catalog-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">AVAILABLE NOW</p>
+              <h2 id="catalog-title">在售书目</h2>
+            </div>
+            <span class="section-rule" aria-hidden="true"></span>
+          </div>
+          <p id="status" class="status-line" role="status" aria-live="polite"></p>
+          <div id="book-list" class="book-grid" aria-live="polite">
+            <p class="empty-state">正在加载书目…</p>
+          </div>
+        </section>
+
+        <aside class="listing-panel" aria-labelledby="listing-title">
+          <p class="eyebrow">SELL A BOOK</p>
+          <h2 id="listing-title">发布一本书</h2>
+          <p class="panel-copy">
+            填写真实信息，提交后会立即出现在左侧书目中。预订后书籍会标记为已售出。
+          </p>
+          <form id="listing-form" novalidate>
+            <label>
+              书名
+              <input name="title" required maxlength="120" placeholder="例如：数据结构与算法分析" />
+            </label>
+            <label>
+              作者
+              <input name="author" required maxlength="80" placeholder="例如：Mark Allen Weiss" />
+            </label>
+            <div class="field-row">
+              <label>
+                价格（元）
+                <input name="price" required inputmode="decimal" placeholder="25.00" />
+              </label>
+              <label>
+                品相
+                <select name="condition" required>
+                  <option value="good">良好</option>
+                  <option value="new">全新</option>
+                  <option value="fair">一般</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              卖家昵称
+              <input name="seller" required maxlength="60" placeholder="例如：图书馆三楼" />
+            </label>
+            <button type="submit" class="primary-button">发布到书目</button>
+          </form>
+          <p class="panel-footnote">
+            这个页面只做本地演示，不接入支付，也不收集真实个人信息。
+          </p>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>书页 · 校园二手书交易平台</span>
+      <span>P0-1 artifact acceptance · build / test / runtime / hash</span>
+    </footer>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

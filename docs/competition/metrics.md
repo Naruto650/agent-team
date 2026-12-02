@@ -1,0 +1,152 @@
+# 比赛量化指标（2026-12-02）
+
+> 本文件由 `scripts/collect-competition-metrics.mjs` 从仓库证据生成。它是比赛材料用的指标快照，不是新的生产运行。
+
+## 结论
+
+- 十节点项目装配生产结果：`__GATE_PASS__`，四部门均通过，`topology_validation=passed`。
+- 生产 trace：`a490826363f061bcfff862ddad14dcf`，execution `244377f7-bf75-4ea4-9385-018f94ac2455`，10 个 span（3 个 LLM span）。
+- 项目装配单次耗时：34.117s。
+- 四部门归档阶段耗时之和：555s；加上项目装配后为 589.117s。它们不是同一条端到端运行，不能当作单次全流程延迟。
+- 审查覆盖：团队计划审查 12/12，团队产物审查 12/12，部门整合审查 4/4，项目整合/终审 1/1、1/1。
+- 印章：12 个 PlanStamp、12 个 ArtifactStamp、4 个部门 IntegrationStamp、1 个项目 ArtifactStamp、1 个项目 IntegrationStamp，合计 30。
+- 真实产物验收：`available`，最终 hash `sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b`。
+- 生产 trace 真值边界：`runtime_validation=not_run`、`artifact_validation=not_provided`、`final_artifact_hash=not_provided`。这是设计级 PASS，不是真实测试、部署或最终产物验收。
+- 两条证据链必须分开：生产 trace 的 hash 仍是 `not_provided`；本地真实产物验收的 hash 是 `sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b`。不能把后者写成 AgentArts 生产工作流产出的 hash。
+
+## 生产运行
+
+| 指标 | 值 |
+|---|---|
+| Trace ID | `a490826363f061bcfff862ddad14dcf` |
+| Execution ID | `244377f7-bf75-4ea4-9385-018f94ac2455` |
+| Session ID | `at-proj-assembly-final-prod-20261202-14` |
+| Workflow | AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native |
+| Workflow resource | `4d4f2317-5485-4d89-8216-4f5cd279ddad` |
+| HTTP 状态 | 200 |
+| 响应大小 | 5514 bytes |
+| 开始/结束 | 2026-12-02T08:58:05.972Z / 2026-12-02T08:58:40.089Z |
+| 耗时 | 34117 ms |
+| Trace 状态 | STATUS_CODE_OK |
+| Span | 10（LLM 3） |
+| 模型服务 | `bce90276-6fb5-43f7-ab7c-4571c654d093` |
+
+## 四部门阶段运行
+
+| 部门 | 耗时 | 模型 | Execution ID | 门禁 |
+|---|---:|---|---|---|
+| beautification | 179s | glm-5.3-flash | `53b386d2-7230-40c4-ae9d-99251c6aa32f` | __GATE_PASS__ |
+| development | 120s | deepseek-v4.1-flash | `36d3b63f-8ebe-4f60-87cb-f202cd038793` | __GATE_PASS__ |
+| quality | 127s | deepseek-v4.1-flash | `0058ffdb-a816-4f40-81a5-1af7f2c8c689` | __GATE_PASS__ |
+| maintenance | 129s | deepseek-v4.1-flash | `cf0c2e00-8572-4fa3-bf4e-6de7f1c6eea2` | __GATE_PASS__ |
+
+> 四部门是分别归档的阶段运行，不是一条连续的生产流水线；模型也不完全一致。Beautification 使用 GLM，其余三个部门使用 DeepSeek。汇总耗时只能作为工作量参考。
+
+## 审查与印章
+
+| 部门 | PlanStamp | ArtifactStamp | 部门 IntegrationStamp | Backlog | 风险 |
+|---|---:|---:|---|---:|---:|
+| beautification | 3 | 3 | `IS-BEAUTIFICATION-DEMO-1` | 5 | 3 |
+| development | 3 | 3 | `IS-DEVELOPMENT-DEMO-1` | 5 | 3 |
+| quality | 3 | 3 | `IS-QUALITY-DEMO-1` | 5 | 3 |
+| maintenance | 3 | 3 | `IS-MAINTENANCE-DEMO-1` | 5 | 3 |
+
+印章总数：30。
+
+这里只做标识级证据：检查归档印章是否存在、是否符合预期 ID；本快照没有把印章与真实产物字节做密码学校验。
+
+## Backlog 与风险
+
+- 部门 verification backlog：20 项。
+- 最终输出汇总 verification backlog：20 项。
+- 部门 unresolved risks：12 项。
+- 最终输出风险组：5 组，风险 ID 13 个，其中 advisory 组 2 组。
+
+## Token 经济 A/B
+
+同一 Agent、同一模型、同一提示词的单轮对照：
+
+| 指标 | 基线 | 规则版 | 变化 |
+|---|---:|---:|---:|
+| 输入 token | 425 | 532 | +25.18% |
+| 输出 token | 1347 | 419 | -68.89% |
+| 总 token | 1772 | 951 | -46.33% |
+| 耗时 | 11.22s | 4.98s | -55.61% |
+
+Single-run same-agent A/B under one model and one prompt. The result is preliminary, not a statistical benchmark. Both versions retained the same Skill binding; only the inline token-economy prompt changed.
+
+这是单轮对照，不是统计显著性实验，也不能承诺所有任务固定节省 46%。
+
+## 真实产物验收
+
+- 状态：`available`。
+- 产物：campus-book-market。
+- 最终 hash：sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b。
+- runtime validation：passed。
+- artifact validation：passed。
+
+> 这是独立的本地产物验收证据，不是 AgentArts 生产工作流的同一次运行。生产 trace 的 `final_artifact_hash` 仍为 `not_provided`；两者不能混写。
+
+
+## 单 Agent 基线
+
+状态：`single_agent_baseline=not_run`。
+
+本次没有发起真实模型调用。基线协议和请求模板已经准备好，但模型 endpoint 和 API Key 必须由用户在仓库之外提供。
+
+### 协议
+
+- 任务：把同样的四份部门整合审查 JSON 交给一个模型，让它在一次调用中同时产出项目整合审查和总指挥最终验证，不经过治理工作流节点，也没有独立审查。
+- 同模型规则：必须与被比较治理运行使用同一模型/服务，不能拿不同模型或不同提示词做对比。
+- 输出契约：输出一个 JSON 对象，字段包括 stage、decision、reviewed_project_integration_stamp_id、input_project_artifact_stamp_id、validated_departments、topology_validation、runtime_validation、artifact_validation、final_artifact_hash、verification_backlog、unresolved_risks、execution_status。
+- 重复次数：3 次，报告中位数和 min/max。
+
+### 评估项
+
+- 用同一套确定性最终门禁代码检查单 Agent 输出。
+- 记录通过/失败，以及每一个缺失、错误或伪造的印章/证据字段。
+- 记录耗时、输入 token、输出 token 和总 token。
+- 至少重复 3 次，报告中位数与 min/max；不能把单次运行当成普适结论。
+- 单 Agent 自报 PASS 但没有独立审查印章时，应视为治理失败，而不是成功。
+
+### 对照表模板
+
+| 指标 | 治理层 | 单 Agent |
+|---|---|---|
+| final_gate_decision | __GATE_PASS__ | 待基线运行 |
+| independent_project_review_stamp | PIS-FOUR-DEPT-DEMO-1 | 待基线运行 |
+| plan_stamp_count | 12 | 待基线运行 |
+| artifact_stamp_count | 12 | 待基线运行 |
+| duration_ms | 34117 | 待基线运行 |
+| total_tokens | trace 摘要未提供 | 待基线运行 |
+
+### 运行命令
+
+请求模板：`docs/competition/evidence/single-agent-baseline-request-2026-12-02.json`。
+
+```powershell
+$env:BASELINE_API_KEY = "<set outside repo>"; $env:BASELINE_BASE_URL = "<openai-compatible-base-url>"; $env:BASELINE_MODEL = "deepseek-v4.1-flash"
+curl.exe "$env:BASELINE_BASE_URL/chat/completions" -H "Authorization: Bearer $env:BASELINE_API_KEY" -H "Content-Type: application/json" --data-binary "@docs/competition/evidence/single-agent-baseline-request-2026-12-02.json"
+```
+
+> 必须先由用户在自己的 shell 中设置 `BASELINE_API_KEY`。不要把 Key 写入仓库、请求文件、日志或截图。
+
+## 真值边界
+
+本快照包含 2026-12-02 设计级项目装配 PASS 的真实 AgentArts 生产 trace 和真实部门阶段证据。它不证明真实测试、部署或最终产物验收：runtime_validation=not_run、artifact_validation=not_provided、final_artifact_hash=not_provided。四部门阶段和项目装配是彼此独立的运行，其耗时不是单次端到端延迟。单 Agent 基线尚未运行。 P0-1 真实产物验收已单独关联；以其自身证据文件为准。
+
+## 证据来源
+
+- `docs/competition/evidence/bounded-stage-execution/final-production-trace-2026-12-02.json` — `03adff5e1f289edfc04e3862f41bb5fcc0df43158d67a26b48fb388dbe6431a9`
+- `docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/final-production-output-2026-12-02.json` — `522c2005dc459be06a804468e75d128f1f42fbc55db69fcd01cec6a5cb67c71f`
+- `docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/project-assembly-run.json` — `250df1c170b65f0e786e118c055f4024d5ee00d416c3a5e9f5eef9e69df6583f`
+- `docs/competition/evidence/agentarts-team-token-economy.json` — `1fefff376b59488cf731d9d75b5803721db63dc0f1a2ab6c5e734b373e51ea2e`
+- `docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/beautification.json` — `1366315478a12db651ae3ad360e1bed6fdc4a73e45030222302d24691198482e`
+- `docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/development.json` — `24eae309a3077892e97352fb0d304f10fbe0baa0641d26fde1628ea12172f81f`
+- `docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/quality.json` — `a5fa42f51190ae74d3036bdf7677abbf7663e13deef75cd65b1456ded88f5402`
+- `docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/maintenance.json` — `e557b20d11b7936f22456dfef9ce2c7d668ef6caed71d8525823d610cd6b7e09`
+- `docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/beautification-run.json` — `05e679366c7bff3d3aef32ebb8013396847cf64a68bdc184860aab709c51c348`
+- `docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/development-run.json` — `8e3293824d6c8b9b36dbfc6d3bea7be8fb4339a926c06100acd8b50a37a5a7c3`
+- `docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/quality-run.json` — `b4f62c1d008683f5abfe4d80c8a47028b67828cdd8a9912190f5f728e49cd23f`
+- `docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/maintenance-run.json` — `e8ea85ebb96b58a30fbc1fba9500a81bce42c5cc0f0c2873686ee72dc2c1062b`
+- `docs/competition/evidence/artifact-acceptance/campus-book-market-2026-12-02.json` — `0d6ef20bbdb5238b9cc7c3789ce19da5a63bed70f80be8d17394dc767d9ebe4f`

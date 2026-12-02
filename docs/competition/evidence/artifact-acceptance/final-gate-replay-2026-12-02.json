@@ -1,0 +1,245 @@
+{
+  "schemaVersion": "agent-team-final-gate-replay/v1",
+  "recordedAt": "2026-12-02T09:46:14.018Z",
+  "purpose": "Replay the updated deterministic final gate with real artifact acceptance values.",
+  "workflow": {
+    "name": "AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native",
+    "resourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+    "definitionFile": "docs/competition/evidence/bounded-stage-execution/four-department-stages/project-assembly.json",
+    "definitionSha256": "121b2d052984d9607e6623bb4d740959290b8f33fb39b010d7a34bc0e2c6e56b",
+    "gateNode": "Project Final Deterministic Gate",
+    "gateNodeId": "node_project_final_gate"
+  },
+  "acceptanceEvidence": "docs/competition/evidence/artifact-acceptance/campus-book-market-2026-12-02.json",
+  "input": {
+    "commander": {
+      "stage": "commander_final_validation",
+      "commander_id": "commander",
+      "decision": "__GATE_PASS__",
+      "reviewed_project_integration_stamp_id": "PIS-FOUR-DEPT-DEMO-1",
+      "validated_departments": [
+        "beautification",
+        "development",
+        "quality",
+        "maintenance"
+      ],
+      "topology_validation": "passed",
+      "runtime_validation": "passed",
+      "artifact_validation": "passed",
+      "final_artifact_hash": "sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b",
+      "execution_status": "executed"
+    },
+    "project_review": {
+      "stage": "project_assembly_final_validation",
+      "decision": "__GATE_PASS__",
+      "reviewer_id": "review.project.integration",
+      "project_integration_stamp_id": "PIS-FOUR-DEPT-DEMO-1",
+      "input_project_artifact_stamp_id": "PI-FOUR-DEPT-DEMO-1",
+      "department_inputs": {},
+      "criteria_all_passed": true,
+      "reasons": [],
+      "verification_backlog": [],
+      "unresolved_risks": [],
+      "execution_status": "not_run"
+    },
+    "department_gate_token": "__GATE_PASS__"
+  },
+  "output": {
+    "decision": "__GATE_PASS__",
+    "diagnostics": "[]",
+    "final_output": {
+      "stage": "project_assembly_final_validation",
+      "decision": "__GATE_PASS__",
+      "commander_id": "commander",
+      "reviewed_project_integration_stamp_id": "PIS-FOUR-DEPT-DEMO-1",
+      "validated_departments": [
+        "beautification",
+        "development",
+        "quality",
+        "maintenance"
+      ],
+      "topology_validation": "passed",
+      "runtime_validation": "passed",
+      "artifact_validation": "passed",
+      "final_artifact_hash": "sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b",
+      "verification_backlog": [
+        {
+          "item": "browser viewport validation at canonical breakpoints including <480px extension",
+          "runtime_validation": "not_run",
+          "source_team": "beautification.visual"
+        },
+        {
+          "item": "rendered validation of color, typography, spacing, elevation and motion tokens",
+          "runtime_validation": "not_run",
+          "source_team": "beautification.visual"
+        },
+        {
+          "item": "keyboard-only, focus-order and screen-reader accessibility validation of ARIA and error-recovery paths",
+          "runtime_validation": "not_run",
+          "source_team": "beautification.ux"
+        },
+        {
+          "item": "component behavior and responsive interaction regression tests for normalized spacing token and breakpoint set",
+          "runtime_validation": "not_run",
+          "source_team": "beautification.ui"
+        },
+        {
+          "item": "end-to-end task flow acceptance run against canonical responsive states",
+          "runtime_validation": "not_run",
+          "source_team": "beautification.ux"
+        },
+        {
+          "item": "VB-01 ǰ��ʵ�������δִ��",
+          "runtime_validation": "not_run",
+          "source_team": "development"
+        },
+        {
+          "item": "VB-02 ���ʵ�֡��ӿڲ����빹��δִ��",
+          "runtime_validation": "not_run",
+          "source_team": "development"
+        },
+        {
+          "item": "VB-03 Ǩ�� M-001 �� M-004 δִ�У�checksum δ����",
+          "runtime_validation": "not_run",
+          "source_team": "development"
+        },
+        {
+          "item": "VB-05 SECURITY DEFINER ����Ȩ���� search_path δ��֤",
+          "runtime_validation": "not_run",
+          "source_team": "development"
+        },
+        {
+          "item": "VB-07 �����Լ�˵�������δִ��",
+          "runtime_validation": "not_run",
+          "source_team": "development"
+        },
+        {
+          "item": "VB-01 ִ��ȫ�������������߽硢���������ƹ��ڡ�δ��Ȩ����",
+          "runtime_validation": "not_run",
+          "source_team": "quality"
+        },
+        {
+          "item": "VB-02 ʵ��У׼����������ֵ��ͻ��������",
+          "runtime_validation": "not_run",
+          "source_team": "quality"
+        },
+        {
+          "item": "VB-03 �ɼ�����������֤ p50/p75/p95 �ֵ���ֵ��",
+          "runtime_validation": "not_run",
+          "source_team": "quality"
+        },
+        {
+          "item": "VB-07 ��֤���⻧�ܾ���ͳһ 403/404 ��ö�١�",
+          "runtime_validation": "not_run",
+          "source_team": "quality"
+        },
+        {
+          "item": "VB-09 ���ɸ��ֹ淶���ܲ�����֤�ݹ�����",
+          "runtime_validation": "not_run",
+          "source_team": "quality"
+        },
+        {
+          "item": "VB-01 ������ˮ����ʵִ����֤",
+          "runtime_validation": "not_run",
+          "source_team": "maintenance.deployment"
+        },
+        {
+          "item": "VB-03 ���ݿ�Ǩ�Ƹ��׶λ��˵���ǰ���޸�����",
+          "runtime_validation": "not_run",
+          "source_team": "maintenance.deployment"
+        },
+        {
+          "item": "VB-08 �澯����ȥ�ء�������·����ʵ��·��֤",
+          "runtime_validation": "not_run",
+          "source_team": "maintenance.operations"
+        },
+        {
+          "item": "VB-15 ���廯�汾���ݾ����� schema ������ʵ������֤",
+          "runtime_validation": "not_run",
+          "source_team": "maintenance.iteration"
+        },
+        {
+          "item": "VB-16 �����¼�뷢���¼����澯�������ջ���ʵ���ݺ˶�",
+          "runtime_validation": "not_run",
+          "source_team": "maintenance.iteration"
+        }
+      ],
+      "unresolved_risks": [
+        {
+          "risk_id": "UR-01",
+          "description": "source_hash_status is not_provided; source provenance hash for the integrated input set is unverified",
+          "impact": "stamp-level traceability is complete but byte-level source identity cannot be confirmed",
+          "advisory": true,
+          "source_department": "beautification"
+        },
+        {
+          "risk_id": "UR-02",
+          "description": "All consistency resolutions are contract-level only with runtime_validation not_run on every interface",
+          "impact": "contract closure may diverge from implemented behavior once executed",
+          "advisory": true,
+          "source_department": "beautification"
+        },
+        {
+          "risk_id": "UR-03",
+          "description": "Accessibility conformance is traced as intent and mapping only, not measured",
+          "impact": "keyboard, focus and screen-reader compliance remain unproven until the validation backlog runs",
+          "advisory": true,
+          "source_department": "beautification"
+        },
+        {
+          "risk_id": "R-01",
+          "description": "������Ϊ��Ƽ�����ʵʵ����������Ϊδ��֤",
+          "source_department": "development"
+        },
+        {
+          "risk_id": "R-03",
+          "description": "SECURITY DEFINER Ȩ���� search_path ��ȫ��δ��������֤",
+          "source_department": "development"
+        },
+        {
+          "risk_id": "R-02",
+          "description": "Ǩ�� checksum δ���㣬Ǩ���������޷�ȷ��",
+          "source_department": "development"
+        },
+        {
+          "risk_id": "UR-01",
+          "description": "ȫ����֤δִ�У������Լ����ʵ��Ϊһ����δ֤ʵ��",
+          "source_department": "quality"
+        },
+        {
+          "risk_id": "UR-05",
+          "description": "���������©��ɨ��δִ�У���Ӧ������δ������",
+          "source_department": "quality"
+        },
+        {
+          "risk_id": "UR-06",
+          "description": "��ʵ֤�ݹ���δ���ɣ�׷����δ�ջ���",
+          "source_department": "quality"
+        },
+        {
+          "risk_id": "UR-01",
+          "description": "ȫ��������Ϊ��Ƽ�������������δ��ʵ֤",
+          "severity": "high",
+          "mitigation": "�� verification_backlog ����ִ����ʵ��֤",
+          "source_department": "maintenance"
+        },
+        {
+          "risk_id": "UR-02",
+          "description": "SLO Ŀ��ֵ�����Ԥ��δ����ʵ����У׼",
+          "severity": "medium",
+          "mitigation": "VB-07 ������ʵ�������У׼",
+          "source_department": "maintenance"
+        },
+        {
+          "risk_id": "UR-04",
+          "description": "���ݿ�Ǩ�Ʋ�����׶�ǰ���޸�����δ������",
+          "severity": "high",
+          "mitigation": "VB-03 ��Ԥ��������������¼���˵�",
+          "source_department": "maintenance"
+        }
+      ],
+      "execution_status": "executed"
+    }
+  },
+  "truthBoundary": "This is a local deterministic replay of the updated final gate using a real artifact hash and real local runtime/artifact validation values. It proves the gate accepts those values and preserves them. It does not prove that AgentArts deployed or executed the updated definition. The Commander input is derived from the historical design-level project assembly run; verification_backlog and unresolved_risks still describe that historical run and remain open."
+}

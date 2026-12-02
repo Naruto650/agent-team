@@ -13,6 +13,9 @@ describe('dashboard mission control layout', () => {
     expect(html).toContain('id="task-detail"');
     expect(html).toContain('id="evidence-list"');
     expect(html).toContain('id="trace-summary"');
+    expect(html).toContain('id="production-trace"');
+    expect(html).toContain('id="production-trace-summary"');
+    expect(html).toContain('生产 Trace');
     expect(html).toContain('AgentArts 证据');
     expect(html).toContain('正在加载证据…');
     expect(html).toContain('id="trace-summary" class="surface-note" role="status" aria-live="polite" aria-atomic="true"');

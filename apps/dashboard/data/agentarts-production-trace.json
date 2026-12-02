@@ -1,0 +1,129 @@
+{
+  "schemaVersion": "agentarts-production-trace-view/v1",
+  "source": "docs/competition/evidence/bounded-stage-execution/final-production-trace-2026-12-02.json",
+  "workflowDefinition": "docs/competition/evidence/bounded-stage-execution/four-department-stages/project-assembly-glm.json",
+  "chainSource": "调用链节点顺序来自已部署的 project-assembly-glm.json；span 数量与类型来自真实 trace 摘要。",
+  "recordedAt": "2026-12-02T16:58:40+08:00",
+  "workflow": {
+    "name": "AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native",
+    "resourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad"
+  },
+  "invocation": {
+    "traceId": "a490826363f061bcfff862ddad14dcf",
+    "executionId": "244377f7-bf75-4ea4-9385-018f94ac2455",
+    "sessionId": "at-proj-assembly-final-prod-20261202-14",
+    "httpStatus": 200,
+    "responseBytes": 5514,
+    "startedAt": 1796201885972,
+    "endedAt": 1796201920089,
+    "durationMs": 34117
+  },
+  "trace": {
+    "statusCode": "STATUS_CODE_OK",
+    "spanCount": 10,
+    "executedNodeCount": 9,
+    "definitionNodeCount": 10,
+    "inactiveNodeCount": 1,
+    "spanTypes": {
+      "Start": 1,
+      "Code": 3,
+      "LLM": 3,
+      "Branch": 1,
+      "Workflow": 1,
+      "End": 1
+    },
+    "llmSpanCount": 3,
+    "modelServiceIds": [
+      "bce90276-6fb5-43f7-ab7c-4571c654d093"
+    ]
+  },
+  "businessResult": {
+    "stage": "project_assembly_final_validation",
+    "decision": "__GATE_PASS__",
+    "validatedDepartments": [
+      "beautification",
+      "development",
+      "quality",
+      "maintenance"
+    ],
+    "topologyValidation": "passed",
+    "runtimeValidation": "not_run",
+    "artifactValidation": "not_provided",
+    "finalArtifactHash": "not_provided",
+    "executionStatus": "not_run"
+  },
+  "chain": [
+    {
+      "order": 1,
+      "name": "开始",
+      "type": "Start",
+      "executed": true,
+      "path": "pass"
+    },
+    {
+      "order": 2,
+      "name": "Project_Department_Evidence_Gate",
+      "type": "Code",
+      "executed": true,
+      "path": "pass"
+    },
+    {
+      "order": 3,
+      "name": "Project Department Evidence - PASS",
+      "type": "Branch",
+      "executed": true,
+      "path": "pass"
+    },
+    {
+      "order": 4,
+      "name": "Four_Department_Project_Integration",
+      "type": "LLM",
+      "executed": true,
+      "path": "pass"
+    },
+    {
+      "order": 5,
+      "name": "Four_Department_Project_IntegrationReview",
+      "type": "LLM",
+      "executed": true,
+      "path": "pass"
+    },
+    {
+      "order": 6,
+      "name": "Four_Department_Commander_FinalValidation",
+      "type": "LLM",
+      "executed": true,
+      "path": "pass"
+    },
+    {
+      "order": 7,
+      "name": "Project Final Deterministic Gate",
+      "type": "Code",
+      "executed": true,
+      "path": "pass"
+    },
+    {
+      "order": 8,
+      "name": "Project Assembly Result Join",
+      "type": "Code",
+      "executed": true,
+      "path": "pass"
+    },
+    {
+      "order": 9,
+      "name": "结束",
+      "type": "End",
+      "executed": true,
+      "path": "pass"
+    },
+    {
+      "order": 10,
+      "name": "Project Department Evidence - Blocked Result",
+      "type": "Code",
+      "executed": false,
+      "path": "blocked",
+      "note": "fail-closed 分支；本次 PASS 运行未触发"
+    }
+  ],
+  "truthBoundary": "真实生产调用与真实 trace；业务决策为 __GATE_PASS__，但这是设计级 PASS：runtime_validation=not_run、artifact_validation=not_provided、final_artifact_hash=not_provided。它不是真实测试、部署或最终产物验收的证明。"
+}

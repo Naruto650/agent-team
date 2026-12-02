@@ -191,7 +191,10 @@ describe('split bounded four-department workflows', () => {
       'EXPECTED_PROJECT_ARTIFACT_STAMP',
     );
     expect(finalGate?.configs?.code).toContain('missing_final_artifact_hash');
-    expect(finalGate?.configs?.code).toContain('runtime_validation_misreported');
+    expect(finalGate?.configs?.code).toContain('ALLOWED_RUNTIME');
+    expect(finalGate?.configs?.code).toContain(
+      'runtime_passed_without_execution',
+    );
     expect(finalGate?.inputs.map((input) => input.name)).toEqual([
       'commander_output',
       'project_review_output',
@@ -272,7 +275,7 @@ describe('split bounded four-department workflows', () => {
     expect(record.workflowResourceId).toBe(
       '4d4f2317-5485-4d89-8216-4f5cd279ddad',
     );
-    expect(record.definitionFile).toBe('project-assembly.json');
+    expect(record.definitionFile).toBe('project-assembly-v1-fail-closed.json');
     const definition = await readFile(
       join(process.cwd(), OUTPUT_DIR, record.definitionFile),
     );
@@ -380,7 +383,7 @@ describe('split bounded four-department workflows', () => {
       },
     });
     expect(success.definition).toMatchObject({
-      file: 'project-assembly.json',
+      file: 'project-assembly-v1-fail-closed.json',
       nodeCount: 10,
       edgeCount: 10,
     });
@@ -584,6 +587,24 @@ describe('split bounded four-department workflows', () => {
     expect(validOutput.artifact_validation).toBe('not_provided');
     expect(validOutput.runtime_validation).toBe('not_run');
 
+    const realValidation = structuredClone(commander);
+    realValidation.runtime_validation = 'passed';
+    realValidation.artifact_validation = 'passed';
+    realValidation.final_artifact_hash = `sha256:${'a'.repeat(64)}`;
+    realValidation.execution_status = 'executed';
+    const realValidationResult = runPythonCode(code, {
+      commander_output: JSON.stringify(realValidation),
+      project_review_output: JSON.stringify(projectReview),
+      department_gate_token: '__GATE_PASS__',
+    });
+    expect(realValidationResult.decision).toBe('__GATE_PASS__');
+    expect(JSON.parse(realValidationResult.final_output as string)).toMatchObject({
+      runtime_validation: 'passed',
+      artifact_validation: 'passed',
+      final_artifact_hash: `sha256:${'a'.repeat(64)}`,
+      execution_status: 'executed',
+    });
+
     const falseCommander = structuredClone(commander);
     falseCommander.decision = '__GATE_BLOCKED__';
     const falseResult = runPythonCode(code, {
@@ -615,7 +636,55 @@ describe('split bounded four-department workflows', () => {
     });
     expect(falseRuntimeResult.decision).toBe('__GATE_BLOCKED__');
     expect(falseRuntimeResult.diagnostics).toContain(
-      'runtime_validation_misreported',
+      'runtime_passed_without_execution',
+    );
+
+    const artifactWithoutHash = structuredClone(commander);
+    artifactWithoutHash.artifact_validation = 'passed';
+    const artifactWithoutHashResult = runPythonCode(code, {
+      commander_output: JSON.stringify(artifactWithoutHash),
+      project_review_output: JSON.stringify(projectReview),
+      department_gate_token: '__GATE_PASS__',
+    });
+    expect(artifactWithoutHashResult.decision).toBe('__GATE_BLOCKED__');
+    expect(artifactWithoutHashResult.diagnostics).toContain(
+      'artifact_validation_without_hash',
+    );
+
+    const hashWithoutValidation = structuredClone(commander);
+    hashWithoutValidation.final_artifact_hash = `sha256:${'b'.repeat(64)}`;
+    const hashWithoutValidationResult = runPythonCode(code, {
+      commander_output: JSON.stringify(hashWithoutValidation),
+      project_review_output: JSON.stringify(projectReview),
+      department_gate_token: '__GATE_PASS__',
+    });
+    expect(hashWithoutValidationResult.decision).toBe('__GATE_BLOCKED__');
+    expect(hashWithoutValidationResult.diagnostics).toContain(
+      'artifact_hash_without_validation',
+    );
+
+    const malformedHash = structuredClone(realValidation);
+    malformedHash.final_artifact_hash = 'sha256:not-a-hash';
+    const malformedHashResult = runPythonCode(code, {
+      commander_output: JSON.stringify(malformedHash),
+      project_review_output: JSON.stringify(projectReview),
+      department_gate_token: '__GATE_PASS__',
+    });
+    expect(malformedHashResult.decision).toBe('__GATE_BLOCKED__');
+    expect(malformedHashResult.diagnostics).toContain(
+      'invalid_final_artifact_hash',
+    );
+
+    const executedWithoutRuntime = structuredClone(commander);
+    executedWithoutRuntime.execution_status = 'executed';
+    const executedWithoutRuntimeResult = runPythonCode(code, {
+      commander_output: JSON.stringify(executedWithoutRuntime),
+      project_review_output: JSON.stringify(projectReview),
+      department_gate_token: '__GATE_PASS__',
+    });
+    expect(executedWithoutRuntimeResult.decision).toBe('__GATE_BLOCKED__');
+    expect(executedWithoutRuntimeResult.diagnostics).toContain(
+      'execution_without_runtime_validation',
     );
 
     const blockedNode = workflow.nodes.find(

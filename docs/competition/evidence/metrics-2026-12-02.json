@@ -1,0 +1,457 @@
+{
+  "schemaVersion": "agent-team-competition-metrics/v1",
+  "recordedAt": "2026-12-02T08:58:40.089Z",
+  "project": "Agent Team",
+  "competition": "11th Huawei ICT Competition · Innovation Track · Topic 2",
+  "productionRun": {
+    "traceId": "a490826363f061bcfff862ddad14dcf",
+    "executionId": "244377f7-bf75-4ea4-9385-018f94ac2455",
+    "sessionId": "at-proj-assembly-final-prod-20261202-14",
+    "statusCode": "STATUS_CODE_OK",
+    "workflow": {
+      "name": "AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native",
+      "resourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad"
+    },
+    "invocation": {
+      "httpStatus": 200,
+      "responseBytes": 5514,
+      "startedAt": "2026-12-02T08:58:05.972Z",
+      "endedAt": "2026-12-02T08:58:40.089Z",
+      "durationMs": 34117
+    },
+    "spanCount": 10,
+    "spanTypes": {
+      "Start": 1,
+      "Code": 3,
+      "LLM": 3,
+      "Branch": 1,
+      "Workflow": 1,
+      "End": 1
+    },
+    "llmSpanCount": 3,
+    "modelServiceIds": [
+      "bce90276-6fb5-43f7-ab7c-4571c654d093"
+    ]
+  },
+  "businessResult": {
+    "stage": "project_assembly_final_validation",
+    "decision": "__GATE_PASS__",
+    "commanderId": "commander",
+    "reviewedProjectIntegrationStampId": "PIS-FOUR-DEPT-DEMO-1",
+    "validatedDepartments": [
+      "beautification",
+      "development",
+      "quality",
+      "maintenance"
+    ],
+    "departmentCount": 4,
+    "topologyValidation": "passed",
+    "runtimeValidation": "not_run",
+    "artifactValidation": "not_provided",
+    "finalArtifactHash": "not_provided",
+    "executionStatus": "not_run"
+  },
+  "departmentReviews": [
+    {
+      "department": "beautification",
+      "stage": "department_integration_review",
+      "decision": "__GATE_PASS__",
+      "reviewerId": "review.beautification.integration",
+      "criteriaAllPassed": true,
+      "integrationStampId": "IS-BEAUTIFICATION-DEMO-1",
+      "planStamps": [
+        "PS-UI-DEMO-1",
+        "PS-UX-DEMO-1",
+        "PS-VISUAL-DEMO-1"
+      ],
+      "artifactStamps": [
+        "AS-UI-DEMO-1",
+        "AS-UX-DEMO-1",
+        "AS-VISUAL-DEMO-1"
+      ],
+      "planStampCount": 3,
+      "artifactStampCount": 3,
+      "verificationBacklogItems": 5,
+      "unresolvedRisks": 3,
+      "executionStatus": "not_run",
+      "source": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/beautification.json"
+    },
+    {
+      "department": "development",
+      "stage": "department_integration_review",
+      "decision": "__GATE_PASS__",
+      "reviewerId": "review.development.integration",
+      "criteriaAllPassed": true,
+      "integrationStampId": "IS-DEVELOPMENT-DEMO-1",
+      "planStamps": [
+        "PS-FRONTEND-DEMO-1",
+        "PS-BACKEND-DEMO-1",
+        "PS-DATABASE-DEMO-1"
+      ],
+      "artifactStamps": [
+        "AS-FRONTEND-DEMO-1",
+        "AS-BACKEND-DEMO-1",
+        "AS-DATABASE-DEMO-1"
+      ],
+      "planStampCount": 3,
+      "artifactStampCount": 3,
+      "verificationBacklogItems": 5,
+      "unresolvedRisks": 3,
+      "executionStatus": "not_run",
+      "source": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/development.json"
+    },
+    {
+      "department": "quality",
+      "stage": "department_integration_review",
+      "decision": "__GATE_PASS__",
+      "reviewerId": "review.quality.integration",
+      "criteriaAllPassed": true,
+      "integrationStampId": "IS-QUALITY-DEMO-1",
+      "planStamps": [
+        "PS-TEST-DEMO-1",
+        "PS-OPTIMIZATION-DEMO-1",
+        "PS-SECURITY-DEMO-1"
+      ],
+      "artifactStamps": [
+        "AS-TEST-DEMO-1",
+        "AS-OPTIMIZATION-DEMO-1",
+        "AS-SECURITY-DEMO-1"
+      ],
+      "planStampCount": 3,
+      "artifactStampCount": 3,
+      "verificationBacklogItems": 5,
+      "unresolvedRisks": 3,
+      "executionStatus": "not_run",
+      "source": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/quality.json"
+    },
+    {
+      "department": "maintenance",
+      "stage": "department_integration_review",
+      "decision": "__GATE_PASS__",
+      "reviewerId": "review.maintenance.integration",
+      "criteriaAllPassed": true,
+      "integrationStampId": "IS-MAINTENANCE-DEMO-1",
+      "planStamps": [
+        "PS-DEPLOYMENT-DEMO-1",
+        "PS-OPERATIONS-DEMO-1",
+        "PS-ITERATION-DEMO-1"
+      ],
+      "artifactStamps": [
+        "AS-DEPLOYMENT-DEMO-1",
+        "AS-OPERATIONS-DEMO-1",
+        "AS-ITERATION-DEMO-1"
+      ],
+      "planStampCount": 3,
+      "artifactStampCount": 3,
+      "verificationBacklogItems": 5,
+      "unresolvedRisks": 3,
+      "executionStatus": "not_run",
+      "source": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/maintenance.json"
+    }
+  ],
+  "departmentStageRuns": [
+    {
+      "department": "beautification",
+      "executionId": "53b386d2-7230-40c4-ae9d-99251c6aa32f",
+      "durationSeconds": 179,
+      "model": "glm-5.3-flash",
+      "modelDeploymentId": "bce90276-6fb5-43f7-ab7c-4571c654d093",
+      "gateDecision": "__GATE_PASS__",
+      "integrationStamp": "IS-BEAUTIFICATION-DEMO-1",
+      "criteriaAllPassed": true,
+      "executionStatus": "not_run",
+      "source": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/beautification-run.json"
+    },
+    {
+      "department": "development",
+      "executionId": "36d3b63f-8ebe-4f60-87cb-f202cd038793",
+      "durationSeconds": 120,
+      "model": "deepseek-v4.1-flash",
+      "modelDeploymentId": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+      "gateDecision": "__GATE_PASS__",
+      "integrationStamp": "IS-DEVELOPMENT-DEMO-1",
+      "criteriaAllPassed": true,
+      "executionStatus": "not_run",
+      "source": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/development-run.json"
+    },
+    {
+      "department": "quality",
+      "executionId": "0058ffdb-a816-4f40-81a5-1af7f2c8c689",
+      "durationSeconds": 127,
+      "model": "deepseek-v4.1-flash",
+      "modelDeploymentId": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+      "gateDecision": "__GATE_PASS__",
+      "integrationStamp": "IS-QUALITY-DEMO-1",
+      "criteriaAllPassed": true,
+      "executionStatus": "not_run",
+      "source": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/quality-run.json"
+    },
+    {
+      "department": "maintenance",
+      "executionId": "cf0c2e00-8572-4fa3-bf4e-6de7f1c6eea2",
+      "durationSeconds": 129,
+      "model": "deepseek-v4.1-flash",
+      "modelDeploymentId": "82b924a6-0236-4053-8a5a-3a15d365af6d",
+      "gateDecision": "__GATE_PASS__",
+      "integrationStamp": "IS-MAINTENANCE-DEMO-1",
+      "criteriaAllPassed": true,
+      "executionStatus": "not_run",
+      "source": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/maintenance-run.json"
+    }
+  ],
+  "timing": {
+    "projectAssemblyDurationMs": 34117,
+    "projectAssemblyDurationSeconds": 34.117,
+    "departmentStageDurationSumMs": 555000,
+    "departmentStageDurationSumSeconds": 555,
+    "archivedRunDurationSumMs": 589117,
+    "archivedRunDurationSumSeconds": 589.117,
+    "fullEndToEndDurationMs": null,
+    "note": "四部门阶段和项目装配是彼此独立的 AgentArts 运行。它们的耗时可以相加作为工作量参考，但不能当作一次端到端延迟；没有任何单条 trace 覆盖完整流水线。"
+  },
+  "models": {
+    "uniqueModels": [
+      "glm-5.3-flash",
+      "deepseek-v4.1-flash"
+    ],
+    "consistent": false,
+    "note": "归档的部门阶段运行使用了不同模型：Beautification 用 GLM，Development、Quality 和 Maintenance 用 DeepSeek；项目装配生产运行用 GLM。不要把汇总耗时说成同模型单次运行。"
+  },
+  "reviews": {
+    "coverage": {
+      "teamPlanReviews": {
+        "reviewed": 12,
+        "expected": 12,
+        "percent": 100
+      },
+      "teamArtifactReviews": {
+        "reviewed": 12,
+        "expected": 12,
+        "percent": 100
+      },
+      "departmentIntegrationReviews": {
+        "reviewed": 4,
+        "expected": 4,
+        "percent": 100
+      },
+      "projectIntegrationReviews": {
+        "reviewed": 1,
+        "expected": 1,
+        "percent": 100
+      },
+      "projectFinalValidations": {
+        "reviewed": 1,
+        "expected": 1,
+        "percent": 100
+      }
+    },
+    "stampCounts": {
+      "planStamps": 12,
+      "artifactStamps": 12,
+      "departmentIntegrationStamps": 4,
+      "projectArtifactStamps": 1,
+      "projectIntegrationStamps": 1,
+      "total": 30
+    },
+    "stampVerification": "这里只做标识级证据：检查归档印章是否存在、是否符合预期 ID；本快照没有把印章与真实产物字节做密码学校验。"
+  },
+  "backlog": {
+    "departmentVerificationBacklogItems": 20,
+    "finalOutputVerificationBacklogItems": 20,
+    "departmentUnresolvedRisks": 12,
+    "finalOutputRiskGroups": 5,
+    "finalOutputRiskIds": 13,
+    "finalOutputAdvisoryRiskGroups": 2
+  },
+  "tokenEconomy": {
+    "model": "deepseek-v4.1-flash",
+    "experiment": {
+      "agentId": "36ca2d5f-3dce-4416-a0a7-49eb2a404c85",
+      "agentName": "AgentTeam-V7-Team-Iteration",
+      "prompt": "phase=plan。项目：为仓库 README 增加健康检查命令说明。只输出紧凑 JSON，字段：agent_id, phase, plan{objective,inputs,steps,acceptance,risks}, execution_status。不要 Markdown，不要寒暄。",
+      "baseline": {
+        "label": "skill_bound_inline_rule_absent",
+        "agentVersion": "v20261202112322",
+        "traceId": "078de18e-db0a-4e97-9da8-27d88de758ac",
+        "startedAt": "2026-12-02T11:24:44.408346+08:00",
+        "latencySeconds": 11.22,
+        "inputTokens": 425,
+        "outputTokens": 1347,
+        "totalTokens": 1772,
+        "skillContentPresentInModelInput": false,
+        "modelFunctionDefinitions": 0
+      },
+      "treatment": {
+        "label": "skill_bound_inline_rule_present",
+        "agentVersion": "v20261202113209",
+        "traceId": "817828de-c1ba-41ef-bad9-a744325e496e",
+        "startedAt": "2026-12-02T11:32:44.546472+08:00",
+        "latencySeconds": 4.98,
+        "inputTokens": 532,
+        "outputTokens": 419,
+        "totalTokens": 951,
+        "skillContentPresentInModelInput": false,
+        "modelFunctionDefinitions": 0
+      },
+      "delta": {
+        "totalTokenReductionPercent": 46.33,
+        "outputTokenReductionPercent": 68.89,
+        "inputTokenIncreasePercent": 25.18,
+        "latencyReductionPercent": 55.61
+      },
+      "boundary": "Single-run same-agent A/B under one model and one prompt. The result is preliminary, not a statistical benchmark. Both versions retained the same Skill binding; only the inline token-economy prompt changed."
+    },
+    "skillBindingObservation": {
+      "result": "not_injected_into_model_input",
+      "evidence": "The baseline model input contains only the Agent system instruction and the user message. Its model parameter payload has zero function definitions. The imported Skill is present in the Agent skills metadata but absent from the runtime context.",
+      "consequence": "Importing and binding the standalone Skill does not currently affect this single-Agent runtime. The verified token reduction comes from the inline prompt rule, not from the bound Skill."
+    },
+    "truthBoundary": "The token counts and trace IDs come from the AgentArts debug call chain. The 12 Agent assets have submitted platform versions and are not deployed. A single A/B run cannot establish a universal saving. No runtime deployment, production trace, Skill runtime injection or tool authorization is verified here."
+  },
+  "artifactAcceptance": {
+    "status": "available",
+    "source": "docs/competition/evidence/artifact-acceptance/campus-book-market-2026-12-02.json",
+    "artifactName": "campus-book-market",
+    "finalArtifactHash": "sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b",
+    "runtimeValidation": "passed",
+    "artifactValidation": "passed",
+    "gateInputs": {
+      "runtime_validation": "passed",
+      "artifact_validation": "passed",
+      "final_artifact_hash": "sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b",
+      "execution_status": "executed"
+    },
+    "build": {
+      "status": "passed",
+      "durationMs": 86
+    },
+    "test": {
+      "status": "passed",
+      "durationMs": 1546,
+      "testFiles": 2,
+      "tests": 7
+    }
+  },
+  "singleAgentBaseline": {
+    "status": "not_run",
+    "reason": "本次没有发起真实模型调用。基线协议和请求模板已经准备好，但模型 endpoint 和 API Key 必须由用户在仓库之外提供。",
+    "requiredExternalInputs": [
+      {
+        "name": "BASELINE_BASE_URL",
+        "description": "与被比较治理运行相同供应商/模型的 OpenAI 兼容 base URL。"
+      },
+      {
+        "name": "BASELINE_API_KEY",
+        "description": "只放在 shell 环境变量中，绝不写入仓库、请求文件、日志或截图。"
+      },
+      {
+        "name": "BASELINE_MODEL",
+        "description": "与被比较治理运行使用同一模型：2026-12-02 项目装配用 GLM bce90276-6fb5-43f7-ab7c-4571c654d093；token 经济对照用 deepseek-v4.1-flash。"
+      }
+    ],
+    "protocol": {
+      "task": "把同样的四份部门整合审查 JSON 交给一个模型，让它在一次调用中同时产出项目整合审查和总指挥最终验证，不经过治理工作流节点，也没有独立审查。",
+      "sameModelRule": "必须与被比较治理运行使用同一模型/服务，不能拿不同模型或不同提示词做对比。",
+      "outputContract": "输出一个 JSON 对象，字段包括 stage、decision、reviewed_project_integration_stamp_id、input_project_artifact_stamp_id、validated_departments、topology_validation、runtime_validation、artifact_validation、final_artifact_hash、verification_backlog、unresolved_risks、execution_status。",
+      "evaluation": [
+        "用同一套确定性最终门禁代码检查单 Agent 输出。",
+        "记录通过/失败，以及每一个缺失、错误或伪造的印章/证据字段。",
+        "记录耗时、输入 token、输出 token 和总 token。",
+        "至少重复 3 次，报告中位数与 min/max；不能把单次运行当成普适结论。",
+        "单 Agent 自报 PASS 但没有独立审查印章时，应视为治理失败，而不是成功。"
+      ],
+      "repetitions": 3,
+      "statistics": "报告中位数、min 和 max；保留每次原始运行记录。"
+    },
+    "comparisonTemplate": [
+      {
+        "metric": "final_gate_decision",
+        "governance": "__GATE_PASS__",
+        "singleAgent": "待基线运行"
+      },
+      {
+        "metric": "independent_project_review_stamp",
+        "governance": "PIS-FOUR-DEPT-DEMO-1",
+        "singleAgent": "待基线运行"
+      },
+      {
+        "metric": "plan_stamp_count",
+        "governance": 12,
+        "singleAgent": "待基线运行"
+      },
+      {
+        "metric": "artifact_stamp_count",
+        "governance": 12,
+        "singleAgent": "待基线运行"
+      },
+      {
+        "metric": "duration_ms",
+        "governance": 34117,
+        "singleAgent": "待基线运行"
+      },
+      {
+        "metric": "total_tokens",
+        "governance": "trace 摘要未提供",
+        "singleAgent": "待基线运行"
+      }
+    ],
+    "requestFile": "docs/competition/evidence/single-agent-baseline-request-2026-12-02.json",
+    "resetCommand": "$env:BASELINE_API_KEY = \"<set outside repo>\"; $env:BASELINE_BASE_URL = \"<openai-compatible-base-url>\"; $env:BASELINE_MODEL = \"deepseek-v4.1-flash\"",
+    "runCommand": "curl.exe \"$env:BASELINE_BASE_URL/chat/completions\" -H \"Authorization: Bearer $env:BASELINE_API_KEY\" -H \"Content-Type: application/json\" --data-binary \"@docs/competition/evidence/single-agent-baseline-request-2026-12-02.json\""
+  },
+  "sources": [
+    {
+      "path": "docs/competition/evidence/bounded-stage-execution/final-production-trace-2026-12-02.json",
+      "sha256": "03adff5e1f289edfc04e3862f41bb5fcc0df43158d67a26b48fb388dbe6431a9"
+    },
+    {
+      "path": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/final-production-output-2026-12-02.json",
+      "sha256": "522c2005dc459be06a804468e75d128f1f42fbc55db69fcd01cec6a5cb67c71f"
+    },
+    {
+      "path": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/project-assembly-run.json",
+      "sha256": "250df1c170b65f0e786e118c055f4024d5ee00d416c3a5e9f5eef9e69df6583f"
+    },
+    {
+      "path": "docs/competition/evidence/agentarts-team-token-economy.json",
+      "sha256": "1fefff376b59488cf731d9d75b5803721db63dc0f1a2ab6c5e734b373e51ea2e"
+    },
+    {
+      "path": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/beautification.json",
+      "sha256": "1366315478a12db651ae3ad360e1bed6fdc4a73e45030222302d24691198482e"
+    },
+    {
+      "path": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/development.json",
+      "sha256": "24eae309a3077892e97352fb0d304f10fbe0baa0641d26fde1628ea12172f81f"
+    },
+    {
+      "path": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/quality.json",
+      "sha256": "a5fa42f51190ae74d3036bdf7677abbf7663e13deef75cd65b1456ded88f5402"
+    },
+    {
+      "path": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/maintenance.json",
+      "sha256": "e557b20d11b7936f22456dfef9ce2c7d668ef6caed71d8525823d610cd6b7e09"
+    },
+    {
+      "path": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/beautification-run.json",
+      "sha256": "05e679366c7bff3d3aef32ebb8013396847cf64a68bdc184860aab709c51c348"
+    },
+    {
+      "path": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/development-run.json",
+      "sha256": "8e3293824d6c8b9b36dbfc6d3bea7be8fb4339a926c06100acd8b50a37a5a7c3"
+    },
+    {
+      "path": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/quality-run.json",
+      "sha256": "b4f62c1d008683f5abfe4d80c8a47028b67828cdd8a9912190f5f728e49cd23f"
+    },
+    {
+      "path": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/maintenance-run.json",
+      "sha256": "e8ea85ebb96b58a30fbc1fba9500a81bce42c5cc0f0c2873686ee72dc2c1062b"
+    },
+    {
+      "path": "docs/competition/evidence/artifact-acceptance/campus-book-market-2026-12-02.json",
+      "sha256": "0d6ef20bbdb5238b9cc7c3789ce19da5a63bed70f80be8d17394dc767d9ebe4f"
+    }
+  ],
+  "truthBoundary": "本快照包含 2026-12-02 设计级项目装配 PASS 的真实 AgentArts 生产 trace 和真实部门阶段证据。它不证明真实测试、部署或最终产物验收：runtime_validation=not_run、artifact_validation=not_provided、final_artifact_hash=not_provided。四部门阶段和项目装配是彼此独立的运行，其耗时不是单次端到端延迟。单 Agent 基线尚未运行。 P0-1 真实产物验收已单独关联；以其自身证据文件为准。"
+}

@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "agent-team-artifact-acceptance/v1",
+  "recordedAt": "2026-12-02T09:43:00.746Z",
+  "artifact": {
+    "name": "campus-book-market",
+    "version": "0.1.0",
+    "path": "examples/campus-book-market",
+    "description": "Minimal campus second-hand book marketplace used for Agent Team P0-1 acceptance.",
+    "buildCommand": "node examples/campus-book-market/scripts/build.mjs",
+    "testCommand": "pnpm exec vitest run --config examples/campus-book-market/vitest.config.ts",
+    "runtimeCommand": "PORT=0 node examples/campus-book-market/dist/server.mjs"
+  },
+  "build": {
+    "status": "passed",
+    "durationMs": 86
+  },
+  "test": {
+    "status": "passed",
+    "durationMs": 1546,
+    "testFiles": 2,
+    "tests": 7
+  },
+  "runtime": {
+    "status": "passed",
+    "baseUrl": "http://127.0.0.1:61514",
+    "checks": [
+      {
+        "name": "GET /health",
+        "status": "passed",
+        "durationMs": 37,
+        "httpStatus": 200,
+        "body": {
+          "status": "ok",
+          "service": "campus-book-market",
+          "books": 0,
+          "orders": 0
+        }
+      },
+      {
+        "name": "GET / static storefront",
+        "status": "passed",
+        "durationMs": 5,
+        "httpStatus": 200,
+        "bytes": 4011
+      },
+      {
+        "name": "POST /api/books",
+        "status": "passed",
+        "durationMs": 6,
+        "httpStatus": 201,
+        "bookId": "book-1"
+      },
+      {
+        "name": "GET /api/books?q=计算机",
+        "status": "passed",
+        "durationMs": 3,
+        "httpStatus": 200,
+        "itemCount": 1
+      },
+      {
+        "name": "POST /api/orders",
+        "status": "passed",
+        "durationMs": 4,
+        "httpStatus": 201,
+        "orderId": "order-1"
+      },
+      {
+        "name": "POST /api/orders duplicate returns 409",
+        "status": "passed",
+        "durationMs": 3,
+        "httpStatus": 409
+      }
+    ]
+  },
+  "artifactHash": {
+    "algorithm": "sha256",
+    "rootHash": "9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b",
+    "digest": "sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b",
+    "fileCount": 5,
+    "totalBytes": 25563,
+    "files": [
+      {
+        "path": "build-info.json",
+        "bytes": 107,
+        "sha256": "ffb05bf80fb265902333273da24f8c88338a3c46407bf8704ca118946c868518"
+      },
+      {
+        "path": "public/app.js",
+        "bytes": 5049,
+        "sha256": "bbaad03540776e19e505dcf187d04cc528198714d9eed1c842ca058c9204403d"
+      },
+      {
+        "path": "public/index.html",
+        "bytes": 4011,
+        "sha256": "1b52ff87251338de88791a0a16cd4df791e9165d15f1c6d16cc0d262773eb1a2"
+      },
+      {
+        "path": "public/styles.css",
+        "bytes": 8220,
+        "sha256": "e5cd386877540840757039351655a831d8299250a33bece1317509c4e859a08b"
+      },
+      {
+        "path": "server.mjs",
+        "bytes": 8176,
+        "sha256": "b647fd4dc9eed0c3adec4218454c81832ff97a261f1f9e37978f798de79c631e"
+      }
+    ]
+  },
+  "gateInputs": {
+    "runtime_validation": "passed",
+    "artifact_validation": "passed",
+    "final_artifact_hash": "sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b",
+    "execution_status": "executed"
+  },
+  "truthBoundary": "This proves the example artifact builds, tests and runs locally, and provides a real artifact hash. It does not prove that AgentArts generated the artifact, nor that the ten-node production workflow was re-run with these gate values."
+}

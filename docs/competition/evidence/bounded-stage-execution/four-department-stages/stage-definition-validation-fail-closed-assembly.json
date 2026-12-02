@@ -2,8 +2,10 @@
   "schemaVersion": "agentarts-stage-definition-validation-fail-closed-assembly/v2",
   "recordedAt": "2026-12-02T12:25:00+08:00",
   "workflowResourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
-  "definitionFile": "project-assembly.json",
+  "definitionFile": "project-assembly-v1-fail-closed.json",
   "definitionSha256": "8f89a957b1193b9f4a7a938ca699a4d90bc6192c24c85d06a7b6ca8f71d84535",
+  "currentDefinitionFile": "project-assembly.json",
+  "currentDefinitionSha256": "121b2d052984d9607e6623bb4d740959290b8f33fb39b010d7a34bc0e2c6e56b",
   "supersededDefinitionSha256": "2aa6f711fc7bff4d2bf9d9f0ebbd8c8882ebf5ae007f8ea4a83e49e7d56c5ef7",
   "temporaryDraftSave": {
     "savedAt": "2026-12-02T12:14:19+08:00",
@@ -42,5 +44,5 @@
     "nodeCount": 16,
     "edgeCount": 15
   },
-  "truthBoundary": "AgentArts accepted and structurally validated the current ten-node fail-closed project-assembly definition, and the same definition hash subsequently completed a real console run with four department review JSONs. The structural validation record alone is not a workflow run, production trace or deployment. The version was submitted without deployment. After publication, the draft was restored to the existing 16-node/15-edge Development department stage, replacing the stale six-node restoration note."
+  "truthBoundary": "AgentArts accepted and structurally validated the archived ten-node fail-closed project-assembly definition, and the same definition hash subsequently completed a real console run with four department review JSONs. This record remains bound to the archived v1 definition. The current project-assembly.json was later regenerated with a deterministic final gate that can accept real runtime/artifact validation values; that new gate has not been platform-validated or deployed. The structural validation record alone is not a workflow run, production trace or deployment. The version was submitted without deployment. After publication, the draft was restored to the existing 16-node/15-edge Development department stage, replacing the stale six-node restoration note."
 }

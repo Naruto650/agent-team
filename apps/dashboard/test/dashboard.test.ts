@@ -10,5 +10,6 @@ describe('dashboard shell', () => {
     expect(html).toContain('任务板');
     expect(html).toContain('实时事件');
     expect(html).toContain('质量关卡');
+    expect(html).toContain('生产 Trace');
   });
 });

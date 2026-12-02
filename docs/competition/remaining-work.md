@@ -16,7 +16,7 @@ P0 项，距离“完整生产版”还差 P1/P2 项。P0 是初赛关键路径�
 
 | 序号 | 工作项 | 预计工期 | 完成标准 |
 |---|---|---:|---|
-| P0-1 | 真实产物验收闭环 | 2–3 天 | 产出一个真实小作品（前端/后端/测试），跑真实 build/test，生成 artifact hash，把 `runtime_validation`、`artifact_validation`、`final_artifact_hash` 从 `not_run/not_provided` 变为真实值 |
+| P0-1 | 真实产物验收闭环 | 2–3 天 | 🟡 本地已完成：真实小作品、build/test、运行时检查和 artifact hash 均已产出；生产 AgentArts trace 仍需用新门禁重跑后回填 |
 | P0-2 | 生产 trace 接入 Mission Control | 0.5–1 天 | 面板显示真实 trace `a490826363f061bcfff862ddad14dcf`、execution、PASS 状态和调用链 |
 | P0-3 | 量化指标与单 Agent 对比 | 1–2 天 | 记录总耗时、节点耗时、token/成本、审查覆盖率、返工次数，并给出单 Agent 基线对比 |
 | P0-4 | Agent 设计方案文档 | 1–2 天 | 场景定义、三级组织、编排思路、工作流架构、模型/资产选择、审查与印章机制 |
@@ -26,6 +26,15 @@ P0 项，距离“完整生产版”还差 P1/P2 项。P0 是初赛关键路径�
 | P0-8 | 提交自检与合规 | 0.5–1 天 | 文件命名/模板合规；API Key 不入库；不夸大未完成能力；非开发成员按步骤复现一次 |
 
 P0 合计约 8–11 个工作日；压缩到 6–8 天时，P0-3 和 P0-6 需要并行。
+
+### P0-1 当前进展（2026-12-02）
+
+- ✅ 已产出 `examples/campus-book-market`：前端、Node HTTP API、7 项 vitest 测试。
+- ✅ 真实执行 build、7 项测试和 6 项 HTTP 运行时检查，全部通过。
+- ✅ Artifact hash：`sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b`（5 个文件，25,563 bytes）。
+- ✅ 更新后的最终门禁已用真实 acceptance 值完成本地 replay，返回 `__GATE_PASS__`，并保留真实 `runtime_validation=passed`、`artifact_validation=passed`、`final_artifact_hash`、`execution_status=executed`。
+- 🚫 生产 trace 仍是设计级 PASS：`runtime_validation=not_run`、`artifact_validation=not_provided`、`final_artifact_hash=not_provided`。必须在 AgentArts 重新部署更新后的门禁并用真实 acceptance 值重跑，才能把生产输出字段改为真实值。
+- 证据：`docs/competition/evidence/2026-12-02-artifact-acceptance.md`、`docs/competition/evidence/artifact-acceptance/campus-book-market-2026-12-02.json`、`docs/competition/evidence/artifact-acceptance/final-gate-replay-2026-12-02.json`。
 
 ## P1：强烈建议，但不阻塞初赛
 
@@ -70,5 +79,5 @@ P0 合计约 8–11 个工作日；压缩到 6–8 天时，P0-3 和 P0-6 需要
 
 ## 下一步
 
-从 P0-1 开始：选一个最小真实作品，完成 build/test、artifact hash 和
-最终门禁回填，再进入 P0-2 与比赛材料。
+P0-1 的本地闭环已完成；下一步是把更新后的十节点门禁重新部署到 AgentArts，
+用真实 acceptance 值重跑生产调用并回填生产 trace。之后继续 P0-5～P0-8 的比赛材料。

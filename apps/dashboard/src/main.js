@@ -1,4 +1,5 @@
 import { createRenderAll, escapeHtml as esc, renderEvidenceView } from './evidence.js';
+import { renderProductionTraceView } from './production-trace.js';
 
 const params = new URLSearchParams(location.search);
 const workflowId = params.get('workflowId') ?? '';
@@ -22,6 +23,8 @@ const elements = {
   gateStrip: document.querySelector('#gate-strip'),
   gateSummary: document.querySelector('#gate-summary'),
   eventTimeline: document.querySelector('#event-timeline'),
+  productionTrace: document.querySelector('#production-trace'),
+  productionTraceSummary: document.querySelector('#production-trace-summary'),
   evidenceList: document.querySelector('#evidence-list'),
   traceSummary: document.querySelector('#trace-summary'),
 };
@@ -393,8 +396,19 @@ async function loadEvents() {
   renderEvents();
 }
 
+async function loadProductionTrace() {
+  try {
+    const response = await fetch('/dashboard/data/agentarts-production-trace.json');
+    if (!response.ok) throw new Error(`production trace ${response.status}`);
+    renderProductionTraceView(elements, await response.json());
+  } catch {
+    elements.productionTraceSummary.textContent = '生产 Trace 加载失败';
+    elements.productionTrace.innerHTML = '<div class="empty-state">无法加载生产 trace 证据。</div>';
+  }
+}
+
 setConnection('同步中', 'connecting');
-Promise.all([loadSnapshot(), loadEvents()])
+Promise.all([loadSnapshot(), loadEvents(), loadProductionTrace()])
   .then(() => setConnection('已连接', 'connected'))
   .catch(() => setConnection('连接失败', 'offline'));
 

@@ -15,7 +15,7 @@
     "consoleDisplaySeconds": 22.39
   },
   "definition": {
-    "file": "project-assembly.json",
+    "file": "project-assembly-v1-fail-closed.json",
     "sha256": "8f89a957b1193b9f4a7a938ca699a4d90bc6192c24c85d06a7b6ca8f71d84535",
     "nodeCount": 10,
     "edgeCount": 10
@@ -168,5 +168,5 @@
       "sha256": "e78d0bec4bb06b2feca714155380db3cb5773d8d98db58b449dc3eff43e1ca57"
     }
   ],
-  "truthBoundary": "This is a real AgentArts console run using the four archived department integration-review JSONs. It proves that the platform accepted the ten-node definition, selected the PASS branch, completed project integration, independent review and Commander validation, and produced a final result only after the deterministic final Code gate. It does not prove real implementation, tests, build, migration, deployment, runtime accessibility, AgentOps trace or a final artifact hash. runtime_validation and execution_status remain not_run."
+  "truthBoundary": "This is a real AgentArts console run using the four archived department integration-review JSONs and the archived v1 ten-node definition. It proves that the platform accepted that definition, selected the PASS branch, completed project integration, independent review and Commander validation, and produced a final result only after the deterministic final Code gate. The current project-assembly.json was later regenerated with a final gate that can accept real runtime/artifact validation values; this run did not use that new gate. This record does not prove real implementation, tests, build, migration, deployment, runtime accessibility, AgentOps trace or a final artifact hash. runtime_validation and execution_status remain not_run."
 }

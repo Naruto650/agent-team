@@ -31,12 +31,16 @@
 | AgentArts 参赛版策划案 | ✅ | v2.0 已重写为四业务部 + 两横切部、三级组织和逐 Agent 审查/逐级整合模型 |
 | AgentArts 技术架构 | ✅ | v2 已改为 AgentArts 主工作流 + 可复用子工作流 + Code/Branch/Loop/MCP 的门禁架构 |
 | 历史本地治理核心 | ✅ | 旧三次审查/两次整合基线仍通过测试，仅作为历史实现和回归基线，不代表 V7 最终组织模型 |
-| Mission Control 监控台 | ✅ | 组织树、任务板、质量关卡、AgentArts 证据面板和事件流已用本地工作流数据验证 |
+| Mission Control 监控台 | ✅ | 组织树、任务板、质量关卡、AgentArts 证据面板、生产 Trace 只读面板和事件流已用本地工作流数据与真实生产 trace 摘要验证 |
 | AgentArts adapter | ✅ | 配置、调用、重试、超时、错误处理和 trace 元数据已实现并有 mock 测试；真实端点调用未验证 |
 | CLI AgentArts 接入 | 🟡 | `agentarts check`、`--runner agentarts`、显式质量门和 metrics 已实现；未完成真实端点全链路调用 |
 | AgentArts 实际 Agent | 🟡 | V7 Hardened Master 已完成四部门拓扑真实运行；12 个队身份已创建为 AgentStudio 单智能体资产；另有 6 个原生多智能体应用（正式总指挥、探针总指挥和四部门）已提交版本，三级路由探针成功，12 个单智能体仍不是原生多智能体的直接子项 |
 | AgentArts MCP/Skill | 🟡 | 7 个 Skill ZIP 已导入 AgentArts 并通过远端字节哈希核对；Agent 绑定、调用和 AgentOps trace 未完成；MCP ARM64 镜像 smoke 未完成 |
 | AgentArts 真实运行证据 | ✅ | 已归档稳定基线、V6、Hardened Master、四部门拆分阶段和十节点 fail-closed 项目装配的成功结果、调用链、版本和失败记录；十节点版本已部署为 IAM 运行时；2026-12-02 先取得 GLM 生产 trace `261ae3494df061a03b9eb2bb6932d91c`（`__GATE_RETRY__`），随后十节点项目装配生产调用返回 `__GATE_PASS__`，trace `a490826363f061bcfff862ddad14dcf` |
+| P0-1 真实产物验收 | 🟡 | `campus-book-market` 已验证 build、7 项测试、6 项 HTTP 运行时检查和 artifact hash（`sha256:9191f88b...`）；更新后的最终门禁本地 replay 返回 `__GATE_PASS__`；生产 trace 仍待用真实 acceptance 值重跑回填 |
+| P0-2 生产 Trace 面板 | ✅ | Mission Control 已显示真实 trace `a490826363f061bcfff862ddad14dcf`、execution、PASS 状态、span 统计和 10 节点调用链 |
+| P0-3 量化指标 | 🟡 | 已生成 `docs/competition/metrics.md` 和机器记录；生产指标与 token A/B 已归档；单 Agent 基线仍为 `not_run`，需用户提供仓库外 endpoint/key |
+| P0-4 Agent 设计方案 | ✅ | 已生成 `docs/competition/agent-design.md`，覆盖场景、组织、编排、模型/资产、审查印章、证据链和真值边界 |
 | 比赛报名 | ✅ | 已提交脱敏报名证据；报名页已确认，个人联系方式与证件信息不在仓库中保留 |
 | 初赛材料 | 🟡 | 规则、架构、路线、运行手册、提交清单和 Demo 方案已完成；PPT、视频和作品材料未完成 |
 | 在线可视化 Demo | ⏳ | 中国总决赛阶段必需，当前仅有本地监控台 |
@@ -201,7 +205,7 @@
 
 | 检查项 | 结果 |
 |---|---|
-| `pnpm test` | ✅ 63 个测试文件，440 个测试通过（2026-12-02，移除 ZCode 的 2 个测试文件/6 项测试后；覆盖七个 Skill、平台导入证据、四部门运行归档、串行拓扑、阻断证据、分割阶段、Team Agent Token 经济、十节点运行与平台失败分离证据） |
+| `pnpm test` | ✅ 65 个测试文件，447 个测试通过（2026-12-02；覆盖生产 Trace 面板、比赛指标、七个 Skill、平台导入证据、四部门运行归档、串行拓扑、阻断证据、分割阶段、Team Agent Token 经济、十节点运行与平台失败分离证据）；`campus-book-market` 另有 2 个测试文件、7 项测试单独通过 |
 | `pnpm typecheck` | ✅ 通过（`pnpm exec tsc --build --force`，2026-12-02） |
 | `pnpm build` | ✅ 通过 |
 | AgentArts V7 Hardened Master | ✅ 四部门并行、部门整合复审、项目整合复审、Commander 最终审查通过；`16.82min`，`execution_status=not_run` |
@@ -300,6 +304,15 @@
 - ✅ 工作流 `AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native` 返回 `__GATE_PASS__`；四部门均通过，`topology_validation=passed`。
 - 🟡 `runtime_validation=not_run`、`artifact_validation=not_provided`、`final_artifact_hash=not_provided`、`execution_status=not_run`；这是设计级 PASS，不是真实测试、部署或最终产物验收。
 - ✅ 证据：`docs/competition/evidence/2026-12-02-project-assembly-production-pass.md`、`bounded-stage-execution/four-department-stages/runs/final-production-output-2026-12-02.json`、同名 `.sse.txt` 和 `bounded-stage-execution/final-production-trace-2026-12-02.json`。
+
+## 2026-12-02 P0-1 真实产物验收（本地闭环）
+
+- ✅ 新增 `examples/campus-book-market`：校园二手书交易平台最小作品，包含前端、Node HTTP API 和 7 项 vitest 测试。
+- ✅ 真实执行 build、7 项测试和 6 项 HTTP 运行时检查（health、静态页、发布、检索、下单、售罄 409），全部通过。
+- ✅ Artifact hash：`sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b`（5 个文件，25,563 bytes）。
+- ✅ 十节点最终门禁已升级为接受真实 `runtime_validation=passed`、`artifact_validation=passed`、真实 `sha256:` hash 和 `execution_status=executed`，同时保留 fail-closed 一致性校验；本地 replay 返回 `__GATE_PASS__`。
+- 🚫 生产 AgentArts trace 仍保留设计级字段，未用新 acceptance 值重跑；不能把本地验收 hash 写成生产工作流输出。
+- ✅ 证据：`docs/competition/evidence/2026-12-02-artifact-acceptance.md`、`artifact-acceptance/campus-book-market-2026-12-02.json`、`artifact-acceptance/final-gate-replay-2026-12-02.json`。
 
 ## 2026-12-02 移除 ZCode 遗留集成
 
