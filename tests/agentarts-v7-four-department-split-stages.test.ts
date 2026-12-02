@@ -21,7 +21,11 @@ interface StageWorkflow {
     id: string;
     name: string;
     type: string;
-    inputs: Array<{ name: string; value: { content?: { ref_node_id?: string; ref_var_name?: string } } }>;
+    inputs: Array<{
+      name: string;
+      required?: boolean;
+      value: { content?: { ref_node_id?: string; ref_var_name?: string } };
+    }>;
     configs?: {
       code?: string;
       model?: {
@@ -32,14 +36,42 @@ interface StageWorkflow {
         auth_id: string;
       };
     };
+    branches?: Array<{
+      id: string;
+      configs?: {
+        conditions?: Array<{
+          left: { value: { content?: { ref_node_id?: string; ref_var_name?: string } } };
+          right: { value: { content?: string } };
+        }>;
+      };
+    }>;
   }>;
-  edges: Array<{ source: string; target: string; exception_branch: boolean }>;
+  edges: Array<{
+    source: string;
+    target: string;
+    exception_branch: boolean;
+    branch?: string;
+  }>;
 }
 
 async function readWorkflow(name: string): Promise<StageWorkflow> {
   return JSON.parse(
     await readFile(join(process.cwd(), OUTPUT_DIR, name), 'utf8'),
   ) as StageWorkflow;
+}
+
+function runPythonCode(code: string, args: unknown): Record<string, unknown> {
+  const program = `${code}
+import sys
+result = main(json.loads(sys.stdin.buffer.read().decode('utf-8')))
+sys.stdout.buffer.write(json.dumps(result, ensure_ascii=False).encode('utf-8'))
+`;
+  const output = execFileSync('python', ['-c', program], {
+    input: JSON.stringify(args),
+    encoding: 'utf8',
+    maxBuffer: 4 * 1024 * 1024,
+  });
+  return JSON.parse(output) as Record<string, unknown>;
 }
 
 describe('split bounded four-department workflows', () => {
@@ -100,15 +132,268 @@ describe('split bounded four-department workflows', () => {
     }
   });
 
-  it('builds a six-node project assembly run that consumes four department JSONs', async () => {
+  it('builds a ten-node fail-closed project assembly run', async () => {
     const workflow = await readWorkflow('project-assembly.json');
-    expect(workflow.nodes).toHaveLength(6);
-    expect(workflow.edges).toHaveLength(5);
-    const gate = workflow.nodes.find((node) => node.name === 'Project_Department_Evidence_Gate');
+    expect(workflow.nodes).toHaveLength(10);
+    expect(workflow.edges).toHaveLength(10);
+
+    const gate = workflow.nodes.find(
+      (node) => node.name === 'Project_Department_Evidence_Gate',
+    );
+    const branch = workflow.nodes.find(
+      (node) => node.name === 'Project Department Evidence - PASS',
+    );
+    const blocked = workflow.nodes.find(
+      (node) => node.name === 'Project Department Evidence - Blocked Result',
+    );
+    const finalGate = workflow.nodes.find(
+      (node) => node.name === 'Project Final Deterministic Gate',
+    );
+    const join = workflow.nodes.find(
+      (node) => node.name === 'Project Assembly Result Join',
+    );
+    const integration = workflow.nodes.find(
+      (node) => node.name === 'Four_Department_Project_Integration',
+    );
+    const end = workflow.nodes.find((node) => node.type === 'End');
+
     expect(gate?.inputs.map((input) => input.name)).toEqual(['query']);
     expect(gate?.configs?.code).toContain("parse_payload(args.get('query'))");
-    expect(gate?.configs?.code).toContain("payload.get(department)");
-    expect(workflow.description).toContain('four department review JSONs');
+    expect(gate?.configs?.code).toContain('def same_stamp_set');
+    expect(gate?.configs?.code).toContain('wrong_plan_stamps');
+    expect(gate?.configs?.code).toContain('wrong_artifact_stamps');
+    expect(gate?.configs?.code).toContain('invalid_query:');
+
+    const condition = branch?.branches?.find((item) => item.id === 'if')
+      ?.configs?.conditions?.[0];
+    expect(condition?.left.value.content?.ref_node_id).toBe(gate?.id);
+    expect(condition?.left.value.content?.ref_var_name).toBe('gate_token');
+    expect(condition?.right.value.content).toBe('__GATE_PASS__');
+
+    expect(workflow.edges).toContainEqual({
+      source: branch?.id,
+      target: integration?.id,
+      exception_branch: false,
+      branch: 'if',
+    });
+    expect(workflow.edges).toContainEqual({
+      source: branch?.id,
+      target: blocked?.id,
+      exception_branch: false,
+      branch: 'default',
+    });
+
+    expect(finalGate?.configs?.code).toContain(
+      'EXPECTED_PROJECT_ARTIFACT_STAMP',
+    );
+    expect(finalGate?.configs?.code).toContain('missing_final_artifact_hash');
+    expect(finalGate?.configs?.code).toContain('runtime_validation_misreported');
+    expect(finalGate?.inputs.map((input) => input.name)).toEqual([
+      'commander_output',
+      'project_review_output',
+      'department_gate_token',
+    ]);
+    expect(join?.inputs.find((input) => input.name === 'blocked_output')?.required).toBe(
+      false,
+    );
+    expect(join?.inputs.find((input) => input.name === 'final_output')?.required).toBe(
+      false,
+    );
+    expect(end?.inputs[0]?.value.content?.ref_node_id).toBe(join?.id);
+    expect(end?.inputs[0]?.value.content?.ref_var_name).toBe('final_output');
+
+    expect(workflow.description).toContain('fail-closed branch');
+    expect(workflow.description).toContain('second deterministic final gate');
+  });
+
+  it('marks the archived six-node assembly run as historical evidence', async () => {
+    const manifest = JSON.parse(
+      await readFile(join(process.cwd(), OUTPUT_DIR, 'manifest.json'), 'utf8'),
+    ) as {
+      projectAssemblyMode: string;
+      truthBoundary: string;
+    };
+    expect(manifest.projectAssemblyMode).toBe(
+      'fail-closed-branch-and-deterministic-final-gate',
+    );
+    expect(manifest.truthBoundary).toContain('blocked terminal');
+    expect(manifest.truthBoundary).toContain('deterministic final gate');
+    expect(manifest.truthBoundary).toContain(
+      'archived project-assembly run predates this fail-closed definition',
+    );
+  });
+
+  it('executes the department evidence gate deterministically', async () => {
+    const workflow = await readWorkflow('project-assembly.json');
+    const gate = workflow.nodes.find(
+      (node) => node.name === 'Project_Department_Evidence_Gate',
+    );
+    const code = gate?.configs?.code ?? '';
+    const departmentNames = [
+      'beautification',
+      'development',
+      'quality',
+      'maintenance',
+    ];
+    const departments = Object.fromEntries(
+      await Promise.all(
+        departmentNames.map(async (department) => [
+          department,
+          JSON.parse(
+            await readFile(
+              join(
+                process.cwd(),
+                OUTPUT_DIR,
+                'runs',
+                `${department}.json`,
+              ),
+              'utf8',
+            ),
+          ),
+        ]),
+      ),
+    );
+
+    const valid = runPythonCode(code, {
+      query: JSON.stringify(departments),
+    });
+    expect(valid.gate_token).toBe('__GATE_PASS__');
+    expect(valid.diagnostics).toBe('[]');
+    expect(
+      Object.keys(JSON.parse(valid.validated_inputs as string)),
+    ).toEqual(departmentNames);
+
+    const missing = structuredClone(departments);
+    delete missing.maintenance;
+    const missingResult = runPythonCode(code, {
+      query: JSON.stringify(missing),
+    });
+    expect(missingResult.gate_token).toBe('__GATE_INVALID__');
+    expect(missingResult.diagnostics).toContain('missing:maintenance');
+
+    const duplicateStamps = structuredClone(departments);
+    duplicateStamps.beautification.input_plan_stamp_ids = [
+      'PS-UI-DEMO-1',
+      'PS-UI-DEMO-1',
+      'PS-VISUAL-DEMO-1',
+    ];
+    const duplicateResult = runPythonCode(code, {
+      query: JSON.stringify(duplicateStamps),
+    });
+    expect(duplicateResult.gate_token).toBe('__GATE_INVALID__');
+    expect(duplicateResult.diagnostics).toContain(
+      'beautification:wrong_plan_stamps',
+    );
+
+    const wrongReviewer = structuredClone(departments);
+    wrongReviewer.quality.reviewer_id = 'quality.test';
+    const reviewerResult = runPythonCode(code, {
+      query: JSON.stringify(wrongReviewer),
+    });
+    expect(reviewerResult.gate_token).toBe('__GATE_INVALID__');
+    expect(reviewerResult.diagnostics).toContain(
+      'quality:wrong_reviewer',
+    );
+
+    const arrayInput = runPythonCode(code, { query: [] });
+    expect(arrayInput.gate_token).toBe('__GATE_INVALID__');
+    expect(arrayInput.diagnostics).toContain('invalid_query:');
+  });
+
+  it('rejects a false Commander PASS at the final deterministic gate', async () => {
+    const workflow = await readWorkflow('project-assembly.json');
+    const finalGate = workflow.nodes.find(
+      (node) => node.name === 'Project Final Deterministic Gate',
+    );
+    const code = finalGate?.configs?.code ?? '';
+    const commander = JSON.parse(
+      await readFile(
+        join(process.cwd(), OUTPUT_DIR, 'runs', 'project-assembly.json'),
+        'utf8',
+      ),
+    );
+    const projectReview = {
+      stage: 'project_assembly_final_validation',
+      decision: '__GATE_PASS__',
+      reviewer_id: 'review.project.integration',
+      project_integration_stamp_id: 'PIS-FOUR-DEPT-DEMO-1',
+      input_project_artifact_stamp_id: 'PI-FOUR-DEPT-DEMO-1',
+      department_inputs: {},
+      criteria_all_passed: true,
+      reasons: [],
+      verification_backlog: [],
+      unresolved_risks: [],
+      execution_status: 'not_run',
+    };
+
+    const valid = runPythonCode(code, {
+      commander_output: JSON.stringify(commander),
+      project_review_output: JSON.stringify(projectReview),
+      department_gate_token: '__GATE_PASS__',
+    });
+    expect(valid.decision).toBe('__GATE_PASS__');
+    const validOutput = JSON.parse(valid.final_output as string);
+    expect(validOutput.artifact_validation).toBe('not_provided');
+    expect(validOutput.runtime_validation).toBe('not_run');
+
+    const falseCommander = structuredClone(commander);
+    falseCommander.decision = '__GATE_BLOCKED__';
+    const falseResult = runPythonCode(code, {
+      commander_output: JSON.stringify(falseCommander),
+      project_review_output: JSON.stringify(projectReview),
+      department_gate_token: '__GATE_PASS__',
+    });
+    expect(falseResult.decision).toBe('__GATE_BLOCKED__');
+    expect(falseResult.diagnostics).toContain('commander_not_pass');
+
+    const wrongReview = structuredClone(projectReview);
+    wrongReview.input_project_artifact_stamp_id = 'PI-FORGED';
+    const wrongReviewResult = runPythonCode(code, {
+      commander_output: JSON.stringify(commander),
+      project_review_output: JSON.stringify(wrongReview),
+      department_gate_token: '__GATE_PASS__',
+    });
+    expect(wrongReviewResult.decision).toBe('__GATE_BLOCKED__');
+    expect(wrongReviewResult.diagnostics).toContain(
+      'wrong_project_artifact_stamp',
+    );
+
+    const falseRuntime = structuredClone(commander);
+    falseRuntime.runtime_validation = 'passed';
+    const falseRuntimeResult = runPythonCode(code, {
+      commander_output: JSON.stringify(falseRuntime),
+      project_review_output: JSON.stringify(projectReview),
+      department_gate_token: '__GATE_PASS__',
+    });
+    expect(falseRuntimeResult.decision).toBe('__GATE_BLOCKED__');
+    expect(falseRuntimeResult.diagnostics).toContain(
+      'runtime_validation_misreported',
+    );
+
+    const blockedNode = workflow.nodes.find(
+      (node) => node.name === 'Project Department Evidence - Blocked Result',
+    );
+    const joinNode = workflow.nodes.find(
+      (node) => node.name === 'Project Assembly Result Join',
+    );
+    const blockedResult = runPythonCode(blockedNode?.configs?.code ?? '', {
+      gate_token: '__GATE_INVALID__',
+      diagnostics: '["missing:maintenance"]',
+    });
+    expect(blockedResult.gate_token).toBe('__GATE_INVALID__');
+    expect(JSON.parse(blockedResult.final_output as string).decision).toBe(
+      '__GATE_BLOCKED__',
+    );
+
+    const blockedJoin = runPythonCode(joinNode?.configs?.code ?? '', {
+      blocked_output: blockedResult.final_output,
+    });
+    expect(blockedJoin.decision).toBe('__GATE_BLOCKED__');
+
+    const passJoin = runPythonCode(joinNode?.configs?.code ?? '', {
+      final_output: valid.final_output,
+    });
+    expect(passJoin.decision).toBe('__GATE_PASS__');
   });
 
   it('preserves the two model-access failures as non-PASS evidence', async () => {

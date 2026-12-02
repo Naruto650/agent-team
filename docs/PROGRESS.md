@@ -201,7 +201,7 @@
 
 | 检查项 | 结果 |
 |---|---|
-| `pnpm test` | ✅ 65 个测试文件，441 个测试通过（2026-12-02，含七个 Skill、平台导入证据、四部门运行归档、串行拓扑、阻断证据、分割阶段与 Team Agent Token 经济证据） |
+| `pnpm test` | ✅ 65 个测试文件，444 个测试通过（2026-12-02，含七个 Skill、平台导入证据、四部门运行归档、串行拓扑、阻断证据、分割阶段、Team Agent Token 经济与装配流 fail-closed 证据） |
 | `pnpm typecheck` | ✅ 通过（`pnpm exec tsc --build --force`，2026-12-01） |
 | `pnpm build` | ✅ 通过 |
 | AgentArts V7 Hardened Master | ✅ 四部门并行、部门整合复审、项目整合复审、Commander 最终审查通过；`16.82min`，`execution_status=not_run` |
@@ -209,6 +209,7 @@
 | AgentArts 原生多智能体 | 🟡 6 个应用已提交版本；三级确定性路由探针 `46.59s` 成功；完整部门 Fast/Native 流程仍触及 15 分钟上限，AgentOps trace 待归档 |
 | 逐队双审试点 | 🟡 本地结构测试通过；平台导入被 `服务内部错误` 阻塞 |
 | 分阶段执行协议 | ✅ `BoundedStageEnvelopeSchema` 与 `evaluateBoundedStageGate` 完成，11 项核心门禁测试通过 |
+| 项目装配 fail-closed | ✅ 10 节点定义、部门证据分支阻断、最终确定性门禁和真实 Python 执行测试已完成；新定义待平台重跑 |
 | 分阶段平台运行 | ✅ 六节点三阶段 `4.08min`；单队四阶段 `7.31min`；单部门三队 `4.26min` |
 | 项目整合与总指挥最终验证 | ✅ 单队、单部门三队和完整四部门项目装配均已真实运行；最新四部门装配为设计级 PASS |
 | 完整四部门分阶段运行 | ✅ 美化、开发、质量、维护四部均真实运行并归档 `__GATE_PASS__`；6 节点项目装配流通过 Code 门禁、项目审查与 Commander 最终验证（设计级，`runtime_validation=not_run`） |
@@ -265,6 +266,14 @@
 - ✅ Ponytail+Caveman 规则已直接写入 12 个团队 Agent 提示词，全部通过服务端 GET 核验并提交新版本，部署保持关闭。
 - 🟡 首次批量为 7 个 Agent 生成了“版本成功但提示词未保存”的结果；已逐项重做、服务端核验并重新提交，未把第一次提交误记为规则生效。
 - ✅ 证据：`docs/competition/evidence/agentarts-team-token-economy.json`；说明：`docs/competition/2026-12-02-team-agent-token-economy.md`。
+
+### 2026-12-02 工程底座：项目装配 fail-closed
+
+- ✅ 项目装配定义从顺序直连升级为 10 节点 fail-closed 链：部门证据 Code 门禁 → PASS/BLOCKED 分支 → 项目整合 → 独立审查 → Commander → 最终确定性 Code 门禁 → 结果汇合 → End。
+- ✅ 部门证据门禁现在要求四份 JSON 的 stage、department、reviewer、decision、IntegrationStamp、三队 PlanStamp 集合、三队 ArtifactStamp 集合、verification_backlog、unresolved_risks 和 execution_status 全部匹配；重复或伪造戳直接 `__GATE_INVALID__`。
+- ✅ 非法部门证据走 blocked 分支，不再进入项目整合；Commander 的 PASS 还要经过最终 Code 门禁，检查项目整合戳、四部门集合、topology/runtime 真值和最终 artifact hash 字段。
+- ✅ 新增真实执行 Python 门禁的回归测试，覆盖合法四部门、缺部门、重复戳、错误 reviewer、非法 query、伪造 Commander PASS、错误项目整合戳和虚报 runtime validation。
+- 🟡 既有 `project-assembly` 真实运行仍是旧 6 节点定义的历史证据；新 10 节点定义尚未在 AgentArts 平台重跑，不能把两者混为一次运行。
 
 ## 当前未完成项与阻塞
 

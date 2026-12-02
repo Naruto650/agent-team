@@ -11,6 +11,7 @@
     "query": "JSON object with keys beautification, development, quality, maintenance; each value is one department integration review JSON"
   },
   "executionMode": "department-team-serial",
+  "projectAssemblyMode": "fail-closed-branch-and-deterministic-final-gate",
   "executionModel": {
     "providerId": "c10f8362-93a7-4606-b95a-cbd3242ff423",
     "modelId": "82b924a6-0236-4053-8a5a-3a15d365af6d",
@@ -19,5 +20,5 @@
     "model_type": "LLM",
     "interfaceProtocol": "openai"
   },
-  "truthBoundary": "Definitions use serial team lanes and deepseek-v4.1-flash. Real run evidence is stored separately under runs/. execution_status=not_run and no deployment."
+  "truthBoundary": "Definitions use serial team lanes and deepseek-v4.1-flash. The project assembly definition now routes invalid department evidence to a blocked terminal and applies a deterministic final gate to the Commander output. The archived project-assembly run predates this fail-closed definition; it is historical evidence only until the new definition is rerun. execution_status=not_run and no deployment."
 }
