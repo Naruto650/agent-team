@@ -1,6 +1,6 @@
 # AgentArts 部门与治理角色 Skill
 
-> 真值边界：本文记录的是 **四个部门 + 三个治理角色** 的本地 Skill 源包、结构校验、ZIP 构建和 AgentArts 导入结果。七个 ZIP 已导入并完成远端字节哈希比对；尚未绑定到 Agent/工作流，也没有真实调用或 AgentOps trace。
+> 真值边界：本文记录的是 **四个部门 + 三个治理角色** 的本地 Skill 源包、结构校验、ZIP 构建和 AgentArts 导入结果。七个 ZIP 已导入并完成远端字节哈希比对；仅完成一次维护部 Skill 的 Agent 绑定，绑定正文未进入单智能体模型输入，仍没有 Skill 真实调用或 AgentOps trace。
 
 ## 1. 审计结论
 
@@ -214,3 +214,19 @@ Ponytail 4.13.0（MIT）的核心不是“少说话”，而是减少不必要�
 5. 执行最小调用和部门回归，保存调用链、节点输出、耗时、token 用量和 AgentOps trace。
 6. 验证自审、过期印章、哈希不匹配、`__GATE_INVALID__`、`failed_transport` 和预算耗尽都必须 fail closed。
 7. 只有绑定、调用和 trace 证据完成后，才能把运行状态从 `not_invoked` 更新为平台已验证。
+
+## 10. 2026-12-02 绑定观察与替代方案
+
+`AgentTeam-V7-Team-Iteration` 已通过 Agent API 绑定维护部 Skill，服务端 GET 能读到 `skills`。但实际调试调用链只有：
+
+1. Agent 系统提示词；
+2. 用户消息；
+3. `functions=[]` 的模型参数。
+
+Skill 正文没有进入模型输入。用同一 Agent、同一模型和同一用户提示词做单轮 A/B 后，真正带来收益的是直接写入 Agent 提示词的 Ponytail+Caveman 规则：
+
+- 总 token：`1772` → `951`（`-46.33%`）；
+- 输出 token：`1347` → `419`（`-68.89%`）；
+- 耗时：`11.22s` → `4.98s`（`-55.61%`）。
+
+因此当前采用“Skill 资产保留、规则内嵌提示词”的兼容方案：12 个团队 Agent 均已写入规则并提交版本，均未部署。证据见 `docs/competition/evidence/agentarts-team-token-economy.json`。

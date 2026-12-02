@@ -53,7 +53,7 @@ describe('AgentArts V7 AgentStudio team assets', () => {
       expect(data.teams.filter((team) => team.department === department)).toHaveLength(3);
     }
     expect(data.truthBoundary).toContain('platform-verified only after');
-    expect(data.builderRevision).toBe('v2-clean-draft-identities');
+    expect(data.builderRevision).toBe('v3-team-token-economy');
     expect(Number.isNaN(Date.parse(data.generatedAt))).toBe(false);
   });
 
@@ -100,6 +100,11 @@ describe('AgentArts V7 AgentStudio team assets', () => {
       expect(prompt).toContain('不直接面向最终用户');
       expect(prompt).toContain('execution_status=not_run');
       expect(prompt).toContain('不得自审、伪造 PASS 或伪造印章');
+      expect(prompt).toContain('Token 经济（Ponytail+Caveman）');
+      expect(prompt).toContain('只给结论与必要证据');
+      expect(prompt).toContain('YAGNI');
+      expect(prompt).toContain('代码、JSON 键、错误消息、结构化发现和安全告警不压缩');
+      expect(prompt).toContain('简单任务默认最多 3 个 inputs、3 个 steps、4 个 acceptance、3 个 risks');
       expect(team.promptHash).toBe(`sha256:${createHash('sha256').update(prompt).digest('hex')}`);
     }
   });

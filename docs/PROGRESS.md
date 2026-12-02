@@ -201,7 +201,7 @@
 
 | 检查项 | 结果 |
 |---|---|
-| `pnpm test` | ✅ 64 个测试文件，439 个测试通过（2026-12-02，含七个 Skill、平台导入证据、四部门运行归档、串行拓扑、阻断证据与分割阶段） |
+| `pnpm test` | ✅ 65 个测试文件，441 个测试通过（2026-12-02，含七个 Skill、平台导入证据、四部门运行归档、串行拓扑、阻断证据、分割阶段与 Team Agent Token 经济证据） |
 | `pnpm typecheck` | ✅ 通过（`pnpm exec tsc --build --force`，2026-12-01） |
 | `pnpm build` | ✅ 通过 |
 | AgentArts V7 Hardened Master | ✅ 四部门并行、部门整合复审、项目整合复审、Commander 最终审查通过；`16.82min`，`execution_status=not_run` |
@@ -255,6 +255,16 @@
 产物和删除优先；Caveman 默认 `full` 压缩状态与内部说明，但代码、JSON 键、
 错误消息、结构化发现和安全告警不压缩。上游分别报告约 22% 和 75% 的 token
 节省，本项目尚未独立测量；同名覆盖导入后平台保存包与本地包哈希仍为 7/7 一致。
+
+### 2026-12-02 Team Agent Token 经济 A/B 与推广
+
+- ✅ 在同一 `AgentTeam-V7-Team-Iteration`、同一 `deepseek-v4.1-flash`、同一提示词下完成单轮 A/B；基线版本 `v20261202112322`，规则版本 `v20261202113209`。
+- ✅ 基线 trace `078de18e-db0a-4e97-9da8-27d88de758ac`：输入 `425`、输出 `1347`、总 `1772` tokens，耗时 `11.22s`。
+- ✅ 规则 trace `817828de-c1ba-41ef-bad9-a744325e496e`：输入 `532`、输出 `419`、总 `951` tokens，耗时 `4.98s`；总 token 下降 `46.33%`，耗时下降 `55.61%`。
+- 🟡 两个版本均保留维护部 Skill 绑定，但调用链模型输入只含 Agent 系统提示词和用户消息，`functions=[]`；独立 Skill 正文没有进入上下文，不能把本次收益归因于 Skill。
+- ✅ Ponytail+Caveman 规则已直接写入 12 个团队 Agent 提示词，全部通过服务端 GET 核验并提交新版本，部署保持关闭。
+- 🟡 首次批量为 7 个 Agent 生成了“版本成功但提示词未保存”的结果；已逐项重做、服务端核验并重新提交，未把第一次提交误记为规则生效。
+- ✅ 证据：`docs/competition/evidence/agentarts-team-token-economy.json`；说明：`docs/competition/2026-12-02-team-agent-token-economy.md`。
 
 ## 当前未完成项与阻塞
 

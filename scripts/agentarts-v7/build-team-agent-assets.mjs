@@ -7,6 +7,14 @@ const TEMPLATE = resolve(ROOT, 'agent_AgentTeam-V7-Team-Visual-Design.jsonl');
 const TEAM_DIR = resolve(ROOT, 'teams');
 const MANIFEST = resolve(ROOT, 'team-agent-manifest.json');
 
+const TOKEN_ECONOMY_RULE = [
+  'Token 经济（Ponytail+Caveman）：',
+  '- 只给结论与必要证据，不复述输入，不写寒暄、过渡语和重复总结。',
+  '- 先复用现有实现，YAGNI；只交最小正确产物。',
+  '- 状态与内部说明用短句；代码、JSON 键、错误消息、结构化发现和安全告警不压缩。',
+  '- 简单任务默认最多 3 个 inputs、3 个 steps、4 个 acceptance、3 个 risks；复杂任务按任务包预算扩展。',
+].join('\n');
+
 const catalog = [
   {
     id: 'beautification.ui',
@@ -148,6 +156,8 @@ function promptFor(team) {
     '所有结论必须区分 met / not_met / not_checked。未真实执行的测试必须记为 execution_status=not_run；没有证据的内容必须标记 not_provided。',
     '输出合法 JSON，至少包含 agent_id, team_id, department, phase, attempt, plan_stamp_id, plan, construction_record, artifact, acceptance, evidence, risks, peer_requests, escalations, review_requests, execution_status。',
     `本队职责：${team.responsibilities.join('；')}。`,
+    '',
+    TOKEN_ECONOMY_RULE,
   ].join('\n');
 }
 
@@ -216,7 +226,7 @@ async function main() {
   for (const team of catalog) teams.push(await generateTeam(team, templateLines, priorTeams.get(team.id), platformAgentIds));
   const manifestWithoutTime = {
     schemaVersion: 'agentarts-v7-team-agent-manifest/v1',
-    builderRevision: 'v2-clean-draft-identities',
+    builderRevision: 'v3-team-token-economy',
     sourceTemplate: 'agent_AgentTeam-V7-Team-Visual-Design.jsonl',
     hierarchy: { levels: ['commander', 'department', 'team'], businessDepartments: ['beautification', 'development', 'quality', 'maintenance'] },
     truthBoundary: 'Importable AgentStudio assets. A team asset is platform-verified only after its platformAgentId and submitted version are recorded.',

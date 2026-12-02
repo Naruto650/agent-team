@@ -1,0 +1,138 @@
+{
+  "schemaVersion": "agentarts-v7-team-token-economy/v1",
+  "recordedAt": "2026-12-02T11:40:27+08:00",
+  "platform": {
+    "region": "cn-southwest-2",
+    "model": "deepseek-v4.1-flash",
+    "skillId": "34d1fe35-b480-46ff-bc37-f22fde2a5848",
+    "skillName": "agentteam-v7-maintenance-department",
+    "skillVersion": "d45d8881-2e7a-4f16-885a-ae999228bac2"
+  },
+  "experiment": {
+    "agentId": "36ca2d5f-3dce-4416-a0a7-49eb2a404c85",
+    "agentName": "AgentTeam-V7-Team-Iteration",
+    "prompt": "phase=plan。项目：为仓库 README 增加健康检查命令说明。只输出紧凑 JSON，字段：agent_id, phase, plan{objective,inputs,steps,acceptance,risks}, execution_status。不要 Markdown，不要寒暄。",
+    "baseline": {
+      "label": "skill_bound_inline_rule_absent",
+      "agentVersion": "v20261202112322",
+      "traceId": "078de18e-db0a-4e97-9da8-27d88de758ac",
+      "startedAt": "2026-12-02T11:24:44.408346+08:00",
+      "latencySeconds": 11.22,
+      "inputTokens": 425,
+      "outputTokens": 1347,
+      "totalTokens": 1772,
+      "skillContentPresentInModelInput": false,
+      "modelFunctionDefinitions": 0
+    },
+    "treatment": {
+      "label": "skill_bound_inline_rule_present",
+      "agentVersion": "v20261202113209",
+      "traceId": "817828de-c1ba-41ef-bad9-a744325e496e",
+      "startedAt": "2026-12-02T11:32:44.546472+08:00",
+      "latencySeconds": 4.98,
+      "inputTokens": 532,
+      "outputTokens": 419,
+      "totalTokens": 951,
+      "skillContentPresentInModelInput": false,
+      "modelFunctionDefinitions": 0
+    },
+    "delta": {
+      "totalTokenReductionPercent": 46.33,
+      "outputTokenReductionPercent": 68.89,
+      "inputTokenIncreasePercent": 25.18,
+      "latencyReductionPercent": 55.61
+    },
+    "boundary": "Single-run same-agent A/B under one model and one prompt. The result is preliminary, not a statistical benchmark. Both versions retained the same Skill binding; only the inline token-economy prompt changed."
+  },
+  "skillBindingObservation": {
+    "result": "not_injected_into_model_input",
+    "evidence": "The baseline model input contains only the Agent system instruction and the user message. Its model parameter payload has zero function definitions. The imported Skill is present in the Agent skills metadata but absent from the runtime context.",
+    "consequence": "Importing and binding the standalone Skill does not currently affect this single-Agent runtime. The verified token reduction comes from the inline prompt rule, not from the bound Skill."
+  },
+  "rollout": {
+    "status": "platform_versions_submitted",
+    "deployed": false,
+    "promptRulePresentInAllAgents": true,
+    "tokenEconomyRule": [
+      "只给结论与必要证据，不复述输入，不写寒暄、过渡语和重复总结。",
+      "先复用现有实现，YAGNI；只交最小正确产物。",
+      "状态与内部说明用短句；代码、JSON 键、错误消息、结构化发现和安全告警不压缩。",
+      "简单任务默认最多 3 个 inputs、3 个 steps、4 个 acceptance、3 个 risks；复杂任务按任务包预算扩展。"
+    ],
+    "agents": [
+      {
+        "id": "beautification.ui",
+        "agentId": "2d0a24d1-4ccc-4450-83f2-1a2f5ff4940a",
+        "name": "AgentTeam-V7-Team-UI",
+        "latestVersion": "v20261202113833"
+      },
+      {
+        "id": "beautification.ux",
+        "agentId": "faba560a-2ca1-46bf-9668-25121f8fc02a",
+        "name": "AgentTeam-V7-Team-UX",
+        "latestVersion": "v20261202113635"
+      },
+      {
+        "id": "beautification.visual",
+        "agentId": "d5b67b58-1ee3-4dc0-9545-516b94f260d7",
+        "name": "AgentTeam-V7-Team-Visual-Design",
+        "latestVersion": "v20261202113852"
+      },
+      {
+        "id": "development.frontend",
+        "agentId": "e323db1d-13f3-4aa8-b749-77a4937a5db8",
+        "name": "AgentTeam-V7-Team-Frontend",
+        "latestVersion": "v20261202113659"
+      },
+      {
+        "id": "development.backend",
+        "agentId": "fc42358f-8e49-4900-ad9b-52179b01c782",
+        "name": "AgentTeam-V7-Team-Backend",
+        "latestVersion": "v20261202113904"
+      },
+      {
+        "id": "development.database",
+        "agentId": "af290e2a-516f-482c-8b95-ce60b9b28901",
+        "name": "AgentTeam-V7-Team-Database",
+        "latestVersion": "v20261202113917"
+      },
+      {
+        "id": "quality.test",
+        "agentId": "3c74ff84-47fa-4f1c-a9c3-295b90d9c75d",
+        "name": "AgentTeam-V7-Team-Test",
+        "latestVersion": "v20261202113932"
+      },
+      {
+        "id": "quality.optimization",
+        "agentId": "56f2d8e8-43b1-4fd1-bbd8-9bbc97c010c4",
+        "name": "AgentTeam-V7-Team-Optimization",
+        "latestVersion": "v20261202113944"
+      },
+      {
+        "id": "quality.security",
+        "agentId": "f4125cd5-6cf1-4572-aa8e-a5ed97ad4381",
+        "name": "AgentTeam-V7-Team-Security",
+        "latestVersion": "v20261202113956"
+      },
+      {
+        "id": "maintenance.deployment",
+        "agentId": "b95d3468-0742-4f09-a4e1-712d94bb241f",
+        "name": "AgentTeam-V7-Team-Deployment",
+        "latestVersion": "v20261202113421"
+      },
+      {
+        "id": "maintenance.operations",
+        "agentId": "01b58382-3a4f-4356-9e64-3f44edf2d2a7",
+        "name": "AgentTeam-V7-Team-Operations",
+        "latestVersion": "v20261202113522"
+      },
+      {
+        "id": "maintenance.iteration",
+        "agentId": "36ca2d5f-3dce-4416-a0a7-49eb2a404c85",
+        "name": "AgentTeam-V7-Team-Iteration",
+        "latestVersion": "v20261202114027"
+      }
+    ]
+  },
+  "truthBoundary": "The token counts and trace IDs come from the AgentArts debug call chain. The 12 Agent assets have submitted platform versions and are not deployed. A single A/B run cannot establish a universal saving. No runtime deployment, production trace, Skill runtime injection or tool authorization is verified here."
+}
