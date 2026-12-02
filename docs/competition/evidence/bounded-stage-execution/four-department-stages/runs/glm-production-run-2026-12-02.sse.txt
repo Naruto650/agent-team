@@ -1,0 +1,312 @@
+data: {"event":"workflow_started","data":{"start_time":1796200394858},"createdTime":1796200394858}
+
+data: {"event":"message","data":{"text":"","reasoning_content":"","index":0,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200742413},"createdTime":1796200742413}
+
+data: {"event":"message","data":{"text":"{\"stage","reasoning_content":"","index":1,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747193},"createdTime":1796200747193}
+
+data: {"event":"message","data":{"text":"\":\"department","reasoning_content":"","index":2,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747194},"createdTime":1796200747194}
+
+data: {"event":"message","data":{"text":"_integration_review\",\"","reasoning_content":"","index":3,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747194},"createdTime":1796200747194}
+
+data: {"event":"message","data":{"text":"department_id\":\"development\",\"decision","reasoning_content":"","index":4,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747195},"createdTime":1796200747195}
+
+data: {"event":"message","data":{"text":"\":\"__","reasoning_content":"","index":5,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747195},"createdTime":1796200747195}
+
+data: {"event":"message","data":{"text":"GATE_RETRY__","reasoning_content":"","index":6,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747195},"createdTime":1796200747195}
+
+data: {"event":"message","data":{"text":"\",\"reviewer_id","reasoning_content":"","index":7,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747325},"createdTime":1796200747325}
+
+data: {"event":"message","data":{"text":"\":\"review","reasoning_content":"","index":8,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747325},"createdTime":1796200747325}
+
+data: {"event":"message","data":{"text":".development.integration","reasoning_content":"","index":9,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747326},"createdTime":1796200747326}
+
+data: {"event":"message","data":{"text":"\",\"integration_stamp_id","reasoning_content":"","index":10,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747326},"createdTime":1796200747326}
+
+data: {"event":"message","data":{"text":"\":\"IS-DEVELOP","reasoning_content":"","index":11,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747326},"createdTime":1796200747326}
+
+data: {"event":"message","data":{"text":"MENT-DEMO-1","reasoning_content":"","index":12,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747326},"createdTime":1796200747326}
+
+data: {"event":"message","data":{"text":"\",\"input_plan_stamp","reasoning_content":"","index":13,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747327},"createdTime":1796200747327}
+
+data: {"event":"message","data":{"text":"_ids\":[\"PS-F","reasoning_content":"","index":14,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747327},"createdTime":1796200747327}
+
+data: {"event":"message","data":{"text":"RONTEND-DEMO","reasoning_content":"","index":15,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747327},"createdTime":1796200747327}
+
+data: {"event":"message","data":{"text":"-1\",\"PS-BACK","reasoning_content":"","index":16,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747328},"createdTime":1796200747328}
+
+data: {"event":"message","data":{"text":"END-DEMO-1","reasoning_content":"","index":17,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747328},"createdTime":1796200747328}
+
+data: {"event":"message","data":{"text":"\",\"PS-DATABASE-D","reasoning_content":"","index":18,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747328},"createdTime":1796200747328}
+
+data: {"event":"message","data":{"text":"EMO-1\"],\"","reasoning_content":"","index":19,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747328},"createdTime":1796200747328}
+
+data: {"event":"message","data":{"text":"input_artifact_stamp_ids","reasoning_content":"","index":20,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747329},"createdTime":1796200747329}
+
+data: {"event":"message","data":{"text":"\":[\"AS-FRONT","reasoning_content":"","index":21,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747597},"createdTime":1796200747597}
+
+data: {"event":"message","data":{"text":"END-DEMO-1","reasoning_content":"","index":22,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747597},"createdTime":1796200747597}
+
+data: {"event":"message","data":{"text":"\",\"AS-BACKEND-D","reasoning_content":"","index":23,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747598},"createdTime":1796200747598}
+
+data: {"event":"message","data":{"text":"EMO-1\",\"AS","reasoning_content":"","index":24,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747598},"createdTime":1796200747598}
+
+data: {"event":"message","data":{"text":"-DATABASE-DEMO","reasoning_content":"","index":25,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747598},"createdTime":1796200747598}
+
+data: {"event":"message","data":{"text":"-1\"],\"criteria","reasoning_content":"","index":26,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747598},"createdTime":1796200747598}
+
+data: {"event":"message","data":{"text":"_all_passed\":false,\"","reasoning_content":"","index":27,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747599},"createdTime":1796200747599}
+
+data: {"event":"message","data":{"text":"reasons\":[\"三队","reasoning_content":"","index":28,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747599},"createdTime":1796200747599}
+
+data: {"event":"message","data":{"text":" input_reviews 均为 __","reasoning_content":"","index":29,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747756},"createdTime":1796200747756}
+
+data: {"event":"message","data":{"text":"GATE_RETRY__","reasoning_content":"","index":30,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747756},"createdTime":1796200747756}
+
+data: {"event":"message","data":{"text":"，放行数","reasoning_content":"","index":31,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747757},"createdTime":1796200747757}
+
+data: {"event":"message","data":{"text":" 0，聚合","reasoning_content":"","index":32,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747757},"createdTime":1796200747757}
+
+data: {"event":"message","data":{"text":"条件不成立，无合法","reasoning_content":"","index":33,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747757},"createdTime":1796200747757}
+
+data: {"event":"message","data":{"text":"集成输入","reasoning_content":"","index":34,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200747758},"createdTime":1796200747758}
+
+data: {"event":"message","data":{"text":"源。\",\"frontend ","reasoning_content":"","index":35,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748219},"createdTime":1796200748219}
+
+data: {"event":"message","data":{"text":"七项设计","reasoning_content":"","index":36,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748219},"createdTime":1796200748219}
+
+data: {"event":"message","data":{"text":"交付物全空且施工","reasoning_content":"","index":37,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748219},"createdTime":1796200748219}
+
+data: {"event":"message","data":{"text":"记录未执行；database ","reasoning_content":"","index":38,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748220},"createdTime":1796200748220}
+
+data: {"event":"message","data":{"text":"零签发、artifact.issued","reasoning_content":"","index":39,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748220},"createdTime":1796200748220}
+
+data: {"event":"message","data":{"text":"=false。\",\"跨","reasoning_content":"","index":40,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748220},"createdTime":1796200748220}
+
+data: {"event":"message","data":{"text":"队戳记","reasoning_content":"","index":41,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748220},"createdTime":1796200748220}
+
+data: {"event":"message","data":{"text":"引用","reasoning_content":"","index":42,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748221},"createdTime":1796200748221}
+
+data: {"event":"message","data":{"text":"不闭合：AS-DAT","reasoning_content":"","index":43,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748221},"createdTime":1796200748221}
+
+data: {"event":"message","data":{"text":"ABASE-DEMO-1","reasoning_content":"","index":44,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748221},"createdTime":1796200748221}
+
+data: {"event":"message","data":{"text":" 无签发主体，AS","reasoning_content":"","index":45,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748222},"createdTime":1796200748222}
+
+data: {"event":"message","data":{"text":"-SECURITY-DEMO","reasoning_content":"","index":46,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748222},"createdTime":1796200748222}
+
+data: {"event":"message","data":{"text":"-1 未列入","reasoning_content":"","index":47,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748222},"createdTime":1796200748222}
+
+data: {"event":"message","data":{"text":"输入印章","reasoning_content":"","index":48,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748222},"createdTime":1796200748222}
+
+data: {"event":"message","data":{"text":"。\",\"契约","reasoning_content":"","index":49,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748223},"createdTime":1796200748223}
+
+data: {"event":"message","data":{"text":"与错误","reasoning_content":"","index":50,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748223},"createdTime":1796200748223}
+
+data: {"event":"message","data":{"text":"目录分裂（503 未","reasoning_content":"","index":51,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748223},"createdTime":1796200748223}
+
+data: {"event":"message","data":{"text":"落 OpenAPI/","reasoning_content":"","index":52,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748223},"createdTime":1796200748223}
+
+data: {"event":"message","data":{"text":"route_manifest），AC-","reasoning_content":"","index":53,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748224},"createdTime":1796200748224}
+
+data: {"event":"message","data":{"text":"08 四方","reasoning_content":"","index":54,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748224},"createdTime":1796200748224}
+
+data: {"event":"message","data":{"text":"映射缺 quality","reasoning_content":"","index":55,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748224},"createdTime":1796200748224}
+
+data: {"event":"message","data":{"text":" ","reasoning_content":"","index":56,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748225},"createdTime":1796200748225}
+
+data: {"event":"message","data":{"text":"与 maintenance。\"],\"verification","reasoning_content":"","index":57,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748225},"createdTime":1796200748225}
+
+data: {"event":"message","data":{"text":"_backlog\":[","reasoning_content":"","index":58,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748225},"createdTime":1796200748225}
+
+data: {"event":"message","data":{"text":"{\"id","reasoning_content":"","index":59,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748225},"createdTime":1796200748225}
+
+data: {"event":"message","data":{"text":"\":\"VB-X","reasoning_content":"","index":60,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748226},"createdTime":1796200748226}
+
+data: {"event":"message","data":{"text":"-01\",\"owner","reasoning_content":"","index":61,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748393},"createdTime":1796200748393}
+
+data: {"event":"message","data":{"text":"\":\"development","reasoning_content":"","index":62,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748393},"createdTime":1796200748393}
+
+data: {"event":"message","data":{"text":".backend\",\"item\":\"503","reasoning_content":"","index":63,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748394},"createdTime":1796200748394}
+
+data: {"event":"message","data":{"text":" 补齐","reasoning_content":"","index":64,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748394},"createdTime":1796200748394}
+
+data: {"event":"message","data":{"text":"至","reasoning_content":"","index":65,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748394},"createdTime":1796200748394}
+
+data: {"event":"message","data":{"text":" OpenAPI 与 route","reasoning_content":"","index":66,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748394},"createdTime":1796200748394}
+
+data: {"event":"message","data":{"text":"_manifest，或从错误","reasoning_content":"","index":67,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748395},"createdTime":1796200748395}
+
+data: {"event":"message","data":{"text":"目录移除并出具","reasoning_content":"","index":68,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748395},"createdTime":1796200748395}
+
+data: {"event":"message","data":{"text":"降级策略\",\"status\":\"","reasoning_content":"","index":69,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748395},"createdTime":1796200748395}
+
+data: {"event":"message","data":{"text":"pending\",\"runtime\":\"","reasoning_content":"","index":70,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748396},"createdTime":1796200748396}
+
+data: {"event":"message","data":{"text":"not_run\"},{\"id\":\"","reasoning_content":"","index":71,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748396},"createdTime":1796200748396}
+
+data: {"event":"message","data":{"text":"VB-X-02\",\"owner","reasoning_content":"","index":72,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748396},"createdTime":1796200748396}
+
+data: {"event":"message","data":{"text":"\":\"development.database\",\"item","reasoning_content":"","index":73,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748396},"createdTime":1796200748396}
+
+data: {"event":"message","data":{"text":"\":\"真实","reasoning_content":"","index":74,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748397},"createdTime":1796200748397}
+
+data: {"event":"message","data":{"text":"库","reasoning_content":"","index":75,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748397},"createdTime":1796200748397}
+
+data: {"event":"message","data":{"text":"实例验证 FORCE R","reasoning_content":"","index":76,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748397},"createdTime":1796200748397}
+
+data: {"event":"message","data":{"text":"OW LEVEL SECURITY 与","reasoning_content":"","index":77,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748397},"createdTime":1796200748397}
+
+data: {"event":"message","data":{"text":" SET LOCAL ","reasoning_content":"","index":78,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748398},"createdTime":1796200748398}
+
+data: {"event":"message","data":{"text":"事务作用域跨租户","reasoning_content":"","index":79,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748398},"createdTime":1796200748398}
+
+data: {"event":"message","data":{"text":"隔离\",\"status\":\"pending\",\"","reasoning_content":"","index":80,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748423},"createdTime":1796200748423}
+
+data: {"event":"message","data":{"text":"runtime\":\"not_run\"},{\"","reasoning_content":"","index":81,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748423},"createdTime":1796200748423}
+
+data: {"event":"message","data":{"text":"id\":\"VB-X-03","reasoning_content":"","index":82,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748444},"createdTime":1796200748444}
+
+data: {"event":"message","data":{"text":"\",\"owner\":\"development.backend","reasoning_content":"","index":83,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748462},"createdTime":1796200748462}
+
+data: {"event":"message","data":{"text":"\",\"item\":\"并发 P","reasoning_content":"","index":84,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748478},"createdTime":1796200748478}
+
+data: {"event":"message","data":{"text":"ATCH/D","reasoning_content":"","index":85,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748497},"createdTime":1796200748497}
+
+data: {"event":"message","data":{"text":"ELETE 下 If-M","reasoning_content":"","index":86,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748513},"createdTime":1796200748513}
+
+data: {"event":"message","data":{"text":"atch 与","reasoning_content":"","index":87,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748533},"createdTime":1796200748533}
+
+data: {"event":"message","data":{"text":" body version 冲突判定顺序","reasoning_content":"","index":88,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748551},"createdTime":1796200748551}
+
+data: {"event":"message","data":{"text":"实测\",\"status\":\"pending","reasoning_content":"","index":89,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748565},"createdTime":1796200748565}
+
+data: {"event":"message","data":{"text":"\",\"runtime\":\"not_run\"},","reasoning_content":"","index":90,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748941},"createdTime":1796200748941}
+
+data: {"event":"message","data":{"text":"{\"id\":\"VB-X-","reasoning_content":"","index":91,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748941},"createdTime":1796200748941}
+
+data: {"event":"message","data":{"text":"04\",\"owner\":\"development.d","reasoning_content":"","index":92,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748942},"createdTime":1796200748942}
+
+data: {"event":"message","data":{"text":"atabase\",\"item\":\"tenant_id","reasoning_content":"","index":93,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748942},"createdTime":1796200748942}
+
+data: {"event":"message","data":{"text":" 复合唯一与","reasoning_content":"","index":94,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200748942},"createdTime":1796200748942}
+
+data: {"event":"message","data":{"text":" token_hash 单列唯一","reasoning_content":"","index":95,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749049},"createdTime":1796200749049}
+
+data: {"event":"message","data":{"text":"冲突仲裁及","reasoning_content":"","index":96,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749049},"createdTime":1796200749049}
+
+data: {"event":"message","data":{"text":"迁移、","reasoning_content":"","index":97,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749050},"createdTime":1796200749050}
+
+data: {"event":"message","data":{"text":"索引基准","reasoning_content":"","index":98,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749050},"createdTime":1796200749050}
+
+data: {"event":"message","data":{"text":"实测\",\"status\":\"pending\",\"","reasoning_content":"","index":99,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749050},"createdTime":1796200749050}
+
+data: {"event":"message","data":{"text":"runtime\":\"not_run\"},{\"","reasoning_content":"","index":100,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749050},"createdTime":1796200749050}
+
+data: {"event":"message","data":{"text":"id\":\"VB-X-05","reasoning_content":"","index":101,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749051},"createdTime":1796200749051}
+
+data: {"event":"message","data":{"text":"\",\"owner\":\"integration.develop","reasoning_content":"","index":102,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749051},"createdTime":1796200749051}
+
+data: {"event":"message","data":{"text":"ment\",\"item\":\"source_reg","reasoning_content":"","index":103,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749051},"createdTime":1796200749051}
+
+data: {"event":"message","data":{"text":"istry 登记与 CC-","reasoning_content":"","index":104,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749052},"createdTime":1796200749052}
+
+data: {"event":"message","data":{"text":"01 至 CC-10","reasoning_content":"","index":105,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749052},"createdTime":1796200749052}
+
+data: {"event":"message","data":{"text":" 唯一","reasoning_content":"","index":106,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749052},"createdTime":1796200749052}
+
+data: {"event":"message","data":{"text":"权威戳","reasoning_content":"","index":107,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749075},"createdTime":1796200749075}
+
+data: {"event":"message","data":{"text":"记来源确认，AC-","reasoning_content":"","index":108,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749075},"createdTime":1796200749075}
+
+data: {"event":"message","data":{"text":"08 四方映射","reasoning_content":"","index":109,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749076},"createdTime":1796200749076}
+
+data: {"event":"message","data":{"text":"补测","reasoning_content":"","index":110,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749076},"createdTime":1796200749076}
+
+data: {"event":"message","data":{"text":"\",\"status\":\"pending\",\"runtime","reasoning_content":"","index":111,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749433},"createdTime":1796200749433}
+
+data: {"event":"message","data":{"text":"\":\"not_run\"}],\"un","reasoning_content":"","index":112,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749433},"createdTime":1796200749433}
+
+data: {"event":"message","data":{"text":"resolved_risks\":[","reasoning_content":"","index":113,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749434},"createdTime":1796200749434}
+
+data: {"event":"message","data":{"text":"{\"id\":\"R-01","reasoning_content":"","index":114,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749434},"createdTime":1796200749434}
+
+data: {"event":"message","data":{"text":"\",\"severity\":\"high\",\"","reasoning_content":"","index":115,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749434},"createdTime":1796200749434}
+
+data: {"event":"message","data":{"text":"risk\":\"三队无一","reasoning_content":"","index":116,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749506},"createdTime":1796200749506}
+
+data: {"event":"message","data":{"text":"放行，集成无","reasoning_content":"","index":117,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749506},"createdTime":1796200749506}
+
+data: {"event":"message","data":{"text":"合法输入","reasoning_content":"","index":118,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749506},"createdTime":1796200749506}
+
+data: {"event":"message","data":{"text":"源，集成","reasoning_content":"","index":119,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749506},"createdTime":1796200749506}
+
+data: {"event":"message","data":{"text":"产物将","reasoning_content":"","index":120,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749507},"createdTime":1796200749507}
+
+data: {"event":"message","data":{"text":"是无源构造","reasoning_content":"","index":121,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749507},"createdTime":1796200749507}
+
+data: {"event":"message","data":{"text":"，故本","reasoning_content":"","index":122,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749507},"createdTime":1796200749507}
+
+data: {"event":"message","data":{"text":"阶段拒产","reasoning_content":"","index":123,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749507},"createdTime":1796200749507}
+
+data: {"event":"message","data":{"text":"\"},{\"id\":\"R-","reasoning_content":"","index":124,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749508},"createdTime":1796200749508}
+
+data: {"event":"message","data":{"text":"02\",\"severity\":\"high","reasoning_content":"","index":125,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749688},"createdTime":1796200749688}
+
+data: {"event":"message","data":{"text":"\",\"risk\":\"数据库","reasoning_content":"","index":126,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749688},"createdTime":1796200749688}
+
+data: {"event":"message","data":{"text":"跨","reasoning_content":"","index":127,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749688},"createdTime":1796200749688}
+
+data: {"event":"message","data":{"text":"租户强制","reasoning_content":"","index":128,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749688},"createdTime":1796200749688}
+
+data: {"event":"message","data":{"text":"隔离不","reasoning_content":"","index":129,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749689},"createdTime":1796200749689}
+
+data: {"event":"message","data":{"text":"成立：SECURITY DEFINER","reasoning_content":"","index":130,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749733},"createdTime":1796200749733}
+
+data: {"event":"message","data":{"text":" 与表","reasoning_content":"","index":131,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749733},"createdTime":1796200749733}
+
+data: {"event":"message","data":{"text":"属主同为","reasoning_content":"","index":132,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749734},"createdTime":1796200749734}
+
+data: {"event":"message","data":{"text":" app_owner 且","reasoning_content":"","index":133,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749734},"createdTime":1796200749734}
+
+data: {"event":"message","data":{"text":"未声明 FORCE ROW","reasoning_content":"","index":134,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749734},"createdTime":1796200749734}
+
+data: {"event":"message","data":{"text":" LEVEL SECURITY\"},{\"id","reasoning_content":"","index":135,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749735},"createdTime":1796200749735}
+
+data: {"event":"message","data":{"text":"\":\"R-03\",\"sever","reasoning_content":"","index":136,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749858},"createdTime":1796200749858}
+
+data: {"event":"message","data":{"text":"ity\":\"high\",\"risk\":\"","reasoning_content":"","index":137,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749858},"createdTime":1796200749858}
+
+data: {"event":"message","data":{"text":"前端","reasoning_content":"","index":138,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749858},"createdTime":1796200749858}
+
+data: {"event":"message","data":{"text":"七","reasoning_content":"","index":139,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749858},"createdTime":1796200749858}
+
+data: {"event":"message","data":{"text":"项交付物全空","reasoning_content":"","index":140,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749859},"createdTime":1796200749859}
+
+data: {"event":"message","data":{"text":"、","reasoning_content":"","index":141,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749859},"createdTime":1796200749859}
+
+data: {"event":"message","data":{"text":"数据库","reasoning_content":"","index":142,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200749859},"createdTime":1796200749859}
+
+data: {"event":"message","data":{"text":"零签发","reasoning_content":"","index":143,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200750001},"createdTime":1796200750001}
+
+data: {"event":"message","data":{"text":"、后端","reasoning_content":"","index":144,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200750001},"createdTime":1796200750001}
+
+data: {"event":"message","data":{"text":" ","reasoning_content":"","index":145,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200750002},"createdTime":1796200750002}
+
+data: {"event":"message","data":{"text":"4 项 high 缺口","reasoning_content":"","index":146,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200750002},"createdTime":1796200750002}
+
+data: {"event":"message","data":{"text":"，部门","reasoning_content":"","index":147,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200750117},"createdTime":1796200750117}
+
+data: {"event":"message","data":{"text":"级可用覆盖度","reasoning_content":"","index":148,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200750117},"createdTime":1796200750117}
+
+data: {"event":"message","data":{"text":"不足\"}],\"execution_status","reasoning_content":"","index":149,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200750118},"createdTime":1796200750118}
+
+data: {"event":"message","data":{"text":"\":\"not_run\"}","reasoning_content":"","index":150,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200750118},"createdTime":1796200750118}
+
+data: {"event":"message","data":{"text":"","reasoning_content":"","index":151,"node_id":"node_end","node_type":"End","node_name":"结束","workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200750120},"createdTime":1796200750120}
+
+data: {"event":"message","data":{"text":"","summary":"{\"stage\":\"department_integration_review\",\"department_id\":\"development\",\"decision\":\"__GATE_RETRY__\",\"reviewer_id\":\"review.development.integration\",\"integration_stamp_id\":\"IS-DEVELOPMENT-DEMO-1\",\"input_plan_stamp_ids\":[\"PS-FRONTEND-DEMO-1\",\"PS-BACKEND-DEMO-1\",\"PS-DATABASE-DEMO-1\"],\"input_artifact_stamp_ids\":[\"AS-FRONTEND-DEMO-1\",\"AS-BACKEND-DEMO-1\",\"AS-DATABASE-DEMO-1\"],\"criteria_all_passed\":false,\"reasons\":[\"三队 input_reviews 均为 __GATE_RETRY__，放行数 0，聚合条件不成立，无合法集成输入源。\",\"frontend 七项设计交付物全空且施工记录未执行；database 零签发、artifact.issued=false。\",\"跨队戳记引用不闭合：AS-DATABASE-DEMO-1 无签发主体，AS-SECURITY-DEMO-1 未列入输入印章。\",\"契约与错误目录分裂（503 未落 OpenAPI/route_manifest），AC-08 四方映射缺 quality 与 maintenance。\"],\"verification_backlog\":[{\"id\":\"VB-X-01\",\"owner\":\"development.backend\",\"item\":\"503 补齐至 OpenAPI 与 route_manifest，或从错误目录移除并出具降级策略\",\"status\":\"pending\",\"runtime\":\"not_run\"},{\"id\":\"VB-X-02\",\"owner\":\"development.database\",\"item\":\"真实库实例验证 FORCE ROW LEVEL SECURITY 与 SET LOCAL 事务作用域跨租户隔离\",\"status\":\"pending\",\"runtime\":\"not_run\"},{\"id\":\"VB-X-03\",\"owner\":\"development.backend\",\"item\":\"并发 PATCH/DELETE 下 If-Match 与 body version 冲突判定顺序实测\",\"status\":\"pending\",\"runtime\":\"not_run\"},{\"id\":\"VB-X-04\",\"owner\":\"development.database\",\"item\":\"tenant_id 复合唯一与 token_hash 单列唯一冲突仲裁及迁移、索引基准实测\",\"status\":\"pending\",\"runtime\":\"not_run\"},{\"id\":\"VB-X-05\",\"owner\":\"integration.development\",\"item\":\"source_registry 登记与 CC-01 至 CC-10 唯一权威戳记来源确认，AC-08 四方映射补测\",\"status\":\"pending\",\"runtime\":\"not_run\"}],\"unresolved_risks\":[{\"id\":\"R-01\",\"severity\":\"high\",\"risk\":\"三队无一放行，集成无合法输入源，集成产物将是无源构造，故本阶段拒产\"},{\"id\":\"R-02\",\"severity\":\"high\",\"risk\":\"数据库跨租户强制隔离不成立：SECURITY DEFINER 与表属主同为 app_owner 且未声明 FORCE ROW LEVEL SECURITY\"},{\"id\":\"R-03\",\"severity\":\"high\",\"risk\":\"前端七项交付物全空、数据库零签发、后端 4 项 high 缺口，部门级可用覆盖度不足\"}],\"execution_status\":\"not_run\"}","node_id":"node_end","node_type":"End","node_name":"结束","is_finished":true,"workflow_id":"4d4f2317-5485-4d89-8216-4f5cd279ddad","workflow_name":"AgentTeam-V7-Bounded-Stage-Pilot-Native","createdTime":1796200750121,"enable_history":true},"createdTime":1796200750121}
+
+data: {"event":"workflow_finished","data":{"status":{"code":1,"desc":"succeeded"},"outputs":{"responseContent":"{\"stage\":\"department_integration_review\",\"department_id\":\"development\",\"decision\":\"__GATE_RETRY__\",\"reviewer_id\":\"review.development.integration\",\"integration_stamp_id\":\"IS-DEVELOPMENT-DEMO-1\",\"input_plan_stamp_ids\":[\"PS-FRONTEND-DEMO-1\",\"PS-BACKEND-DEMO-1\",\"PS-DATABASE-DEMO-1\"],\"input_artifact_stamp_ids\":[\"AS-FRONTEND-DEMO-1\",\"AS-BACKEND-DEMO-1\",\"AS-DATABASE-DEMO-1\"],\"criteria_all_passed\":false,\"reasons\":[\"三队 input_reviews 均为 __GATE_RETRY__，放行数 0，聚合条件不成立，无合法集成输入源。\",\"frontend 七项设计交付物全空且施工记录未执行；database 零签发、artifact.issued=false。\",\"跨队戳记引用不闭合：AS-DATABASE-DEMO-1 无签发主体，AS-SECURITY-DEMO-1 未列入输入印章。\",\"契约与错误目录分裂（503 未落 OpenAPI/route_manifest），AC-08 四方映射缺 quality 与 maintenance。\"],\"verification_backlog\":[{\"id\":\"VB-X-01\",\"owner\":\"development.backend\",\"item\":\"503 补齐至 OpenAPI 与 route_manifest，或从错误目录移除并出具降级策略\",\"status\":\"pending\",\"runtime\":\"not_run\"},{\"id\":\"VB-X-02\",\"owner\":\"development.database\",\"item\":\"真实库实例验证 FORCE ROW LEVEL SECURITY 与 SET LOCAL 事务作用域跨租户隔离\",\"status\":\"pending\",\"runtime\":\"not_run\"},{\"id\":\"VB-X-03\",\"owner\":\"development.backend\",\"item\":\"并发 PATCH/DELETE 下 If-Match 与 body version 冲突判定顺序实测\",\"status\":\"pending\",\"runtime\":\"not_run\"},{\"id\":\"VB-X-04\",\"owner\":\"development.database\",\"item\":\"tenant_id 复合唯一与 token_hash 单列唯一冲突仲裁及迁移、索引基准实测\",\"status\":\"pending\",\"runtime\":\"not_run\"},{\"id\":\"VB-X-05\",\"owner\":\"integration.development\",\"item\":\"source_registry 登记与 CC-01 至 CC-10 唯一权威戳记来源确认，AC-08 四方映射补测\",\"status\":\"pending\",\"runtime\":\"not_run\"}],\"unresolved_risks\":[{\"id\":\"R-01\",\"severity\":\"high\",\"risk\":\"三队无一放行，集成无合法输入源，集成产物将是无源构造，故本阶段拒产\"},{\"id\":\"R-02\",\"severity\":\"high\",\"risk\":\"数据库跨租户强制隔离不成立：SECURITY DEFINER 与表属主同为 app_owner 且未声明 FORCE ROW LEVEL SECURITY\"},{\"id\":\"R-03\",\"severity\":\"high\",\"risk\":\"前端七项交付物全空、数据库零签发、后端 4 项 high 缺口，部门级可用覆盖度不足\"}],\"execution_status\":\"not_run\"}"},"metadata":{"enable_history":true},"start_time":1796200394856,"end_time":1796200750122,"execution_id":"1cac7cc2-779c-4d1d-bd6e-f88d4c1b003b"},"createdTime":1796200750122}
+
+data: {"event":"end","createdTime":1796200750123}
+

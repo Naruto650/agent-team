@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "agentarts-glm-production-run/v1",
+  "sessionId": "at-proj-assembly-iam-prod-20261202-13",
+  "executionId": "1cac7cc2-779c-4d1d-bd6e-f88d4c1b003b",
+  "workflowName": "AgentTeam-V7-Bounded-Stage-Pilot-Native",
+  "workflowId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
+  "startedAt": 1796200394856,
+  "endedAt": 1796200750122,
+  "status": "succeeded",
+  "decision": "__GATE_RETRY__",
+  "finalOutput": {
+    "stage": "department_integration_review",
+    "department_id": "development",
+    "decision": "__GATE_RETRY__",
+    "reviewer_id": "review.development.integration",
+    "integration_stamp_id": "IS-DEVELOPMENT-DEMO-1",
+    "input_plan_stamp_ids": [
+      "PS-FRONTEND-DEMO-1",
+      "PS-BACKEND-DEMO-1",
+      "PS-DATABASE-DEMO-1"
+    ],
+    "input_artifact_stamp_ids": [
+      "AS-FRONTEND-DEMO-1",
+      "AS-BACKEND-DEMO-1",
+      "AS-DATABASE-DEMO-1"
+    ],
+    "criteria_all_passed": false,
+    "reasons": [
+      "三队 input_reviews 均为 __GATE_RETRY__，放行数 0，聚合条件不成立，无合法集成输入源。",
+      "frontend 七项设计交付物全空且施工记录未执行；database 零签发、artifact.issued=false。",
+      "跨队戳记引用不闭合：AS-DATABASE-DEMO-1 无签发主体，AS-SECURITY-DEMO-1 未列入输入印章。",
+      "契约与错误目录分裂（503 未落 OpenAPI/route_manifest），AC-08 四方映射缺 quality 与 maintenance。"
+    ],
+    "verification_backlog": [
+      {
+        "id": "VB-X-01",
+        "owner": "development.backend",
+        "item": "503 补齐至 OpenAPI 与 route_manifest，或从错误目录移除并出具降级策略",
+        "status": "pending",
+        "runtime": "not_run"
+      },
+      {
+        "id": "VB-X-02",
+        "owner": "development.database",
+        "item": "真实库实例验证 FORCE ROW LEVEL SECURITY 与 SET LOCAL 事务作用域跨租户隔离",
+        "status": "pending",
+        "runtime": "not_run"
+      },
+      {
+        "id": "VB-X-03",
+        "owner": "development.backend",
+        "item": "并发 PATCH/DELETE 下 If-Match 与 body version 冲突判定顺序实测",
+        "status": "pending",
+        "runtime": "not_run"
+      },
+      {
+        "id": "VB-X-04",
+        "owner": "development.database",
+        "item": "tenant_id 复合唯一与 token_hash 单列唯一冲突仲裁及迁移、索引基准实测",
+        "status": "pending",
+        "runtime": "not_run"
+      },
+      {
+        "id": "VB-X-05",
+        "owner": "integration.development",
+        "item": "source_registry 登记与 CC-01 至 CC-10 唯一权威戳记来源确认，AC-08 四方映射补测",
+        "status": "pending",
+        "runtime": "not_run"
+      }
+    ],
+    "unresolved_risks": [
+      {
+        "id": "R-01",
+        "severity": "high",
+        "risk": "三队无一放行，集成无合法输入源，集成产物将是无源构造，故本阶段拒产"
+      },
+      {
+        "id": "R-02",
+        "severity": "high",
+        "risk": "数据库跨租户强制隔离不成立：SECURITY DEFINER 与表属主同为 app_owner 且未声明 FORCE ROW LEVEL SECURITY"
+      },
+      {
+        "id": "R-03",
+        "severity": "high",
+        "risk": "前端七项交付物全空、数据库零签发、后端 4 项 high 缺口，部门级可用覆盖度不足"
+      }
+    ],
+    "execution_status": "not_run"
+  },
+  "eventCounts": [
+    {
+      "end": 1
+    },
+    {
+      "message": 153
+    },
+    {
+      "workflow_finished": 1
+    },
+    {
+      "workflow_started": 1
+    }
+  ]
+}

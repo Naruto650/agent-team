@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "agentarts-production-trace-summary/v1",
+  "traceId": "261ae3494df061a03b9eb2bb6932d91c",
+  "sessionId": "at-proj-assembly-iam-prod-20261202-13",
+  "executionId": "1cac7cc2-779c-4d1d-bd6e-f88d4c1b003b",
+  "workflow": {
+    "name": "AgentTeam-V7-Bounded-Stage-Pilot-Native",
+    "resourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad"
+  },
+  "invocation": {
+    "protocol": "HTTPS + V11-HMAC-SHA256 IAM signing",
+    "httpStatus": 200,
+    "responseBytes": 55037,
+    "startedAt": 1796200394856,
+    "endedAt": 1796200750122,
+    "durationMs": 355266
+  },
+  "trace": {
+    "statusCode": "STATUS_CODE_OK",
+    "rootStartTime": 1796200742412,
+    "rootDurationMs": 7709,
+    "spanCount": 10,
+    "llmSpanCount": 9,
+    "modelServiceIds": [
+      "bce90276-6fb5-43f7-ab7c-4571c654d093"
+    ]
+  },
+  "businessResult": {
+    "stage": "department_integration_review",
+    "departmentId": "development",
+    "decision": "__GATE_RETRY__",
+    "criteriaAllPassed": false,
+    "executionStatus": "not_run"
+  },
+  "truthBoundary": "The production invocation and trace are real: the IAM-signed request returned HTTP 200, the workflow finished successfully, and all nine LLM spans used the GLM model service. The business decision was __GATE_RETRY__, not PASS; the run did not execute real tests, deployment or final artifact validation."
+}
