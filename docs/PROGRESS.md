@@ -13,8 +13,8 @@
 | 分支 | `codex/agent-team-operating-model` |
 | 记录日期 | 2026-12-02 |
 | 记录时实施基线提交 | `d137964`（十节点 fail-closed 平台校验）；本次真实运行、版本、运行时部署和证据归档随本记录一并提交 |
-| 当前阶段 | 四部门与十节点 fail-closed 项目装配均已真实通过；运行时已部署；IAM V11 生产调用和 trace 已取得，业务结论为 fail-closed `__GATE_RETRY__`；下一步推进四部门项目装配 PASS 和初赛材料 |
-| 总体状态 | 🟢 本地治理闭环、四部门真实运行、十节点项目装配、独立审查、最终确定性门禁、运行时部署和生产 trace 已验证；🟡 业务 PASS、真实执行验证和 ARM64 MCP smoke 仍待完成 |
+| 当前阶段 | 四部门与十节点 fail-closed 项目装配均已真实通过；运行时已部署；十节点项目装配生产 PASS 和 trace 已取得（设计级）；下一步推进真实执行/产物验证和初赛材料 |
+| 总体状态 | 🟢 本地治理闭环、四部门真实运行、十节点项目装配、独立审查、最终确定性门禁、运行时部署、生产 trace 和生产 PASS 已验证；🟡 真实执行验证、产物验收和 ARM64 MCP smoke 仍待完成 |
 
 ## 状态标记
 
@@ -36,7 +36,7 @@
 | CLI AgentArts 接入 | 🟡 | `agentarts check`、`--runner agentarts`、显式质量门和 metrics 已实现；未完成真实端点全链路调用 |
 | AgentArts 实际 Agent | 🟡 | V7 Hardened Master 已完成四部门拓扑真实运行；12 个队身份已创建为 AgentStudio 单智能体资产；另有 6 个原生多智能体应用（正式总指挥、探针总指挥和四部门）已提交版本，三级路由探针成功，12 个单智能体仍不是原生多智能体的直接子项 |
 | AgentArts MCP/Skill | 🟡 | 7 个 Skill ZIP 已导入 AgentArts 并通过远端字节哈希核对；Agent 绑定、调用和 AgentOps trace 未完成；MCP ARM64 镜像 smoke 未完成 |
-| AgentArts 真实运行证据 | ✅ | 已归档稳定基线、V6、Hardened Master、四部门拆分阶段和十节点 fail-closed 项目装配的成功结果、调用链、版本和失败记录；十节点版本已部署为 IAM 运行时；2026-12-02 GLM 生产调用返回 HTTP 200，生成 trace `261ae3494df061a03b9eb2bb6932d91c`，业务结论为 `__GATE_RETRY__` |
+| AgentArts 真实运行证据 | ✅ | 已归档稳定基线、V6、Hardened Master、四部门拆分阶段和十节点 fail-closed 项目装配的成功结果、调用链、版本和失败记录；十节点版本已部署为 IAM 运行时；2026-12-02 先取得 GLM 生产 trace `261ae3494df061a03b9eb2bb6932d91c`（`__GATE_RETRY__`），随后十节点项目装配生产调用返回 `__GATE_PASS__`，trace `a490826363f061bcfff862ddad14dcf` |
 | 比赛报名 | ✅ | 已提交脱敏报名证据；报名页已确认，个人联系方式与证件信息不在仓库中保留 |
 | 初赛材料 | 🟡 | 规则、架构、路线、运行手册、提交清单和 Demo 方案已完成；PPT、视频和作品材料未完成 |
 | 在线可视化 Demo | ⏳ | 中国总决赛阶段必需，当前仅有本地监控台 |
@@ -221,7 +221,7 @@
 | AgentArts V6 最终输出 | ✅ 完整交付 JSON；三轮审查均 PASS；测试如实标注未执行 |
 | AgentArts 版本 | ✅ 稳定基线与 V6 均已提交 |
 | AgentArts 调用链证据 | ✅ 已归档稳定基线和 V6 的成功截图、调用链、版本截图与 DSL |
-| 生产 trace ID | ✅ `261ae3494df061a03b9eb2bb6932d91c`；生产调用 HTTP 200，9 个 LLM span 使用 GLM；业务结论 `__GATE_RETRY__` |
+| 生产 trace ID | ✅ 最终项目装配 `a490826363f061bcfff862ddad14dcf`（`__GATE_PASS__`）；另保留 GLM RETRY trace `261ae3494df061a03b9eb2bb6932d91c` |
 | ARM64 MCP 镜像 smoke | 🚫 当前机器无 Docker，未验证 |
 | 远程分支 | ✅ `codex/agent-team-operating-model` 已推送；最新提交以 `git ls-remote` 复核为准 |
 
@@ -293,19 +293,29 @@
 - ✅ 证据：`docs/competition/evidence/2026-12-02-glm-production-run.md`、`bounded-stage-execution/four-department-stages/runs/glm-production-run-2026-12-02.json`、同名 `.sse.txt` 和 `bounded-stage-execution/glm-production-trace-2026-12-02.json`。
 - 🟡 本次运行的是开发部 bounded-stage 工作流；四部门项目装配的最终 PASS 仍待完成。
 
+## 2026-12-02 十节点项目装配生产 PASS
+
+- ✅ 将 `project-assembly-glm.json`（10 节点、10 条边、3 个 LLM 节点全部 GLM）保存到工作流并部署到现有 IAM 运行时。
+- ✅ 生产调用 HTTP 200，响应 5,514 bytes；Session `at-proj-assembly-final-prod-20261202-14`，Execution `244377f7-bf75-4ea4-9385-018f94ac2455`，Trace `a490826363f061bcfff862ddad14dcf`。
+- ✅ 工作流 `AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native` 返回 `__GATE_PASS__`；四部门均通过，`topology_validation=passed`。
+- 🟡 `runtime_validation=not_run`、`artifact_validation=not_provided`、`final_artifact_hash=not_provided`、`execution_status=not_run`；这是设计级 PASS，不是真实测试、部署或最终产物验收。
+- ✅ 证据：`docs/competition/evidence/2026-12-02-project-assembly-production-pass.md`、`bounded-stage-execution/four-department-stages/runs/final-production-output-2026-12-02.json`、同名 `.sse.txt` 和 `bounded-stage-execution/final-production-trace-2026-12-02.json`。
+
 ## 当前未完成项与阻塞
 
 ### 1. 生产部署与生产 trace
 
-状态：🟡 生产 trace 已取得；业务 PASS 未完成
+状态：🟡 生产 PASS 已取得（设计级）；真实执行和产物验收未完成
 
 - ✅ 已部署提交版本为 IAM 运行时，调用地址和可观测性配置已核验。
 - ✅ 使用 IAM AK/SK 完成 V11 签名调用，HTTP 200，生成 execution 和 trace。
-- ✅ 运行时已切换到 GLM 模型服务；9 个 LLM span 均使用 GLM。
-- 🚫 业务结论为 `__GATE_RETRY__`，不是项目 PASS；未执行真实测试或部署。
+- ✅ 最终项目装配生产 trace 的 3 个 LLM span 均使用 GLM 模型服务。
+- ✅ 十节点项目装配生产 PASS：`__GATE_PASS__`，四部门全部验证通过，trace `a490826363f061bcfff862ddad14dcf`。
+- 🚫 `runtime_validation=not_run`、`artifact_validation=not_provided`；未执行真实测试、部署或最终产物验收。
 - [x] 解决 IAM 签名凭据。
 - [x] 查询生产 trace ID。
-- [ ] 完成四部门项目装配生产 PASS，并同步到 Mission Control 证据面板。
+- [x] 完成四部门项目装配生产 PASS。
+- [ ] 完成真实 runtime/artifact 验收，并同步到 Mission Control 证据面板。
 
 当前控制台试运行已证明单次治理链路可执行，但不能替代生产 API trace。
 
@@ -346,7 +356,7 @@
 - [x] 完成 V7 Hardened Master 四部门真实运行并归档。
 - [ ] 新工作流导入恢复后，导入并运行逐队双审试点。
 - [ ] 补齐原生 Agent 节点或桥接路径，使 12 个 AgentStudio 资产成为可执行调用。
-- [x] 部署运行时；[x] 解决生产调用认证并获取生产 trace ID；[ ] 四部门最终 PASS。
+- [x] 部署运行时；[x] 解决生产调用认证并获取生产 trace ID；[x] 四部门最终 PASS；[ ] 真实 runtime/artifact 验收。
 - [ ] 在具备 Docker 的环境执行 ARM64 MCP 镜像 smoke 并记录结果。
 
 ### 2026-11-28 至 2026-11-30
