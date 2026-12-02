@@ -39,7 +39,7 @@
 | AgentArts 真实运行证据 | ✅ | 已归档稳定基线、V6、Hardened Master、四部门拆分阶段和十节点 fail-closed 项目装配的成功结果、调用链、版本和失败记录；十节点版本已部署为 IAM 运行时；2026-12-02 先取得 GLM 生产 trace `261ae3494df061a03b9eb2bb6932d91c`（`__GATE_RETRY__`），随后十节点项目装配生产调用返回 `__GATE_PASS__`，trace `a490826363f061bcfff862ddad14dcf` |
 | P0-1 真实产物验收 | 🟡 | `campus-book-market` 已验证 build、7 项测试、6 项 HTTP 运行时检查和 artifact hash（`sha256:9191f88b...`）；更新后的最终门禁本地 replay 返回 `__GATE_PASS__`；生产 trace 仍待用真实 acceptance 值重跑回填 |
 | P0-2 生产 Trace 面板 | ✅ | Mission Control 已显示真实 trace `a490826363f061bcfff862ddad14dcf`、execution、PASS 状态、span 统计和 10 节点调用链 |
-| P0-3 量化指标 | 🟡 | 已生成 `docs/competition/metrics.md` 和机器记录；生产指标与 token A/B 已归档；单 Agent 基线仍为 `not_run`，需用户提供仓库外 endpoint/key |
+| P0-3 量化指标 | ✅ | 已生成 `docs/competition/metrics.md` 和机器记录；生产指标、token A/B 和 3 次真实单 Agent 基线已归档；单 Agent 3/3 过门禁但 0/3 独立审查 |
 | P0-4 Agent 设计方案 | ✅ | 已生成 `docs/competition/agent-design.md`，覆盖场景、组织、编排、模型/资产、审查印章、证据链和真值边界 |
 | 比赛报名 | ✅ | 已提交脱敏报名证据；报名页已确认，个人联系方式与证件信息不在仓库中保留 |
 | 初赛材料 | 🟡 | 规则、架构、路线、运行手册、提交清单和 Demo 方案已完成；PPT、视频和作品材料未完成 |
@@ -313,6 +313,14 @@
 - ✅ 十节点最终门禁已升级为接受真实 `runtime_validation=passed`、`artifact_validation=passed`、真实 `sha256:` hash 和 `execution_status=executed`，同时保留 fail-closed 一致性校验；本地 replay 返回 `__GATE_PASS__`。
 - 🚫 生产 AgentArts trace 仍保留设计级字段，未用新 acceptance 值重跑；不能把本地验收 hash 写成生产工作流输出。
 - ✅ 证据：`docs/competition/evidence/2026-12-02-artifact-acceptance.md`、`artifact-acceptance/campus-book-market-2026-12-02.json`、`artifact-acceptance/final-gate-replay-2026-12-02.json`。
+
+## 2026-12-02 P0-3 单 Agent 基线
+
+- ✅ 使用 `deepseek-v4.1-flash`（`https://lun.pw/v1`）完成 3 次真实单 Agent 调用；HTTP 与 JSON 解析均为 3/3。
+- ✅ 单 Agent 3/3 通过确定性最终门禁；中位耗时 9,523 ms（min 9,069 / max 11,493），中位 total token 3,794（min 3,665 / max 3,807）。
+- ✅ 独立审查为 0/3，治理判定为 `fail_self_review`。
+- ✅ 关键发现：单 Agent 可以照着契约伪造 `reviewer_id` 和 `commander_id` 并通过门禁，说明门禁本身不能证明独立审查；必须结合执行身份、provenance 和真实独立节点（对应 P1-2/P1-1）。
+- ✅ 证据：`docs/competition/evidence/2026-12-02-single-agent-baseline.md`、`docs/competition/evidence/single-agent-baseline-2026-12-02.json`、`docs/competition/metrics.md`。
 
 ## 2026-12-02 移除 ZCode 遗留集成
 

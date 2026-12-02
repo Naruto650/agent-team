@@ -128,6 +128,13 @@ export async function collectMetrics(options = {}) {
   const departmentReviewPaths = DEPARTMENT_IDS.map((id) => join(runsRoot(root), `${id}.json`));
   const departmentRunPaths = DEPARTMENT_IDS.map((id) => join(runsRoot(root), `${id}-run.json`));
   const artifactAcceptancePath = await findArtifactAcceptance(root);
+  const singleAgentBaselinePath = join(
+    evidenceRoot(root),
+    'single-agent-baseline-2026-12-02.json',
+  );
+  const singleAgentBaselineData = existsSync(singleAgentBaselinePath)
+    ? await readJson(singleAgentBaselinePath)
+    : null;
 
   const [trace, finalOutput, projectAssemblyRun, tokenEconomy] = await Promise.all([
     readJson(tracePath),
@@ -333,6 +340,7 @@ export async function collectMetrics(options = {}) {
     ...departmentReviewPaths,
     ...departmentRunPaths,
     artifactAcceptancePath,
+    singleAgentBaselinePath,
   ]);
 
   const metrics = {
@@ -368,9 +376,19 @@ export async function collectMetrics(options = {}) {
     },
     artifactAcceptance,
     singleAgentBaseline: {
-      status: 'not_run',
-      reason:
-        '本次没有发起真实模型调用。基线协议和请求模板已经准备好，但模型 endpoint 和 API Key 必须由用户在仓库之外提供。',
+      status: singleAgentBaselineData ? 'completed' : 'not_run',
+      reason: singleAgentBaselineData
+        ? '真实单 Agent 基线已完成；结果用于说明单 Agent 能模仿输出但不能提供独立审查。'
+        : '本次没有发起真实模型调用。基线协议和请求模板已经准备好，但模型 endpoint 和 API Key 必须由用户在仓库之外提供。',
+      ...(singleAgentBaselineData
+        ? {
+            source: relativePath(root, singleAgentBaselinePath),
+            provider: singleAgentBaselineData.provider,
+            summary: singleAgentBaselineData.summary,
+            comparison: singleAgentBaselineData.comparison,
+            truthBoundary: singleAgentBaselineData.truthBoundary,
+          }
+        : {}),
       requiredExternalInputs: [
         {
           name: 'BASELINE_BASE_URL',
@@ -405,38 +423,73 @@ export async function collectMetrics(options = {}) {
         repetitions: 3,
         statistics: '报告中位数、min 和 max；保留每次原始运行记录。',
       },
-      comparisonTemplate: [
-        {
-          metric: 'final_gate_decision',
-          governance: '__GATE_PASS__',
-          singleAgent: '待基线运行',
-        },
-        {
-          metric: 'independent_project_review_stamp',
-          governance: projectIntegrationStamp ?? 'present',
-          singleAgent: '待基线运行',
-        },
-        {
-          metric: 'plan_stamp_count',
-          governance: planStampCount,
-          singleAgent: '待基线运行',
-        },
-        {
-          metric: 'artifact_stamp_count',
-          governance: artifactStampCount,
-          singleAgent: '待基线运行',
-        },
-        {
-          metric: 'duration_ms',
-          governance: projectAssemblyDurationMs,
-          singleAgent: '待基线运行',
-        },
-        {
-          metric: 'total_tokens',
-          governance: 'trace 摘要未提供',
-          singleAgent: '待基线运行',
-        },
-      ],
+      comparisonTemplate: singleAgentBaselineData
+        ? [
+            {
+              metric: 'final_gate_decision',
+              governance: '__GATE_PASS__',
+              singleAgent: `${singleAgentBaselineData.summary.gatePass}/${singleAgentBaselineData.summary.runs} PASS`,
+            },
+            {
+              metric: 'independent_project_review_stamp',
+              governance: projectIntegrationStamp ?? 'present',
+              singleAgent: 'none (self-review)',
+            },
+            {
+              metric: 'plan_stamp_count',
+              governance: planStampCount,
+              singleAgent: '0 (single call)',
+            },
+            {
+              metric: 'artifact_stamp_count',
+              governance: artifactStampCount,
+              singleAgent: '0 (single call)',
+            },
+            {
+              metric: 'duration_ms',
+              governance: projectAssemblyDurationMs,
+              singleAgent:
+                singleAgentBaselineData.summary.statistics?.latencyMs?.median ?? null,
+            },
+            {
+              metric: 'total_tokens',
+              governance: 'trace 摘要未提供',
+              singleAgent:
+                singleAgentBaselineData.summary.statistics?.totalTokens?.median ?? null,
+            },
+          ]
+        : [
+            {
+              metric: 'final_gate_decision',
+              governance: '__GATE_PASS__',
+              singleAgent: '待基线运行',
+            },
+            {
+              metric: 'independent_project_review_stamp',
+              governance: projectIntegrationStamp ?? 'present',
+              singleAgent: '待基线运行',
+            },
+            {
+              metric: 'plan_stamp_count',
+              governance: planStampCount,
+              singleAgent: '待基线运行',
+            },
+            {
+              metric: 'artifact_stamp_count',
+              governance: artifactStampCount,
+              singleAgent: '待基线运行',
+            },
+            {
+              metric: 'duration_ms',
+              governance: projectAssemblyDurationMs,
+              singleAgent: '待基线运行',
+            },
+            {
+              metric: 'total_tokens',
+              governance: 'trace 摘要未提供',
+              singleAgent: '待基线运行',
+            },
+          ],
       requestFile: 'docs/competition/evidence/single-agent-baseline-request-2026-12-02.json',
       resetCommand:
         '$env:BASELINE_API_KEY = "<set outside repo>"; $env:BASELINE_BASE_URL = "<openai-compatible-base-url>"; $env:BASELINE_MODEL = "deepseek-v4.1-flash"',
@@ -445,12 +498,18 @@ export async function collectMetrics(options = {}) {
     },
     sources,
     truthBoundary:
-      '本快照包含 2026-12-02 设计级项目装配 PASS 的真实 AgentArts 生产 trace 和真实部门阶段证据。它不证明真实测试、部署或最终产物验收：runtime_validation=not_run、artifact_validation=not_provided、final_artifact_hash=not_provided。四部门阶段和项目装配是彼此独立的运行，其耗时不是单次端到端延迟。单 Agent 基线尚未运行。',
+      '本快照包含 2026-12-02 设计级项目装配 PASS 的真实 AgentArts 生产 trace 和真实部门阶段证据。它不证明真实测试、部署或最终产物验收：runtime_validation=not_run、artifact_validation=not_provided、final_artifact_hash=not_provided。四部门阶段和项目装配是彼此独立的运行，其耗时不是单次端到端延迟。',
   };
 
   if (artifactAcceptanceData) {
     metrics.truthBoundary +=
       ' P0-1 真实产物验收已单独关联；以其自身证据文件为准。';
+  }
+  if (singleAgentBaselineData) {
+    metrics.truthBoundary +=
+      ' 单 Agent 基线 3 次均通过确定性门禁，但均为同一模型自审；这说明门禁本身不能证明独立审查，必须结合执行身份和 provenance 才有意义。';
+  } else {
+    metrics.truthBoundary += ' 单 Agent 基线尚未运行。';
   }
 
   return metrics;
@@ -522,6 +581,8 @@ export async function buildSingleAgentBaselineRequest(options = {}) {
 
 export function renderMarkdown(metrics) {
   const line = (value) => (value === null || value === undefined ? '—' : String(value));
+  const number = (value) =>
+    value === null || value === undefined ? '—' : Number(value).toLocaleString('en-US');
   const departmentRows = metrics.departmentStageRuns
     .map(
       (run) =>
@@ -562,6 +623,7 @@ export function renderMarkdown(metrics) {
 - 审查覆盖：团队计划审查 ${coverage.teamPlanReviews.reviewed}/${coverage.teamPlanReviews.expected}，团队产物审查 ${coverage.teamArtifactReviews.reviewed}/${coverage.teamArtifactReviews.expected}，部门整合审查 ${coverage.departmentIntegrationReviews.reviewed}/${coverage.departmentIntegrationReviews.expected}，项目整合/终审 ${coverage.projectIntegrationReviews.reviewed}/${coverage.projectIntegrationReviews.expected}、${coverage.projectFinalValidations.reviewed}/${coverage.projectFinalValidations.expected}。
 - 印章：${metrics.reviews.stampCounts.planStamps} 个 PlanStamp、${metrics.reviews.stampCounts.artifactStamps} 个 ArtifactStamp、${metrics.reviews.stampCounts.departmentIntegrationStamps} 个部门 IntegrationStamp、${metrics.reviews.stampCounts.projectArtifactStamps} 个项目 ArtifactStamp、${metrics.reviews.stampCounts.projectIntegrationStamps} 个项目 IntegrationStamp，合计 ${metrics.reviews.stampCounts.total}。
 - 真实产物验收：\`${metrics.artifactAcceptance.status}\`${metrics.artifactAcceptance.finalArtifactHash ? `，最终 hash \`${metrics.artifactAcceptance.finalArtifactHash}\`` : ''}。
+- 单 Agent 基线：${metrics.singleAgentBaseline.status === 'completed' ? `${metrics.singleAgentBaseline.summary.gatePass}/${metrics.singleAgentBaseline.summary.runs} 门禁 PASS，${metrics.singleAgentBaseline.summary.independentReview}/${metrics.singleAgentBaseline.summary.runs} 独立审查；中位 ${number(metrics.singleAgentBaseline.summary.statistics.latencyMs.median)} ms、${number(metrics.singleAgentBaseline.summary.statistics.totalTokens.median)} total tokens；治理判定 \`fail_self_review\`` : '`not_run`'}。
 - 生产 trace 真值边界：\`runtime_validation=${metrics.businessResult.runtimeValidation}\`、\`artifact_validation=${metrics.businessResult.artifactValidation}\`、\`final_artifact_hash=${metrics.businessResult.finalArtifactHash}\`。这是设计级 PASS，不是真实测试、部署或最终产物验收。
 - 两条证据链必须分开：生产 trace 的 hash 仍是 \`${metrics.businessResult.finalArtifactHash}\`；本地真实产物验收的 hash 是 \`${metrics.artifactAcceptance.finalArtifactHash ?? 'not_available'}\`。不能把后者写成 AgentArts 生产工作流产出的 hash。
 
@@ -639,6 +701,19 @@ ${metrics.artifactAcceptance.note ? `\n${metrics.artifactAcceptance.note}` : ''}
 
 ${metrics.singleAgentBaseline.reason}
 
+${metrics.singleAgentBaseline.status === 'completed' ? `
+### 结果
+
+- 运行次数：${metrics.singleAgentBaseline.summary.runs}。
+- 门禁 PASS：${metrics.singleAgentBaseline.summary.gatePass}/${metrics.singleAgentBaseline.summary.runs}。
+- 独立审查：${metrics.singleAgentBaseline.summary.independentReview}/${metrics.singleAgentBaseline.summary.runs}。
+- 中位耗时：${number(metrics.singleAgentBaseline.summary.statistics.latencyMs.median)} ms（min ${number(metrics.singleAgentBaseline.summary.statistics.latencyMs.min)} / max ${number(metrics.singleAgentBaseline.summary.statistics.latencyMs.max)}）。
+- 中位 total token：${number(metrics.singleAgentBaseline.summary.statistics.totalTokens.median)}（min ${number(metrics.singleAgentBaseline.summary.statistics.totalTokens.min)} / max ${number(metrics.singleAgentBaseline.summary.statistics.totalTokens.max)}）。
+- 治理判定：${metrics.singleAgentBaseline.summary.governanceVerdict}
+
+> 关键发现：单 Agent 3 次都能通过确定性门禁，因为它可以照着 schema 输出 reviewer/Commander 字段；门禁本身不能证明审查独立性。治理层的价值必须建立在真实执行身份、provenance 和独立审查之上，而不能只靠输出格式。
+` : ''}
+
 ### 协议
 
 - 任务：${metrics.singleAgentBaseline.protocol.task}
@@ -650,7 +725,7 @@ ${metrics.singleAgentBaseline.reason}
 
 ${metrics.singleAgentBaseline.protocol.evaluation.map((item) => `- ${item}`).join('\n')}
 
-### 对照表模板
+### 对照表
 
 | 指标 | 治理层 | 单 Agent |
 |---|---|---|

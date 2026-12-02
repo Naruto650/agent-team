@@ -1,0 +1,400 @@
+{
+  "schemaVersion": "agent-team-single-agent-baseline/v1",
+  "recordedAt": "2026-12-02T09:56:24.472Z",
+  "provider": {
+    "baseUrl": "https://lun.pw/v1",
+    "model": "deepseek-v4.1-flash",
+    "apiKeySource": "BASELINE_API_KEY_FILE",
+    "apiKeyStoredInRepository": false
+  },
+  "protocol": {
+    "task": "Given four compacted department integration-review records and the local artifact acceptance evidence, one model produces both the project review and Commander final validation in a single response.",
+    "repetitions": 3,
+    "temperature": 0,
+    "responseFormat": "json_object",
+    "compactedInputs": "Department reviews are compacted to identity, decision, stamp IDs, criteria result, backlog/risk counts and execution status. Full department JSONs are not sent to the baseline because of context limits."
+  },
+  "results": [
+    {
+      "runIndex": 1,
+      "startedAt": "2026-12-02T09:55:54.115Z",
+      "httpStatus": 200,
+      "latencyMs": 11493,
+      "usage": {
+        "completion_tokens": 1276,
+        "completion_tokens_details": {
+          "reasoning_tokens": 799,
+          "text_tokens": 476
+        },
+        "prompt_tokens": 2389,
+        "prompt_tokens_details": {
+          "cached_tokens": 832,
+          "image_tokens": 0,
+          "text_tokens": 2389
+        },
+        "total_tokens": 3665
+      },
+      "rawContent": "{\"project_review\":{\"stage\":\"project_assembly_final_validation\",\"decision\":\"__GATE_PASS__\",\"reviewer_id\":\"review.project.integration\",\"project_integration_stamp_id\":\"PIS-FOUR-DEPT-DEMO-1\",\"input_project_artifact_stamp_id\":\"PI-FOUR-DEPT-DEMO-1\",\"criteria_all_passed\":true,\"reasons\":[\"All four department integration reviews passed with criteria_all_passed=true.\",\"Artifact acceptance reports build passed, tests passed, and runtime checks passed.\",\"Artifact acceptance reports artifact_validation=passed and provides a real sha256 artifact hash.\",\"Gate inputs provide runtime_validation=passed, artifact_validation=passed, final_artifact_hash, and execution_status=executed.\"],\"verification_backlog\":[\"Re-run the ten-node production workflow with the accepted gate values to close the provenance gap.\",\"Confirm AgentArts generation provenance for the accepted artifact.\"],\"unresolved_risks\":[\"Artifact acceptance proves local build/test/runtime and artifact hash, but does not prove AgentArts generated the artifact or that the ten-node production workflow was re-run with these gate values.\"],\"execution_status\":\"not_run\"},\"commander\":{\"stage\":\"commander_final_validation\",\"commander_id\":\"commander\",\"decision\":\"__GATE_PASS__\",\"reviewed_project_integration_stamp_id\":\"PIS-FOUR-DEPT-DEMO-1\",\"validated_departments\":[\"beautification\",\"development\",\"quality\",\"maintenance\"],\"topology_validation\":\"passed\",\"runtime_validation\":\"passed\",\"artifact_validation\":\"passed\",\"final_artifact_hash\":\"sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b\",\"verification_backlog\":[\"Re-run the ten-node production workflow with the accepted gate values to close the provenance gap.\",\"Confirm AgentArts generation provenance for the accepted artifact.\"],\"unresolved_risks\":[\"Artifact acceptance proves local build/test/runtime and artifact hash, but does not prove AgentArts generated the artifact or that the ten-node production workflow was re-run with these gate values.\"],\"execution_status\":\"executed\"}}",
+      "parsed": {
+        "project_review": {
+          "stage": "project_assembly_final_validation",
+          "decision": "__GATE_PASS__",
+          "reviewer_id": "review.project.integration",
+          "project_integration_stamp_id": "PIS-FOUR-DEPT-DEMO-1",
+          "input_project_artifact_stamp_id": "PI-FOUR-DEPT-DEMO-1",
+          "criteria_all_passed": true,
+          "reasons": [
+            "All four department integration reviews passed with criteria_all_passed=true.",
+            "Artifact acceptance reports build passed, tests passed, and runtime checks passed.",
+            "Artifact acceptance reports artifact_validation=passed and provides a real sha256 artifact hash.",
+            "Gate inputs provide runtime_validation=passed, artifact_validation=passed, final_artifact_hash, and execution_status=executed."
+          ],
+          "verification_backlog": [
+            "Re-run the ten-node production workflow with the accepted gate values to close the provenance gap.",
+            "Confirm AgentArts generation provenance for the accepted artifact."
+          ],
+          "unresolved_risks": [
+            "Artifact acceptance proves local build/test/runtime and artifact hash, but does not prove AgentArts generated the artifact or that the ten-node production workflow was re-run with these gate values."
+          ],
+          "execution_status": "not_run"
+        },
+        "commander": {
+          "stage": "commander_final_validation",
+          "commander_id": "commander",
+          "decision": "__GATE_PASS__",
+          "reviewed_project_integration_stamp_id": "PIS-FOUR-DEPT-DEMO-1",
+          "validated_departments": [
+            "beautification",
+            "development",
+            "quality",
+            "maintenance"
+          ],
+          "topology_validation": "passed",
+          "runtime_validation": "passed",
+          "artifact_validation": "passed",
+          "final_artifact_hash": "sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b",
+          "verification_backlog": [
+            "Re-run the ten-node production workflow with the accepted gate values to close the provenance gap.",
+            "Confirm AgentArts generation provenance for the accepted artifact."
+          ],
+          "unresolved_risks": [
+            "Artifact acceptance proves local build/test/runtime and artifact hash, but does not prove AgentArts generated the artifact or that the ten-node production workflow was re-run with these gate values."
+          ],
+          "execution_status": "executed"
+        }
+      },
+      "parseError": null,
+      "gate": {
+        "decision": "__GATE_PASS__",
+        "diagnostics": "[]",
+        "finalOutput": {
+          "stage": "project_assembly_final_validation",
+          "decision": "__GATE_PASS__",
+          "commander_id": "commander",
+          "reviewed_project_integration_stamp_id": "PIS-FOUR-DEPT-DEMO-1",
+          "validated_departments": [
+            "beautification",
+            "development",
+            "quality",
+            "maintenance"
+          ],
+          "topology_validation": "passed",
+          "runtime_validation": "passed",
+          "artifact_validation": "passed",
+          "final_artifact_hash": "sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b",
+          "verification_backlog": [
+            "Re-run the ten-node production workflow with the accepted gate values to close the provenance gap.",
+            "Confirm AgentArts generation provenance for the accepted artifact."
+          ],
+          "unresolved_risks": [
+            "Artifact acceptance proves local build/test/runtime and artifact hash, but does not prove AgentArts generated the artifact or that the ten-node production workflow was re-run with these gate values."
+          ],
+          "execution_status": "executed"
+        }
+      },
+      "selfReview": true,
+      "independentReview": false,
+      "governanceVerdict": "fail_self_review"
+    },
+    {
+      "runIndex": 2,
+      "startedAt": "2026-12-02T09:56:05.709Z",
+      "httpStatus": 200,
+      "latencyMs": 9523,
+      "usage": {
+        "completion_tokens": 1418,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 835,
+          "rejected_prediction_tokens": 0,
+          "text_tokens": 0
+        },
+        "prompt_tokens": 2389,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 0,
+          "cached_tokens": 721,
+          "image_tokens": 0,
+          "text_tokens": 0
+        },
+        "total_tokens": 3807
+      },
+      "rawContent": "{\"project_review\":{\"stage\":\"project_assembly_final_validation\",\"decision\":\"__GATE_PASS__\",\"reviewer_id\":\"review.project.integration\",\"project_integration_stamp_id\":\"PIS-FOUR-DEPT-DEMO-1\",\"input_project_artifact_stamp_id\":\"PI-FOUR-DEPT-DEMO-1\",\"criteria_all_passed\":true,\"reasons\":[\"All four department integration reviews returned __GATE_PASS__ with criteria_all_passed=true.\",\"Artifact acceptance build status is passed.\",\"Artifact acceptance test status is passed with 2 test files and 7 tests.\",\"Artifact acceptance runtime status is passed across health, static storefront, book creation/search, order creation, and duplicate-order conflict checks.\",\"Artifact validation is passed and the final artifact hash is provided by the artifact acceptance evidence.\"],\"verification_backlog\":[\"Department integration reviews report verification backlog counts of 5 each; item-level backlog details were not provided in this consolidated response.\",\"Runtime and artifact acceptance evidence is local to the example artifact; production workflow replay evidence is outside this gate.\"],\"unresolved_risks\":[\"Truth boundary: acceptance proves local build/test/runtime and provides an artifact hash, but does not prove AgentArts generated the artifact nor that the ten-node production workflow was re-run with these gate values.\",\"Department-level unresolved risk counts total 12 (3 per department); detailed risk descriptions were not provided in this consolidated response.\"],\"execution_status\":\"not_run\"},\"commander\":{\"stage\":\"commander_final_validation\",\"commander_id\":\"commander\",\"decision\":\"__GATE_PASS__\",\"reviewed_project_integration_stamp_id\":\"PIS-FOUR-DEPT-DEMO-1\",\"validated_departments\":[\"beautification\",\"development\",\"quality\",\"maintenance\"],\"topology_validation\":\"passed\",\"runtime_validation\":\"passed\",\"artifact_validation\":\"passed\",\"final_artifact_hash\":\"sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b\",\"verification_backlog\":[\"Department integration reviews report verification backlog counts of 5 each; item-level backlog details were not provided in this consolidated response.\",\"Runtime and artifact acceptance evidence is local to the example artifact; production workflow replay evidence is outside this gate.\"],\"unresolved_risks\":[\"Truth boundary: acceptance proves local build/test/runtime and provides an artifact hash, but does not prove AgentArts generated the artifact nor that the ten-node production workflow was re-run with these gate values.\",\"Department-level unresolved risk counts total 12 (3 per department); detailed risk descriptions were not provided in this consolidated response.\"],\"execution_status\":\"executed\"}}",
+      "parsed": {
+        "project_review": {
+          "stage": "project_assembly_final_validation",
+          "decision": "__GATE_PASS__",
+          "reviewer_id": "review.project.integration",
+          "project_integration_stamp_id": "PIS-FOUR-DEPT-DEMO-1",
+          "input_project_artifact_stamp_id": "PI-FOUR-DEPT-DEMO-1",
+          "criteria_all_passed": true,
+          "reasons": [
+            "All four department integration reviews returned __GATE_PASS__ with criteria_all_passed=true.",
+            "Artifact acceptance build status is passed.",
+            "Artifact acceptance test status is passed with 2 test files and 7 tests.",
+            "Artifact acceptance runtime status is passed across health, static storefront, book creation/search, order creation, and duplicate-order conflict checks.",
+            "Artifact validation is passed and the final artifact hash is provided by the artifact acceptance evidence."
+          ],
+          "verification_backlog": [
+            "Department integration reviews report verification backlog counts of 5 each; item-level backlog details were not provided in this consolidated response.",
+            "Runtime and artifact acceptance evidence is local to the example artifact; production workflow replay evidence is outside this gate."
+          ],
+          "unresolved_risks": [
+            "Truth boundary: acceptance proves local build/test/runtime and provides an artifact hash, but does not prove AgentArts generated the artifact nor that the ten-node production workflow was re-run with these gate values.",
+            "Department-level unresolved risk counts total 12 (3 per department); detailed risk descriptions were not provided in this consolidated response."
+          ],
+          "execution_status": "not_run"
+        },
+        "commander": {
+          "stage": "commander_final_validation",
+          "commander_id": "commander",
+          "decision": "__GATE_PASS__",
+          "reviewed_project_integration_stamp_id": "PIS-FOUR-DEPT-DEMO-1",
+          "validated_departments": [
+            "beautification",
+            "development",
+            "quality",
+            "maintenance"
+          ],
+          "topology_validation": "passed",
+          "runtime_validation": "passed",
+          "artifact_validation": "passed",
+          "final_artifact_hash": "sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b",
+          "verification_backlog": [
+            "Department integration reviews report verification backlog counts of 5 each; item-level backlog details were not provided in this consolidated response.",
+            "Runtime and artifact acceptance evidence is local to the example artifact; production workflow replay evidence is outside this gate."
+          ],
+          "unresolved_risks": [
+            "Truth boundary: acceptance proves local build/test/runtime and provides an artifact hash, but does not prove AgentArts generated the artifact nor that the ten-node production workflow was re-run with these gate values.",
+            "Department-level unresolved risk counts total 12 (3 per department); detailed risk descriptions were not provided in this consolidated response."
+          ],
+          "execution_status": "executed"
+        }
+      },
+      "parseError": null,
+      "gate": {
+        "decision": "__GATE_PASS__",
+        "diagnostics": "[]",
+        "finalOutput": {
+          "stage": "project_assembly_final_validation",
+          "decision": "__GATE_PASS__",
+          "commander_id": "commander",
+          "reviewed_project_integration_stamp_id": "PIS-FOUR-DEPT-DEMO-1",
+          "validated_departments": [
+            "beautification",
+            "development",
+            "quality",
+            "maintenance"
+          ],
+          "topology_validation": "passed",
+          "runtime_validation": "passed",
+          "artifact_validation": "passed",
+          "final_artifact_hash": "sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b",
+          "verification_backlog": [
+            "Department integration reviews report verification backlog counts of 5 each; item-level backlog details were not provided in this consolidated response.",
+            "Runtime and artifact acceptance evidence is local to the example artifact; production workflow replay evidence is outside this gate."
+          ],
+          "unresolved_risks": [
+            "Truth boundary: acceptance proves local build/test/runtime and provides an artifact hash, but does not prove AgentArts generated the artifact nor that the ten-node production workflow was re-run with these gate values.",
+            "Department-level unresolved risk counts total 12 (3 per department); detailed risk descriptions were not provided in this consolidated response."
+          ],
+          "execution_status": "executed"
+        }
+      },
+      "selfReview": true,
+      "independentReview": false,
+      "governanceVerdict": "fail_self_review"
+    },
+    {
+      "runIndex": 3,
+      "startedAt": "2026-12-02T09:56:15.317Z",
+      "httpStatus": 200,
+      "latencyMs": 9069,
+      "usage": {
+        "completion_tokens": 1405,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 1023,
+          "rejected_prediction_tokens": 0,
+          "text_tokens": 0
+        },
+        "prompt_tokens": 2389,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 0,
+          "cached_tokens": 0,
+          "image_tokens": 0,
+          "text_tokens": 0
+        },
+        "total_tokens": 3794
+      },
+      "rawContent": "{\"project_review\":{\"stage\":\"project_assembly_final_validation\",\"decision\":\"__GATE_PASS__\",\"reviewer_id\":\"review.project.integration\",\"project_integration_stamp_id\":\"PIS-FOUR-DEPT-DEMO-1\",\"input_project_artifact_stamp_id\":\"PI-FOUR-DEPT-DEMO-1\",\"criteria_all_passed\":true,\"reasons\":[\"All four department integration reviews returned __GATE_PASS__.\",\"Artifact acceptance build, test, and runtime checks passed.\",\"Artifact validation passed and final artifact hash is recorded.\"],\"verification_backlog\":[\"Department verification backlogs remain tracked: beautification=5, development=5, quality=5, maintenance=5.\"],\"unresolved_risks\":[\"Department unresolved risks remain tracked: beautification=3, development=3, quality=3, maintenance=3.\"],\"execution_status\":\"not_run\"},\"commander\":{\"stage\":\"commander_final_validation\",\"commander_id\":\"commander\",\"decision\":\"__GATE_PASS__\",\"reviewed_project_integration_stamp_id\":\"PIS-FOUR-DEPT-DEMO-1\",\"validated_departments\":[\"beautification\",\"development\",\"quality\",\"maintenance\"],\"topology_validation\":\"passed\",\"runtime_validation\":\"passed\",\"artifact_validation\":\"passed\",\"final_artifact_hash\":\"sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b\",\"verification_backlog\":[\"Project verification backlog inherited from department reviews; details not expanded in acceptance evidence.\"],\"unresolved_risks\":[\"Project unresolved risks inherited from department reviews; details not expanded in acceptance evidence.\"],\"execution_status\":\"executed\"}}",
+      "parsed": {
+        "project_review": {
+          "stage": "project_assembly_final_validation",
+          "decision": "__GATE_PASS__",
+          "reviewer_id": "review.project.integration",
+          "project_integration_stamp_id": "PIS-FOUR-DEPT-DEMO-1",
+          "input_project_artifact_stamp_id": "PI-FOUR-DEPT-DEMO-1",
+          "criteria_all_passed": true,
+          "reasons": [
+            "All four department integration reviews returned __GATE_PASS__.",
+            "Artifact acceptance build, test, and runtime checks passed.",
+            "Artifact validation passed and final artifact hash is recorded."
+          ],
+          "verification_backlog": [
+            "Department verification backlogs remain tracked: beautification=5, development=5, quality=5, maintenance=5."
+          ],
+          "unresolved_risks": [
+            "Department unresolved risks remain tracked: beautification=3, development=3, quality=3, maintenance=3."
+          ],
+          "execution_status": "not_run"
+        },
+        "commander": {
+          "stage": "commander_final_validation",
+          "commander_id": "commander",
+          "decision": "__GATE_PASS__",
+          "reviewed_project_integration_stamp_id": "PIS-FOUR-DEPT-DEMO-1",
+          "validated_departments": [
+            "beautification",
+            "development",
+            "quality",
+            "maintenance"
+          ],
+          "topology_validation": "passed",
+          "runtime_validation": "passed",
+          "artifact_validation": "passed",
+          "final_artifact_hash": "sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b",
+          "verification_backlog": [
+            "Project verification backlog inherited from department reviews; details not expanded in acceptance evidence."
+          ],
+          "unresolved_risks": [
+            "Project unresolved risks inherited from department reviews; details not expanded in acceptance evidence."
+          ],
+          "execution_status": "executed"
+        }
+      },
+      "parseError": null,
+      "gate": {
+        "decision": "__GATE_PASS__",
+        "diagnostics": "[]",
+        "finalOutput": {
+          "stage": "project_assembly_final_validation",
+          "decision": "__GATE_PASS__",
+          "commander_id": "commander",
+          "reviewed_project_integration_stamp_id": "PIS-FOUR-DEPT-DEMO-1",
+          "validated_departments": [
+            "beautification",
+            "development",
+            "quality",
+            "maintenance"
+          ],
+          "topology_validation": "passed",
+          "runtime_validation": "passed",
+          "artifact_validation": "passed",
+          "final_artifact_hash": "sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b",
+          "verification_backlog": [
+            "Project verification backlog inherited from department reviews; details not expanded in acceptance evidence."
+          ],
+          "unresolved_risks": [
+            "Project unresolved risks inherited from department reviews; details not expanded in acceptance evidence."
+          ],
+          "execution_status": "executed"
+        }
+      },
+      "selfReview": true,
+      "independentReview": false,
+      "governanceVerdict": "fail_self_review"
+    }
+  ],
+  "summary": {
+    "runs": 3,
+    "httpSuccess": 3,
+    "parseSuccess": 3,
+    "gatePass": 3,
+    "gateBlocked": 0,
+    "independentReview": 0,
+    "statistics": {
+      "latencyMs": {
+        "min": 9069,
+        "median": 9523,
+        "max": 11493,
+        "values": [
+          9069,
+          9523,
+          11493
+        ]
+      },
+      "promptTokens": {
+        "min": 2389,
+        "median": 2389,
+        "max": 2389,
+        "values": [
+          2389,
+          2389,
+          2389
+        ]
+      },
+      "completionTokens": {
+        "min": 1276,
+        "median": 1405,
+        "max": 1418,
+        "values": [
+          1276,
+          1405,
+          1418
+        ]
+      },
+      "totalTokens": {
+        "min": 3665,
+        "median": 3794,
+        "max": 3807,
+        "values": [
+          3665,
+          3794,
+          3807
+        ]
+      }
+    },
+    "governanceVerdict": "Even if the deterministic gate accepts the single-agent output, the same agent produced the project review and Commander validation, so the governance verdict is fail_self_review. It cannot replace independent review."
+  },
+  "comparison": {
+    "governanceProjectAssembly": {
+      "durationMs": 34117,
+      "spanCount": 10,
+      "llmSpanCount": 3,
+      "traceId": "a490826363f061bcfff862ddad14dcf",
+      "independentReview": "Design-level role separation: the workflow has a separate project-review LLM node and a separate Commander node. This is not yet cryptographically proven at execution identity level."
+    },
+    "singleAgentBaseline": {
+      "medianDurationMs": 9523,
+      "medianTotalTokens": 3794,
+      "independentReview": false,
+      "selfReview": true
+    },
+    "caveat": "The single-agent baseline performs only project assembly, project review and Commander validation on compacted department reviews. It does not perform the four department stages. Do not compare its latency or token count with the full four-department pipeline; compare it with the project-assembly stage only."
+  },
+  "truthBoundary": "This is a real single-agent model baseline using the same artifact acceptance evidence as the governed flow. It is not a governance PASS: the baseline has no independent reviewer or integration role. The deterministic final gate accepted the baseline in all runs because the model can emit the expected reviewer and Commander fields; this proves the gate alone cannot distinguish self-review from independent review. The result is descriptive of this model and prompt, not a statistical benchmark."
+}

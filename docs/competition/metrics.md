@@ -11,6 +11,7 @@
 - 审查覆盖：团队计划审查 12/12，团队产物审查 12/12，部门整合审查 4/4，项目整合/终审 1/1、1/1。
 - 印章：12 个 PlanStamp、12 个 ArtifactStamp、4 个部门 IntegrationStamp、1 个项目 ArtifactStamp、1 个项目 IntegrationStamp，合计 30。
 - 真实产物验收：`available`，最终 hash `sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b`。
+- 单 Agent 基线：3/3 门禁 PASS，0/3 独立审查；中位 9,523 ms、3,794 total tokens；治理判定 `fail_self_review`。
 - 生产 trace 真值边界：`runtime_validation=not_run`、`artifact_validation=not_provided`、`final_artifact_hash=not_provided`。这是设计级 PASS，不是真实测试、部署或最终产物验收。
 - 两条证据链必须分开：生产 trace 的 hash 仍是 `not_provided`；本地真实产物验收的 hash 是 `sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b`。不能把后者写成 AgentArts 生产工作流产出的 hash。
 
@@ -90,9 +91,22 @@ Single-run same-agent A/B under one model and one prompt. The result is prelimin
 
 ## 单 Agent 基线
 
-状态：`single_agent_baseline=not_run`。
+状态：`single_agent_baseline=completed`。
 
-本次没有发起真实模型调用。基线协议和请求模板已经准备好，但模型 endpoint 和 API Key 必须由用户在仓库之外提供。
+真实单 Agent 基线已完成；结果用于说明单 Agent 能模仿输出但不能提供独立审查。
+
+
+### 结果
+
+- 运行次数：3。
+- 门禁 PASS：3/3。
+- 独立审查：0/3。
+- 中位耗时：9,523 ms（min 9,069 / max 11,493）。
+- 中位 total token：3,794（min 3,665 / max 3,807）。
+- 治理判定：Even if the deterministic gate accepts the single-agent output, the same agent produced the project review and Commander validation, so the governance verdict is fail_self_review. It cannot replace independent review.
+
+> 关键发现：单 Agent 3 次都能通过确定性门禁，因为它可以照着 schema 输出 reviewer/Commander 字段；门禁本身不能证明审查独立性。治理层的价值必须建立在真实执行身份、provenance 和独立审查之上，而不能只靠输出格式。
+
 
 ### 协议
 
@@ -109,16 +123,16 @@ Single-run same-agent A/B under one model and one prompt. The result is prelimin
 - 至少重复 3 次，报告中位数与 min/max；不能把单次运行当成普适结论。
 - 单 Agent 自报 PASS 但没有独立审查印章时，应视为治理失败，而不是成功。
 
-### 对照表模板
+### 对照表
 
 | 指标 | 治理层 | 单 Agent |
 |---|---|---|
-| final_gate_decision | __GATE_PASS__ | 待基线运行 |
-| independent_project_review_stamp | PIS-FOUR-DEPT-DEMO-1 | 待基线运行 |
-| plan_stamp_count | 12 | 待基线运行 |
-| artifact_stamp_count | 12 | 待基线运行 |
-| duration_ms | 34117 | 待基线运行 |
-| total_tokens | trace 摘要未提供 | 待基线运行 |
+| final_gate_decision | __GATE_PASS__ | 3/3 PASS |
+| independent_project_review_stamp | PIS-FOUR-DEPT-DEMO-1 | none (self-review) |
+| plan_stamp_count | 12 | 0 (single call) |
+| artifact_stamp_count | 12 | 0 (single call) |
+| duration_ms | 34117 | 9523 |
+| total_tokens | trace 摘要未提供 | 3794 |
 
 ### 运行命令
 
@@ -133,7 +147,7 @@ curl.exe "$env:BASELINE_BASE_URL/chat/completions" -H "Authorization: Bearer $en
 
 ## 真值边界
 
-本快照包含 2026-12-02 设计级项目装配 PASS 的真实 AgentArts 生产 trace 和真实部门阶段证据。它不证明真实测试、部署或最终产物验收：runtime_validation=not_run、artifact_validation=not_provided、final_artifact_hash=not_provided。四部门阶段和项目装配是彼此独立的运行，其耗时不是单次端到端延迟。单 Agent 基线尚未运行。 P0-1 真实产物验收已单独关联；以其自身证据文件为准。
+本快照包含 2026-12-02 设计级项目装配 PASS 的真实 AgentArts 生产 trace 和真实部门阶段证据。它不证明真实测试、部署或最终产物验收：runtime_validation=not_run、artifact_validation=not_provided、final_artifact_hash=not_provided。四部门阶段和项目装配是彼此独立的运行，其耗时不是单次端到端延迟。 P0-1 真实产物验收已单独关联；以其自身证据文件为准。 单 Agent 基线 3 次均通过确定性门禁，但均为同一模型自审；这说明门禁本身不能证明独立审查，必须结合执行身份和 provenance 才有意义。
 
 ## 证据来源
 
@@ -150,3 +164,4 @@ curl.exe "$env:BASELINE_BASE_URL/chat/completions" -H "Authorization: Bearer $en
 - `docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/quality-run.json` — `b4f62c1d008683f5abfe4d80c8a47028b67828cdd8a9912190f5f728e49cd23f`
 - `docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/maintenance-run.json` — `e8ea85ebb96b58a30fbc1fba9500a81bce42c5cc0f0c2873686ee72dc2c1062b`
 - `docs/competition/evidence/artifact-acceptance/campus-book-market-2026-12-02.json` — `0d6ef20bbdb5238b9cc7c3789ce19da5a63bed70f80be8d17394dc767d9ebe4f`
+- `docs/competition/evidence/single-agent-baseline-2026-12-02.json` — `b2439c41af4f61710084ab81c0912ad10ab883584b43ea82be8f2781468a2f7b`

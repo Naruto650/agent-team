@@ -18,7 +18,7 @@ P0 项，距离“完整生产版”还差 P1/P2 项。P0 是初赛关键路径�
 |---|---|---:|---|
 | P0-1 | 真实产物验收闭环 | 2–3 天 | 🟡 本地已完成：真实小作品、build/test、运行时检查和 artifact hash 均已产出；生产 AgentArts trace 仍需用新门禁重跑后回填 |
 | P0-2 | 生产 trace 接入 Mission Control | 0.5–1 天 | 面板显示真实 trace `a490826363f061bcfff862ddad14dcf`、execution、PASS 状态和调用链 |
-| P0-3 | 量化指标与单 Agent 对比 | 1–2 天 | 记录总耗时、节点耗时、token/成本、审查覆盖率、返工次数，并给出单 Agent 基线对比 |
+| P0-3 | 量化指标与单 Agent 对比 | 1–2 天 | ✅ 已完成：指标快照 + 3 次真实单 Agent 基线；单 Agent 3/3 通过门禁但 0/3 独立审查 |
 | P0-4 | Agent 设计方案文档 | 1–2 天 | 场景定义、三级组织、编排思路、工作流架构、模型/资产选择、审查与印章机制 |
 | P0-5 | 作品信息表、简介与团队介绍 | 1 天 | 按官方模板完成 Word/表单，内容与仓库证据一致 |
 | P0-6 | 作品介绍 PPT、架构图与关键截图 | 1–2 天 | 10–15 页，讲清问题、方案、AgentArts 使用、创新点和证据 |
@@ -35,6 +35,15 @@ P0 合计约 8–11 个工作日；压缩到 6–8 天时，P0-3 和 P0-6 需要
 - ✅ 更新后的最终门禁已用真实 acceptance 值完成本地 replay，返回 `__GATE_PASS__`，并保留真实 `runtime_validation=passed`、`artifact_validation=passed`、`final_artifact_hash`、`execution_status=executed`。
 - 🚫 生产 trace 仍是设计级 PASS：`runtime_validation=not_run`、`artifact_validation=not_provided`、`final_artifact_hash=not_provided`。必须在 AgentArts 重新部署更新后的门禁并用真实 acceptance 值重跑，才能把生产输出字段改为真实值。
 - 证据：`docs/competition/evidence/2026-12-02-artifact-acceptance.md`、`docs/competition/evidence/artifact-acceptance/campus-book-market-2026-12-02.json`、`docs/competition/evidence/artifact-acceptance/final-gate-replay-2026-12-02.json`。
+
+### P0-3 当前进展（2026-12-02）
+
+- ✅ 已生成 `docs/competition/metrics.md` 和 `docs/competition/evidence/metrics-2026-12-02.json`。
+- ✅ 已完成 3 次真实单 Agent 基线：`deepseek-v4.1-flash`，OpenAI 兼容接口，温度 0。
+- ✅ 单 Agent 3/3 通过确定性最终门禁；中位耗时 9,523 ms，中位 total token 3,794。
+- ✅ 单 Agent 的独立审查为 0/3，治理判定为 `fail_self_review`。
+- ✅ 关键发现：门禁本身不能区分自审和独立审查；必须结合执行身份、provenance 和真实独立节点，这与 P1-2/P1-1 直接相关。
+- ✅ 证据：`docs/competition/evidence/2026-12-02-single-agent-baseline.md`、`docs/competition/evidence/single-agent-baseline-2026-12-02.json`。
 
 ## P1：强烈建议，但不阻塞初赛
 
@@ -79,5 +88,5 @@ P0 合计约 8–11 个工作日；压缩到 6–8 天时，P0-3 和 P0-6 需要
 
 ## 下一步
 
-P0-1 的本地闭环已完成；下一步是把更新后的十节点门禁重新部署到 AgentArts，
+P0-1 本地闭环和 P0-3 基线已完成；下一步是把更新后的十节点门禁重新部署到 AgentArts，
 用真实 acceptance 值重跑生产调用并回填生产 trace。之后继续 P0-5～P0-8 的比赛材料。

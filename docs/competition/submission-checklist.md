@@ -29,7 +29,7 @@
 - [ ] 视觉设计稿。
 - [ ] 关键界面截图。
 - [x] 测试记录和量化指标（`docs/competition/metrics.md`；单 Agent 基线仍待运行）。
-- [ ] 与单 Agent 基线的对比。
+- [x] 与单 Agent 基线的对比（3 次真实运行；单 Agent 3/3 过门禁但 0/3 独立审查，见 `docs/competition/evidence/2026-12-02-single-agent-baseline.md`）。
 - [ ] 原创性说明。
 
 ### 初赛自检

@@ -45,7 +45,11 @@ describe('competition metrics collector', () => {
     expect(metrics.backlog.departmentUnresolvedRisks).toBe(12);
     expect(metrics.backlog.finalOutputRiskIds).toBe(13);
 
-    expect(metrics.singleAgentBaseline.status).toBe('not_run');
+    expect(metrics.singleAgentBaseline.status).toBe('completed');
+    expect(metrics.singleAgentBaseline.summary.gatePass).toBe(3);
+    expect(metrics.singleAgentBaseline.summary.independentReview).toBe(0);
+    expect(metrics.singleAgentBaseline.summary.statistics.latencyMs.median).toBe(9523);
+    expect(metrics.singleAgentBaseline.summary.statistics.totalTokens.median).toBe(3794);
     expect(metrics.artifactAcceptance.status).toMatch(/not_available|available/);
   });
 
@@ -54,7 +58,10 @@ describe('competition metrics collector', () => {
     const markdown = renderMarkdown(metrics);
 
     expect(markdown).toContain('比赛量化指标');
-    expect(markdown).toContain('single_agent_baseline=not_run');
+    expect(markdown).toContain('single_agent_baseline=completed');
+    expect(markdown).toContain('门禁 PASS：3/3');
+    expect(markdown).toContain('独立审查：0/3');
+    expect(markdown).toContain('9,523 ms');
     expect(markdown).toContain('runtime_validation=not_run');
     expect(markdown).toContain('artifact_validation=not_provided');
     expect(markdown).toContain('34.117s');

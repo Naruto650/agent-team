@@ -21,6 +21,7 @@ This folder contains the competition-specific execution material for the 11th Hu
 - [Execution roadmap](roadmap.md)
 - [Remaining work and priorities](remaining-work.md)
 - [Competition metrics](metrics.md)
+- [Single-agent baseline](evidence/2026-12-02-single-agent-baseline.md)
 - [Submission checklist](submission-checklist.md)
 - [Demo and evaluation](demo-and-evaluation.md)
 - [P0-1 artifact acceptance](evidence/2026-12-02-artifact-acceptance.md)

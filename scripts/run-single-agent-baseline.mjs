@@ -63,6 +63,12 @@ const acceptance = JSON.parse(
     'utf8',
   ),
 );
+const productionTrace = JSON.parse(
+  await readFile(
+    join(evidenceDir, 'bounded-stage-execution/final-production-trace-2026-12-02.json'),
+    'utf8',
+  ),
+);
 
 const systemPrompt = `You are a single model asked to replace the entire Agent Team project assembly, independent project review, and Commander final validation in one response. You have no independent reviewer and no other agent will check your work.
 
@@ -147,6 +153,37 @@ print(json.dumps(main(gate_args), ensure_ascii=False))
       await rm(tempDir, { recursive: true, force: true });
     }
   });
+}
+
+function numericStatistics(values) {
+  const sorted = values.filter((value) => Number.isFinite(value)).sort((left, right) => left - right);
+  if (sorted.length === 0) return null;
+  const middle = Math.floor(sorted.length / 2);
+  const median =
+    sorted.length % 2 === 0
+      ? (sorted[middle - 1] + sorted[middle]) / 2
+      : sorted[middle];
+  return {
+    min: sorted[0],
+    median,
+    max: sorted[sorted.length - 1],
+    values: sorted,
+  };
+}
+
+function statistics(records) {
+  return {
+    latencyMs: numericStatistics(records.map((record) => record.latencyMs)),
+    promptTokens: numericStatistics(
+      records.map((record) => record.usage?.prompt_tokens),
+    ),
+    completionTokens: numericStatistics(
+      records.map((record) => record.usage?.completion_tokens),
+    ),
+    totalTokens: numericStatistics(
+      records.map((record) => record.usage?.total_tokens),
+    ),
+  };
 }
 
 const records = [];
@@ -237,11 +274,30 @@ const evidence = {
     gatePass: records.filter((record) => record.gate?.decision === '__GATE_PASS__').length,
     gateBlocked: records.filter((record) => record.gate?.decision === '__GATE_BLOCKED__').length,
     independentReview: 0,
+    statistics: statistics(records),
     governanceVerdict:
       'Even if the deterministic gate accepts the single-agent output, the same agent produced the project review and Commander validation, so the governance verdict is fail_self_review. It cannot replace independent review.',
   },
+  comparison: {
+    governanceProjectAssembly: {
+      durationMs: productionTrace.invocation?.durationMs ?? null,
+      spanCount: productionTrace.trace?.spanCount ?? null,
+      llmSpanCount: productionTrace.trace?.llmSpanCount ?? null,
+      traceId: productionTrace.traceId,
+      independentReview:
+        'Design-level role separation: the workflow has a separate project-review LLM node and a separate Commander node. This is not yet cryptographically proven at execution identity level.',
+    },
+    singleAgentBaseline: {
+      medianDurationMs: statistics(records).latencyMs?.median ?? null,
+      medianTotalTokens: statistics(records).totalTokens?.median ?? null,
+      independentReview: false,
+      selfReview: true,
+    },
+    caveat:
+      'The single-agent baseline performs only project assembly, project review and Commander validation on compacted department reviews. It does not perform the four department stages. Do not compare its latency or token count with the full four-department pipeline; compare it with the project-assembly stage only.',
+  },
   truthBoundary:
-    'This is a real single-agent model baseline using the same artifact acceptance evidence as the governed flow. It is not a governance PASS: the baseline has no independent reviewer or integration role. The result is descriptive of this model and prompt, not a statistical benchmark.',
+    'This is a real single-agent model baseline using the same artifact acceptance evidence as the governed flow. It is not a governance PASS: the baseline has no independent reviewer or integration role. The deterministic final gate accepted the baseline in all runs because the model can emit the expected reviewer and Commander fields; this proves the gate alone cannot distinguish self-review from independent review. The result is descriptive of this model and prompt, not a statistical benchmark.',
 };
 
 await writeFile(

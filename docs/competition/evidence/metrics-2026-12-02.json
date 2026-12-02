@@ -333,8 +333,83 @@
     }
   },
   "singleAgentBaseline": {
-    "status": "not_run",
-    "reason": "本次没有发起真实模型调用。基线协议和请求模板已经准备好，但模型 endpoint 和 API Key 必须由用户在仓库之外提供。",
+    "status": "completed",
+    "reason": "真实单 Agent 基线已完成；结果用于说明单 Agent 能模仿输出但不能提供独立审查。",
+    "source": "docs/competition/evidence/single-agent-baseline-2026-12-02.json",
+    "provider": {
+      "baseUrl": "https://lun.pw/v1",
+      "model": "deepseek-v4.1-flash",
+      "apiKeySource": "BASELINE_API_KEY_FILE",
+      "apiKeyStoredInRepository": false
+    },
+    "summary": {
+      "runs": 3,
+      "httpSuccess": 3,
+      "parseSuccess": 3,
+      "gatePass": 3,
+      "gateBlocked": 0,
+      "independentReview": 0,
+      "statistics": {
+        "latencyMs": {
+          "min": 9069,
+          "median": 9523,
+          "max": 11493,
+          "values": [
+            9069,
+            9523,
+            11493
+          ]
+        },
+        "promptTokens": {
+          "min": 2389,
+          "median": 2389,
+          "max": 2389,
+          "values": [
+            2389,
+            2389,
+            2389
+          ]
+        },
+        "completionTokens": {
+          "min": 1276,
+          "median": 1405,
+          "max": 1418,
+          "values": [
+            1276,
+            1405,
+            1418
+          ]
+        },
+        "totalTokens": {
+          "min": 3665,
+          "median": 3794,
+          "max": 3807,
+          "values": [
+            3665,
+            3794,
+            3807
+          ]
+        }
+      },
+      "governanceVerdict": "Even if the deterministic gate accepts the single-agent output, the same agent produced the project review and Commander validation, so the governance verdict is fail_self_review. It cannot replace independent review."
+    },
+    "comparison": {
+      "governanceProjectAssembly": {
+        "durationMs": 34117,
+        "spanCount": 10,
+        "llmSpanCount": 3,
+        "traceId": "a490826363f061bcfff862ddad14dcf",
+        "independentReview": "Design-level role separation: the workflow has a separate project-review LLM node and a separate Commander node. This is not yet cryptographically proven at execution identity level."
+      },
+      "singleAgentBaseline": {
+        "medianDurationMs": 9523,
+        "medianTotalTokens": 3794,
+        "independentReview": false,
+        "selfReview": true
+      },
+      "caveat": "The single-agent baseline performs only project assembly, project review and Commander validation on compacted department reviews. It does not perform the four department stages. Do not compare its latency or token count with the full four-department pipeline; compare it with the project-assembly stage only."
+    },
+    "truthBoundary": "This is a real single-agent model baseline using the same artifact acceptance evidence as the governed flow. It is not a governance PASS: the baseline has no independent reviewer or integration role. The deterministic final gate accepted the baseline in all runs because the model can emit the expected reviewer and Commander fields; this proves the gate alone cannot distinguish self-review from independent review. The result is descriptive of this model and prompt, not a statistical benchmark.",
     "requiredExternalInputs": [
       {
         "name": "BASELINE_BASE_URL",
@@ -367,32 +442,32 @@
       {
         "metric": "final_gate_decision",
         "governance": "__GATE_PASS__",
-        "singleAgent": "待基线运行"
+        "singleAgent": "3/3 PASS"
       },
       {
         "metric": "independent_project_review_stamp",
         "governance": "PIS-FOUR-DEPT-DEMO-1",
-        "singleAgent": "待基线运行"
+        "singleAgent": "none (self-review)"
       },
       {
         "metric": "plan_stamp_count",
         "governance": 12,
-        "singleAgent": "待基线运行"
+        "singleAgent": "0 (single call)"
       },
       {
         "metric": "artifact_stamp_count",
         "governance": 12,
-        "singleAgent": "待基线运行"
+        "singleAgent": "0 (single call)"
       },
       {
         "metric": "duration_ms",
         "governance": 34117,
-        "singleAgent": "待基线运行"
+        "singleAgent": 9523
       },
       {
         "metric": "total_tokens",
         "governance": "trace 摘要未提供",
-        "singleAgent": "待基线运行"
+        "singleAgent": 3794
       }
     ],
     "requestFile": "docs/competition/evidence/single-agent-baseline-request-2026-12-02.json",
@@ -451,7 +526,11 @@
     {
       "path": "docs/competition/evidence/artifact-acceptance/campus-book-market-2026-12-02.json",
       "sha256": "0d6ef20bbdb5238b9cc7c3789ce19da5a63bed70f80be8d17394dc767d9ebe4f"
+    },
+    {
+      "path": "docs/competition/evidence/single-agent-baseline-2026-12-02.json",
+      "sha256": "b2439c41af4f61710084ab81c0912ad10ab883584b43ea82be8f2781468a2f7b"
     }
   ],
-  "truthBoundary": "本快照包含 2026-12-02 设计级项目装配 PASS 的真实 AgentArts 生产 trace 和真实部门阶段证据。它不证明真实测试、部署或最终产物验收：runtime_validation=not_run、artifact_validation=not_provided、final_artifact_hash=not_provided。四部门阶段和项目装配是彼此独立的运行，其耗时不是单次端到端延迟。单 Agent 基线尚未运行。 P0-1 真实产物验收已单独关联；以其自身证据文件为准。"
+  "truthBoundary": "本快照包含 2026-12-02 设计级项目装配 PASS 的真实 AgentArts 生产 trace 和真实部门阶段证据。它不证明真实测试、部署或最终产物验收：runtime_validation=not_run、artifact_validation=not_provided、final_artifact_hash=not_provided。四部门阶段和项目装配是彼此独立的运行，其耗时不是单次端到端延迟。 P0-1 真实产物验收已单独关联；以其自身证据文件为准。 单 Agent 基线 3 次均通过确定性门禁，但均为同一模型自审；这说明门禁本身不能证明独立审查，必须结合执行身份和 provenance 才有意义。"
 }
