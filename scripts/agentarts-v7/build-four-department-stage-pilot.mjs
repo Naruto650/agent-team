@@ -369,7 +369,13 @@ for (const [offset, id] of ['1796059200005', '1796059200006', '1796059200007', '
 const result = {
   ...workflow,
   name: 'AgentTeam-V7-Bounded-Four-Department-Pilot-Native',
-  description: 'Four-department bounded-stage topology pilot: twelve teams with separate plan/artifact reviewer nodes, department integration/review and deterministic Code validation of all department evidence before project integration. Console role nodes only; not deployed; runtime validation not_run.',
+  description: 'LEGACY TEMPLATE ONLY — do not execute. The project-level tail predates the fail-closed branch and deterministic final gate and has been retired in favour of project-assembly.json. The serviceable team/reviewer nodes remain in this file only as a generation template. Console role nodes only; not deployed; runtime validation not_run.',
+  legacy: {
+    status: 'retired',
+    reason:
+      'The project-level tail lacks a fail-closed blocked branch and a deterministic final Commander gate.',
+    replacement: 'docs/competition/evidence/bounded-stage-execution/four-department-stages/project-assembly.json',
+  },
   nodes,
   edges,
   layouts,

@@ -274,6 +274,7 @@
 - ✅ 非法部门证据走 blocked 分支，不再进入项目整合；Commander 的 PASS 还要经过最终 Code 门禁，检查项目整合戳、四部门集合、topology/runtime 真值和最终 artifact hash 字段。
 - ✅ 新增真实执行 Python 门禁的回归测试，覆盖合法四部门、缺部门、重复戳、错误 reviewer、非法 query、伪造 Commander PASS、错误项目整合戳和虚报 runtime validation。
 - 🟡 既有 `project-assembly` 真实运行仍是旧 6 节点定义的历史证据；新 10 节点定义尚未在 AgentArts 平台重跑，不能把两者混为一次运行。
+- ✅ 62 节点单体试点已标记为 `retired` 模板，不再作为可执行项目链；其项目级尾部缺少 fail-closed 分支和最终确定性门禁，后续只保留队/审查节点作为分割阶段构建模板。
 
 ## 当前未完成项与阻塞
 

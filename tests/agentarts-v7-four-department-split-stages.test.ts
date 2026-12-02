@@ -8,6 +8,7 @@ const OUTPUT_DIR = 'docs/competition/evidence/bounded-stage-execution/four-depar
 interface StageWorkflow {
   name: string;
   description: string;
+  legacy?: unknown;
   configs: {
     default_model: {
       model_name: string;
@@ -83,6 +84,7 @@ describe('split bounded four-department workflows', () => {
     );
     for (const department of ['beautification', 'development', 'quality', 'maintenance']) {
       const workflow = await readWorkflow(`department-${department}.json`);
+      expect(workflow.legacy).toBeUndefined();
       expect(workflow.name.toLowerCase()).toContain(department);
       expect(workflow.nodes).toHaveLength(16);
       expect(workflow.edges).toHaveLength(15);
@@ -134,6 +136,7 @@ describe('split bounded four-department workflows', () => {
 
   it('builds a ten-node fail-closed project assembly run', async () => {
     const workflow = await readWorkflow('project-assembly.json');
+    expect(workflow.legacy).toBeUndefined();
     expect(workflow.nodes).toHaveLength(10);
     expect(workflow.edges).toHaveLength(10);
 

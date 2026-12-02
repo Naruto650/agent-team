@@ -40,6 +40,11 @@ interface Draft {
   }>;
   edges: Array<{ source: string; target: string; exception_branch: boolean }>;
   description: string;
+  legacy: {
+    status: string;
+    reason: string;
+    replacement: string;
+  };
 }
 
 describe('four-department bounded-stage platform draft', () => {
@@ -53,8 +58,13 @@ describe('four-department bounded-stage platform draft', () => {
     expect(draft.edges).toHaveLength(70);
     expect(draft.nodes.filter((node) => node.type === 'LLM')).toHaveLength(59);
     expect(draft.nodes.filter((node) => node.type === 'Code')).toHaveLength(1);
+    expect(draft.description).toContain('LEGACY TEMPLATE ONLY');
+    expect(draft.description).toContain('do not execute');
     expect(draft.description).toContain('not deployed');
     expect(draft.description).toContain('runtime validation not_run');
+    expect(draft.legacy.status).toBe('retired');
+    expect(draft.legacy.reason).toContain('fail-closed blocked branch');
+    expect(draft.legacy.replacement).toContain('project-assembly.json');
     expect(draft.configs.default_model_switch).toBe(false);
     expect(draft.configs.default_model).toEqual({
       model_name: 'deepseek-v4.1-flash',

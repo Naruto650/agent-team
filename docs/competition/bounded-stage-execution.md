@@ -200,6 +200,7 @@ Verified today:
 - the six-node project assembly consumed those four JSONs, its Code gate returned `__GATE_PASS__` with empty diagnostics, and the project review plus Commander final validation both returned `__GATE_PASS__`;
 - the current project-assembly definition is a ten-node fail-closed flow: strict department evidence Code gate, explicit PASS/default blocked branch, project integration, independent project review, Commander validation, a second deterministic final gate and a result join before End;
 - the updated definition has local Python execution tests for valid evidence, missing departments, duplicate stamps, wrong reviewers, malformed query, false Commander PASS, wrong project stamps and misreported runtime validation; it has not been rerun on AgentArts;
+- the legacy 62-node single-graph pilot is marked `retired`; it remains only as a source template for team/reviewer nodes and must not be used as the executable project path;
 - the serial department definitions use `deepseek-v4.1-flash` and all five current definitions were saved and structurally validated by AgentArts with `200/success=true/errors=[]`;
 - failed and stalled Development runs are preserved separately; they were not converted into PASS;
 - the three-team platform review nodes use configured reviewer roles; they are not evidence of deterministic Code-node stamp validation or direct calls to the twelve AgentStudio assets;

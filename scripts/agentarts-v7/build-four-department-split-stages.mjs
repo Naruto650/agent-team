@@ -530,6 +530,7 @@ for (const department of departments) {
 
   const workflow = applyExecutionModel({
     ...clone(base),
+    legacy: undefined,
     name: `AgentTeam-V7-Bounded-Department-${department.label}-Stage-Native`,
     description: `Single-department bounded stage for ${department.id}: three teams execute in a bounded serial lane with separate plan/artifact reviews, department integration and independent integration review. execution_status=not_run; not deployed.`,
     nodes,
@@ -649,6 +650,7 @@ end.inputs = end.inputs.map((item) => ({
 
 const projectWorkflow = applyExecutionModel({
   ...clone(base),
+  legacy: undefined,
   name: 'AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native',
   description:
     'Project assembly run for four department review JSONs: strict deterministic department evidence gate, fail-closed branch on invalid evidence, project integration, independent project integration review, Commander final validation and a second deterministic final gate. execution_status=not_run; not deployed.',
