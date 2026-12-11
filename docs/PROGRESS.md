@@ -1,4 +1,4 @@
-# Agent Team 项目进度
+# 护廷十三队项目进度
 
 > 本文档记录项目在比赛周期内的真实进度。每次重要开发、联调、材料准备或规则变化后更新，并单独提交保存。
 
@@ -6,15 +6,15 @@
 
 | 项目 | 内容 |
 |---|---|
-| 项目名称 | Agent Team |
+| 项目名称 | 护廷十三队 |
 | 比赛 | 第十一届华为 ICT 大赛 · 创新赛 · 赛题 2 |
 | 产品定位 | 基于华为云 AgentArts 的多智能体软件项目治理与可视化指挥平台 |
 | 仓库 | https://github.com/Naruto650/agent-team |
 | 分支 | `main` |
 | 记录日期 | 2026-12-02 |
-| 记录时实施基线提交 | `671881d`（移除 ZCode 遗留集成后的 main；十节点生产 PASS 证据提交为 `5a8d6cf`） |
-| 当前阶段 | 四部门与十节点 fail-closed 项目装配均已真实通过；运行时已部署；十节点项目装配生产 PASS 和 trace 已取得（设计级）；下一步推进真实执行/产物验证和初赛材料 |
-| 总体状态 | 🟢 本地治理闭环、四部门真实运行、十节点项目装配、独立审查、最终确定性门禁、运行时部署、生产 trace 和生产 PASS 已验证；🟡 真实执行验证、产物验收和 ARM64 MCP smoke 仍待完成 |
+| 记录时实施基线提交 | `3e11019`（P0-1～P0-4 证据提交）；本文件更新随本次文档整理一并提交 |
+| 当前阶段 | 四部门与十节点 fail-closed 项目装配均已真实通过；运行时已部署；十节点项目装配已用真实 artifact acceptance 值完成生产重跑并取得新 trace；P0-1～P0-4 已完成；下一步是 P0-5～P0-8 初赛材料 |
+| 总体状态 | 🟢 本地治理闭环、四部门真实运行、十节点项目装配、独立审查、最终确定性门禁、运行时部署、生产 trace、真实产物验收、生产 Trace 面板、量化指标、单 Agent 基线和 Agent 设计方案已验证；🟡 原生 Agent 调用、确定性部门印章、ARM64 MCP smoke 和初赛材料仍待完成 |
 
 ## 状态标记
 
@@ -37,8 +37,8 @@
 | AgentArts 实际 Agent | 🟡 | V7 Hardened Master 已完成四部门拓扑真实运行；12 个队身份已创建为 AgentStudio 单智能体资产；另有 6 个原生多智能体应用（正式总指挥、探针总指挥和四部门）已提交版本，三级路由探针成功，12 个单智能体仍不是原生多智能体的直接子项 |
 | AgentArts MCP/Skill | 🟡 | 7 个 Skill ZIP 已导入 AgentArts 并通过远端字节哈希核对；Agent 绑定、调用和 AgentOps trace 未完成；MCP ARM64 镜像 smoke 未完成 |
 | AgentArts 真实运行证据 | ✅ | 已归档稳定基线、V6、Hardened Master、四部门拆分阶段和十节点 fail-closed 项目装配的成功结果、调用链、版本和失败记录；十节点版本已部署为 IAM 运行时；2026-12-02 先取得 GLM 生产 trace `261ae3494df061a03b9eb2bb6932d91c`（`__GATE_RETRY__`），随后十节点项目装配生产调用返回 `__GATE_PASS__`，trace `a490826363f061bcfff862ddad14dcf` |
-| P0-1 真实产物验收 | 🟡 | `campus-book-market` 已验证 build、7 项测试、6 项 HTTP 运行时检查和 artifact hash（`sha256:9191f88b...`）；更新后的最终门禁本地 replay 返回 `__GATE_PASS__`；生产 trace 仍待用真实 acceptance 值重跑回填 |
-| P0-2 生产 Trace 面板 | ✅ | Mission Control 已显示真实 trace `a490826363f061bcfff862ddad14dcf`、execution、PASS 状态、span 统计和 10 节点调用链 |
+| P0-1 真实产物验收 | ✅ | `campus-book-market` 已验证 build、7 项测试、6 项 HTTP 运行时检查和 artifact hash（`sha256:9191f88b...`）；更新后的门禁已部署到 AgentArts，生产重跑返回 `__GATE_PASS__`，新 execution `aeca7c20-...`、trace `be16c486...`，生产输出 `runtime_validation=passed`、`artifact_validation=passed`、`execution_status=executed` |
+| P0-2 生产 Trace 面板 | ✅ | Mission Control 已显示真实 trace `be16c486622053c271a656b41c1fde56`、execution `aeca7c20-0760-4c3b-acc2-c339223c9674`、PASS 状态、span 统计和 10 节点调用链 |
 | P0-3 量化指标 | ✅ | 已生成 `docs/competition/metrics.md` 和机器记录；生产指标、token A/B 和 3 次真实单 Agent 基线已归档；单 Agent 3/3 过门禁但 0/3 独立审查 |
 | P0-4 Agent 设计方案 | ✅ | 已生成 `docs/competition/agent-design.md`，覆盖场景、组织、编排、模型/资产、审查印章、证据链和真值边界 |
 | 比赛报名 | ✅ | 已提交脱敏报名证据；报名页已确认，个人联系方式与证件信息不在仓库中保留 |
@@ -58,7 +58,7 @@
 - ✅ 完成 Codex 本地适配器和插件骨架。
 - ✅ 完成最小只读监控台。
 - ✅ 完成第一版工作流引擎、任务交接、三次审查和两次整合。
-- ✅ 完成 Agent Team 第一版 MVP。
+- ✅ 完成护廷十三队第一版 MVP。
 - ✅ 完成 ZCode CLI runner 和插件安装验证。
 
 ### 2026-11-21
@@ -311,8 +311,11 @@
 - ✅ 真实执行 build、7 项测试和 6 项 HTTP 运行时检查（health、静态页、发布、检索、下单、售罄 409），全部通过。
 - ✅ Artifact hash：`sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b`（5 个文件，25,563 bytes）。
 - ✅ 十节点最终门禁已升级为接受真实 `runtime_validation=passed`、`artifact_validation=passed`、真实 `sha256:` hash 和 `execution_status=executed`，同时保留 fail-closed 一致性校验；本地 replay 返回 `__GATE_PASS__`。
-- 🚫 生产 AgentArts trace 仍保留设计级字段，未用新 acceptance 值重跑；不能把本地验收 hash 写成生产工作流输出。
-- ✅ 证据：`docs/competition/evidence/2026-12-02-artifact-acceptance.md`、`artifact-acceptance/campus-book-market-2026-12-02.json`、`artifact-acceptance/final-gate-replay-2026-12-02.json`。
+- ✅ 更新后的门禁发布为 `v20261202-acceptance-gate-v2` 并部署到现有 IAM 运行时；生产重跑使用真实 `artifact_acceptance` 输入，返回 `__GATE_PASS__`。
+- ✅ 生产 execution `aeca7c20-0760-4c3b-acc2-c339223c9674`、trace `be16c486622053c271a656b41c1fde56`；HTTP 200；10 个 span、3 个 GLM LLM span。
+- ✅ 生产输出：`runtime_validation=passed`、`artifact_validation=passed`、`final_artifact_hash=sha256:9191f88...`、`execution_status=executed`、`validation_source=artifact_acceptance`。
+- 🚫 四部门历史 verification backlog 和 unresolved risks 仍保留；P0-1 闭环不等于所有 backlog 已执行。
+- ✅ 证据：`docs/competition/evidence/2026-12-02-artifact-acceptance-production-pass.md`、`bounded-stage-execution/final-acceptance-trace-2026-12-02.json`、`bounded-stage-execution/four-department-stages/runs/acceptance-production-2026-12-02.sse.txt`。
 
 ## 2026-12-02 P0-3 单 Agent 基线
 
@@ -333,19 +336,22 @@
 
 ### 1. 生产部署与生产 trace
 
-状态：🟡 生产 PASS 已取得（设计级）；真实执行和产物验收未完成
+状态：✅ 十节点设计级 PASS 与 P0-1 生产 acceptance 重跑均已完成；四部门历史 backlog 仍保留
 
 - ✅ 已部署提交版本为 IAM 运行时，调用地址和可观测性配置已核验。
 - ✅ 使用 IAM AK/SK 完成 V11 签名调用，HTTP 200，生成 execution 和 trace。
 - ✅ 最终项目装配生产 trace 的 3 个 LLM span 均使用 GLM 模型服务。
-- ✅ 十节点项目装配生产 PASS：`__GATE_PASS__`，四部门全部验证通过，trace `a490826363f061bcfff862ddad14dcf`。
-- 🚫 `runtime_validation=not_run`、`artifact_validation=not_provided`；未执行真实测试、部署或最终产物验收。
+- ✅ 十节点设计级生产 PASS：`__GATE_PASS__`，四部门全部验证通过，trace `a490826363f061bcfff862ddad14dcf`（历史证据）。
+- ✅ P0-1 生产 acceptance 重跑：execution `aeca7c20-0760-4c3b-acc2-c339223c9674`，trace `be16c486622053c271a656b41c1fde56`，HTTP 200，SSE 14 行，耗时 60,503 ms。
+- ✅ 生产输出已回填 `runtime_validation=passed`、`artifact_validation=passed`、`final_artifact_hash=sha256:9191f88...`、`execution_status=executed`。
 - [x] 解决 IAM 签名凭据。
 - [x] 查询生产 trace ID。
 - [x] 完成四部门项目装配生产 PASS。
-- [ ] 完成真实 runtime/artifact 验收，并同步到 Mission Control 证据面板。
+- [x] 完成本地真实产物 runtime/artifact 验收（`campus-book-market`）。
+- [x] 将生产 trace 接入 Mission Control 只读面板（P0-2）。
+- [x] 用更新后的门禁重跑生产调用并回填生产字段（P0-1 生产侧）。
 
-当前控制台试运行已证明单次治理链路可执行，但不能替代生产 API trace。
+生产 trace 是真实调用，且本次 P0-1 生产输出已使用真实 artifact acceptance 值；历史 backlog 不能因此视为全部关闭。
 
 ### 2. MCP 镜像和 AgentArts 绑定
 
@@ -377,14 +383,14 @@
 
 ### 2026-12-02 起（初赛关键路径）
 
-- [ ] P0-1 真实产物验收闭环（build/test、artifact hash、runtime/artifact validation）。
-- [ ] P0-2 生产 trace 接入 Mission Control。
-- [ ] P0-3 量化指标与单 Agent 对比。
-- [ ] P0-4 Agent 设计方案文档。
+- [x] P0-1 本地产物验收闭环 + 生产 acceptance 重跑（build/test、artifact hash、runtime/artifact validation）。
+- [x] P0-2 生产 trace 接入 Mission Control。
+- [x] P0-3 量化指标与单 Agent 对比。
+- [x] P0-4 Agent 设计方案文档。
 - [ ] P0-5 作品信息表、简介与团队介绍。
 - [ ] P0-6 作品介绍 PPT、架构图与关键截图。
 - [ ] P0-7 3–5 分钟 Demo 视频与备用录屏。
-- [ ] P0-8 提交自检、合规与非开发复现。
+- [ ] P0-8 提交自检、合规与非开发复现（自检报告已生成；视频、截图脱敏和非开发复现待补）。
 
 完整优先级、工期、完成标准和 10 天排期见
 [剩余工作清单](competition/remaining-work.md)。P1（原生 Agent 直调、确定性印章、

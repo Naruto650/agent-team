@@ -1,12 +1,12 @@
-# Agent Team
+# 护廷十三队
 
 **Languages:** [English](README.md) · [简体中文](docs/readme/README.zh-CN.md) · [繁體中文](docs/readme/README.zh-TW.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md) · [Español](docs/readme/README.es.md) · [Français](docs/readme/README.fr.md) · [Deutsch](docs/readme/README.de.md) · [Português (Brasil)](docs/readme/README.pt-BR.md) · [Русский](docs/readme/README.ru.md) · [العربية](docs/readme/README.ar.md)
 
 > Translation index: [docs/readme/README.md](docs/readme/README.md)
 
-Agent Team is a competition-oriented multi-agent software delivery governance platform built for **Huawei ICT Competition, Innovation Track, Topic 2: Agent design and applications on Huawei Cloud AgentArts**.
+护廷十三队 is a competition-oriented multi-agent software delivery governance platform built for **Huawei ICT Competition, Innovation Track, Topic 2: Agent design and applications on Huawei Cloud AgentArts**.
 
-AgentArts builds, orchestrates, runs and observes the agents. Agent Team defines how those agents form a real software delivery organization.
+AgentArts builds, orchestrates, runs and observes the agents. 护廷十三队 defines how those agents form a real software delivery organization.
 
 ## Organization
 
@@ -66,18 +66,22 @@ The target V7 design uses:
 - MCP/HTTP for peer communication, plans, records, evidence and state;
 - AgentOps traces for runtime evidence.
 
-AgentArts is the runtime and orchestration platform. Agent Team is the project governance model. The dashboard is optional and read-only.
+AgentArts is the runtime and orchestration platform. 护廷十三队 is the project governance model. The dashboard is optional and read-only.
 
 ## Repository status
 
 - Stable AgentArts baseline: `v20261124234841`, preserved for rollback.
 - Flat 18-node parallel prototype: `v20261125030544`, verifies parallel fan-out but does not match the final organization model.
 - V7 target: the full commander → four business departments + two cross-cutting departments → teams design in the canonical plan.
-- V7 native progress: the Hardened Master completed a real four-department AgentArts run with parallel child workflows, department integration review, project integration review and Commander final review all passing; tests remain `not_run` and production deployment/AgentOps trace remain pending.
-- AgentStudio foundation: all twelve team assets now exist as independent AgentStudio single agents, each has a submitted version, and the platform list is verified as `单智能体 (12)`. None was deployed.
-- Native multi-agent foundation: AgentArts now contains six submitted, non-deployed multi-agent applications: the formal Commander, one evidence-only Commander route-probe app, and four department controllers. A deterministic three-level route probe completed successfully in `46.59s`: Commander -> Beautification multi-agent -> Native Route Probe, with UI call-chain evidence and a final `route_depth=3` JSON. Both the full department Fast workflow and the parallel Native workflow exceed the 15-minute platform limit, and AgentOps trace remains pending. See [the native multi-agent evidence](docs/competition/evidence/2026-11-26-agentarts-native-multiagent.md).
-- Current platform boundary: new workflow DSL imports returned `服务内部错误` for a three-node Code control, a renamed known-good Team workflow, and the cleaned 28-node per-team review pilot. The pilot therefore remains local-only until import is restored; see [the import boundary](docs/competition/evidence/2026-11-26-agentarts-import-boundary.md).
-- Bounded execution: complete department workflows exceed the 15-minute AgentArts stream limit, so the project has a formal four-stage protocol with plan/artifact/integration review, persisted stage tokens, 720-second stage targets and explicit `blocked`/`failed_transport` handling. Representative console pilots progressed from six-node/three-stage execution to a nineteen-node Beautification UI/UX/Visual three-team run. On 2026-12-02, Beautification, Development, Quality and Maintenance each produced a passing department review, and the six-node project assembly validated all four JSONs and reached Commander `__GATE_PASS__`. Department teams use serial lanes with `deepseek-v4.1-flash`; all records remain design-level (`execution_status=not_run`). Direct AgentStudio asset invocation, deterministic department stamp verification, production deployment, runtime validation and trace remain pending. See [bounded stage execution](docs/competition/bounded-stage-execution.md).
+- **Historical design-level production PASS:** an earlier ten-node production invocation returned `__GATE_PASS__` with trace `a490826363f061bcfff862ddad14dcf` and execution `244377f7-bf75-4ea4-9385-018f94ac2455`, with `runtime_validation=not_run`, `artifact_validation=not_provided` and `final_artifact_hash=not_provided`. It remains archived as historical evidence.
+- **Production acceptance PASS and trace:** the updated gate `v20261202-acceptance-gate-v2` was deployed to the existing IAM runtime and invoked with the real `artifact_acceptance` input. It returned `__GATE_PASS__` with execution `aeca7c20-0760-4c3b-acc2-c339223c9674` and trace `be16c486622053c271a656b41c1fde56`, carrying `runtime_validation=passed`, `artifact_validation=passed`, `final_artifact_hash=sha256:9191f88...` and `execution_status=executed`. See [the production acceptance PASS note](docs/competition/evidence/2026-12-02-artifact-acceptance-production-pass.md).
+- **P0-1 artifact acceptance:** `examples/campus-book-market` is a real frontend + Node HTTP API artifact. It passes build, 7 tests and 6 HTTP runtime checks, and produces `sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b`. The updated final gate replayed these real values locally and then passed them through the production rerun. See [artifact acceptance](docs/competition/evidence/2026-12-02-artifact-acceptance.md).
+- **P0-2 Mission Control trace:** the dashboard now renders the real production trace `be16c486622053c271a656b41c1fde56`, execution `aeca7c20-0760-4c3b-acc2-c339223c9674`, PASS state, real validation values, span summary and ten-node chain. See [the production trace view data](apps/dashboard/data/agentarts-production-trace.json).
+- **P0-3 metrics and baseline:** `docs/competition/metrics.md` records production metrics and a 3-run `deepseek-v4.1-flash` single-agent baseline. The baseline passed the deterministic gate 3/3 but had 0/3 independent review (median 9,523 ms, 3,794 total tokens), so it is classified as `fail_self_review`. This is direct evidence that the gate alone cannot prove independent review. See [the single-agent baseline](docs/competition/evidence/2026-12-02-single-agent-baseline.md).
+- **P0-4 Agent design:** the submission-ready design document covers the scenario, organization, orchestration, model/asset choices, stamps and truth boundary. See [the Agent design document](docs/competition/agent-design.md).
+- **AgentStudio foundation:** all twelve team assets exist as independent AgentStudio single agents, each has a submitted version, and the platform list is verified as `单智能体 (12)`. None was deployed.
+- **Bounded execution:** complete department workflows exceed the 15-minute AgentArts stream limit, so the project uses four independently reviewed stages with persisted stage tokens and 720-second targets. Department teams use serial lanes with `deepseek-v4.1-flash`. P0-1 production acceptance is complete; direct AgentStudio asset invocation, deterministic department stamp verification, MCP ARM64 smoke and the historical department backlog remain open. See [bounded stage execution](docs/competition/bounded-stage-execution.md).
+- **ZCode removal:** the ZCode adapter, plugin and marketplace were removed on 2026-12-02; Codex is the only remaining local development adapter.
 - Control-console runs are not production traces. Production trace claims require deployment and a real runtime invocation.
 
 ## Quick start
@@ -87,6 +91,8 @@ pnpm install
 pnpm test
 pnpm typecheck
 pnpm build
+pnpm accept:artifact
+pnpm metrics:competition
 ```
 
 Local deterministic workflow:
@@ -142,6 +148,11 @@ Never commit API keys, credentials, hidden reasoning or sensitive user data.
 - [AgentArts V7 capability evidence](docs/competition/evidence/2026-11-25-agentarts-v7-spike.md)
 - [AgentArts V7 runtime artifact evidence](docs/competition/evidence/2026-11-25-agentarts-v7-runtime.md)
 - [Bounded stage execution protocol](docs/competition/bounded-stage-execution.md)
+- [Remaining work and P0 priorities](docs/competition/remaining-work.md)
+- [Agent design document](docs/competition/agent-design.md)
+- [Competition metrics](docs/competition/metrics.md)
+- [P0-1 artifact acceptance](docs/competition/evidence/2026-12-02-artifact-acceptance.md)
+- [Single-agent baseline](docs/competition/evidence/2026-12-02-single-agent-baseline.md)
 - [AgentStudio / workflow import boundary](docs/competition/evidence/2026-11-26-agentarts-import-boundary.md)
 - [Historical stable baseline / V6 runbook](docs/competition/agentarts-demo-runbook.md) (legacy only)
 - [Workflow protocol](docs/protocol/workflow.md)

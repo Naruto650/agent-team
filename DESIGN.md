@@ -1,5 +1,5 @@
 ---
-name: Agent Team Mission Control
+name: 护廷十三队 Mission Control
 description: A local, dark control-room dashboard for observing agent teams at work.
 colors:
   background: "#0a0f16"
@@ -113,7 +113,7 @@ components:
     padding: "18px"
 ---
 
-# Design System: Agent Team Mission Control
+# Design System: 护廷十三队 Mission Control
 
 ## Overview
 

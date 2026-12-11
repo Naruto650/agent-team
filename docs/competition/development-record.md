@@ -1,15 +1,17 @@
-# Agent Team 开发与提交记录
+# 护廷十三队开发与提交记录
+
+> 历史提交信息保留当时名称 Agent Team；当前项目名为护廷十三队。
 
 > 本文件由 `scripts/export-development-record.ps1` 根据 Git 历史生成。提交历史是比赛可复现性的第一手证据，不应用整理后的截图替代。
 
 ## 仓库状态
 
 - 仓库：https://github.com/Naruto650/agent-team.git
-- 分支：codex/agent-team-operating-model
-- 记录生成时提交：`2755788840471857360c2cd2f541b2704a838e6e`
-- 记录生成时短提交：`2755788`
+- 分支：main
+- 记录生成时提交：`3e11019a111dbdf1cc780d371539d018e057622d`
+- 记录生成时短提交：`3e11019`
 - 当前标签：无（提交后可添加比赛检查点标签）
-- 生成时间：2026-11-26 12:07:23 +08:00
+- 生成时间：2026-12-02 18:06:06 +08:00
 
 ## 记录规则
 
@@ -111,6 +113,14 @@
 - Code 门禁返回 `__GATE_INVALID__`，总指挥输出 `__GATE_BLOCKED__`；根因是 Markdown 围栏、美化部 JSON 语法损坏和成品 token 截断。已加强严格 JSON 契约、提高执行预算并保留 fail-closed，待重跑正向路径。
 - 加强版单体图再次运行至 `15.10min` 时被平台终止（“系统异常，运行终止”）。已归档平台终止证据，并新增四个 16 节点部门阶段流和一个 6 节点项目装配流，放弃继续重试单体 62 节点长链路。
 - 本地验证：64 个测试文件、439 项测试通过；强制 TypeScript 构建通过。
+
+## 2026-12-02 ZCode 清理与 P0-1～P0-4
+
+- 提交 `671881d`：删除 `packages/zcode-adapter`、`packages/zcode-plugin` 和 `zcode-marketplace`，清理 CLI、TypeScript references、Vitest alias、Codex 插件文档和多语言 README；测试为 63 个文件、440 项通过。
+- 提交 `b1dd6b7`：新增 `examples/campus-book-market` 真实产物（前端 + Node HTTP API + 7 项测试），完成 build/test/6 项 HTTP 运行时检查和 artifact hash `sha256:9191f88b...`；新增 Mission Control 生产 Trace 面板、比赛指标和 Agent 设计方案；最终门禁升级为接受真实 runtime/artifact 值并完成本地 replay。
+- 提交 `3e11019`：完成 3 次真实 `deepseek-v4.1-flash` 单 Agent 基线；门禁 3/3 PASS，但独立审查 0/3，治理判定 `fail_self_review`；中位耗时 9,523 ms、中位 total token 3,794。
+- 当前验证：65 个测试文件、447 项测试通过；`campus-book-market` 另有 2 个测试文件、7 项测试通过；强制 TypeScript 构建通过。
+- 真值边界：生产 trace 仍是设计级 PASS；生产侧尚未用更新后的门禁重跑。单 Agent 基线暴露了门禁无法单独证明独立审查，P1-2/P1-1 仍需补执行身份和 provenance。
 <!-- END MANUAL HISTORY -->
 
 ## 提交历史
@@ -218,6 +228,40 @@
 | `20cb565` | 2026-11-26T10:28:01+08:00 | feat: advance structured quality review path |
 | `c803ba5` | 2026-11-26T10:59:01+08:00 | feat: complete hardened four-department AgentArts run |
 | `2755788` | 2026-11-26T12:04:38+08:00 | feat: add AgentStudio team assets and review pilot |
+| `18f2f85` | 2026-11-26T12:28:44+08:00 | fix: harden AgentStudio team asset evidence |
+| `2556014` | 2026-11-26T14:30:57+08:00 | feat: archive native multi-agent topology evidence |
+| `1427fce` | 2026-11-27T00:39:26+08:00 | feat: prove native three-level AgentArts route probe |
+| `6199585` | 2026-11-27T00:54:28+08:00 | docs: record AgentArts import retry failure |
+| `60e92e3` | 2026-11-27T01:47:34+08:00 | docs: record native department timeout boundary |
+| `04fefa2` | 2026-11-27T02:56:30+08:00 | feat: implement bounded AgentArts stage gates |
+| `c0e352f` | 2026-11-28T23:44:49+08:00 | feat: archive bounded AgentArts stage pilot |
+| `87cb037` | 2026-11-29T09:06:22+08:00 | docs: add competition construction record |
+| `e141047` | 2026-12-01T08:29:07+08:00 | feat: prove AgentArts project assembly stage |
+| `84afad8` | 2026-12-01T16:23:31+08:00 | Codex worktree snapshot: new-branch-cleanup |
+| `8635bc4` | 2026-12-01T16:25:42+08:00 | feat: add bounded four-department AgentArts stages |
+| `f09d266` | 2026-12-01T16:35:25+08:00 | fix: record AgentArts model access blocker |
+| `9ed4186` | 2026-12-01T16:36:10+08:00 | fix: record validated DeepSeek stage draft |
+| `20c688d` | 2026-12-01T16:37:07+08:00 | docs: archive split stage validation |
+| `5b0a773` | 2026-12-01T22:38:50+08:00 | docs: record custom model availability failure |
+| `dcb1806` | 2026-12-01T22:45:55+08:00 | docs: record custom model retest success |
+| `d41c68f` | 2026-12-01T23:56:38+08:00 | feat: add department skills and bind stage models |
+| `43887fe` | 2026-12-02T00:57:18+08:00 | feat: run and archive four-department bounded stages |
+| `efde246` | 2026-12-02T08:55:45+08:00 | feat: add governance role skills |
+| `9933f3c` | 2026-12-02T09:03:25+08:00 | docs: archive seven skill platform imports |
+| `4d3dab9` | 2026-12-02T09:12:55+08:00 | feat: add ponytail and caveman token economy to skills |
+| `c360851` | 2026-12-02T11:43:34+08:00 | feat: roll out team token economy rules |
+| `8904ea7` | 2026-12-02T11:56:12+08:00 | fix: enforce fail-closed project assembly gates |
+| `447d4e9` | 2026-12-02T11:58:48+08:00 | refactor: retire legacy monolithic pilot flow |
+| `d137964` | 2026-12-02T12:06:58+08:00 | test: validate fail-closed assembly on AgentArts |
+| `eee633f` | 2026-12-02T12:27:49+08:00 | test: archive ten-node fail-closed assembly run |
+| `cf567ee` | 2026-12-02T13:25:03+08:00 | docs: record project assembly runtime deployment and auth blocker |
+| `dd17b0a` | 2026-12-02T16:45:06+08:00 | docs: archive glm production run and trace |
+| `3676308` | 2026-12-02T17:03:32+08:00 | docs: archive ten-node project assembly production pass |
+| `5a8d6cf` | 2026-12-02T17:14:56+08:00 | docs: add remaining work plan and priorities |
+| `671881d` | 2026-12-02T17:28:52+08:00 | refactor: remove legacy zcode integration |
+| `3a15a67` | 2026-12-02T17:29:38+08:00 | docs: record zcode removal in progress log |
+| `b1dd6b7` | 2026-12-02T17:49:40+08:00 | feat: deliver P0-1 to P0-4 competition evidence |
+| `3e11019` | 2026-12-02T17:58:45+08:00 | test: add real single-agent baseline and metrics |
 
 ## 关联证据
 
@@ -226,5 +270,4 @@
 - [参赛材料清单](submission-checklist.md)
 - [Demo 与效果评估](demo-and-evaluation.md)
 - [AgentArts 技术架构](agentarts-architecture.md)
-- [施工记录](construction-record.md)
 - [主策划案](../策划案.md)

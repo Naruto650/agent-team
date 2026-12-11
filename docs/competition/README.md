@@ -4,6 +4,7 @@ This folder contains the competition-specific execution material for the 11th Hu
 
 ## Canonical sources
 
+- [Documentation index](../README.md)
 - [Competition rules and execution policy](COMPETITION_RULES.md)
 - [Product plan v2.0](../策划案.md)
 - [Agent design document](agent-design.md)
@@ -42,8 +43,15 @@ This folder contains the competition-specific execution material for the 11th Hu
 - Every production-responsibility agent has plan and artifact review.
 - Each active business department has integration plus Review Department re-review; the project has integration plus Review Department re-review.
 - The Commander final-validates stamps, evidence and the final delivery; the Commander does not replace Review Department re-review.
-- AgentArts is the runtime and orchestration platform. The Agent Team governance layer supplies contracts, stamps, records and evidence.
+- AgentArts is the runtime and orchestration platform. The 护廷十三队 governance layer supplies contracts, stamps, records and evidence.
 - Complete department workflows exceed the AgentArts 15-minute limit; the formal fallback is four independently reviewed stages with 720-second targets and persisted stage tokens.
+
+## Current P0 status (2026-12-02)
+
+- P0-1: local `campus-book-market` artifact acceptance is complete (build, 7 tests, 6 HTTP checks, artifact hash). The updated gate was deployed as `v20261202-acceptance-gate-v2`; the production rerun returned `__GATE_PASS__` with execution `aeca7c20-0760-4c3b-acc2-c339223c9674` and trace `be16c486622053c271a656b41c1fde56`, carrying real `runtime_validation=passed`, `artifact_validation=passed`, artifact hash and `execution_status=executed`.
+- P0-2: Mission Control renders the real production trace, execution, PASS state, real validation values, span summary and ten-node chain.
+- P0-3: metrics and the 3-run `deepseek-v4.1-flash` single-agent baseline are complete. The baseline passed the deterministic gate 3/3 but had 0/3 independent review; the governance verdict is `fail_self_review`.
+- P0-4: the Agent design document is ready for the initial submission.
 
 ## Evidence matrix
 

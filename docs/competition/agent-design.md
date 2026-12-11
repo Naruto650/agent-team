@@ -1,4 +1,4 @@
-# Agent Team Agent 设计方案
+# 护廷十三队 Agent 设计方案
 
 - 版本：v1.0
 - 日期：2026-12-02
@@ -18,7 +18,7 @@
 普通多 Agent 系统通常是“几个 Agent 各自干活，最后把结果拼起来”。这种方式能演示，
 但很难交付真实软件项目：责任不清、契约不一致、审查缺失、返工失控、过程不可追溯。
 
-Agent Team 在华为云 AgentArts 上搭建一层**项目治理层**，把软件项目组织成一家可审计的
+护廷十三队在华为云 AgentArts 上搭建一层**项目治理层**，把软件项目组织成一家可审计的
 虚拟软件公司：
 
 ```text
@@ -33,7 +33,7 @@ Agent Team 在华为云 AgentArts 上搭建一层**项目治理层**，把软件
   └─ 整合部（横切）：只合并，不审查、不返工
 ```
 
-AgentArts 负责智能体构建、工作流编排、模型调用、运行时和可观测性；Agent Team 负责
+AgentArts 负责智能体构建、工作流编排、模型调用、运行时和可观测性；护廷十三队负责
 组织关系、任务契约、施工方案、施工记录、独立审查、逐级整合、哈希印章和证据链。
 
 一句话：
@@ -70,7 +70,7 @@ AgentArts 负责智能体构建、工作流编排、模型调用、运行时和�
 
 ### 2.2 真实痛点
 
-| 痛点 | 典型表现 | Agent Team 的解法 |
+| 痛点 | 典型表现 | 护廷十三队的解法 |
 |---|---|---|
 | 多 Agent 没有组织 | 各自输出，最后临时拼接 | 三级组织 + 固定部门/队职责 |
 | 多队直接问用户 | 用户被大量对话淹没 | 只有总指挥能接触用户 |
@@ -469,7 +469,7 @@ status = blocked
 - `runtime_validation`、`artifact_validation`、`final_artifact_hash` 是否一致
 - `verification_backlog` 和 `unresolved_risks` 是否存在
 
-当前生产 PASS 中这三个验收字段仍是：
+较早的生产 PASS 中这三个验收字段是：
 
 ```text
 runtime_validation = not_run
@@ -478,8 +478,22 @@ final_artifact_hash = not_provided
 execution_status = not_run
 ```
 
-因此它只能称为**设计级 PASS**，不能称为真实测试、部署或最终产物验收。真实产物验收闭环
-正在补齐，届时才会把这三个字段替换为真实值，并继续保持一致性校验。
+因此旧 trace 只能称为**设计级 PASS**。P0-1 已在本地完成真实 `campus-book-market` 产物的
+build、7 项测试、6 项 HTTP 运行时检查和 artifact hash，并把更新后的门禁发布为
+`v20261202-acceptance-gate-v2` 部署到 AgentArts。生产重跑使用真实 `artifact_acceptance`
+输入，新 trace 的字段已是：
+
+```text
+runtime_validation = passed
+artifact_validation = passed
+final_artifact_hash = sha256:9191f88...
+execution_status = executed
+validation_source = artifact_acceptance
+```
+
+新 execution 为 `aeca7c20-0760-4c3b-acc2-c339223c9674`，trace 为
+`be16c486622053c271a656b41c1fde56`。四部门历史 verification backlog 和 unresolved
+risks 仍保留，不能把 P0-1 闭环等同于全部 backlog 已执行。
 
 ---
 
@@ -549,16 +563,27 @@ Mission Control 是只读可视化层，展示：
 - trace 中 10 个 span、3 个 LLM span，3 个 LLM span 均使用 GLM 模型服务。
 - 四部门分阶段试点已完成：六节点 `4.08min`、十一节点 `7.31min`、十九节点 `4.26min`。
 - 7 个 Skill 已导入 AgentArts 并完成远端字节哈希核对。
+- P0-1 本地真实产物验收已完成：`campus-book-market` 通过 build、7 项测试和 6 项 HTTP
+  运行时检查，artifact hash 为 `sha256:9191f88b...`；更新后的最终门禁本地回放通过，
+  并已用真实 acceptance 值完成生产重跑。
+- 生产重跑 execution `aeca7c20-0760-4c3b-acc2-c339223c9674`，trace
+  `be16c486622053c271a656b41c1fde56`，生产输出 `runtime_validation=passed`、
+  `artifact_validation=passed`、`final_artifact_hash=sha256:9191f88...`、
+  `execution_status=executed`。
+- P0-2 Mission Control 已展示真实生产 trace、execution、PASS 状态、span 统计和十节点调用链。
+- P0-3 已完成 3 次真实 `deepseek-v4.1-flash` 单 Agent 基线；单 Agent 3/3 通过门禁但
+  0/3 独立审查，治理判定为 `fail_self_review`。
 
 ### 10.2 未完成或未验证
 
-- 真实产物验收：`runtime_validation=not_run`、`artifact_validation=not_provided`、
-  `final_artifact_hash=not_provided`。
+- 四部门历史 verification backlog 和 unresolved risks 仍保留；P0-1 生产重跑证明的是
+  artifact acceptance 值已进入生产门禁，不代表全部 backlog 已执行。
 - 12 个 AgentStudio 队资产尚未通过原生 Agent 节点直接调用。
 - 7 个 Skill 中只有一次维护部绑定记录，且 Skill 正文未进入模型输入；没有 Skill 真实调用 trace。
 - MCP ARM64 镜像 smoke 和 AgentArts MCP 绑定未验证。
 - 完整部门 Fast/Native 流程仍触及 15 分钟上限，当前使用分阶段执行规避。
-- 单 Agent 基线对比尚未完成。
+- 单 Agent 基线已完成并暴露关键边界：同一模型可以照着 schema 输出 reviewer/Commander
+  字段并通过门禁，说明门禁本身不能证明独立审查；执行身份和 provenance 仍需 P1-2/P1-1。
 
 ### 10.3 不能对外宣称的内容
 
@@ -567,6 +592,7 @@ Mission Control 是只读可视化层，展示：
 - 不能把“7 个 Skill 已导入”说成“Skill 已注入模型上下文并产生收益”。
 - 不能把控制台试运行说成生产 trace。
 - 不能把本地测试通过说成 AgentArts 真实运行通过。
+- 不能把单 Agent 3/3 通过确定性门禁说成治理 PASS；它是同一模型自审，治理判定为 `fail_self_review`。
 
 ---
 
@@ -601,7 +627,7 @@ Mission Control 是只读可视化层，展示：
 3–5 分钟演示按以下顺序讲：
 
 1. **问题（30s）**：多 Agent 没组织、责任不清、契约分叉、旧 PASS 复用、返工无限循环。
-2. **定位（30s）**：AgentArts 负责构建/编排/运行/观测；Agent Team 负责治理。
+2. **定位（30s）**：AgentArts 负责构建/编排/运行/观测；护廷十三队负责治理。
 3. **总指挥规划（60s）**：唯一用户通道、需求包、任务 DAG、部门激活、方案审查、用户确认。
 4. **组织执行（75s）**：四部门、十二队、Peer Hub、施工方案审查、产物审查。
 5. **审查与返工（60s）**：一个 FAIL 回原队、attempt 增加、超预算 blocked、总指挥裁决。
@@ -632,14 +658,14 @@ Mission Control 是只读可视化层，展示：
 | Skill 未注入上下文 | 不能声称 Skill 已产生收益 | 规则内嵌提示词作为兼容方案；保留 Skill 资产，继续验证绑定 |
 | MCP ARM64 未验证 | 证据服务部署受限 | 初赛不把它写成已完成能力；决赛前补 smoke |
 | 产物验收未闭环 | 只能算设计级 PASS | 产出真实小作品、build/test、artifact hash，回填真实验收字段 |
-| 单 Agent 基线缺失 | 应用价值缺少量化对比 | 用同一任务、同一模型做基线，记录质量/效率/token |
+| 单 Agent 基线已运行 | 单 Agent 可能更快更省，但它是自审 | 在材料中明确 3/3 过门禁但 0/3 独立审查，强调治理层的价值是独立性与可追溯性 |
 | 文档与实现分叉 | 答辩口径不一致 | 以 `docs/策划案.md` 和证据文件为准；每次能力变化同步更新 |
 
 ---
 
 ## 14. 结论
 
-Agent Team 的核心不是“Agent 数量多”，而是把多 Agent 放进一套可执行的项目治理制度：
+护廷十三队的核心不是“Agent 数量多”，而是把多 Agent 放进一套可执行的项目治理制度：
 
 - 有组织：三级组织、四业务部、两横切部门。
 - 有责任：每个生产 Agent 都有方案审查和产物审查。

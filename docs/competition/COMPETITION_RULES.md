@@ -1,9 +1,9 @@
-# Agent Team 比赛规则总纲
+# 护廷十三队比赛规则总纲
 
 - 版本：v1.0
 - 最后核验：2026-11-21
 - 适用赛事：第十一届华为 ICT 大赛 · 创新赛 · 赛题 2
-- 项目：Agent Team，基于华为云 AgentArts 的多智能体软件项目治理与可视化指挥平台
+- 项目：护廷十三队，基于华为云 AgentArts 的多智能体软件项目治理与可视化指挥平台
 - 性质：团队内部唯一比赛规则依据，不是组委会正式文件
 
 > 本文件整合官方规则、赛题要求、评分、材料、奖项、合规约束和团队执行规则。以后策划、代码、Demo、PPT、视频、README 和答辩口径必须以本文件为准。
@@ -89,7 +89,7 @@
 团队解释：
 
 - AgentArts 是智能体构建、运行、工具、知识和观测平台。
-- Agent Team 是项目治理层和可视化指挥层。
+- 护廷十三队是项目治理层和可视化指挥层。
 - 核心 Agent 必须真实存在于 AgentArts，不能只在本地 Codex 等开发环境中运行。
 - Dashboard 可以是外部 Web 应用，但不能替代核心 AgentArts 运行。
 - 没有真实 AgentArts endpoint、runtime 和 trace 证据时，不得宣称“已完成 AgentArts 部署”。
@@ -99,11 +99,11 @@
 ```text
 Mission Control Web
         ↓
-Agent Team Governance Service
+护廷十三队 Governance Service
         ↓ AgentArts API
 AgentArts Agents / Workflows / MCP / Skills / Models
         ↓
-AgentOps traces + Agent Team evidence log
+AgentOps traces + 护廷十三队 evidence log
 ```
 
 ---

@@ -1,6 +1,6 @@
 # AgentArts MCP Deployment
 
-The state and evidence service exposes the Agent Team governance state through a stateless Streamable HTTP MCP endpoint.
+The state and evidence service exposes the 护廷十三队 governance state through a stateless Streamable HTTP MCP endpoint.
 
 ## Runtime contract
 

@@ -1,10 +1,10 @@
-# Agent Team
+# 护廷十三队
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
-Agent Team 是面向 **第十一届华为 ICT 大赛创新赛 · 赛题 2：基于华为云 AgentArts 智能体开发平台的 Agent 设计和应用** 的多智能体软件交付治理平台。
+护廷十三队是面向 **第十一届华为 ICT 大赛创新赛 · 赛题 2：基于华为云 AgentArts 智能体开发平台的 Agent 设计和应用** 的多智能体软件交付治理平台。
 
-AgentArts 负责智能体的构建、编排、运行和观测；Agent Team 负责把这些 Agent 组织成真实软件交付团队。
+AgentArts 负责智能体的构建、编排、运行和观测；护廷十三队负责把这些 Agent 组织成真实软件交付团队。
 
 ## 组织模型
 
@@ -64,13 +64,19 @@ V7 目标设计使用：
 - MCP/HTTP 持久化同级通信、施工方案、施工记录、状态和证据；
 - AgentOps 保存运行 trace。
 
-AgentArts 是运行和编排主平台，Agent Team 是项目治理模型。Dashboard 可选且只读。
+AgentArts 是运行和编排主平台，护廷十三队是项目治理模型。Dashboard 可选且只读。
 
 ## 当前状态
 
 - 稳定基线：`v20261124234841`，保留用于回退。
 - 扁平 18 节点并行原型：`v20261125030544`，验证了 AgentArts 并行扇出，但不符合最终组织模型。
-- V7 目标：按主策划案实现完整的“总指挥 → 四业务部 + 两横切部 → 队”模型。
+- **历史设计级 PASS**：较早的十节点生产调用返回 `__GATE_PASS__`，trace 为 `a490826363f061bcfff862ddad14dcf`，execution 为 `244377f7-bf75-4ea4-9385-018f94ac2455`，但字段仍是 `runtime_validation=not_run`、`artifact_validation=not_provided`、`final_artifact_hash=not_provided`。
+- **生产验收 PASS 与 trace**：更新后的门禁 `v20261202-acceptance-gate-v2` 已部署到现有 IAM 运行时，并使用真实 `artifact_acceptance` 输入重跑；execution 为 `aeca7c20-0760-4c3b-acc2-c339223c9674`，trace 为 `be16c486622053c271a656b41c1fde56`，生产输出为 `runtime_validation=passed`、`artifact_validation=passed`、真实 artifact hash 和 `execution_status=executed`。
+- **P0-1 真实产物验收**：`examples/campus-book-market` 通过 build、7 项测试和 6 项 HTTP 运行时检查，产物 hash 为 `sha256:9191f88b...`；本地门禁回放和生产重跑均已完成。
+- **P0-2 Mission Control**：生产 Trace 面板已展示新 trace、execution、PASS 状态、真实验证值、span 统计和十节点调用链。
+- **P0-3 量化指标**：`docs/competition/metrics.md` 已记录生产指标和 3 次 `deepseek-v4.1-flash` 单 Agent 基线；单 Agent 3/3 通过门禁但 0/3 独立审查，说明门禁本身不能证明独立性。
+- **P0-4 Agent 设计方案**：`docs/competition/agent-design.md` 已按初赛提交稿完成。
+- **ZCode 已移除**：ZCode adapter、plugin 和 marketplace 已于 2026-12-02 从当前树删除；Codex 是唯一保留的本地开发 adapter。
 - 控制台试运行不等于生产 trace；生产 trace 需要部署和真实运行时调用。
 
 ## 快速开始
@@ -80,6 +86,8 @@ pnpm install
 pnpm test
 pnpm typecheck
 pnpm build
+pnpm accept:artifact
+pnpm metrics:competition
 ```
 
 本地确定性工作流：
@@ -113,6 +121,11 @@ pnpm agent-team run --root <project-root> --runner agentarts
 - [文档索引](../README.md)
 - [AgentArts 技术架构](../competition/agentarts-architecture.md)
 - [AgentArts V7 操作手册](../competition/agentarts-v7-runbook.md)
+- [剩余工作与 P0 优先级](../competition/remaining-work.md)
+- [Agent 设计方案](../competition/agent-design.md)
+- [比赛量化指标](../competition/metrics.md)
+- [P0-1 真实产物验收](../competition/evidence/2026-12-02-artifact-acceptance.md)
+- [单 Agent 基线](../competition/evidence/2026-12-02-single-agent-baseline.md)
 - [历史稳定基线 / V6 操作手册](../competition/agentarts-demo-runbook.md)（仅历史）
 - [工作流协议](../protocol/workflow.md)
 - [开发与提交记录](../competition/development-record.md)

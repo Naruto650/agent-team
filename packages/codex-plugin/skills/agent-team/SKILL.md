@@ -1,15 +1,15 @@
 ---
 name: agent-team
-description: Explicitly start and operate project-local Agent Team workflows only when the user asks for team mode.
+description: Explicitly start and operate project-local 护廷十三队 workflows only when the user asks for team mode.
 policy:
   allow_implicit_invocation: false
 ---
 
-# Agent Team
+# 护廷十三队
 
 ## Activation
 
-Agent Team starts only after an explicit user request, such as selecting the Agent Team plugin or asking to start an Agent Team workflow. Do not activate it from ordinary conversation.
+护廷十三队 starts only after an explicit user request, such as selecting the 护廷十三队 plugin or asking to start an 护廷十三队 workflow. Do not activate it from ordinary conversation.
 
 ## Required workflow
 

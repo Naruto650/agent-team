@@ -4,9 +4,11 @@
 > the active tree on 2026-12-02. This record documents the earlier local
 > development phase and is not a current runbook.
 
+> 历史验收记录：文件内容中的 `Agent Team + ZCode workflow OK` 为当时实际输出，保留原文；当前项目名为护廷十三队。
+
 ## Result
 
-The real ZCode CLI runner completed an Agent Team workflow end-to-end.
+The real ZCode CLI runner completed a 护廷十三队 workflow end-to-end.
 
 - Workflow status: `done`
 - Tasks: 1

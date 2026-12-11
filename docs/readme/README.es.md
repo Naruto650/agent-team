@@ -1,10 +1,10 @@
-# Agent Team
+# 护廷十三队
 
 > **Historical translation notice:** This localized README is retained for reference and may not reflect the current V7 model. The current authoritative definition is [the product plan v2.0](../策划案.md); the Simplified Chinese README is the synchronized translation.
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
-Agent Team es una plataforma de gobernanza de proyectos de software con múltiples agentes para la **11.ª Huawei ICT Competition, vía de Innovación, Tema 2: diseño y aplicaciones de agentes sobre Huawei Cloud AgentArts**.
+护廷十三队 es una plataforma de gobernanza de proyectos de software con múltiples agentes para la **11.ª Huawei ICT Competition, vía de Innovación, Tema 2: diseño y aplicaciones de agentes sobre Huawei Cloud AgentArts**.
 
 No sustituye a AgentArts. Organiza los agentes de AgentArts como un equipo real de entrega de software y añade la capa de gestión del proyecto:
 
@@ -22,11 +22,11 @@ No sustituye a AgentArts. Organiza los agentes de AgentArts como un equipo real 
 | Capa | Responsabilidad |
 |---|---|
 | AgentArts | Construcción, orquestación y ejecución de agentes; modelos, herramientas, conocimiento, MCP/Skills y AgentOps |
-| Agent Team | Máquina de estados del proyecto, tareas, asignación, contratos, revisión, retrabajo, integración, evidencias y visualización |
+| 护廷十三队 | Máquina de estados del proyecto, tareas, asignación, contratos, revisión, retrabajo, integración, evidencias y visualización |
 
 ## Estado actual
 
-El repositorio contiene una base funcional de gobernanza y Mission Control. El runner de Codex se conserva como **adaptador histórico/local**; ZCode se eliminó el 2026-12-02. El adaptador de AgentArts es el objetivo principal de integración.
+El repositorio contiene una base funcional de gobernanza y Mission Control. Una ejecución de producción anterior alcanzó un `__GATE_PASS__` de nivel de diseño con trace `a490826363f061bcfff862ddad14dcf`. Después, la puerta se volvió a desplegar como `v20261202-acceptance-gate-v2` y se ejecutó con la entrada real `artifact_acceptance`: execution `aeca7c20-0760-4c3b-acc2-c339223c9674`, trace `be16c486622053c271a656b41c1fde56`, con `runtime_validation=passed`, `artifact_validation=passed`, hash real y `execution_status=executed`. P0-1 (local + producción), P0-2 (panel de trace), P0-3 (métricas + baseline de un solo agente) y P0-4 (diseño del Agent) están documentados. El runner de Codex se conserva como **adaptador histórico/local**; ZCode se eliminó el 2026-12-02.
 
 No se debe afirmar que AgentArts está desplegado hasta disponer de un endpoint real, un runtime y evidencias de trace.
 
@@ -37,6 +37,8 @@ pnpm install
 pnpm test
 pnpm typecheck
 pnpm build
+pnpm accept:artifact
+pnpm metrics:competition
 ```
 
 Flujo local:
@@ -65,6 +67,11 @@ La API Key se lee del entorno indicado por `apiKeyEnv`; nunca se guarda en `agen
 ## Documentos principales
 
 - [Reglas y política de ejecución](../competition/COMPETITION_RULES.md)
+- [Trabajo restante y prioridades P0](../competition/remaining-work.md)
+- [Diseño del Agent](../competition/agent-design.md)
+- [Métricas de la competición](../competition/metrics.md)
+- [Aceptación del artefacto P0-1](../competition/evidence/2026-12-02-artifact-acceptance.md)
+- [Baseline de un solo agente](../competition/evidence/2026-12-02-single-agent-baseline.md)
 - [Plan de producto](../策划案.md)
 - [Arquitectura AgentArts](../competition/agentarts-architecture.md)
 - [Hoja de ruta](../competition/roadmap.md)
@@ -75,7 +82,7 @@ La API Key se lee del entorno indicado por `apiKeyEnv`; nunca se guarda en `agen
 
 ## Principios
 
-- AgentArts aporta los agentes; Agent Team aporta el proyecto.
+- AgentArts aporta los agentes; 护廷十三队 aporta el proyecto.
 - Activación explícita del flujo de trabajo.
 - Una entrevista de requisitos y una sola aprobación del plan.
 - Cada tarea tiene ámbito, criterios de aceptación y evidencias.

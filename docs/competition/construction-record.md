@@ -1,4 +1,4 @@
-# Agent Team 施工记录
+# 护廷十三队施工记录
 
 > 记录日期：2026-12-01
 > 记录基线：`e141047 feat: prove AgentArts project assembly stage`；本次追加单部门三队试点记录
@@ -288,7 +288,7 @@
 
 | 检查项 | 当前结果 |
 |---|---|
-| 全量测试 | ✅ 64 个测试文件、439 项测试通过（含七个 Skill、平台导入证据、四部门 PASS 归档、串行拓扑、阻断证据和分割阶段测试） |
+| 全量测试 | ✅ 65 个测试文件、447 项测试通过（含生产 Trace 面板、比赛指标、七个 Skill、平台导入证据、四部门 PASS 归档、串行拓扑、阻断证据和分割阶段测试）；`campus-book-market` 另有 2 个测试文件、7 项测试通过 |
 | TypeScript 强制构建 | ✅ 通过（`pnpm exec tsc --build --force`） |
 | 本地治理 | ✅ 方案、产物、印章、返工、blocked、Peer Hub 均有测试 |
 | 12 个 AgentStudio 队资产 | ✅ 已提交版本、未部署 |
@@ -302,9 +302,12 @@
 | 完整四部门分阶段交付 | ✅ 四部门设计级审查 JSON 均为 `__GATE_PASS__`，失败/停滞记录单独保留 |
 | 第四阶段项目整合/最终验证 | ✅ 6 节点装配流消费四份真实部门 JSON，Code 门禁、项目审查和 Commander 均 PASS |
 | 12 个 AgentStudio 资产直接调用 | 🚫 平台目前不提供原生节点，桥接未完成 |
-| 生产部署 | 🟡 未完成 |
-| AgentOps trace | 🟡 未完成 |
-| 真实业务测试执行 | 🟡 未执行，所有证据均如实标注 `not_run` |
+| 生产部署 | ✅ 十节点项目装配已部署到现有 IAM 运行时 |
+| AgentOps trace | ✅ 新生产 trace `be16c486622053c271a656b41c1fde56`（真实 acceptance PASS）；旧 `a490826...` 保留为设计级历史证据 |
+| 真实业务测试执行 | 🟡 本地 `campus-book-market` 已完成 build/7 项测试/6 项 HTTP 检查；生产工作流使用真实验收值，但不替代四部门 backlog |
+| P0-1 生产 acceptance 重跑 | ✅ execution `aeca7c20-0760-4c3b-acc2-c339223c9674`；`runtime_validation=passed`、`artifact_validation=passed`、真实 hash、`execution_status=executed` |
+| P0-2 生产 Trace 面板 | ✅ Mission Control 已展示真实 trace、execution、PASS 状态和调用链 |
+| P0-3 单 Agent 基线 | ✅ 3 次真实运行，门禁 3/3 PASS，独立审查 0/3，治理判定 `fail_self_review` |
 | ARM64 MCP smoke | 🚫 当前机器无 Docker |
 
 ## 4. 当前真实边界
@@ -453,32 +456,28 @@
 - 不再以 LLM prompt 冒充队 Agent；
 - 每个资产均有输入、输出和运行记录。
 
-### Step 5：部署与 AgentOps trace
+### Step 5：部署与 AgentOps trace（✅ 已完成）
 
-目标：
+已完成：
 
-- 配置模型 API Key；
-- 部署已验证版本；
-- 通过生产 API 使用 `session_id` 调用；
-- 在 AgentOps/调用链中查询真实 trace。
+- 十节点 project assembly 已部署到现有 IAM 运行时；
+- 生产 API 使用四份部门审查 JSON 真实调用；
+- 生产返回 `__GATE_PASS__`，execution `244377f7-bf75-4ea4-9385-018f94ac2455`，trace `a490826363f061bcfff862ddad14dcf`；
+- Mission Control 已展示该 trace 的只读面板（P0-2）。
 
-验收：
+真值边界：这次 PASS 仍是设计级，`runtime_validation=not_run`、`artifact_validation=not_provided`、`final_artifact_hash=not_provided`。P0-1 已完成本地产物验收和门禁回放，生产侧仍需用更新后的门禁重跑。
 
-- 有部署实例；
-- 有生产调用；
-- 有可查询 trace ID；
-- Mission Control 可展示该 trace 引用。
+### Step 6：量化效果与单 Agent 对比（✅ 已完成）
 
-### Step 6：量化效果与单 Agent 对比
+已完成：
 
-需要形成：
+- 单 Agent 基线 3 次真实运行：`deepseek-v4.1-flash`，门禁 3/3 PASS，独立审查 0/3，治理判定 `fail_self_review`；
+- 单 Agent 中位耗时 9,523 ms，中位 total token 3,794；
+- 治理层项目装配生产运行 34,117 ms、10 个 span、3 个 LLM span；
+- 关键发现：单 Agent 可以照着 schema 输出 reviewer/Commander 字段并通过门禁，说明门禁本身不能证明独立性；
+- 证据：`docs/competition/evidence/2026-12-02-single-agent-baseline.md`、`docs/competition/metrics.md`。
 
-- 多 Agent 与单 Agent 的耗时对比；
-- 审查发现的问题数量；
-- 返工次数和返工率；
-- 被拦截的非法 PASS 数量；
-- 证据完整率；
-- 人工协调次数。
+注意：单 Agent 只做项目装配阶段，不执行四部门完整流水线；它的 9.5s 不能和四部门 + 项目装配的总耗时直接比较。
 
 ### Step 7：比赛材料
 
@@ -512,4 +511,4 @@ Step 1 已于 2026-12-01 完成：`v20261201-bounded-stage4-project-stage` 以 `
 
 Step 2 已于 2026-12-01 完成：`v20261201-beautification-three-team-stage` 以 `4.26min` 跑通美化部 UI、UX、视觉三队分阶段链路，并继续完成部门/项目整合审查与总指挥最终验证。
 
-后续工作是把 12 个 AgentStudio 队资产接到可执行桥接路径，补确定性部门印章验证，并执行真实测试/部署与生产 trace。不得把设计级项目装配 PASS 描述为运行时或生产验收；`runtime_validation=not_run`、`final_artifact_hash=not_provided` 和未部署状态必须保留。
+后续工作是把 12 个 AgentStudio 队资产接到可执行桥接路径，补确定性部门印章验证，继续 P0-5～P0-8 比赛材料，并处理四部门历史 verification backlog。P0-1 本地验收与生产 acceptance 重跑、P0-2 Mission Control trace、P0-3 指标/单 Agent 基线和 P0-4 Agent 设计方案均已完成。旧 `a490826...` trace 仍是设计级历史证据；新 `be16c486...` trace 的 `runtime_validation=passed`、`artifact_validation=passed`、`final_artifact_hash=sha256:9191f88...` 和 `execution_status=executed` 是真实生产输出。

@@ -1,4 +1,7 @@
-# Agent Team AgentArts Architecture v2
+# 护廷十三队 AgentArts Architecture v2
+
+> **文档定位：** AgentArts 技术架构。它说明主工作流、子工作流、运行时和当前实现边界；
+> 它是设计说明，不是运行证据。运行证据见 [evidence/](evidence/)。
 
 ## 1. Decision
 
@@ -7,14 +10,14 @@ The final competition architecture is:
 ```text
 Mission Control (optional, read-only)
             ↑ evidence / status
-Agent Team governance and evidence layer
+护廷十三队 governance and evidence layer
             ↑ structured contracts / records
 AgentArts task workflows + reusable subworkflows
             ↑ traces
 AgentOps
 ```
 
-AgentArts is the runtime and orchestration platform. Agent Team is the organization, responsibility, review, integration and evidence model.
+AgentArts is the runtime and orchestration platform. 护廷十三队 is the organization, responsibility, review, integration and evidence model.
 
 The current product definition is [the product plan v2.0](../策划案.md). This document only explains its AgentArts implementation architecture.
 
@@ -317,8 +320,9 @@ Mission Control reads these records and AgentArts trace metadata. It never issue
 - The Hardened Master executes teams through LLM workflow nodes. AgentArts currently exposes no native single-Agent node, so the versioned AgentStudio assets are not yet invoked through a native Agent API path.
 - A local Code-gated per-team review pilot is built and structurally tested, but new workflow import returned `服务内部错误` for the pilot, a three-node Code control and a renamed known-good workflow. The pilot is therefore `local-built / platform-import-blocked`.
 - Complete department workflows exceed the 15-minute stream limit. The formal fallback is [bounded stage execution](bounded-stage-execution.md): four independently reviewed stages, 720-second targets, persisted predecessor/next stage tokens, and no monolithic long-running department invocation.
-- Bounded-stage status is `protocol_implemented / local_gate_verified / single_team_four_stage_pilot_success / single_department_three_team_pilot_success / full_four_department_pending`. `AgentTeam-V7-Bounded-Stage-Pilot-Native` progressed through a six-node `4.08min` run, an eleven-node single-team `7.31min` run, and a nineteen-node Beautification UI/UX/Visual three-team `4.26min` run. The latest run has three independently configured plan/artifact review lanes, department and project integration reviews and Commander final validation; it was published as `v20261201-beautification-three-team-stage` without deployment. The roles remain LLM workflow nodes, so direct AgentStudio invocation and deterministic platform stamp validation are not proven. A full four-department staged delivery and AgentOps trace remain pending.
+- Bounded-stage status is `protocol_implemented / local_gate_verified / single_team_four_stage_pilot_success / single_department_three_team_pilot_success / four_department_reviews_archived / project_assembly_production_acceptance_pass`. `AgentTeam-V7-Bounded-Stage-Pilot-Native` progressed through a six-node `4.08min` run, an eleven-node single-team `7.31min` run, and a nineteen-node Beautification UI/UX/Visual three-team `4.26min` run. The latest run has three independently configured plan/artifact review lanes, department and project integration reviews and Commander final validation; it was published as `v20261201-beautification-three-team-stage` without deployment. The roles remain LLM workflow nodes, so direct AgentStudio invocation and deterministic platform stamp validation are not proven. A full four-department end-to-end single trace and native per-team invocation remain pending; the P0-1 production acceptance rerun is complete with execution `aeca7c20-0760-4c3b-acc2-c339223c9674` and trace `be16c486622053c271a656b41c1fde56`.
 - A 62-node four-department draft executed on AgentArts for `21.91min`. All four departments ran, but the deterministic Code gate returned `__GATE_INVALID__` because upstream JSON was fenced or malformed, and the Commander correctly returned `__GATE_BLOCKED__`. This proves the fail-closed path, not a positive four-department acceptance. Strict output budgets and fenced-presentation parsing are implemented; a successful rerun remains pending.
 - A hardened monolithic rerun then hit the platform run window at `15.10min` and ended in `运行失败 / 系统异常，运行终止`. The build is now split into four 16-node department stage drafts plus a six-node project assembly draft; department outputs must be archived and supplied to project assembly separately.
-- Console test runs must not be described as production traces.
-- Production deployment, real tests, AgentOps trace and native per-team Agent invocation remain future work.
+- On 2026-12-02 the ten-node fail-closed project assembly was deployed to the existing IAM runtime. A real production invocation returned `__GATE_PASS__` with execution `244377f7-bf75-4ea4-9385-018f94ac2455` and trace `a490826363f061bcfff862ddad14dcf`; this is a design-level PASS (`runtime_validation=not_run`, `artifact_validation=not_provided`, `final_artifact_hash=not_provided`).
+- Console test runs must not be described as production traces. The 2026-12-02 invocation is a real production trace, but its business validation fields remain design-level.
+- P0-1 local artifact acceptance, P0-2 Mission Control trace, P0-3 metrics/single-agent baseline and P0-4 Agent design are complete. Production acceptance rerun with the updated gate, native per-team Agent invocation, deterministic platform stamp validation and MCP ARM64 smoke remain future work.

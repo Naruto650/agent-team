@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This protocol defines the boundary between Agent Team's governance service and a deployed Huawei Cloud AgentArts agent or workflow.
+This protocol defines the boundary between 护廷十三队's governance service and a deployed Huawei Cloud AgentArts agent or workflow.
 
 The adapter must remain replaceable because AgentArts endpoint paths and authentication details can differ by account, region, deployment type and API version.
 
@@ -86,7 +86,7 @@ The governance service binds `agentId`, `agentLevel` and `parentWorkflowId` to t
 
 ## Result mapping
 
-| AgentArts outcome | Agent Team status | Gate behavior |
+| AgentArts outcome | 护廷十三队 status | Gate behavior |
 |---|---|---|
 | Successful execution with complete evidence | `completed` | May proceed to review |
 | Semantic review returned FAIL within budget | `rework_required` | Return to the responsible production agent; increment the applicable attempt |

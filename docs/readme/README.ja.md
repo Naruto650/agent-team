@@ -1,10 +1,10 @@
-# Agent Team
+# 护廷十三队
 
 > **Historical translation notice:** This localized README is retained for reference and may not reflect the current V7 model. The current authoritative definition is [the product plan v2.0](../策划案.md); the Simplified Chinese README is the synchronized translation.
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [العربية](README.ar.md)
 
-Agent Team は、**第11回 Huawei ICT Competition イノベーション部門・課題2「Huawei Cloud AgentArts を基盤とした Agent 設計・応用」** に向けたマルチエージェント型ソフトウェアプロジェクトガバナンス基盤です。
+护廷十三队は、**第11回 Huawei ICT Competition イノベーション部門・課題2「Huawei Cloud AgentArts を基盤とした Agent 設計・応用」** に向けたマルチエージェント型ソフトウェアプロジェクトガバナンス基盤です。
 
 AgentArts を置き換えるものではありません。AgentArts 上のエージェントを実際のソフトウェア納品チームとして編成し、プロジェクト管理層を追加します。
 
@@ -22,11 +22,11 @@ AgentArts を置き換えるものではありません。AgentArts 上のエー
 | レイヤー | 責務 |
 |---|---|
 | AgentArts | Agent の構築、編成、実行、モデル、ツール、知識、MCP/Skills、AgentOps |
-| Agent Team | プロジェクト状態管理、タスクパケット、派遣、一貫性契約、レビュー、手戻り、統合、証拠、可視化 |
+| 护廷十三队 | プロジェクト状態管理、タスクパケット、派遣、一貫性契約、レビュー、手戻り、統合、証拠、可視化 |
 
 ## 現在の状態
 
-リポジトリには実行可能なプロジェクトガバナンス基盤と Mission Control があります。Codex runner は**過去／ローカル開発用アダプター**として保持し、ZCode は 2026-12-02 に削除しました。AgentArts adapter を現在のメイン統合対象としています。
+リポジトリには実行可能なプロジェクトガバナンス基盤と Mission Control があります。以前の本番実行は設計レベルの `__GATE_PASS__` を返し、trace は `a490826363f061bcfff862ddad14dcf` でした。その後、ゲートを `v20261202-acceptance-gate-v2` として再デプロイし、実際の `artifact_acceptance` 入力を用いて再実行しました。execution は `aeca7c20-0760-4c3b-acc2-c339223c9674`、trace は `be16c486622053c271a656b41c1fde56`、`runtime_validation=passed`、`artifact_validation=passed`、実際の artifact hash、`execution_status=executed` です。P0-1（ローカル + 本番）、P0-2（trace パネル）、P0-3（指標 + 単一 Agent ベースライン）、P0-4（Agent 設計）は文書化済みです。Codex runner は**過去／ローカル開発用アダプター**として保持し、ZCode は 2026-12-02 に削除しました。
 
 実際の AgentArts endpoint、runtime、trace の証拠が得られるまで、オンライン展開済みとは表現しません。
 
@@ -37,6 +37,8 @@ pnpm install
 pnpm test
 pnpm typecheck
 pnpm build
+pnpm accept:artifact
+pnpm metrics:competition
 ```
 
 ローカルワークフロー：
@@ -65,6 +67,11 @@ API Key は `apiKeyEnv` で指定した環境変数から読み取り、`agentar
 ## 主要ドキュメント
 
 - [Competition rules and execution policy](../competition/COMPETITION_RULES.md)
+- [残作業と P0 優先度](../competition/remaining-work.md)
+- [Agent 設計](../competition/agent-design.md)
+- [大会指標](../competition/metrics.md)
+- [P0-1 成果物受け入れ](../competition/evidence/2026-12-02-artifact-acceptance.md)
+- [単一 Agent ベースライン](../competition/evidence/2026-12-02-single-agent-baseline.md)
 - [Product plan](../策划案.md)
 - [AgentArts architecture](../competition/agentarts-architecture.md)
 - [Execution roadmap](../competition/roadmap.md)
@@ -75,7 +82,7 @@ API Key は `apiKeyEnv` で指定した環境変数から読み取り、`agentar
 
 ## 基本原則
 
-- AgentArts がエージェントを担い、Agent Team がプロジェクトを担う。
+- AgentArts がエージェントを担い、护廷十三队がプロジェクトを担う。
 - ワークフローは明示的に起動する。
 - 要件ヒアリングは一度で完了し、計画承認も一度だけ行う。
 - すべてのタスクに書き込み範囲、受入条件、証拠を必須とする。
