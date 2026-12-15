@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Team · Style Atlas Reworked</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#07080a;color:#fff;font-family:"Microsoft YaHei","Noto Sans SC",Arial,sans-serif;padding:44px 22px}
+.atlas{max-width:1240px;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #2a2e38;padding-bottom:18px;margin-bottom:28px}
+.head h1{font-size:28px;letter-spacing:-.02em}
+.head p{font-size:11px;letter-spacing:.18em;color:#8c94a6;max-width:520px;text-align:right;line-height:1.6}
+.slide{position:relative;width:100%;aspect-ratio:16/9;margin:0 0 40px;overflow:hidden;box-shadow:0 22px 60px rgba(0,0,0,.4)}
+
+/* 01 Swiss */
+.swiss{background:#f2efe7;color:#111;font-family:"Helvetica Neue",Arial,sans-serif}
+.swiss .grid{position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(0,0,0,.13) 1px,transparent 1px),linear-gradient(0deg,rgba(0,0,0,.13) 1px,transparent 1px);background-size:calc(100%/12) 100%,100% calc(100%/8)}
+.swiss .meta{position:absolute;left:6%;top:7%;font-size:10px;letter-spacing:.2em}
+.swiss h2{position:absolute;left:6%;top:19%;width:54%;font-size:clamp(40px,5.2vw,76px);line-height:.96;letter-spacing:-.045em;font-weight:700}
+.swiss .circle{position:absolute;right:8%;top:8%;width:150px;height:150px;border-radius:50%;background:#d7261e}
+.swiss .big{position:absolute;left:3%;bottom:9%;font-size:clamp(140px,18vw,230px);line-height:.78;font-weight:800;letter-spacing:-.1em;z-index:0}
+.swiss .caption{position:absolute;left:6%;top:62%;font-size:12px;letter-spacing:.04em}
+.swiss .foot{position:absolute;left:6%;right:6%;bottom:4%;border-top:1px solid #111;padding-top:9px;display:flex;justify-content:space-between;font-size:9px;letter-spacing:.16em}
+
+/* 02 Constructivist */
+.construct{background:#e8e1d2;color:#111;font-family:"Arial Black",Arial,sans-serif}
+.construct .wedge{position:absolute;left:-24%;top:24%;width:150%;height:38%;background:#d7261e;transform:rotate(-27deg)}
+.construct .circle{position:absolute;right:8%;top:7%;width:210px;height:210px;border-radius:50%;background:#111}
+.construct h2{position:absolute;left:8%;top:34%;font-size:clamp(40px,5.6vw,78px);line-height:.95;letter-spacing:-.05em;transform:rotate(-18deg);text-transform:uppercase}
+.construct .big{position:absolute;right:7%;bottom:4%;font-size:clamp(90px,14vw,190px);line-height:.8;color:#d7261e;letter-spacing:-.08em}
+.construct .caption{position:absolute;left:8%;bottom:8%;font-size:12px;letter-spacing:.06em;color:#111}
+.construct .foot{position:absolute;right:7%;bottom:4%;font-size:9px;letter-spacing:.16em;color:#111}
+
+/* 03 Polish poster */
+.polish{background:#e6ddcc;color:#161616;font-family:Georgia,"Times New Roman",serif}
+.polish .paper{position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.5),transparent 40%),repeating-linear-gradient(0deg,rgba(0,0,0,.04) 0 1px,transparent 1px 5px)}
+.polish .eye{position:absolute;left:7%;top:12%;width:56%;aspect-ratio:1.55;border-radius:50%;background:#f7f2e8;border:12px solid #161616;overflow:hidden}
+.polish .eye::before{content:"";position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#d7261e;border:10px solid #161616}
+.polish .eye::after{content:"";position:absolute;left:50%;top:50%;width:12%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#161616}
+.polish h2{position:absolute;right:7%;top:9%;font-size:clamp(28px,3.4vw,44px);line-height:1.1;letter-spacing:.02em;writing-mode:vertical-rl;max-height:72%}
+.polish .mark{position:absolute;left:10%;bottom:3%;font-size:clamp(90px,12vw,150px);line-height:.8;color:#d7261e;transform:rotate(-8deg)}
+.polish .caption{position:absolute;right:8%;bottom:8%;width:23%;font-size:12px;line-height:1.7}
+.polish .foot{position:absolute;left:7%;bottom:2%;font-size:8px;letter-spacing:.16em;color:#6b5a42}
+
+/* 04 Minimal */
+.minimal{background:#fafafa;color:#111;font-family:Arial,sans-serif}
+.minimal .meta{position:absolute;left:6%;top:7%;font-size:10px;letter-spacing:.22em;color:#999}
+.minimal .line{position:absolute;left:6%;top:51%;width:52%;height:1px;background:#111}
+.minimal h2{position:absolute;left:6%;top:56%;font-size:clamp(24px,2.6vw,34px);font-weight:300;letter-spacing:-.01em}
+.minimal .dot{position:absolute;right:11%;top:47%;width:10px;height:10px;border-radius:50%;background:#d7261e}
+.minimal .caption{position:absolute;left:6%;bottom:10%;font-size:11px;color:#999;line-height:1.7}
+.minimal .foot{position:absolute;right:6%;bottom:6%;font-size:8px;letter-spacing:.18em;color:#bbb}
+
+/* 05 Pop */
+.pop{background:#f7e600;color:#111;font-family:"Arial Black",Arial,sans-serif}
+.pop .dots{position:absolute;inset:0;background:radial-gradient(#111 1.4px,transparent 1.5px) 0 0/12px 12px;opacity:.85}
+.pop h2{position:absolute;left:4%;top:4%;z-index:3;background:#fff;border:5px solid #111;padding:10px 16px;font-size:clamp(22px,2.4vw,30px);line-height:1.05;transform:rotate(-3deg);box-shadow:6px 6px 0 #111}
+.pop .panels{position:absolute;left:6%;top:22%;right:6%;bottom:14%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px}
+.pop .panel{border:6px solid #111;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,4vw,56px);line-height:1;letter-spacing:-.02em}
+.pop .p1{background:#d7261e;color:#fff}
+.pop .p2{background:#1b4fd8;color:#fff;transform:rotate(1.5deg)}
+.pop .p3{background:#fff;color:#111;transform:rotate(-1.5deg)}
+.pop .p4{background:#ff5fa2;color:#111}
+.pop .caption{position:absolute;right:4%;bottom:4%;font-size:11px;letter-spacing:.06em}
+.pop .foot{position:absolute;left:4%;bottom:4%;font-size:8px;letter-spacing:.16em}
+
+/* 06 Archive */
+.archive{background:#d8c7a8;color:#2b2118;font-family:"Courier New",monospace}
+.archive .sheet{position:absolute;inset:4%;background:#f4ead6;border:1px solid #8a7a5e;box-shadow:0 18px 40px rgba(43,33,24,.2);overflow:hidden}
+.archive .sheet::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 31px,rgba(43,33,24,.14) 31px 32px)}
+.archive .sheet::after{content:"";position:absolute;left:64%;top:0;bottom:0;width:1px;background:rgba(43,33,24,.2)}
+.archive .meta{position:absolute;left:8%;top:8%;font-size:11px;letter-spacing:.08em}
+.archive h2{position:absolute;right:8%;top:8%;width:27%;font-size:clamp(18px,1.8vw,24px);line-height:1.25;text-align:right;letter-spacing:-.02em}
+.archive .rows{position:absolute;left:8%;top:22%;width:50%;font-size:12px;line-height:2.5}
+.archive .row{display:flex;justify-content:space-between;border-bottom:1px solid rgba(43,33,24,.3)}
+.archive .row span:last-child{color:#6b5a42}
+.archive .stamp{position:absolute;right:9%;bottom:10%;width:150px;height:150px;border:5px double #b3261e;border-radius:50%;color:#b3261e;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1.1;text-align:center;transform:rotate(-13deg);opacity:.9}
+.archive .caption{position:absolute;left:8%;bottom:7%;font-size:10px;color:#6b5a42}
+
+@media (max-width:760px){
+  .head{display:block}
+  .head p{text-align:left;margin-top:10px}
+}
+</style>
+</head>
+<body>
+<div class="atlas">
+  <div class="head">
+    <h1>Style Atlas · Reworked</h1>
+    <p>6 个版式骨架完全不同的样本。不是同一套 grid 换配色。</p>
+  </div>
+
+  <article class="slide swiss">
+    <div class="grid"></div>
+    <div class="meta">01 / SWISS INTERNATIONAL</div>
+    <h2>秩序，<br>让多 Agent<br>可审计。</h2>
+    <div class="circle"></div>
+    <div class="big">30</div>
+    <div class="caption">严格网格 · Helvetica · 左对齐 · 红黑白 · 编号系统</div>
+    <div class="foot"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide construct">
+    <div class="wedge"></div>
+    <div class="circle"></div>
+    <h2>组织，<br>就是力量。</h2>
+    <div class="big">12</div>
+    <div class="caption">红黑几何 · 斜线 · 工业编号 · 非对称力量感</div>
+    <div class="foot">CONSTRUCTIVISM / 1920s</div>
+  </article>
+
+  <article class="slide polish">
+    <div class="paper"></div>
+    <div class="eye"></div>
+    <h2>失控，是最真实的隐喻。</h2>
+    <div class="mark">?</div>
+    <div class="caption">单一隐喻 · 手绘变形 · 拼贴 · 不对称留白 · 红黑土色</div>
+    <div class="foot">POLISH POSTER SCHOOL / 1950s—1980s</div>
+  </article>
+
+  <article class="slide minimal">
+    <div class="meta">04 / MINIMALISM</div>
+    <div class="line"></div>
+    <h2>只留下证据。</h2>
+    <div class="dot"></div>
+    <div class="caption">大留白 · 少元素 · 精确对齐 · 单一强调色</div>
+    <div class="foot">AGENT TEAM / 30 STAMPS</div>
+  </article>
+
+  <article class="slide pop">
+    <div class="dots"></div>
+    <h2>每一个 PASS，<br>都值得被看见。</h2>
+    <div class="panels">
+      <div class="panel p1">PASS</div>
+      <div class="panel p2">FAIL</div>
+      <div class="panel p3">RETRY</div>
+      <div class="panel p4">STAMP</div>
+    </div>
+    <div class="caption">高饱和 · 网点 · 重复图像 · 漫画分格</div>
+    <div class="foot">POP ART / 1960s</div>
+  </article>
+
+  <article class="slide archive">
+    <div class="sheet"></div>
+    <div class="meta">CASE NO. 030 / 2026-12-02</div>
+    <h2>每一个章，<br>都有编号。</h2>
+    <div class="rows">
+      <div class="row"><span>审查对象</span><span>四部门项目装配</span></div>
+      <div class="row"><span>审查结论</span><span>__GATE_PASS__</span></div>
+      <div class="row"><span>印章编号</span><span>PIS-FOUR-DEPT-DEMO-1</span></div>
+      <div class="row"><span>执行状态</span><span>executed</span></div>
+    </div>
+    <div class="stamp">PASS<br>REVIEWED</div>
+    <div class="caption">档案盒 · 编号 · 索引卡 · 骑缝章 · 红蓝批注</div>
+  </article>
+</div>
+</body>
+</html>

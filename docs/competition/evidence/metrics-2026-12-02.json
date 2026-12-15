@@ -1,12 +1,12 @@
 {
   "schemaVersion": "agent-team-competition-metrics/v1",
-  "recordedAt": "2026-12-02T08:58:40.089Z",
+  "recordedAt": "2026-12-02T10:45:55.649Z",
   "project": "Agent Team",
   "competition": "11th Huawei ICT Competition · Innovation Track · Topic 2",
   "productionRun": {
-    "traceId": "a490826363f061bcfff862ddad14dcf",
-    "executionId": "244377f7-bf75-4ea4-9385-018f94ac2455",
-    "sessionId": "at-proj-assembly-final-prod-20261202-14",
+    "traceId": "be16c486622053c271a656b41c1fde56",
+    "executionId": "aeca7c20-0760-4c3b-acc2-c339223c9674",
+    "sessionId": "atprodaccept--519c26fsid4ksw3",
     "statusCode": "STATUS_CODE_OK",
     "workflow": {
       "name": "AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native",
@@ -14,10 +14,10 @@
     },
     "invocation": {
       "httpStatus": 200,
-      "responseBytes": 5514,
-      "startedAt": "2026-12-02T08:58:05.972Z",
-      "endedAt": "2026-12-02T08:58:40.089Z",
-      "durationMs": 34117
+      "responseBytes": 12008,
+      "startedAt": "2026-12-02T10:44:55.146Z",
+      "endedAt": "2026-12-02T10:45:55.649Z",
+      "durationMs": 60503
     },
     "spanCount": 10,
     "spanTypes": {
@@ -46,10 +46,10 @@
     ],
     "departmentCount": 4,
     "topologyValidation": "passed",
-    "runtimeValidation": "not_run",
-    "artifactValidation": "not_provided",
-    "finalArtifactHash": "not_provided",
-    "executionStatus": "not_run"
+    "runtimeValidation": "passed",
+    "artifactValidation": "passed",
+    "finalArtifactHash": "sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b",
+    "executionStatus": "executed"
   },
   "departmentReviews": [
     {
@@ -200,12 +200,12 @@
     }
   ],
   "timing": {
-    "projectAssemblyDurationMs": 34117,
-    "projectAssemblyDurationSeconds": 34.117,
+    "projectAssemblyDurationMs": 60503,
+    "projectAssemblyDurationSeconds": 60.503,
     "departmentStageDurationSumMs": 555000,
     "departmentStageDurationSumSeconds": 555,
-    "archivedRunDurationSumMs": 589117,
-    "archivedRunDurationSumSeconds": 589.117,
+    "archivedRunDurationSumMs": 615503,
+    "archivedRunDurationSumSeconds": 615.503,
     "fullEndToEndDurationMs": null,
     "note": "四部门阶段和项目装配是彼此独立的 AgentArts 运行。它们的耗时可以相加作为工作量参考，但不能当作一次端到端延迟；没有任何单条 trace 覆盖完整流水线。"
   },
@@ -259,9 +259,9 @@
     "departmentVerificationBacklogItems": 20,
     "finalOutputVerificationBacklogItems": 20,
     "departmentUnresolvedRisks": 12,
-    "finalOutputRiskGroups": 5,
-    "finalOutputRiskIds": 13,
-    "finalOutputAdvisoryRiskGroups": 2
+    "finalOutputRiskGroups": 4,
+    "finalOutputRiskIds": 12,
+    "finalOutputAdvisoryRiskGroups": 0
   },
   "tokenEconomy": {
     "model": "deepseek-v4.1-flash",
@@ -461,7 +461,7 @@
       },
       {
         "metric": "duration_ms",
-        "governance": 34117,
+        "governance": 60503,
         "singleAgent": 9523
       },
       {
@@ -476,12 +476,12 @@
   },
   "sources": [
     {
-      "path": "docs/competition/evidence/bounded-stage-execution/final-production-trace-2026-12-02.json",
-      "sha256": "03adff5e1f289edfc04e3862f41bb5fcc0df43158d67a26b48fb388dbe6431a9"
+      "path": "docs/competition/evidence/bounded-stage-execution/final-acceptance-trace-2026-12-02.json",
+      "sha256": "5915b045d93730bd389c39ece6fc2342b7e14ea7befab4ecd6f69bc3ab18d4b6"
     },
     {
-      "path": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/final-production-output-2026-12-02.json",
-      "sha256": "522c2005dc459be06a804468e75d128f1f42fbc55db69fcd01cec6a5cb67c71f"
+      "path": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/final-acceptance-output-2026-12-02.json",
+      "sha256": "3afed9fe3eabfbbb4147413a7883fe4fe0e1d68e33d92aaf79e6be6b4f0f6730"
     },
     {
       "path": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/project-assembly-run.json",
@@ -532,5 +532,5 @@
       "sha256": "b2439c41af4f61710084ab81c0912ad10ab883584b43ea82be8f2781468a2f7b"
     }
   ],
-  "truthBoundary": "本快照包含 2026-12-02 设计级项目装配 PASS 的真实 AgentArts 生产 trace 和真实部门阶段证据。它不证明真实测试、部署或最终产物验收：runtime_validation=not_run、artifact_validation=not_provided、final_artifact_hash=not_provided。四部门阶段和项目装配是彼此独立的运行，其耗时不是单次端到端延迟。 P0-1 真实产物验收已单独关联；以其自身证据文件为准。 单 Agent 基线 3 次均通过确定性门禁，但均为同一模型自审；这说明门禁本身不能证明独立审查，必须结合执行身份和 provenance 才有意义。"
+  "truthBoundary": "本快照包含 2026-12-02 P0-1 生产 acceptance trace、真实部门阶段证据和真实 artifact acceptance 记录。四部门阶段和项目装配是彼此独立的运行，其耗时不是单次端到端延迟。生产 trace 的 runtime/artifact/hash 字段以 businessResult 为准；四部门历史 verification backlog 和 unresolved risks 仍保留。 P0-1 真实产物验收已单独关联；以其自身证据文件为准。 单 Agent 基线 3 次均通过确定性门禁，但均为同一模型自审；这说明门禁本身不能证明独立审查，必须结合执行身份和 provenance 才有意义。"
 }

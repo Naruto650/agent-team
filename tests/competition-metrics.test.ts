@@ -11,22 +11,24 @@ describe('competition metrics collector', () => {
 
     expect(metrics.businessResult.decision).toBe('__GATE_PASS__');
     expect(metrics.businessResult.topologyValidation).toBe('passed');
-    expect(metrics.businessResult.runtimeValidation).toBe('not_run');
-    expect(metrics.businessResult.artifactValidation).toBe('not_provided');
-    expect(metrics.businessResult.finalArtifactHash).toBe('not_provided');
+    expect(metrics.businessResult.runtimeValidation).toBe('passed');
+    expect(metrics.businessResult.artifactValidation).toBe('passed');
+    expect(metrics.businessResult.finalArtifactHash).toBe(
+      'sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b',
+    );
 
     expect(metrics.productionRun.traceId).toBe(
-      'a490826363f061bcfff862ddad14dcf',
+      'be16c486622053c271a656b41c1fde56',
     );
     expect(metrics.productionRun.executionId).toBe(
-      '244377f7-bf75-4ea4-9385-018f94ac2455',
+      'aeca7c20-0760-4c3b-acc2-c339223c9674',
     );
     expect(metrics.productionRun.spanCount).toBe(10);
     expect(metrics.productionRun.llmSpanCount).toBe(3);
 
-    expect(metrics.timing.projectAssemblyDurationMs).toBe(34117);
+    expect(metrics.timing.projectAssemblyDurationMs).toBe(60503);
     expect(metrics.timing.departmentStageDurationSumMs).toBe(555000);
-    expect(metrics.timing.archivedRunDurationSumMs).toBe(589117);
+    expect(metrics.timing.archivedRunDurationSumMs).toBe(615503);
     expect(metrics.timing.fullEndToEndDurationMs).toBeNull();
 
     expect(metrics.reviews.stampCounts).toMatchObject({
@@ -42,8 +44,10 @@ describe('competition metrics collector', () => {
     expect(metrics.reviews.coverage.departmentIntegrationReviews.percent).toBe(100);
 
     expect(metrics.backlog.departmentVerificationBacklogItems).toBe(20);
+    expect(metrics.backlog.finalOutputVerificationBacklogItems).toBe(20);
     expect(metrics.backlog.departmentUnresolvedRisks).toBe(12);
-    expect(metrics.backlog.finalOutputRiskIds).toBe(13);
+    expect(metrics.backlog.finalOutputRiskGroups).toBe(4);
+    expect(metrics.backlog.finalOutputRiskIds).toBe(12);
 
     expect(metrics.singleAgentBaseline.status).toBe('completed');
     expect(metrics.singleAgentBaseline.summary.gatePass).toBe(3);
@@ -62,11 +66,11 @@ describe('competition metrics collector', () => {
     expect(markdown).toContain('门禁 PASS：3/3');
     expect(markdown).toContain('独立审查：0/3');
     expect(markdown).toContain('9,523 ms');
-    expect(markdown).toContain('runtime_validation=not_run');
-    expect(markdown).toContain('artifact_validation=not_provided');
-    expect(markdown).toContain('34.117s');
+    expect(markdown).toContain('runtime_validation=passed');
+    expect(markdown).toContain('artifact_validation=passed');
+    expect(markdown).toContain('60.503s');
     expect(markdown).toContain('555s');
-    expect(markdown).toContain('589.117s');
+    expect(markdown).toContain('615.503s');
     expect(markdown).toContain('12 个 PlanStamp');
     expect(markdown).toContain('合计 30');
     expect(markdown).toContain('四部门阶段和项目装配是彼此独立的运行');

@@ -117,12 +117,22 @@ function buildReviewCoverage(departmentReviews, stampCounts, projectAssemblyRun)
 
 export async function collectMetrics(options = {}) {
   const root = options.root ? resolve(options.root) : repoRoot;
-  const tracePath = join(
+  const acceptanceTracePath = join(
     evidenceRoot(root),
     'bounded-stage-execution',
-    'final-production-trace-2026-12-02.json',
+    'final-acceptance-trace-2026-12-02.json',
   );
-  const finalOutputPath = join(runsRoot(root), 'final-production-output-2026-12-02.json');
+  const acceptanceOutputPath = join(runsRoot(root), 'final-acceptance-output-2026-12-02.json');
+  const tracePath = existsSync(acceptanceTracePath)
+    ? acceptanceTracePath
+    : join(
+        evidenceRoot(root),
+        'bounded-stage-execution',
+        'final-production-trace-2026-12-02.json',
+      );
+  const finalOutputPath = existsSync(acceptanceOutputPath)
+    ? acceptanceOutputPath
+    : join(runsRoot(root), 'final-production-output-2026-12-02.json');
   const projectAssemblyRunPath = join(runsRoot(root), 'project-assembly-run.json');
   const tokenEconomyPath = join(evidenceRoot(root), 'agentarts-team-token-economy.json');
   const departmentReviewPaths = DEPARTMENT_IDS.map((id) => join(runsRoot(root), `${id}.json`));
@@ -212,11 +222,15 @@ export async function collectMetrics(options = {}) {
   );
   const departmentRiskItems = sum(departmentReviews.map((review) => review.unresolvedRisks));
   const finalOutputBacklogItems = sum(
-    (finalOutput.verification_backlog ?? []).map((item) => item.open_items ?? 0),
+    (finalOutput.verification_backlog ?? []).map((item) =>
+      Array.isArray(item.items) ? item.items.length : (item.open_items ?? 0),
+    ),
   );
   const finalOutputRiskGroups = (finalOutput.unresolved_risks ?? []).length;
   const finalOutputRiskIds = sum(
-    (finalOutput.unresolved_risks ?? []).map((item) => (item.risk_ids ?? []).length),
+    (finalOutput.unresolved_risks ?? []).map((item) =>
+      Array.isArray(item.risks) ? item.risks.length : (item.risk_ids ?? []).length,
+    ),
   );
   const finalOutputAdvisoryRiskGroups = (finalOutput.unresolved_risks ?? []).filter(
     (item) => item.advisory === true,
@@ -498,7 +512,7 @@ export async function collectMetrics(options = {}) {
     },
     sources,
     truthBoundary:
-      '本快照包含 2026-12-02 设计级项目装配 PASS 的真实 AgentArts 生产 trace 和真实部门阶段证据。它不证明真实测试、部署或最终产物验收：runtime_validation=not_run、artifact_validation=not_provided、final_artifact_hash=not_provided。四部门阶段和项目装配是彼此独立的运行，其耗时不是单次端到端延迟。',
+      '本快照包含 2026-12-02 P0-1 生产 acceptance trace、真实部门阶段证据和真实 artifact acceptance 记录。四部门阶段和项目装配是彼此独立的运行，其耗时不是单次端到端延迟。生产 trace 的 runtime/artifact/hash 字段以 businessResult 为准；四部门历史 verification backlog 和 unresolved risks 仍保留。',
   };
 
   if (artifactAcceptanceData) {
@@ -606,6 +620,10 @@ export function renderMarkdown(metrics) {
   const baseline = token?.baseline ?? {};
   const treatment = token?.treatment ?? {};
   const delta = token?.delta ?? {};
+  const productionAcceptanceComplete =
+    metrics.businessResult.runtimeValidation === 'passed' &&
+    metrics.businessResult.artifactValidation === 'passed' &&
+    metrics.businessResult.finalArtifactHash !== 'not_provided';
   const sources = metrics.sources
     .map((source) => `- \`${source.path}\` — \`${source.sha256}\``)
     .join('\n');
@@ -624,8 +642,8 @@ export function renderMarkdown(metrics) {
 - 印章：${metrics.reviews.stampCounts.planStamps} 个 PlanStamp、${metrics.reviews.stampCounts.artifactStamps} 个 ArtifactStamp、${metrics.reviews.stampCounts.departmentIntegrationStamps} 个部门 IntegrationStamp、${metrics.reviews.stampCounts.projectArtifactStamps} 个项目 ArtifactStamp、${metrics.reviews.stampCounts.projectIntegrationStamps} 个项目 IntegrationStamp，合计 ${metrics.reviews.stampCounts.total}。
 - 真实产物验收：\`${metrics.artifactAcceptance.status}\`${metrics.artifactAcceptance.finalArtifactHash ? `，最终 hash \`${metrics.artifactAcceptance.finalArtifactHash}\`` : ''}。
 - 单 Agent 基线：${metrics.singleAgentBaseline.status === 'completed' ? `${metrics.singleAgentBaseline.summary.gatePass}/${metrics.singleAgentBaseline.summary.runs} 门禁 PASS，${metrics.singleAgentBaseline.summary.independentReview}/${metrics.singleAgentBaseline.summary.runs} 独立审查；中位 ${number(metrics.singleAgentBaseline.summary.statistics.latencyMs.median)} ms、${number(metrics.singleAgentBaseline.summary.statistics.totalTokens.median)} total tokens；治理判定 \`fail_self_review\`` : '`not_run`'}。
-- 生产 trace 真值边界：\`runtime_validation=${metrics.businessResult.runtimeValidation}\`、\`artifact_validation=${metrics.businessResult.artifactValidation}\`、\`final_artifact_hash=${metrics.businessResult.finalArtifactHash}\`。这是设计级 PASS，不是真实测试、部署或最终产物验收。
-- 两条证据链必须分开：生产 trace 的 hash 仍是 \`${metrics.businessResult.finalArtifactHash}\`；本地真实产物验收的 hash 是 \`${metrics.artifactAcceptance.finalArtifactHash ?? 'not_available'}\`。不能把后者写成 AgentArts 生产工作流产出的 hash。
+- 生产 trace 真值边界：\`runtime_validation=${metrics.businessResult.runtimeValidation}\`、\`artifact_validation=${metrics.businessResult.artifactValidation}\`、\`final_artifact_hash=${metrics.businessResult.finalArtifactHash}\`。${productionAcceptanceComplete ? '这是 P0-1 生产 acceptance PASS；四部门历史 backlog 和 unresolved risks 仍未关闭。' : '这是设计级 PASS，不是真实测试、部署或最终产物验收。'}
+- 两条证据链：生产 trace 的 hash 是 \`${metrics.businessResult.finalArtifactHash}\`；本地真实产物验收的 hash 是 \`${metrics.artifactAcceptance.finalArtifactHash ?? 'not_available'}\`。${productionAcceptanceComplete && metrics.businessResult.finalArtifactHash === metrics.artifactAcceptance.finalArtifactHash ? '两者一致，说明生产门禁确实接收了本地验收 hash。' : '不能把本地 hash 写成生产工作流输出。'}
 
 ## 生产运行
 

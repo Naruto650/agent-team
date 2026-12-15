@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "agentarts-acceptance-production-run/v1",
+  "recordedAt": "2026-12-02T18:44:55.187114+08:00",
+  "endpoint": "https://defaultgw-my4gcnzxgf.cn-southwest-2.huaweicloud-agentarts.com/runtimes/agent-arts-a8f948b2c4f34d2db99eb4a04f671f90/invocations",
+  "region": "cn-southwest-2",
+  "sessionId": "atprodaccept--519c26fsid4ksw3",
+  "httpStatus": 200,
+  "startedAt": "2026-12-02T18:44:54.385408+08:00",
+  "endedAt": "2026-12-02T18:44:55.187114+08:00",
+  "durationMs": 802,
+  "requestBytes": 7155,
+  "responseHeaders": {
+    "connection": "Keep-Alive",
+    "content-type": "text/event-stream; charset=utf-8",
+    "date": "Wed, 02 Dec 2026 10:38:38 GMT",
+    "keep-alive": "timeout=0, max=0",
+    "server": "uvicorn",
+    "transfer-encoding": "chunked"
+  },
+  "sseFile": "docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/acceptance-production-2026-12-02.sse.txt",
+  "sseLineCount": 14,
+  "truthBoundary": "This is a real IAM-signed V11-HMAC-SHA256 production invocation of the deployed AgentArts runtime. The input contains the archived department reviews plus the P0-1 artifact acceptance record. The response is the runtime SSE stream.",
+  "executionId": "aeca7c20-0760-4c3b-acc2-c339223c9674",
+  "traceId": "be16c486622053c271a656b41c1fde56",
+  "streamStartedAt": "2026-12-02T10:44:55.146Z",
+  "streamEndedAt": "2026-12-02T10:45:55.649Z",
+  "streamDurationMs": 60503,
+  "workflowStartedAt": 1796208295146,
+  "workflowFinishedAt": 1796208355649,
+  "workflowStatus": {
+    "code": 1,
+    "desc": "succeeded"
+  },
+  "eventCounts": {
+    "workflow_started": 1,
+    "message": 4,
+    "workflow_finished": 1,
+    "end": 1
+  },
+  "sseBytes": 12008,
+  "finalOutputFile": "final-acceptance-output-2026-12-02.json",
+  "businessResult": {
+    "stage": "project_assembly_final_validation",
+    "decision": "__GATE_PASS__",
+    "commanderId": "commander",
+    "reviewedProjectIntegrationStampId": "PIS-FOUR-DEPT-DEMO-1",
+    "validatedDepartments": [
+      "beautification",
+      "development",
+      "quality",
+      "maintenance"
+    ],
+    "topologyValidation": "passed",
+    "runtimeValidation": "passed",
+    "artifactValidation": "passed",
+    "finalArtifactHash": "sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b",
+    "executionStatus": "executed",
+    "validationSource": "artifact_acceptance"
+  }
+}

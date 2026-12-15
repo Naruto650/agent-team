@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Team · Style Atlas 02</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#07080a;color:#fff;font-family:"Microsoft YaHei","Noto Sans SC",Arial,sans-serif;padding:44px 22px}
+.atlas{max-width:1200px;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #2a2e38;padding-bottom:18px;margin-bottom:28px}
+.head h1{font-size:28px;letter-spacing:-.02em}
+.head p{font-size:11px;letter-spacing:.18em;color:#8c94a6}
+.slide{position:relative;width:100%;aspect-ratio:16/9;margin:0 0 36px;padding:32px 36px 22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.top{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.62}
+.main{flex:1;display:grid;grid-template-columns:1.02fr .98fr;gap:26px;align-items:stretch;min-height:0;padding:14px 0}
+.copy{align-self:center}
+h2{font-size:clamp(28px,3.4vw,44px);line-height:1.06;letter-spacing:-.02em;margin-bottom:12px}
+.grammar{font-size:12.5px;line-height:1.65;opacity:.72;max-width:520px;margin-bottom:18px}
+.palette{display:flex;gap:7px}
+.palette i{width:30px;height:30px;display:block}
+.bottom{display:flex;justify-content:space-between;font-size:9.5px;letter-spacing:.16em;opacity:.55;border-top:1px solid currentColor;padding-top:9px}
+.art{position:relative;min-height:0;overflow:hidden}
+
+/* 17 Vaporwave */
+.s-vapor{background:linear-gradient(180deg,#2a0a4a,#b44bd6 52%,#ff9de2);color:#fff;font-family:Arial,sans-serif}
+.s-vapor .art{background:linear-gradient(transparent 58%,rgba(255,255,255,.4) 58%,transparent 59%),repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 1px,transparent 1px 38px),repeating-linear-gradient(0deg,rgba(255,255,255,.28) 0 1px,transparent 1px 26px);transform:perspective(320px) rotateX(38deg);transform-origin:bottom}
+.s-vapor .a{position:absolute;left:8%;top:10%;width:54px;height:74%;background:repeating-linear-gradient(90deg,#f4e9c8 0 8px,#b9a98a 8px 16px);border:2px solid #fff}
+.s-vapor .b{position:absolute;right:12%;top:12%;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#ffde59,#ff5fa2)}
+.s-vapor .c{position:absolute;left:30%;top:24%;font-size:52px;letter-spacing:.12em;color:#fff;text-shadow:0 0 18px #ff5fa2}
+
+/* 18 Acid */
+.s-acid{background:#0b0b0b;color:#c6ff00;font-family:"Arial Black",Arial,sans-serif}
+.s-acid .art{background:repeating-linear-gradient(120deg,rgba(198,255,0,.14) 0 1px,transparent 1px 18px)}
+.s-acid .a{position:absolute;right:8%;top:8%;width:190px;height:190px;border-radius:42% 58% 55% 45%;background:conic-gradient(from 40deg,#c6ff00,#00f0ff,#ff2d95,#c6ff00);filter:blur(.2px)}
+.s-acid .b{position:absolute;left:6%;bottom:8%;width:150px;height:150px;border:2px solid #c6ff00;transform:rotate(12deg)}
+.s-acid .c{position:absolute;left:8%;top:12%;font-size:48px;line-height:.95;color:#c6ff00;text-shadow:3px 0 #ff2d95,-3px 0 #00f0ff}
+
+/* 19 Glitch */
+.s-glitch{background:#08080a;color:#fff;font-family:Consolas,"Courier New",monospace}
+.s-glitch .art{background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 4px)}
+.s-glitch .a{position:absolute;left:4%;top:8%;width:82%;height:36%;background:#fff;clip-path:polygon(0 0,100% 0,100% 62%,0 100%)}
+.s-glitch .b{position:absolute;left:8%;top:22%;font-size:62px;font-weight:700;color:#fff;text-shadow:4px 0 #ff2d95,-4px 0 #00f0ff;transform:translateX(3px)}
+.s-glitch .c{position:absolute;left:8%;bottom:10%;font-size:11px;letter-spacing:.1em;color:#b6ff00}
+
+/* 20 Papercut */
+.s-paper{background:#f6efe3;color:#3a2a1a;font-family:Georgia,serif}
+.s-paper .art .a{position:absolute;left:10%;top:16%;width:70%;height:62%;background:#d8c7a8;border-radius:8px;box-shadow:0 22px 40px rgba(58,42,26,.28);transform:rotate(-4deg)}
+.s-paper .art .b{position:absolute;left:20%;top:28%;width:70%;height:56%;background:#f2e6d2;border-radius:8px;box-shadow:0 18px 32px rgba(58,42,26,.24);transform:rotate(3deg)}
+.s-paper .art .c{position:absolute;right:12%;bottom:12%;width:84px;height:84px;border-radius:50%;border:4px double #b3261e;color:#b3261e;display:flex;align-items:center;justify-content:center;font-size:12px;transform:rotate(-12deg)}
+
+/* 21 Collage */
+.s-collage{background:#d9d2c3;color:#111;font-family:Georgia,serif}
+.s-collage .art{background:repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 1px,transparent 1px 4px)}
+.s-collage .art .a{position:absolute;left:6%;top:8%;width:70%;height:46%;background:#f4f0e6;padding:14px;font-size:11px;line-height:1.5;box-shadow:0 12px 24px rgba(0,0,0,.18);transform:rotate(-3deg)}
+.s-collage .art .b{position:absolute;left:42%;top:44%;width:46%;height:38%;background:#ff5fa2;transform:rotate(7deg);box-shadow:0 12px 24px rgba(0,0,0,.18)}
+.s-collage .art .c{position:absolute;left:34%;top:30%;width:90px;height:24px;background:rgba(255,255,255,.55);border-left:1px dashed #111;border-right:1px dashed #111;transform:rotate(-18deg)}
+
+/* 22 Wabi-sabi */
+.s-wabi{background:#e8e0d2;color:#2b2b2b;font-family:Georgia,serif}
+.s-wabi .art .a{position:absolute;left:12%;top:12%;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#1a1a1a,#3a3a3a 45%,transparent 72%);opacity:.82;filter:blur(.4px)}
+.s-wabi .art .b{position:absolute;right:18%;top:14%;width:1px;height:66%;background:#2b2b2b;opacity:.4}
+.s-wabi .art .c{position:absolute;right:8%;bottom:12%;font-size:13px;letter-spacing:.18em;writing-mode:vertical-rl;color:#2b2b2b;opacity:.8}
+
+/* 23 Archive */
+.s-archive{background:#d8c7a8;color:#2b2118;font-family:"Courier New",monospace}
+.s-archive .art{background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 5px)}
+.s-archive .art .a{position:absolute;left:8%;top:10%;width:74%;height:64%;background:#f4ead6;border:1px solid #9c8b6d;padding:14px;box-shadow:0 12px 22px rgba(43,33,24,.18)}
+.s-archive .art .b{position:absolute;right:8%;bottom:10%;width:100px;height:100px;border-radius:50%;border:4px double #b3261e;color:#b3261e;display:flex;align-items:center;justify-content:center;font-size:13px;transform:rotate(-14deg)}
+.s-archive .art .c{position:absolute;left:12%;bottom:8%;font-size:11px;letter-spacing:.14em;color:#6b5a42}
+
+/* 24 Blueprint */
+.s-blueprint{background:#0b2a4a;color:#dbeafe;font-family:Consolas,"Courier New",monospace}
+.s-blueprint .art{background:repeating-linear-gradient(90deg,rgba(219,234,254,.16) 0 1px,transparent 1px 38px),repeating-linear-gradient(0deg,rgba(219,234,254,.16) 0 1px,transparent 1px 38px)}
+.s-blueprint .art .a{position:absolute;left:10%;top:16%;width:72%;height:54%;border:1.5px solid #dbeafe}
+.s-blueprint .art .b{position:absolute;left:10%;top:78%;width:72%;height:1px;background:#dbeafe}
+.s-blueprint .art .c{position:absolute;left:12%;top:22%;font-size:11px;letter-spacing:.14em;line-height:1.8;color:#dbeafe}
+
+/* 25 Newspaper */
+.s-news{background:#f4f0e6;color:#111;font-family:Georgia,"Times New Roman",serif}
+.s-news .art{background:repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 1px,transparent 1px 9px);border-left:1px solid #111;padding-left:14px}
+.s-news .art .a{position:absolute;left:6%;top:4%;right:4%;font-size:38px;line-height:.92;letter-spacing:-.03em}
+.s-news .art .b{position:absolute;left:6%;top:38%;right:4%;height:34%;background:repeating-linear-gradient(0deg,#111 0 1px,transparent 1px 11px);opacity:.35}
+.s-news .art .c{position:absolute;right:6%;bottom:6%;font-size:10px;letter-spacing:.16em;color:#b3261e}
+
+/* 26 Information design */
+.s-info{background:#f7f7f7;color:#111;font-family:Arial,sans-serif}
+.s-info .art .a{position:absolute;left:8%;bottom:12%;width:70%;height:54%;background:repeating-linear-gradient(90deg,#1b4fd8 0 18px,transparent 18px 32px);opacity:.9}
+.s-info .art .b{position:absolute;left:8%;top:16%;width:76%;height:1px;background:#111;opacity:.35}
+.s-info .art .c{position:absolute;right:8%;top:8%;font-size:44px;font-weight:800;letter-spacing:-.04em}
+
+/* 27 Generative */
+.s-generative{background:#0d0d12;color:#fff;font-family:Consolas,"Courier New",monospace}
+.s-generative .art{background:radial-gradient(circle at 20% 30%,#00f0ff 0 2px,transparent 3px) 0 0/34px 34px,radial-gradient(circle at 70% 60%,#ff2d95 0 2px,transparent 3px) 0 0/47px 47px}
+.s-generative .art .a{position:absolute;left:14%;top:14%;width:180px;height:180px;border:1px solid #00f0ff;border-radius:50%;box-shadow:0 0 0 18px rgba(0,240,255,.06),0 0 0 36px rgba(0,240,255,.04)}
+.s-generative .art .b{position:absolute;left:8%;bottom:14%;width:76%;height:1px;background:linear-gradient(90deg,transparent,#b6ff00,transparent)}
+.s-generative .art .c{position:absolute;right:8%;bottom:8%;font-size:11px;letter-spacing:.14em;color:#b6ff00}
+
+/* 28 Japanese minimal */
+.s-jp{background:#f7f5ef;color:#222;font-family:"Yu Mincho",Georgia,serif}
+.s-jp .art .a{position:absolute;right:14%;top:16%;width:46px;height:46px;border-radius:50%;background:#c8102e}
+.s-jp .art .b{position:absolute;right:24%;top:14%;font-size:14px;letter-spacing:.2em;writing-mode:vertical-rl;color:#222}
+.s-jp .art .c{position:absolute;left:8%;bottom:18%;width:70%;height:1px;background:#222;opacity:.35}
+
+/* 29 Chinese ink */
+.s-ink{background:#f4efe3;color:#1a1a1a;font-family:"Songti SC","SimSun",Georgia,serif}
+.s-ink .art .a{position:absolute;left:0;bottom:0;width:100%;height:62%;background:linear-gradient(120deg,transparent 0 18%,rgba(26,26,26,.18) 18% 36%,transparent 36% 48%,rgba(26,26,26,.34) 48% 70%,transparent 70%),linear-gradient(0deg,rgba(26,26,26,.25),transparent 70%);clip-path:polygon(0 100%,0 62%,18% 34%,30% 58%,44% 22%,58% 52%,72% 30%,86% 48%,100% 26%,100% 100%)}
+.s-ink .art .b{position:absolute;right:10%;top:10%;width:64px;height:64px;border:2px solid #b3261e;color:#b3261e;display:flex;align-items:center;justify-content:center;font-size:12px;transform:rotate(5deg)}
+.s-ink .art .c{position:absolute;left:8%;top:10%;font-size:15px;letter-spacing:.2em;writing-mode:vertical-rl;color:#1a1a1a}
+
+/* 30 Afrofuturism */
+.s-afro{background:#120b1e;color:#f5c542;font-family:Arial,sans-serif}
+.s-afro .art{background:repeating-linear-gradient(45deg,rgba(245,197,66,.18) 0 2px,transparent 2px 12px),repeating-linear-gradient(-45deg,rgba(0,240,255,.12) 0 2px,transparent 2px 12px)}
+.s-afro .art .a{position:absolute;left:12%;top:14%;width:150px;height:150px;border-radius:50%;border:2px solid #f5c542;box-shadow:0 0 0 16px rgba(245,197,66,.08),0 0 0 32px rgba(245,197,66,.04)}
+.s-afro .art .b{position:absolute;right:8%;top:10%;width:90px;height:90px;background:conic-gradient(#f5c542,#00f0ff,#8a2be2,#f5c542);border-radius:18px;transform:rotate(12deg)}
+.s-afro .art .c{position:absolute;left:10%;bottom:10%;font-size:12px;letter-spacing:.16em;color:#f5c542}
+
+/* 31 Solarpunk */
+.s-solar{background:#eaf7d9;color:#1d3b1d;font-family:Arial,sans-serif}
+.s-solar .art .a{position:absolute;right:10%;top:8%;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,#fff6a8,#f2c200 55%,transparent 70%)}
+.s-solar .art .b{position:absolute;left:8%;bottom:0;width:80%;height:58%;background:repeating-linear-gradient(75deg,rgba(29,59,29,.26) 0 2px,transparent 2px 16px);clip-path:polygon(0 100%,0 72%,18% 46%,32% 68%,48% 30%,64% 62%,80% 38%,100% 58%,100% 100%)}
+.s-solar .art .c{position:absolute;left:8%;top:12%;font-size:12px;letter-spacing:.16em;color:#1d3b1d}
+
+/* 32 Huawei / tech keynote */
+.s-huawei{background:radial-gradient(circle at 50% 38%,#16224a,#05070f 66%);color:#fff;font-family:Arial,sans-serif}
+.s-huawei .art{background:radial-gradient(circle at 72% 26%,rgba(255,255,255,.9) 0 1px,transparent 2px) 0 0/58px 58px,radial-gradient(circle at 22% 58%,rgba(255,255,255,.65) 0 1px,transparent 2px) 0 0/86px 86px}
+.s-huawei .art .a{position:absolute;left:-10%;top:34%;width:120%;height:2px;background:linear-gradient(90deg,transparent,#f5c542,transparent);box-shadow:0 0 24px rgba(245,197,66,.8);transform:rotate(-14deg)}
+.s-huawei .art .b{position:absolute;right:8%;top:12%;width:190px;height:190px;border-radius:50%;border:1px solid rgba(245,197,66,.55);box-shadow:0 0 40px rgba(245,197,66,.14) inset}
+.s-huawei .art .c{position:absolute;left:8%;bottom:8%;font-size:11px;letter-spacing:.18em;color:rgba(255,255,255,.7)}
+
+@media (max-width:760px){
+  .main{grid-template-columns:1fr;grid-template-rows:auto 180px}
+  h2{font-size:28px}
+}
+</style>
+</head>
+<body>
+<div class="atlas">
+  <div class="head">
+    <div>
+      <h1>Style Atlas · Vol. 02</h1>
+      <p>17—32 / MATERIAL · SYSTEM · CULTURE · BRAND</p>
+    </div>
+    <p>AGENT TEAM · 16:9</p>
+  </div>
+
+  <article class="slide s-vapor">
+    <div class="top"><span>17</span><span>VAPORWAVE</span></div>
+    <div class="main">
+      <div class="copy"><h2>旧 PASS，不该被复用。</h2><p class="grammar">粉紫渐变 · 罗马柱 · 透视网格 · 复古 Windows · 怀旧故障</p><div class="palette"><i style="background:#2a0a4a"></i><i style="background:#ff9de2"></i><i style="background:#7b2ff7"></i><i style="background:#ffde59"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c">1998</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-acid">
+    <div class="top"><span>18</span><span>ACID GRAPHICS</span></div>
+    <div class="main">
+      <div class="copy"><h2>fail-closed，刺眼但正确。</h2><p class="grammar">荧光绿 · 液态金属 · 扭曲网格 · 锐利字体 · 反秩序</p><div class="palette"><i style="background:#0b0b0b"></i><i style="background:#c6ff00"></i><i style="background:#00f0ff"></i><i style="background:#ff2d95"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c">FAIL<br>CLOSED</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-glitch">
+    <div class="top"><span>19</span><span>GLITCH ART</span></div>
+    <div class="main">
+      <div class="copy"><h2>错误，也是证据。</h2><p class="grammar">像素错位 · 扫描线 · 色彩分离 · 数据损坏感</p><div class="palette"><i style="background:#08080a"></i><i style="background:#ffffff"></i><i style="background:#ff2d95"></i><i style="background:#00f0ff"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b">ERROR</span><span class="c">trace.be16c486 / STATUS_CODE_OK</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-paper">
+    <div class="top"><span>20</span><span>PAPERCUT</span></div>
+    <div class="main">
+      <div class="copy"><h2>一层一层，才是组织。</h2><p class="grammar">多层纸张 · 投影 · 手工边缘 · 层叠透视</p><div class="palette"><i style="background:#f6efe3"></i><i style="background:#d8c7a8"></i><i style="background:#f2e6d2"></i><i style="background:#b3261e"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c">审查</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-collage">
+    <div class="top"><span>21</span><span>COLLAGE</span></div>
+    <div class="main">
+      <div class="copy"><h2>契约，是拼起来的。</h2><p class="grammar">旧报纸 · 照片碎片 · 胶带 · 手写标注 · 达达式并置</p><div class="palette"><i style="background:#d9d2c3"></i><i style="background:#f4f0e6"></i><i style="background:#ff5fa2"></i><i style="background:#111"></i></div></div>
+      <div class="art"><span class="a">TASK PACKET<br>REVIEW PASS<br>STAMP 030</span><span class="b"></span><span class="c"></span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-wabi">
+    <div class="top"><span>22</span><span>WABI-SABI</span></div>
+    <div class="main">
+      <div class="copy"><h2>不完美，才需要审查。</h2><p class="grammar">旧纸 · 墨迹 · 残缺 · 留白 · 时间痕迹</p><div class="palette"><i style="background:#e8e0d2"></i><i style="background:#2b2b2b"></i><i style="background:#8a8578"></i><i style="background:#b3261e"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c">不完全</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-archive">
+    <div class="top"><span>23</span><span>ARCHIVE / BUREAUCRATIC</span></div>
+    <div class="main">
+      <div class="copy"><h2>每一个章，都有编号。</h2><p class="grammar">档案盒 · 编号 · 索引卡 · 打孔 · 骑缝章 · 红蓝批注</p><div class="palette"><i style="background:#d8c7a8"></i><i style="background:#f4ead6"></i><i style="background:#b3261e"></i><i style="background:#2b2118"></i></div></div>
+      <div class="art"><span class="a">CASE NO. 030<br>REVIEWED<br>FAIL-CLOSED</span><span class="b">PASS</span><span class="c">ARCHIVE 2026 / 12</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-blueprint">
+    <div class="top"><span>24</span><span>TECHNICAL DRAWING</span></div>
+    <div class="main">
+      <div class="copy"><h2>十节点，按图施工。</h2><p class="grammar">蓝图 · 线稿 · 尺寸标注 · 剖视线 · 等宽字体</p><div class="palette"><i style="background:#0b2a4a"></i><i style="background:#dbeafe"></i><i style="background:#6ea8fe"></i><i style="background:#f2c200"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c">DWG NO. 010<br>10 NODES / FAIL-CLOSED<br>SCALE 1:1</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-news">
+    <div class="top"><span>25</span><span>NEWSPAPER / EDITORIAL</span></div>
+    <div class="main">
+      <div class="copy"><h2>今天，系统通过了审查。</h2><p class="grammar">Mincho 大标题 · 密集网格 · 日期线 · 分栏 · 页码</p><div class="palette"><i style="background:#f4f0e6"></i><i style="background:#111"></i><i style="background:#b3261e"></i><i style="background:#c9bda8"></i></div></div>
+      <div class="art"><span class="a">THE DAILY<br>GATE</span><span class="b"></span><span class="c">2026.12.02 · PRODUCTION PASS</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-info">
+    <div class="top"><span>26</span><span>INFORMATION DESIGN</span></div>
+    <div class="main">
+      <div class="copy"><h2>12/12，不是感觉。</h2><p class="grammar">图表优先 · 数据墨水比 · 图例 · 坐标 · 注释</p><div class="palette"><i style="background:#f7f7f7"></i><i style="background:#111"></i><i style="background:#1b4fd8"></i><i style="background:#b3261e"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c">12/12</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-generative">
+    <div class="top"><span>27</span><span>GENERATIVE ART</span></div>
+    <div class="main">
+      <div class="copy"><h2>同一套规则，生成不同运行。</h2><p class="grammar">程序生成 · 粒子 · 波形 · 不可重复图案</p><div class="palette"><i style="background:#0d0d12"></i><i style="background:#00f0ff"></i><i style="background:#ff2d95"></i><i style="background:#b6ff00"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c">SEED 030 / TRACE 10</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-jp">
+    <div class="top"><span>28</span><span>JAPANESE MINIMAL</span></div>
+    <div class="main">
+      <div class="copy"><h2>留白，让责任显形。</h2><p class="grammar">留白 · 原木 · 纸 · 墨 · 克制到极致</p><div class="palette"><i style="background:#f7f5ef"></i><i style="background:#222"></i><i style="background:#c8102e"></i><i style="background:#b9a98a"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b">余白</span><span class="c"></span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-ink">
+    <div class="top"><span>29</span><span>CHINESE INK</span></div>
+    <div class="main">
+      <div class="copy"><h2>治理，落笔成痕。</h2><p class="grammar">宣纸 · 墨分五色 · 留白 · 书法 · 山水</p><div class="palette"><i style="background:#f4efe3"></i><i style="background:#1a1a1a"></i><i style="background:#6b6b6b"></i><i style="background:#b3261e"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b">印</span><span class="c">治理</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-afro">
+    <div class="top"><span>30</span><span>AFROFUTURISM</span></div>
+    <div class="main">
+      <div class="copy"><h2>传统，也能治理未来。</h2><p class="grammar">传统纹样 + 未来科技 · 金属与织物 · 文化主体性</p><div class="palette"><i style="background:#120b1e"></i><i style="background:#f5c542"></i><i style="background:#00f0ff"></i><i style="background:#8a2be2"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c">FUTURE / 12</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-solar">
+    <div class="top"><span>31</span><span>SOLARPUNK</span></div>
+    <div class="main">
+      <div class="copy"><h2>多 Agent，也可以向光。</h2><p class="grammar">自然与科技共生 · 绿植建筑 · 明亮乐观</p><div class="palette"><i style="background:#eaf7d9"></i><i style="background:#1d3b1d"></i><i style="background:#f2c200"></i><i style="background:#6ea84e"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c">GROW / 30 STAMPS</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-huawei">
+    <div class="top"><span>32</span><span>HUAWEI / TECH KEYNOTE</span></div>
+    <div class="main">
+      <div class="copy"><h2>把复杂，留给自己。</h2><p class="grammar">星空底蕴 · 金色光束 · 3D 场景 · 低调克制</p><div class="palette"><i style="background:#05070f"></i><i style="background:#16224a"></i><i style="background:#f5c542"></i><i style="background:#ffffff"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c">AGENTARTS / PRODUCTION PASS</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+</div>
+</body>
+</html>

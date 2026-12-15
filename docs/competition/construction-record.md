@@ -479,9 +479,9 @@
 
 注意：单 Agent 只做项目装配阶段，不执行四部门完整流水线；它的 9.5s 不能和四部门 + 项目装配的总耗时直接比较。
 
-### Step 7：比赛材料
+### Step 7：比赛材料（✅ 已完成，2026-12-13 18:16:05 上传）
 
-需要完成：
+已完成：
 
 - Agent 设计方案；
 - 作品信息收集表；
@@ -492,16 +492,21 @@
 - 3～5 分钟 Demo 脚本和录屏；
 - 测试记录、截图和指标表。
 
-### Step 8：最终彩排与提交
+### Step 8：最终彩排与提交（✅ 已完成，2026-12-13 18:16:05 上传）
 
-需要完成：
+已完成：
 
 - 断网/超时备用方案；
 - 备用录屏；
 - 全部证据链接检查；
 - 敏感信息脱敏；
 - 提交清单双人复核；
-- 最终提交包冻结。
+- 最终提交包冻结；
+- 官方命名规则核对（Word 与 zip）；
+- 6 件材料打包、逐文件 SHA-256 校验并上传。
+
+官网“附件上传”回执已脱敏归档为
+`docs/competition/submission/platform-receipt-2026-12-13.png`。
 
 ## 7. 下一步的第一优先级
 
@@ -511,4 +516,4 @@ Step 1 已于 2026-12-01 完成：`v20261201-bounded-stage4-project-stage` 以 `
 
 Step 2 已于 2026-12-01 完成：`v20261201-beautification-three-team-stage` 以 `4.26min` 跑通美化部 UI、UX、视觉三队分阶段链路，并继续完成部门/项目整合审查与总指挥最终验证。
 
-后续工作是把 12 个 AgentStudio 队资产接到可执行桥接路径，补确定性部门印章验证，继续 P0-5～P0-8 比赛材料，并处理四部门历史 verification backlog。P0-1 本地验收与生产 acceptance 重跑、P0-2 Mission Control trace、P0-3 指标/单 Agent 基线和 P0-4 Agent 设计方案均已完成。旧 `a490826...` trace 仍是设计级历史证据；新 `be16c486...` trace 的 `runtime_validation=passed`、`artifact_validation=passed`、`final_artifact_hash=sha256:9191f88...` 和 `execution_status=executed` 是真实生产输出。
+后续工作是把 12 个 AgentStudio 队资产接到可执行桥接路径，补确定性部门印章验证，并处理四部门历史 verification backlog。P0-1 本地验收与生产 acceptance 重跑、P0-2 Mission Control trace、P0-3 指标/单 Agent 基线、P0-4 Agent 设计方案和 P0-5～P0-8 初赛材料均已完成；初赛提交包已于 2026-12-13 18:16:05 上传。旧 `a490826...` trace 仍是设计级历史证据；新 `be16c486...` trace 的 `runtime_validation=passed`、`artifact_validation=passed`、`final_artifact_hash=sha256:9191f88...` 和 `execution_status=executed` 是真实生产输出。

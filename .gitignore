@@ -35,3 +35,24 @@ packages/**/src/**/*.d.ts
 /docs/competition/evidence/agentarts-native-import/AgentTeam-V7-*.workflow-only.jsonl
 /docs/competition/evidence/agentarts-native-import/AgentTeam-V7-Import-Control-*.jsonl
 /docs/competition/evidence/agentarts-runs/**/run-output-full.txt
+
+# Competition submission drafts containing personal/team data
+/docs/competition/submission/*.docx
+/docs/competition/submission/*.pdf
+/docs/competition/submission/form-page-*.png
+/docs/competition/submission/screenshots/*.png
+/docs/competition/submission/reproduction/
+
+# Submission deck sources and screenshots containing account identifiers
+/docs/ppt/
+
+# Private submission originals and media working files
+/docs/competition/submission/_internal/
+/docs/competition/submission/form-preview.png
+/docs/competition/submission/*.zip
+/docs/正式交付件/
+/docs/video/_work/
+
+# Local agent session state and shell output
+/.superpowers/
+/$null

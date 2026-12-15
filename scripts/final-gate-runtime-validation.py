@@ -39,6 +39,28 @@ def valid_artifact_hash(value):
     return all(character in '0123456789abcdef' for character in value[7:])
 
 
+def parse_acceptance(value):
+    """Return (acceptance_dict_or_none, provided_bool)."""
+    if not isinstance(value, str) or not value.strip():
+        return None, False
+    try:
+        item = parse_payload(value)
+    except Exception:
+        return None, True
+    nested = item.get('artifact_acceptance')
+    if isinstance(nested, dict):
+        return nested, True
+    if isinstance(nested, str):
+        try:
+            parsed = parse_payload(nested)
+        except Exception:
+            return None, True
+        return parsed, True
+    if 'final_artifact_hash' in item and 'runtime_validation' in item:
+        return item, True
+    return None, True
+
+
 def blocked(reasons):
     payload = {
         'stage': 'project_assembly_final_validation',
@@ -48,6 +70,7 @@ def blocked(reasons):
         'artifact_validation': 'not_provided',
         'final_artifact_hash': 'not_provided',
         'execution_status': 'not_run',
+        'validation_source': 'none',
     }
     return {
         'decision': '__GATE_BLOCKED__',
@@ -71,6 +94,12 @@ def main(args: dict) -> dict:
     except Exception:
         commander = None
         reasons.append('invalid_commander_json')
+
+    acceptance, acceptance_provided = parse_acceptance(
+        args.get('artifact_acceptance'),
+    )
+    if acceptance_provided and acceptance is None:
+        reasons.append('invalid_artifact_acceptance')
 
     if review is None:
         return blocked(reasons)
@@ -102,39 +131,66 @@ def main(args: dict) -> dict:
         reasons.append('wrong_validated_departments')
     if commander.get('topology_validation') != 'passed':
         reasons.append('topology_not_passed')
-    if not isinstance(commander.get('verification_backlog'), list):
+    if not isinstance(commander.get('verification_backlog'), (list, dict)):
         reasons.append('invalid_verification_backlog')
-    if not isinstance(commander.get('unresolved_risks'), list):
+    if not isinstance(commander.get('unresolved_risks'), (list, dict)):
         reasons.append('invalid_unresolved_risks')
 
-    runtime = commander.get('runtime_validation', 'not_run')
-    artifact = commander.get('artifact_validation', 'not_provided')
-    execution = commander.get('execution_status', 'not_run')
-    artifact_hash = commander.get('final_artifact_hash')
+    validation_source = 'commander_design_level'
+    if acceptance_provided and acceptance is not None:
+        validation_source = 'artifact_acceptance'
+        runtime = acceptance.get('runtime_validation')
+        artifact = acceptance.get('artifact_validation')
+        execution = acceptance.get('execution_status')
+        artifact_hash = acceptance.get('final_artifact_hash')
 
-    if runtime not in ALLOWED_RUNTIME:
-        reasons.append('invalid_runtime_validation')
-    if artifact not in ALLOWED_ARTIFACT:
-        reasons.append('invalid_artifact_validation')
-    if execution not in ALLOWED_EXECUTION:
-        reasons.append('invalid_final_execution')
-    if runtime == 'passed' and execution != 'executed':
-        reasons.append('runtime_passed_without_execution')
-    if runtime == 'not_run' and execution != 'not_run':
-        reasons.append('execution_without_runtime_validation')
-
-    if not isinstance(artifact_hash, str) or not artifact_hash.strip():
-        reasons.append('missing_final_artifact_hash')
-        artifact_hash = 'not_provided'
+        if runtime not in ALLOWED_RUNTIME:
+            reasons.append('invalid_acceptance_runtime_validation')
+        if artifact not in ALLOWED_ARTIFACT:
+            reasons.append('invalid_acceptance_artifact_validation')
+        if execution not in ALLOWED_EXECUTION:
+            reasons.append('invalid_acceptance_execution_status')
+        if not isinstance(artifact_hash, str) or not artifact_hash.strip():
+            reasons.append('missing_acceptance_artifact_hash')
+            artifact_hash = 'not_provided'
+        else:
+            artifact_hash = artifact_hash.strip()
+            if artifact_hash == 'not_provided':
+                if artifact != 'not_provided':
+                    reasons.append('acceptance_artifact_validation_without_hash')
+            elif not valid_artifact_hash(artifact_hash):
+                reasons.append('invalid_acceptance_artifact_hash')
+            elif artifact != 'passed':
+                reasons.append('acceptance_artifact_hash_without_validation')
     else:
-        artifact_hash = artifact_hash.strip()
-        if artifact_hash == 'not_provided':
-            if artifact != 'not_provided':
-                reasons.append('artifact_validation_without_hash')
-        elif not valid_artifact_hash(artifact_hash):
-            reasons.append('invalid_final_artifact_hash')
-        elif artifact != 'passed':
-            reasons.append('artifact_hash_without_validation')
+        runtime = commander.get('runtime_validation', 'not_run')
+        artifact = commander.get('artifact_validation', 'not_provided')
+        execution = commander.get('execution_status', 'not_run')
+        artifact_hash = commander.get('final_artifact_hash')
+
+        if runtime not in ALLOWED_RUNTIME:
+            reasons.append('invalid_runtime_validation')
+        if artifact not in ALLOWED_ARTIFACT:
+            reasons.append('invalid_artifact_validation')
+        if execution not in ALLOWED_EXECUTION:
+            reasons.append('invalid_final_execution')
+        if runtime == 'passed' and execution != 'executed':
+            reasons.append('runtime_passed_without_execution')
+        if runtime == 'not_run' and execution != 'not_run':
+            reasons.append('execution_without_runtime_validation')
+
+        if not isinstance(artifact_hash, str) or not artifact_hash.strip():
+            reasons.append('missing_final_artifact_hash')
+            artifact_hash = 'not_provided'
+        else:
+            artifact_hash = artifact_hash.strip()
+            if artifact_hash == 'not_provided':
+                if artifact != 'not_provided':
+                    reasons.append('artifact_validation_without_hash')
+            elif not valid_artifact_hash(artifact_hash):
+                reasons.append('invalid_final_artifact_hash')
+            elif artifact != 'passed':
+                reasons.append('artifact_hash_without_validation')
 
     if reasons:
         return blocked(reasons)
@@ -152,6 +208,7 @@ def main(args: dict) -> dict:
         'verification_backlog': commander.get('verification_backlog'),
         'unresolved_risks': commander.get('unresolved_risks'),
         'execution_status': execution,
+        'validation_source': validation_source,
     }
     return {
         'decision': '__GATE_PASS__',

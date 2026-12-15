@@ -27,22 +27,24 @@ describe('mission control production trace', () => {
     const data = await productionTrace();
     const view = buildProductionTraceView(data);
 
-    expect(view.summary).toBe('STATUS_CODE_OK · 10 spans · 9/10 节点执行 · 34.1s');
+    expect(view.summary).toBe('STATUS_CODE_OK · 10 spans · 9/10 节点执行 · 60.5s');
     expect(view.rows).toContainEqual({
       label: 'Trace ID',
-      value: 'a490826363f061bcfff862ddad14dcf',
+      value: 'be16c486622053c271a656b41c1fde56',
     });
     expect(view.rows).toContainEqual({
       label: 'Execution ID',
-      value: '244377f7-bf75-4ea4-9385-018f94ac2455',
+      value: 'aeca7c20-0760-4c3b-acc2-c339223c9674',
     });
     expect(view.chain).toHaveLength(10);
     expect(view.markup).toContain('__GATE_PASS__');
     expect(view.markup).toContain('data-executed="false"');
     expect(view.markup).toContain('Project Department Evidence - Blocked Result');
-    expect(view.markup).toContain('runtime_validation=not_run');
-    expect(view.markup).toContain('artifact_validation=not_provided');
-    expect(view.markup).toContain('final_artifact_hash=not_provided');
+    expect(view.markup).toContain('runtime_validation=passed');
+    expect(view.markup).toContain('artifact_validation=passed');
+    expect(view.markup).toContain(
+      'sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b',
+    );
     expect(view.markup).toContain('运行时验证');
     expect(view.markup).toContain('产物验证');
     expect(view.markup).toContain('调用链节点顺序来自已部署的');
@@ -77,6 +79,8 @@ describe('mission control production trace', () => {
 
     expect(target.productionTraceSummary.textContent).toBe(view.summary);
     expect(target.productionTrace.innerHTML).toContain('trace-chain');
-    expect(target.productionTrace.innerHTML).toContain('a490826363f061bcfff862ddad14dcf');
+    expect(target.productionTrace.innerHTML).toContain(
+      'be16c486622053c271a656b41c1fde56',
+    );
   });
 });

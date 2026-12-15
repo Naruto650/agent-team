@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Team · Style Atlas 01</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#07080a;color:#fff;font-family:"Microsoft YaHei","Noto Sans SC",Arial,sans-serif;padding:44px 22px}
+.atlas{max-width:1200px;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #2a2e38;padding-bottom:18px;margin-bottom:28px}
+.head h1{font-size:28px;letter-spacing:-.02em}
+.head p{font-size:11px;letter-spacing:.18em;color:#8c94a6}
+.slide{position:relative;width:100%;aspect-ratio:16/9;margin:0 0 36px;padding:32px 36px 22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.top{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.62}
+.main{flex:1;display:grid;grid-template-columns:1.02fr .98fr;gap:26px;align-items:stretch;min-height:0;padding:14px 0}
+.copy{align-self:center}
+h2{font-size:clamp(28px,3.4vw,44px);line-height:1.06;letter-spacing:-.02em;margin-bottom:12px}
+.grammar{font-size:12.5px;line-height:1.65;opacity:.72;max-width:520px;margin-bottom:18px}
+.palette{display:flex;gap:7px}
+.palette i{width:30px;height:30px;display:block}
+.bottom{display:flex;justify-content:space-between;font-size:9.5px;letter-spacing:.16em;opacity:.55;border-top:1px solid currentColor;padding-top:9px}
+.art{position:relative;min-height:0;overflow:hidden}
+
+/* 01 Swiss */
+.s-swiss{background:#f2efe7;color:#111;font-family:"Helvetica Neue",Arial,sans-serif}
+.s-swiss .art{background:repeating-linear-gradient(90deg,transparent 0 71px,rgba(0,0,0,.14) 71px 72px),repeating-linear-gradient(0deg,transparent 0 71px,rgba(0,0,0,.14) 71px 72px)}
+.s-swiss .a{position:absolute;right:7%;top:5%;width:108px;height:108px;border-radius:50%;background:#d7261e}
+.s-swiss .b{position:absolute;left:2%;bottom:-8px;font-size:154px;font-weight:800;line-height:.82;letter-spacing:-.07em;color:#111}
+.s-swiss .c{position:absolute;left:34%;top:8%;width:2px;height:84%;background:#111}
+
+/* 02 Constructivist */
+.s-construct{background:#e8e1d2;color:#111;font-family:"Arial Black",Arial,sans-serif}
+.s-construct .art .a{position:absolute;right:6%;top:4%;width:210px;height:210px;border-radius:50%;background:#d7261e}
+.s-construct .art .b{position:absolute;left:-18%;bottom:18%;width:140%;height:64px;background:#111;transform:rotate(-27deg)}
+.s-construct .art .c{position:absolute;left:2%;top:10%;font-size:104px;font-weight:900;letter-spacing:-.08em;color:#111}
+
+/* 03 Bauhaus */
+.s-bauhaus{background:#f5f0e4;color:#111;font-family:Arial,sans-serif}
+.s-bauhaus .art .a{position:absolute;left:8%;top:6%;width:150px;height:150px;border-radius:50%;background:#d7261e}
+.s-bauhaus .art .b{position:absolute;right:8%;top:14%;width:120px;height:120px;background:#1b4fd8}
+.s-bauhaus .art .c{position:absolute;left:34%;bottom:4%;width:0;height:0;border-left:85px solid transparent;border-right:85px solid transparent;border-bottom:150px solid #f2c200}
+
+/* 04 De Stijl */
+.s-destijl{background:#f4f0e6;color:#111;font-family:Arial,sans-serif}
+.s-destijl .art{background:#111;display:grid;grid-template-columns:1.2fr .8fr;grid-template-rows:1fr .7fr;gap:9px;padding:9px}
+.s-destijl .art .a{background:#f4f0e6}
+.s-destijl .art .b{background:#d7261e}
+.s-destijl .art .c{background:#1b4fd8}
+.s-destijl .art::after{content:"";position:absolute;left:9px;bottom:44%;width:calc(100% - 18px);height:9px;background:#111}
+
+/* 05 Art Deco */
+.s-deco{background:#080808;color:#d4af37;font-family:Georgia,serif}
+.s-deco .art{background:repeating-conic-gradient(from 0deg at 50% 58%,rgba(212,175,55,.3) 0 1.2deg,transparent 1.2deg 10deg)}
+.s-deco .art .a{position:absolute;inset:8%;border:2px solid #d4af37}
+.s-deco .art .b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:92px;letter-spacing:.08em;color:#d4af37}
+.s-deco .art .c{position:absolute;left:12%;right:12%;bottom:14%;height:1px;background:#d4af37}
+
+/* 06 Polish Poster */
+.s-polish{background:#e6ddcc;color:#161616;font-family:Georgia,serif}
+.s-polish .art .a{position:absolute;left:10%;top:8%;width:190px;height:190px;border-radius:50%;background:#f7f2e8;border:10px solid #161616}
+.s-polish .art .b{position:absolute;left:29%;top:29%;width:64px;height:64px;border-radius:50%;background:#d7261e}
+.s-polish .art .c{position:absolute;right:4%;bottom:4%;font-size:96px;line-height:.9;color:#d7261e;transform:rotate(-8deg)}
+
+/* 07 Pop */
+.s-pop{background:#f7e600;color:#111;font-family:"Arial Black",Arial,sans-serif}
+.s-pop .art{background:radial-gradient(#111 1.5px,transparent 1.6px) 0 0/11px 11px}
+.s-pop .art .a{position:absolute;right:8%;top:10%;width:150px;height:150px;border-radius:50%;background:#d7261e;border:8px solid #111;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;transform:rotate(-8deg)}
+.s-pop .art .b{position:absolute;left:8%;bottom:10%;width:180px;height:90px;background:#1b4fd8;border:7px solid #111;transform:rotate(5deg)}
+.s-pop .art .c{position:absolute;left:46%;top:14%;font-size:82px;line-height:.9;color:#111;transform:rotate(-6deg)}
+
+/* 08 Memphis */
+.s-memphis{background:#f3f0e9;color:#111;font-family:Arial,sans-serif}
+.s-memphis .art .a{position:absolute;left:6%;top:8%;width:150px;height:150px;border-radius:50%;background:#ff5fa2}
+.s-memphis .art .b{position:absolute;right:6%;top:10%;width:170px;height:70px;background:repeating-linear-gradient(90deg,#1b4fd8 0 12px,transparent 12px 24px);transform:rotate(-12deg)}
+.s-memphis .art .c{position:absolute;left:26%;bottom:6%;width:0;height:0;border-left:70px solid transparent;border-right:70px solid transparent;border-bottom:120px solid #f2c200}
+
+/* 09 Postmodern */
+.s-postmodern{background:#e7e0d2;color:#111;font-family:Georgia,serif}
+.s-postmodern .art .a{position:absolute;left:8%;top:6%;width:90px;height:88%;background:repeating-linear-gradient(90deg,#c9bda8 0 9px,#e7e0d2 9px 18px);border:2px solid #111}
+.s-postmodern .art .b{position:absolute;right:6%;top:8%;width:190px;height:120px;background:#b6ff00}
+.s-postmodern .art .c{position:absolute;right:14%;bottom:6%;width:150px;height:180px;border-radius:90px 90px 0 0;background:#ff5fa2;border:3px solid #111}
+
+/* 10 Deconstruct */
+.s-deconstruct{background:#0c0c0e;color:#f2f2f2;font-family:Arial,sans-serif}
+.s-deconstruct .art .a{position:absolute;left:4%;top:6%;width:78%;height:42%;background:#f2f2f2;clip-path:polygon(0 0,86% 0,100% 34%,8% 100%)}
+.s-deconstruct .art .b{position:absolute;right:0;bottom:0;width:84%;height:48%;border:2px solid #f2f2f2;transform:rotate(-4deg)}
+.s-deconstruct .art .c{position:absolute;left:18%;top:28%;font-size:74px;font-weight:900;letter-spacing:-.08em;color:#d7261e;transform:rotate(3deg)}
+
+/* 11 Anti-design */
+.s-anti{background:#ff2d00;color:#111;font-family:"Arial Black",Arial,sans-serif}
+.s-anti .art .a{position:absolute;left:10%;top:8%;width:150px;height:150px;border-radius:50%;background:#ffe600;border:6px solid #111}
+.s-anti .art .b{position:absolute;right:-8%;bottom:10%;width:75%;height:150px;background:#111;transform:rotate(12deg)}
+.s-anti .art .c{position:absolute;left:6%;bottom:12%;font-size:86px;line-height:.85;color:#111;transform:rotate(-8deg)}
+
+/* 12 Minimal */
+.s-minimal{background:#fafafa;color:#111;font-family:Arial,sans-serif}
+.s-minimal .art .a{position:absolute;left:0;top:50%;width:100%;height:1px;background:#111;opacity:.35}
+.s-minimal .art .b{position:absolute;right:12%;top:16%;width:12px;height:12px;border-radius:50%;background:#d7261e}
+.s-minimal .art .c{position:absolute;left:6%;top:10%;font-size:11px;letter-spacing:.24em;color:#999;writing-mode:vertical-rl}
+
+/* 13 Maximal */
+.s-maximal{background:#0b0b0d;color:#fff;font-family:Arial,sans-serif}
+.s-maximal .art{background:repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 2px,transparent 2px 7px)}
+.s-maximal .art .a{position:absolute;inset:4%;border:1px solid #b6ff00;padding:12px;font-size:10px;line-height:1.45;letter-spacing:.08em;color:#b6ff00}
+.s-maximal .art .b{position:absolute;right:8%;top:10%;width:100px;height:100px;background:#ff2d00;border-radius:50%}
+.s-maximal .art .c{position:absolute;left:8%;bottom:8%;font-size:64px;font-weight:900;color:#ff5fa2}
+
+/* 14 Neo-brutal */
+.s-brutal{background:#ffe600;color:#111;font-family:"Arial Black",Arial,sans-serif}
+.s-brutal .art{margin:2%;background:#fff;border:6px solid #111;box-shadow:12px 12px 0 #111;padding:16px}
+.s-brutal .art .a{position:absolute;right:8%;top:10%;width:110px;height:110px;background:#1b4fd8;border:5px solid #111}
+.s-brutal .art .b{position:absolute;left:8%;bottom:12%;width:120px;height:120px;border-radius:50%;background:#ff2d00;border:5px solid #111}
+.s-brutal .art .c{position:absolute;left:8%;top:10%;font-size:58px;line-height:.9;color:#111}
+
+/* 15 Glass */
+.s-glass{background:linear-gradient(135deg,#0f1b3d,#5b2bd6 55%,#ff5fa2);color:#fff;font-family:Arial,sans-serif}
+.s-glass .art .a{position:absolute;inset:8% 4% 8% 8%;border-radius:26px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);box-shadow:0 24px 60px rgba(0,0,0,.25);backdrop-filter:blur(14px);padding:22px}
+.s-glass .art .b{position:absolute;right:2%;bottom:4%;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,rgba(255,255,255,.1) 60%,transparent)}
+.s-glass .art .c{position:absolute;left:14%;top:22%;font-size:12px;letter-spacing:.2em;color:rgba(255,255,255,.8)}
+
+/* 16 Cyberpunk */
+.s-cyber{background:#06070b;color:#00f0ff;font-family:Consolas,"Courier New",monospace}
+.s-cyber .art{background:repeating-linear-gradient(0deg,rgba(0,240,255,.08) 0 1px,transparent 1px 4px)}
+.s-cyber .art .a{position:absolute;inset:6%;border:1px solid rgba(0,240,255,.5);box-shadow:0 0 26px rgba(0,240,255,.18) inset}
+.s-cyber .art .b{position:absolute;right:8%;top:8%;font-size:56px;line-height:1;color:#ff2d95;writing-mode:vertical-rl;letter-spacing:.1em;text-shadow:0 0 18px rgba(255,45,149,.8)}
+.s-cyber .art .c{position:absolute;left:8%;bottom:10%;font-size:12px;letter-spacing:.14em;color:#b6ff00}
+
+@media (max-width:760px){
+  .main{grid-template-columns:1fr;grid-template-rows:auto 180px}
+  h2{font-size:28px}
+}
+</style>
+</head>
+<body>
+<div class="atlas">
+  <div class="head">
+    <div>
+      <h1>Style Atlas · Vol. 01</h1>
+      <p>01—16 / MODERNISM · POSTMODERN · DIGITAL</p>
+    </div>
+    <p>AGENT TEAM · 16:9</p>
+  </div>
+
+  <article class="slide s-swiss">
+    <div class="top"><span>01</span><span>SWISS INTERNATIONAL</span></div>
+    <div class="main">
+      <div class="copy"><h2>秩序，让多 Agent 可审计。</h2><p class="grammar">严格网格 · Helvetica · 左对齐 · 红黑白 · 编号系统</p><div class="palette"><i style="background:#f2efe7"></i><i style="background:#111"></i><i style="background:#d7261e"></i><i style="background:#9a9a9a"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b">30</span><span class="c"></span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-construct">
+    <div class="top"><span>02</span><span>CONSTRUCTIVISM</span></div>
+    <div class="main">
+      <div class="copy"><h2>组织，就是力量。</h2><p class="grammar">红黑几何 · 粗斜线 · 工业编号 · 非对称力量感</p><div class="palette"><i style="background:#e8e1d2"></i><i style="background:#111"></i><i style="background:#d7261e"></i><i style="background:#8a8578"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c">12</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-bauhaus">
+    <div class="top"><span>03</span><span>BAUHAUS</span></div>
+    <div class="main">
+      <div class="copy"><h2>形式追随治理。</h2><p class="grammar">三原色 · 圆方三角 · 功能主义 · 字体实验</p><div class="palette"><i style="background:#f5f0e4"></i><i style="background:#d7261e"></i><i style="background:#1b4fd8"></i><i style="background:#f2c200"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c"></span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-destijl">
+    <div class="top"><span>04</span><span>DE STIJL</span></div>
+    <div class="main">
+      <div class="copy"><h2>层级，可以被精确分割。</h2><p class="grammar">红黄蓝 · 横竖网格 · 蒙德里安式分割 · 绝对秩序</p><div class="palette"><i style="background:#f4f0e6"></i><i style="background:#111"></i><i style="background:#d7261e"></i><i style="background:#1b4fd8"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c"></span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-deco">
+    <div class="top"><span>05</span><span>ART DECO</span></div>
+    <div class="main">
+      <div class="copy"><h2>审查，是一种权威。</h2><p class="grammar">金黑几何 · 放射线 · 奢华材质 · 爵士时代</p><div class="palette"><i style="background:#080808"></i><i style="background:#d4af37"></i><i style="background:#8a6a1f"></i><i style="background:#f4e9c8"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b">PASS</span><span class="c"></span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-polish">
+    <div class="top"><span>06</span><span>POLISH POSTER SCHOOL</span></div>
+    <div class="main">
+      <div class="copy"><h2>失控，是最真实的隐喻。</h2><p class="grammar">单一隐喻 · 手绘变形 · 拼贴 · 不对称留白 · 红黑土色</p><div class="palette"><i style="background:#e6ddcc"></i><i style="background:#161616"></i><i style="background:#d7261e"></i><i style="background:#8a8578"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c">?</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-pop">
+    <div class="top"><span>07</span><span>POP ART</span></div>
+    <div class="main">
+      <div class="copy"><h2>每一个 PASS，都值得被看见。</h2><p class="grammar">高饱和 · 网点 · 重复图像 · 漫画气泡</p><div class="palette"><i style="background:#f7e600"></i><i style="background:#111"></i><i style="background:#d7261e"></i><i style="background:#1b4fd8"></i></div></div>
+      <div class="art"><span class="a">PASS</span><span class="b"></span><span class="c">!</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-memphis">
+    <div class="top"><span>08</span><span>MEMPHIS</span></div>
+    <div class="main">
+      <div class="copy"><h2>多 Agent，也可以有表情。</h2><p class="grammar">活泼几何 · 撞色 · 波浪线 · 反严肃</p><div class="palette"><i style="background:#f3f0e9"></i><i style="background:#ff5fa2"></i><i style="background:#1b4fd8"></i><i style="background:#f2c200"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c"></span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-postmodern">
+    <div class="top"><span>09</span><span>POSTMODERNISM</span></div>
+    <div class="main">
+      <div class="copy"><h2>制度，也可以被戏仿。</h2><p class="grammar">历史符号拼贴 · 戏仿 · 装饰回归 · 比例夸张</p><div class="palette"><i style="background:#e7e0d2"></i><i style="background:#111"></i><i style="background:#b6ff00"></i><i style="background:#ff5fa2"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c"></span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-deconstruct">
+    <div class="top"><span>10</span><span>DECONSTRUCTIVISM</span></div>
+    <div class="main">
+      <div class="copy"><h2>流程，本来就不是直线。</h2><p class="grammar">碎片化 · 错位 · 未完成感 · 结构被拆开</p><div class="palette"><i style="background:#0c0c0e"></i><i style="background:#f2f2f2"></i><i style="background:#d7261e"></i><i style="background:#6a6a72"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c">GATE</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-anti">
+    <div class="top"><span>11</span><span>ANTI-DESIGN</span></div>
+    <div class="main">
+      <div class="copy"><h2>返工，为什么没有上限？</h2><p class="grammar">故意违反规则 · 比例失真 · 讽刺 · 挑衅</p><div class="palette"><i style="background:#ff2d00"></i><i style="background:#111"></i><i style="background:#ffe600"></i><i style="background:#f2f2f2"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c">NO</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-minimal">
+    <div class="top"><span>12</span><span>MINIMALISM</span></div>
+    <div class="main">
+      <div class="copy"><h2>只留下证据。</h2><p class="grammar">大留白 · 少元素 · 精确对齐 · 单一强调色</p><div class="palette"><i style="background:#fafafa"></i><i style="background:#111"></i><i style="background:#d7261e"></i><i style="background:#d8d8d8"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c">EVIDENCE / 01</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-maximal">
+    <div class="top"><span>13</span><span>MAXIMALISM</span></div>
+    <div class="main">
+      <div class="copy"><h2>复杂性，就是系统本身。</h2><p class="grammar">高密度 · 层叠装饰 · 信息过载 · 视觉爆炸</p><div class="palette"><i style="background:#0b0b0d"></i><i style="background:#b6ff00"></i><i style="background:#ff2d00"></i><i style="background:#ff5fa2"></i></div></div>
+      <div class="art"><span class="a">STAMP REVIEW PASS BLOCKED RETRY STAMP REVIEW PASS BLOCKED RETRY STAMP REVIEW PASS BLOCKED RETRY STAMP REVIEW PASS BLOCKED RETRY</span><span class="b"></span><span class="c">12</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-brutal">
+    <div class="top"><span>14</span><span>NEO-BRUTALISM</span></div>
+    <div class="main">
+      <div class="copy"><h2>门禁，必须看得见。</h2><p class="grammar">粗黑边框 · 高饱和色块 · 硬阴影 · 暴露结构</p><div class="palette"><i style="background:#ffe600"></i><i style="background:#111"></i><i style="background:#1b4fd8"></i><i style="background:#ff2d00"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c">GATE</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-glass">
+    <div class="top"><span>15</span><span>GLASSMORPHISM</span></div>
+    <div class="main">
+      <div class="copy"><h2>治理，也可以是透明的。</h2><p class="grammar">半透明磨砂 · 背景模糊 · 光影折射 · 层次深度</p><div class="palette"><i style="background:#0f1b3d"></i><i style="background:#5b2bd6"></i><i style="background:#ff5fa2"></i><i style="background:#ffffff"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b"></span><span class="c">TRACE / 10 SPANS</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+
+  <article class="slide s-cyber">
+    <div class="top"><span>16</span><span>CYBERPUNK</span></div>
+    <div class="main">
+      <div class="copy"><h2>运行时，没有暂停键。</h2><p class="grammar">暗黑城市 · 霓虹 · 汉字招牌 · 扫描线 · 监控界面</p><div class="palette"><i style="background:#06070b"></i><i style="background:#00f0ff"></i><i style="background:#ff2d95"></i><i style="background:#b6ff00"></i></div></div>
+      <div class="art"><span class="a"></span><span class="b">治理<br>运行时</span><span class="c">STATUS_CODE_OK / 60.5s</span></div>
+    </div>
+    <div class="bottom"><span>AGENT TEAM</span><span>30 STAMPS · 12 TEAMS · 10 SPANS</span></div>
+  </article>
+</div>
+</body>
+</html>

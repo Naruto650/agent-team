@@ -1,6 +1,6 @@
 # Bounded Stage Execution for AgentArts
 
-> Status: **protocol implemented, local gates verified, representative pilots completed, and the ten-node fail-closed project assembly executed on AgentArts**. The six-node pilot finished the first three stage families in 4.08 minutes. The eleven-node single-team pilot completed all four stage families in 7.31 minutes. On 2026-12-02, Beautification, Development, Quality and Maintenance each passed plan review, artifact review, department integration and independent integration review. The project-assembly tail was then upgraded to a ten-node fail-closed flow with an invalid-evidence blocked terminal, PASS/default branch, Commander validation and a deterministic final Code gate. The current definition hash was accepted by `/validate` and completed a real console run in `22.39s` with `__GATE_PASS__`; version `v20261202-fail-closed-project-assembly` (`1796185301756`) was submitted without deployment. A first run exposed a platform Code-sandbox `__name__` restriction and is archived separately as a runtime failure, not a business gate decision. Deterministic platform stamp verification, direct AgentStudio asset invocation, production deployment, real tests, runtime validation and AgentOps trace remain pending.
+> Status: **protocol implemented, local gates verified, representative pilots completed, and the ten-node fail-closed project assembly executed on AgentArts with real artifact acceptance values**. The six-node pilot finished the first three stage families in 4.08 minutes. The eleven-node single-team pilot completed all four stage families in 7.31 minutes. On 2026-12-02, Beautification, Development, Quality and Maintenance each passed plan review, artifact review, department integration and independent integration review. The project-assembly tail was then upgraded to a ten-node fail-closed flow with an invalid-evidence blocked terminal, PASS/default branch, Commander validation and a deterministic final Code gate. The current definition hash was accepted by `/validate` and completed a real console run in `22.39s` with `__GATE_PASS__`; version `v20261202-fail-closed-project-assembly` (`1796185301756`) was submitted without deployment. A first run exposed a platform Code-sandbox `__name__` restriction and is archived separately as a runtime failure, not a business gate decision. The ten-node definition was then deployed to the existing IAM runtime and produced a real production trace with a design-level PASS. The updated gate (`v20261202-acceptance-gate-v2`) was subsequently deployed and invoked with the real artifact acceptance input, producing execution `aeca7c20-0760-4c3b-acc2-c339223c9674` and trace `be16c486622053c271a656b41c1fde56` with real runtime/artifact/hash values. Deterministic platform stamp verification and direct AgentStudio asset invocation remain pending.
 
 ## 1. Why this exists
 
@@ -215,8 +215,15 @@ Not yet verified:
 
 - per-team review execution through the twelve AgentStudio assets;
 - deterministic platform Code-node stamp verification for department artifacts;
-- production deployment, production trace or AgentOps trace;
+- direct AgentStudio asset invocation;
 - real tests, builds, migrations, deployments or runtime accessibility checks executed by the delivery workflow.
+
+2026-12-02 update:
+
+- an earlier production invocation of the ten-node project assembly returned a design-level `__GATE_PASS__` with trace `a490826363f061bcfff862ddad14dcf`; that output carried `runtime_validation=not_run`, `artifact_validation=not_provided` and `final_artifact_hash=not_provided` and remains historical evidence;
+- the deterministic final gate now accepts real `runtime_validation=passed`, `artifact_validation=passed`, a real `sha256:` artifact hash and `execution_status=executed`, while keeping fail-closed consistency checks;
+- the updated gate replayed the real `campus-book-market` acceptance values locally with `__GATE_PASS__`;
+- the production workflow was redeployed as `v20261202-acceptance-gate-v2` and re-run with the real `artifact_acceptance` input; execution `aeca7c20-0760-4c3b-acc2-c339223c9674` and trace `be16c486622053c271a656b41c1fde56` now carry `runtime_validation=passed`, `artifact_validation=passed`, `final_artifact_hash=sha256:9191f88...` and `execution_status=executed`.
 
 ## 10. Acceptance criteria
 
@@ -228,4 +235,4 @@ A bounded-stage project is accepted only when:
 - no stage exceeds its wall-clock budget;
 - no stage is `blocked`, `failed_transport`, `failed_validation` or `invalid` without a recorded Commander decision where applicable;
 - the final artifact hash matches the Commander's final validation and user acceptance;
-- the final record states `execution_status=not_run` unless tests were actually executed and archived.
+- the production record states `execution_status=not_run` unless tests were actually executed and archived; a separate local artifact acceptance record may use `execution_status=executed` with its own evidence.

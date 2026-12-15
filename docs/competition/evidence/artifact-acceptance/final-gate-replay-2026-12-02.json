@@ -1,12 +1,12 @@
 {
   "schemaVersion": "agent-team-final-gate-replay/v1",
-  "recordedAt": "2026-12-02T09:46:14.018Z",
+  "recordedAt": "2026-12-02T10:57:45.391Z",
   "purpose": "Replay the updated deterministic final gate with real artifact acceptance values.",
   "workflow": {
     "name": "AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native",
     "resourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad",
     "definitionFile": "docs/competition/evidence/bounded-stage-execution/four-department-stages/project-assembly.json",
-    "definitionSha256": "121b2d052984d9607e6623bb4d740959290b8f33fb39b010d7a34bc0e2c6e56b",
+    "definitionSha256": "19409d535e9fd9807d969d3fd90a85750313f16aff040592f2190b35008901e9",
     "gateNode": "Project Final Deterministic Gate",
     "gateNodeId": "node_project_final_gate"
   },
@@ -238,7 +238,8 @@
           "source_department": "maintenance"
         }
       ],
-      "execution_status": "executed"
+      "execution_status": "executed",
+      "validation_source": "commander_design_level"
     }
   },
   "truthBoundary": "This is a local deterministic replay of the updated final gate using a real artifact hash and real local runtime/artifact validation values. It proves the gate accepts those values and preserves them. It does not prove that AgentArts deployed or executed the updated definition. The Commander input is derived from the historical design-level project assembly run; verification_backlog and unresolved_risks still describe that historical run and remain open."

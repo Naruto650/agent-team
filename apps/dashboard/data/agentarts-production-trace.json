@@ -1,22 +1,22 @@
 {
   "schemaVersion": "agentarts-production-trace-view/v1",
-  "source": "docs/competition/evidence/bounded-stage-execution/final-production-trace-2026-12-02.json",
+  "source": "docs/competition/evidence/bounded-stage-execution/final-acceptance-trace-2026-12-02.json",
   "workflowDefinition": "docs/competition/evidence/bounded-stage-execution/four-department-stages/project-assembly-glm.json",
-  "chainSource": "调用链节点顺序来自已部署的 project-assembly-glm.json；span 数量与类型来自真实 trace 摘要。",
-  "recordedAt": "2026-12-02T16:58:40+08:00",
+  "chainSource": "调用链节点顺序来自已部署的 project-assembly-glm.json；span 数量与类型来自本次真实 trace。",
+  "recordedAt": "2026-12-02T18:45:55+08:00",
   "workflow": {
     "name": "AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native",
     "resourceId": "4d4f2317-5485-4d89-8216-4f5cd279ddad"
   },
   "invocation": {
-    "traceId": "a490826363f061bcfff862ddad14dcf",
-    "executionId": "244377f7-bf75-4ea4-9385-018f94ac2455",
-    "sessionId": "at-proj-assembly-final-prod-20261202-14",
+    "traceId": "be16c486622053c271a656b41c1fde56",
+    "executionId": "aeca7c20-0760-4c3b-acc2-c339223c9674",
+    "sessionId": "atprodaccept--519c26fsid4ksw3",
     "httpStatus": 200,
-    "responseBytes": 5514,
-    "startedAt": 1796201885972,
-    "endedAt": 1796201920089,
-    "durationMs": 34117
+    "responseBytes": 12008,
+    "startedAt": 1796208295146,
+    "endedAt": 1796208355649,
+    "durationMs": 60503
   },
   "trace": {
     "statusCode": "STATUS_CODE_OK",
@@ -47,10 +47,11 @@
       "maintenance"
     ],
     "topologyValidation": "passed",
-    "runtimeValidation": "not_run",
-    "artifactValidation": "not_provided",
-    "finalArtifactHash": "not_provided",
-    "executionStatus": "not_run"
+    "runtimeValidation": "passed",
+    "artifactValidation": "passed",
+    "finalArtifactHash": "sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b",
+    "executionStatus": "executed",
+    "validationSource": "artifact_acceptance"
   },
   "chain": [
     {
@@ -100,7 +101,8 @@
       "name": "Project Final Deterministic Gate",
       "type": "Code",
       "executed": true,
-      "path": "pass"
+      "path": "pass",
+      "note": "真实 artifact_acceptance 输入已进入最终门禁；本次 PASS 使用真实 runtime/artifact/hash 值"
     },
     {
       "order": 8,
@@ -125,5 +127,5 @@
       "note": "fail-closed 分支；本次 PASS 运行未触发"
     }
   ],
-  "truthBoundary": "真实生产调用与真实 trace；业务决策为 __GATE_PASS__，但这是设计级 PASS：runtime_validation=not_run、artifact_validation=not_provided、final_artifact_hash=not_provided。它不是真实测试、部署或最终产物验收的证明。"
+  "truthBoundary": "真实生产调用与真实 AgentArts trace；本次最终门禁使用 P0-1 artifact_acceptance 输入，返回 runtime_validation=passed、artifact_validation=passed、final_artifact_hash=sha256:9191f88...、execution_status=executed。部门历史 verification backlog 和 unresolved risks 仍保留，不代表所有 backlog 项已执行。"
 }

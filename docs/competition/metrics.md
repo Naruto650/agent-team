@@ -5,29 +5,29 @@
 ## 结论
 
 - 十节点项目装配生产结果：`__GATE_PASS__`，四部门均通过，`topology_validation=passed`。
-- 生产 trace：`a490826363f061bcfff862ddad14dcf`，execution `244377f7-bf75-4ea4-9385-018f94ac2455`，10 个 span（3 个 LLM span）。
-- 项目装配单次耗时：34.117s。
-- 四部门归档阶段耗时之和：555s；加上项目装配后为 589.117s。它们不是同一条端到端运行，不能当作单次全流程延迟。
+- 生产 trace：`be16c486622053c271a656b41c1fde56`，execution `aeca7c20-0760-4c3b-acc2-c339223c9674`，10 个 span（3 个 LLM span）。
+- 项目装配单次耗时：60.503s。
+- 四部门归档阶段耗时之和：555s；加上项目装配后为 615.503s。它们不是同一条端到端运行，不能当作单次全流程延迟。
 - 审查覆盖：团队计划审查 12/12，团队产物审查 12/12，部门整合审查 4/4，项目整合/终审 1/1、1/1。
 - 印章：12 个 PlanStamp、12 个 ArtifactStamp、4 个部门 IntegrationStamp、1 个项目 ArtifactStamp、1 个项目 IntegrationStamp，合计 30。
 - 真实产物验收：`available`，最终 hash `sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b`。
 - 单 Agent 基线：3/3 门禁 PASS，0/3 独立审查；中位 9,523 ms、3,794 total tokens；治理判定 `fail_self_review`。
-- 生产 trace 真值边界：`runtime_validation=not_run`、`artifact_validation=not_provided`、`final_artifact_hash=not_provided`。这是设计级 PASS，不是真实测试、部署或最终产物验收。
-- 两条证据链必须分开：生产 trace 的 hash 仍是 `not_provided`；本地真实产物验收的 hash 是 `sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b`。不能把后者写成 AgentArts 生产工作流产出的 hash。
+- 生产 trace 真值边界：`runtime_validation=passed`、`artifact_validation=passed`、`final_artifact_hash=sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b`。这是 P0-1 生产 acceptance PASS；四部门历史 backlog 和 unresolved risks 仍未关闭。
+- 两条证据链：生产 trace 的 hash 是 `sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b`；本地真实产物验收的 hash 是 `sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b`。两者一致，说明生产门禁确实接收了本地验收 hash。
 
 ## 生产运行
 
 | 指标 | 值 |
 |---|---|
-| Trace ID | `a490826363f061bcfff862ddad14dcf` |
-| Execution ID | `244377f7-bf75-4ea4-9385-018f94ac2455` |
-| Session ID | `at-proj-assembly-final-prod-20261202-14` |
+| Trace ID | `be16c486622053c271a656b41c1fde56` |
+| Execution ID | `aeca7c20-0760-4c3b-acc2-c339223c9674` |
+| Session ID | `atprodaccept--519c26fsid4ksw3` |
 | Workflow | AgentTeam-V7-Bounded-Four-Department-Project-Assembly-Native |
 | Workflow resource | `4d4f2317-5485-4d89-8216-4f5cd279ddad` |
 | HTTP 状态 | 200 |
-| 响应大小 | 5514 bytes |
-| 开始/结束 | 2026-12-02T08:58:05.972Z / 2026-12-02T08:58:40.089Z |
-| 耗时 | 34117 ms |
+| 响应大小 | 12008 bytes |
+| 开始/结束 | 2026-12-02T10:44:55.146Z / 2026-12-02T10:45:55.649Z |
+| 耗时 | 60503 ms |
 | Trace 状态 | STATUS_CODE_OK |
 | Span | 10（LLM 3） |
 | 模型服务 | `bce90276-6fb5-43f7-ab7c-4571c654d093` |
@@ -61,7 +61,7 @@
 - 部门 verification backlog：20 项。
 - 最终输出汇总 verification backlog：20 项。
 - 部门 unresolved risks：12 项。
-- 最终输出风险组：5 组，风险 ID 13 个，其中 advisory 组 2 组。
+- 最终输出风险组：4 组，风险 ID 12 个，其中 advisory 组 0 组。
 
 ## Token 经济 A/B
 
@@ -86,7 +86,7 @@ Single-run same-agent A/B under one model and one prompt. The result is prelimin
 - runtime validation：passed。
 - artifact validation：passed。
 
-> 这是独立的本地产物验收证据，不是 AgentArts 生产工作流的同一次运行。生产 trace 的 `final_artifact_hash` 仍为 `not_provided`；两者不能混写。
+> 这是独立的本地产物验收证据，不是 AgentArts 生产工作流的同一次运行。生产 trace 的 `final_artifact_hash` 仍为 `sha256:9191f88bc38d2c49b71533ecb13cc80ab59220cc290d88ce05205e1a501ff89b`；两者不能混写。
 
 
 ## 单 Agent 基线
@@ -131,7 +131,7 @@ Single-run same-agent A/B under one model and one prompt. The result is prelimin
 | independent_project_review_stamp | PIS-FOUR-DEPT-DEMO-1 | none (self-review) |
 | plan_stamp_count | 12 | 0 (single call) |
 | artifact_stamp_count | 12 | 0 (single call) |
-| duration_ms | 34117 | 9523 |
+| duration_ms | 60503 | 9523 |
 | total_tokens | trace 摘要未提供 | 3794 |
 
 ### 运行命令
@@ -147,12 +147,12 @@ curl.exe "$env:BASELINE_BASE_URL/chat/completions" -H "Authorization: Bearer $en
 
 ## 真值边界
 
-本快照包含 2026-12-02 设计级项目装配 PASS 的真实 AgentArts 生产 trace 和真实部门阶段证据。它不证明真实测试、部署或最终产物验收：runtime_validation=not_run、artifact_validation=not_provided、final_artifact_hash=not_provided。四部门阶段和项目装配是彼此独立的运行，其耗时不是单次端到端延迟。 P0-1 真实产物验收已单独关联；以其自身证据文件为准。 单 Agent 基线 3 次均通过确定性门禁，但均为同一模型自审；这说明门禁本身不能证明独立审查，必须结合执行身份和 provenance 才有意义。
+本快照包含 2026-12-02 P0-1 生产 acceptance trace、真实部门阶段证据和真实 artifact acceptance 记录。四部门阶段和项目装配是彼此独立的运行，其耗时不是单次端到端延迟。生产 trace 的 runtime/artifact/hash 字段以 businessResult 为准；四部门历史 verification backlog 和 unresolved risks 仍保留。 P0-1 真实产物验收已单独关联；以其自身证据文件为准。 单 Agent 基线 3 次均通过确定性门禁，但均为同一模型自审；这说明门禁本身不能证明独立审查，必须结合执行身份和 provenance 才有意义。
 
 ## 证据来源
 
-- `docs/competition/evidence/bounded-stage-execution/final-production-trace-2026-12-02.json` — `03adff5e1f289edfc04e3862f41bb5fcc0df43158d67a26b48fb388dbe6431a9`
-- `docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/final-production-output-2026-12-02.json` — `522c2005dc459be06a804468e75d128f1f42fbc55db69fcd01cec6a5cb67c71f`
+- `docs/competition/evidence/bounded-stage-execution/final-acceptance-trace-2026-12-02.json` — `5915b045d93730bd389c39ece6fc2342b7e14ea7befab4ecd6f69bc3ab18d4b6`
+- `docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/final-acceptance-output-2026-12-02.json` — `3afed9fe3eabfbbb4147413a7883fe4fe0e1d68e33d92aaf79e6be6b4f0f6730`
 - `docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/project-assembly-run.json` — `250df1c170b65f0e786e118c055f4024d5ee00d416c3a5e9f5eef9e69df6583f`
 - `docs/competition/evidence/agentarts-team-token-economy.json` — `1fefff376b59488cf731d9d75b5803721db63dc0f1a2ab6c5e734b373e51ea2e`
 - `docs/competition/evidence/bounded-stage-execution/four-department-stages/runs/beautification.json` — `1366315478a12db651ae3ad360e1bed6fdc4a73e45030222302d24691198482e`

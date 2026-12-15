@@ -199,6 +199,7 @@ describe('split bounded four-department workflows', () => {
       'commander_output',
       'project_review_output',
       'department_gate_token',
+      'artifact_acceptance',
     ]);
     expect(join?.inputs.find((input) => input.name === 'blocked_output')?.required).toBe(
       false,
@@ -604,6 +605,64 @@ describe('split bounded four-department workflows', () => {
       final_artifact_hash: `sha256:${'a'.repeat(64)}`,
       execution_status: 'executed',
     });
+
+    const acceptance = {
+      runtime_validation: 'passed',
+      artifact_validation: 'passed',
+      final_artifact_hash: `sha256:${'c'.repeat(64)}`,
+      execution_status: 'executed',
+    };
+    const acceptanceResult = runPythonCode(code, {
+      commander_output: JSON.stringify(commander),
+      project_review_output: JSON.stringify(projectReview),
+      department_gate_token: '__GATE_PASS__',
+      artifact_acceptance: JSON.stringify({
+        beautification: {},
+        development: {},
+        quality: {},
+        maintenance: {},
+        artifact_acceptance: acceptance,
+      }),
+    });
+    expect(acceptanceResult.decision).toBe('__GATE_PASS__');
+    expect(JSON.parse(acceptanceResult.final_output as string)).toMatchObject({
+      ...acceptance,
+      validation_source: 'artifact_acceptance',
+    });
+
+    const objectBacklogCommander = structuredClone(commander);
+    objectBacklogCommander.verification_backlog = { total_items: 20 };
+    objectBacklogCommander.unresolved_risks = { total_risks: 12 };
+    const objectBacklogResult = runPythonCode(code, {
+      commander_output: JSON.stringify(objectBacklogCommander),
+      project_review_output: JSON.stringify(projectReview),
+      department_gate_token: '__GATE_PASS__',
+      artifact_acceptance: JSON.stringify(acceptance),
+    });
+    expect(objectBacklogResult.decision).toBe('__GATE_PASS__');
+    expect(JSON.parse(objectBacklogResult.final_output as string)).toMatchObject({
+      runtime_validation: 'passed',
+      artifact_validation: 'passed',
+      final_artifact_hash: acceptance.final_artifact_hash,
+      execution_status: 'executed',
+      validation_source: 'artifact_acceptance',
+    });
+
+    const invalidAcceptanceResult = runPythonCode(code, {
+      commander_output: JSON.stringify(commander),
+      project_review_output: JSON.stringify(projectReview),
+      department_gate_token: '__GATE_PASS__',
+      artifact_acceptance: JSON.stringify({
+        runtime_validation: 'bogus',
+        artifact_validation: 'passed',
+        final_artifact_hash: `sha256:${'d'.repeat(64)}`,
+        execution_status: 'executed',
+      }),
+    });
+    expect(invalidAcceptanceResult.decision).toBe('__GATE_BLOCKED__');
+    expect(invalidAcceptanceResult.diagnostics).toContain(
+      'invalid_acceptance_runtime_validation',
+    );
 
     const falseCommander = structuredClone(commander);
     falseCommander.decision = '__GATE_BLOCKED__';

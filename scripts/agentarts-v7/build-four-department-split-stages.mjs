@@ -463,6 +463,13 @@ const finalGate = codeNode(
     inputSpec('commander_output', commander.id, 'raw_output', 'Commander 最终验证 JSON'),
     inputSpec('project_review_output', projectReview.id, 'raw_output', '项目整合审查 JSON'),
     inputSpec('department_gate_token', gate.id, 'gate_token', '部门证据门禁 token'),
+    inputSpec(
+      'artifact_acceptance',
+      'node_start',
+      'query',
+      '生产输入中的 artifact_acceptance 真实验收证据',
+      false,
+    ),
   ],
   [
     ['decision', '最终确定性门禁 token'],
